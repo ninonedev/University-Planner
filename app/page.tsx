@@ -134,6 +134,7 @@ export interface ExamReadinessCourse {
   title: string;
   examDate: string; // YYYY-MM-DD
   confidence: number; // 1 to 5
+  linkedNoteId?: string;
   topics: ExamTopicItem[];
 }
 
@@ -445,6 +446,7 @@ export default function UniPlanner() {
     }
   ]);
   const [newTopicText, setNewTopicText] = useState<Record<string, string>>({});
+  const [linkingExam, setLinkingExam] = useState<ExamReadinessCourse | null>(null);
 
   // === Auto-sync exams from Timetable (.ics calendar) ===
   const syncExamsFromCalendar = (sessions?: ParsedClassSession[]) => {
@@ -3166,22 +3168,40 @@ Active Content: ${activePage?.markdown || "None"}`;
                             >
                               Add Topic
                             </button>
-                            <button
-                              onClick={() => {
-                                const targetFolder = folders.find(f => f.name.toLowerCase().includes(exam.courseCode.toLowerCase()) || f.name.toLowerCase().includes(exam.title.toLowerCase()));
-                                if (targetFolder) {
-                                  const child = pages.find(p => p.folderId === targetFolder.id);
-                                  if (child) {
-                                    setActivePageId(child.id);
-                                  }
-                                }
-                                setActiveTab("notes");
-                              }}
-                              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1B2234] hover:bg-[#232D45] text-indigo-400 border border-indigo-500/30 text-xs rounded-lg font-medium transition"
-                            >
-                              <BookOpen className="w-3.5 h-3.5" />
-                              <span>Jump to Notes</span>
-                            </button>
+                            {/* Exact Linked Note Action */}
+                            {exam.linkedNoteId && pages.some(p => p.id === exam.linkedNoteId) ? (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  onClick={() => {
+                                    setActivePageId(exam.linkedNoteId!);
+                                    setActiveTab("notes");
+                                  }}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1B2234] hover:bg-[#232D45] text-indigo-300 border border-indigo-500/40 text-xs rounded-lg font-medium transition shadow-sm"
+                                  title="Jump directly to linked note"
+                                >
+                                  <BookOpen className="w-3.5 h-3.5 text-indigo-400" />
+                                  <span className="truncate max-w-[150px]">
+                                    {pages.find(p => p.id === exam.linkedNoteId)?.title || "Jump to Note"}
+                                  </span>
+                                </button>
+                                <button
+                                  onClick={() => setLinkingExam(exam)}
+                                  className="p-1.5 text-[#777] hover:text-white rounded hover:bg-[#262626] transition"
+                                  title="Change linked note"
+                                >
+                                  <Link2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => setLinkingExam(exam)}
+                                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#202020] hover:bg-[#282828] text-neutral-300 border border-[#3A3A3A] text-xs rounded-lg font-medium transition"
+                                title="Connect this exam to a specific lecture note"
+                              >
+                                <Link2 className="w-3.5 h-3.5 text-indigo-400" />
+                                <span>Link Note</span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -3698,6 +3718,98 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex justify-end pt-2 border-t border-[#2C2C2C]">
               <button
                 onClick={() => setIsTrashOpen(false)}
+                className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+            {/* MODAL: Link Exact Note to Exam */}
+      {linkingExam && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-indigo-400" />
+                <h3 className="font-semibold text-sm text-white">Connect Note to Exam</h3>
+              </div>
+              <button onClick={() => setLinkingExam(null)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            <p className="text-xs text-[#888]">
+              Choose the exact lecture note for <span className="text-white font-semibold">{linkingExam.courseCode} - {linkingExam.title}</span>.
+            </p>
+
+            {/* Quick Action: Create New Dedicated Exam Note */}
+            <button
+              onClick={() => {
+                const newNoteId = "page-" + Date.now();
+                const newTitle = `[${linkingExam.courseCode}] Exam Preparation Notes`;
+                const newNote: PageDoc = {
+                  id: newNoteId,
+                  title: newTitle,
+                  jsonContent: "",
+                  markdown: `# ${newTitle}\n\n## Target Date: ${linkingExam.examDate}\n\n### Key Revision Topics\n` + linkingExam.topics.map(t => `- [ ] ${t.name}`).join("\n") + "\n\n### Formulas & Notes\n- ",
+                  folderId: folders.find(f => f.name.toLowerCase().includes(linkingExam.courseCode.toLowerCase()))?.id
+                };
+                setPages(prev => [newNote, ...prev]);
+                setExamReadiness(prev => prev.map(e => e.id === linkingExam.id ? { ...e, linkedNoteId: newNoteId } : e));
+                setLinkingExam(null);
+                setActivePageId(newNoteId);
+                setActiveTab("notes");
+                triggerInAppNotification("Note Created", `Created & linked "${newTitle}".`, "info");
+              }}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 rounded-lg text-xs font-semibold transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>+ Create New Dedicated Note for this Exam</span>
+            </button>
+
+            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              <span className="text-[10px] font-mono text-[#777] uppercase px-1">Existing Notes ({pages.length})</span>
+              {pages.map((p) => {
+                const isSelected = linkingExam.linkedNoteId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      setExamReadiness(prev => prev.map(e => e.id === linkingExam.id ? { ...e, linkedNoteId: p.id } : e));
+                      setLinkingExam(null);
+                      triggerInAppNotification("Note Linked", `Linked "${p.title}" to ${linkingExam.courseCode}.`, "info");
+                    }}
+                    className={`w-full flex items-center justify-between p-2.5 rounded-lg border text-xs transition cursor-pointer text-left ${
+                      isSelected
+                        ? "bg-[#1F2937] border-indigo-500/50 text-white"
+                        : "bg-[#181818] border-[#2A2A2A] text-neutral-300 hover:border-[#383838]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 truncate">
+                      <FileText className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                      <span className="truncate">{p.title || "Untitled Note"}</span>
+                    </div>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-between items-center pt-2 border-t border-[#2C2C2C]">
+              {linkingExam.linkedNoteId ? (
+                <button
+                  onClick={() => {
+                    setExamReadiness(prev => prev.map(e => e.id === linkingExam.id ? { ...e, linkedNoteId: undefined } : e));
+                    setLinkingExam(null);
+                  }}
+                  className="text-rose-400 hover:underline text-xs"
+                >
+                  Unlink current note
+                </button>
+              ) : <span />}
+              <button
+                onClick={() => setLinkingExam(null)}
                 className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs cursor-pointer"
               >
                 Close
