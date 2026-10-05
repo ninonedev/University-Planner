@@ -189,6 +189,46 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     };
   }, [activePdfUrl]);
 
+  // Reader keyboard shortcuts: +, -, 0, f, Escape
+  useEffect(() => {
+    if (!activeBookId) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore keystrokes if typing inside text inputs or textareas
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        setPdfZoom((prev) => Math.min(220, prev + 15));
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        setPdfZoom((prev) => Math.max(70, prev - 15));
+      } else if (e.key === "0") {
+        e.preventDefault();
+        setPdfZoom(100);
+      } else if (e.key === "f" || e.key === "F") {
+        if (!e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          setIsFullScreen((prev) => !prev);
+        }
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        if (isFullScreen) {
+          setIsFullScreen(false);
+        } else {
+          setActiveBookId(null);
+          setPdfZoom(100);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeBookId, isFullScreen]);
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
