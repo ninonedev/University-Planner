@@ -555,27 +555,28 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </div>
 
               <div
-                className="flex-1 w-full h-full bg-[#0D0D0E] overflow-auto flex items-start justify-center p-2 select-none"
+                className="flex-1 w-full h-full bg-[#0D0D0E] overflow-auto p-4 flex justify-center items-start"
                 onWheel={(e) => {
                   if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
-                    setPdfZoom((prev) => (e.deltaY < 0 ? Math.min(250, prev + 10) : Math.max(50, prev - 10)));
+                    setPdfZoom((prev) => (e.deltaY < 0 ? Math.min(200, prev + 10) : Math.max(60, prev - 10)));
                   }
                 }}
               >
                 <div
-                  className="transition-transform duration-150 origin-top flex items-center justify-center"
+                  className="transition-all duration-150 ease-out origin-top flex justify-center"
                   style={{
-                    width: `${pdfZoom}%`,
-                    height: `${pdfZoom}%`,
-                    minWidth: "100%",
-                    minHeight: "100%"
+                    width: pdfZoom <= 100 ? "100%" : `${pdfZoom}%`,
+                    height: pdfZoom <= 100 ? "100%" : `${pdfZoom}%`,
+                    maxWidth: pdfZoom <= 100 ? "900px" : "none",
+                    transform: `scale(${pdfZoom / 100})`,
+                    transformOrigin: "top center"
                   }}
                 >
                   <iframe
-                    src={`${activePdfUrl}#toolbar=1&navpanes=1&zoom=${pdfZoom}`}
-                    key={`${activeBook.id}-${pdfZoom}`}
-                    className="w-full h-full min-h-[85vh] rounded-lg border border-[#222] shadow-2xl bg-white"
+                    src={activePdfUrl}
+                    key={activeBook.id}
+                    className="w-full h-full min-h-[85vh] rounded-lg border border-[#222] shadow-2xl bg-white pointer-events-auto"
                     title={activeBook.name}
                   />
                 </div>
