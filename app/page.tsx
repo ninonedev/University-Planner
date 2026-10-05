@@ -305,44 +305,16 @@ export default function UniPlanner() {
     });
 
     const instructorLine = session.instructor && session.instructor !== "Not specified"
-      ? `**Instructor / Lecturer:** ${session.instructor}  
-`
+      ? `**Instructor / Lecturer:** ${session.instructor}  \n`
       : "";
     const courseCodeLine = session.courseCodeId
-      ? `**Course ID:** ${session.courseCodeId}  
-`
+      ? `**Course ID:** ${session.courseCodeId}  \n`
       : "";
     const descriptionSection = session.description && session.description.trim().length > 0
-      ? `
-### Session Overview
-> ${session.description.trim().split("
-").join("
-> ")}
-`
+      ? `\n### Session Overview\n> ` + session.description.trim().replace(/\r?\n/g, "\n> ") + `\n`
       : "";
 
-    const templateMarkdown = `# ${noteTitle}
-
-**Course:** ${subjectName}  
-${courseCodeLine}${instructorLine}**Date:** ${sessionDate}  
-**Time:** ${session.startTime || ""} - ${session.endTime || ""}  
-**Location / Room:** ${session.room || "TBA"}  
-${descriptionSection}
----
-
-### Key Concepts & Objectives
-- 
-
-### Detailed Lecture Notes
-- 
-
-### Summary & Takeaways
-- 
-
-### Action Items
-- [ ] Review lecture slides
-- [ ] Complete follow-up exercises
-`;
+    const templateMarkdown = `# ${noteTitle}\n\n**Course:** ${subjectName}  \n${courseCodeLine}${instructorLine}**Date:** ${sessionDate}  \n**Time:** ${session.startTime || ""} - ${session.endTime || ""}  \n**Location / Room:** ${session.room || "TBA"}  \n${descriptionSection}\n---\n\n### Key Concepts & Objectives\n- \n\n### Detailed Lecture Notes\n- \n\n### Summary & Takeaways\n- \n\n### Action Items\n- [ ] Review lecture slides\n- [ ] Complete follow-up exercises\n`;
 
     setPages((prevPages) => {
       const existingPage = prevPages.find(
