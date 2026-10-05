@@ -1,19 +1,15 @@
 "use client";
-import TimetableView from "@/components/TimetableView";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
+import TimetableView from "@/components/TimetableView";
 import { CourseBooksView } from "@/components/CourseBooksView";
 import MoodleSyncModal from "@/components/MoodleSyncModal";
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { ParsedClassSession, ParsedUniversitySchedule } from "@/lib/icsParser";
 
 
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { GoogleGenAI, Type } from "@google/genai";
 import JSZip from "jszip";
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { 
   Calendar, CheckSquare, Sparkles, BookOpen, 
   Send, LayoutGrid, Clock, Plus, Trash2, FileText, X,
@@ -29,7 +25,6 @@ import {
   Folder, FolderPlus, FolderOpen, Palette, ChevronDown, Edit2, ListTodo, Star
 } from "lucide-react";
 import type { EditorHandle } from "@/components/Editor";
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { 
   initFilesystem, 
   saveLocalTasks, 
@@ -47,7 +42,6 @@ import {
   Flashcard,
   NoteFolder
 } from "@/lib/storage";
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { extractTextFromPdf } from "@/lib/pdf";
 
 function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
