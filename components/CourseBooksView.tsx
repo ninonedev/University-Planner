@@ -263,8 +263,16 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handleDeleteBook = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (activeBookId === id) {
+      if (activePdfUrl) {
+        URL.revokeObjectURL(activePdfUrl);
+        setActivePdfUrl(null);
+      }
+      setActiveBookId(null);
+    }
+    // Allow a microtick for the iframe handle to release
+    await new Promise((r) => setTimeout(r, 20));
     await softDeleteBookFromDB(id);
-    if (activeBookId === id) setActiveBookId(null);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
