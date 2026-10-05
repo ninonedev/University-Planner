@@ -265,6 +265,8 @@ export default function UniPlanner() {
 
   const handleImportSchedule = (data: ParsedUniversitySchedule) => {
     setScheduleClasses(data.classes);
+    const added = syncExamsFromCalendar(data.classes);
+    if (added > 0) { triggerInAppNotification("Exams Detected", `${added} upcoming exam(s) synced from timetable.`, "exam"); }
     if (typeof window !== "undefined") {
       localStorage.setItem("uni_planner_classes", JSON.stringify(data.classes));
     }
@@ -443,6 +445,49 @@ export default function UniPlanner() {
     }
   ]);
   const [newTopicText, setNewTopicText] = useState<Record<string, string>>({});
+
+  // === Auto-sync exams from Timetable (.ics calendar) ===
+  const syncExamsFromCalendar = (sessions?: ParsedClassSession[]) => {
+    const list = sessions || scheduleClasses;
+    if (!list || list.length === 0) return 0;
+
+    const examKeywords = ["exam", "klausur", "prüfung", "pruefung", "midterm", "final", "abschlussprüfung", "teilklausur"];
+    const detected: ExamReadinessCourse[] = [];
+
+    list.forEach((session) => {
+      const titleLower = (session.title || "").toLowerCase();
+      const typeLower = (session.courseType || "").toLowerCase();
+      const isExam = typeLower === "exam" || examKeywords.some(kw => titleLower.includes(kw));
+
+      if (isExam && session.dateStr) {
+        // Prevent duplicate if already exists in active or trashed exams
+        const alreadyActive = examReadiness.some(e => e.examDate === session.dateStr && (e.courseCode === (session.courseCodeId || session.course) || e.title === session.title));
+        const alreadyTrashed = trashedExams.some(e => e.examDate === session.dateStr && (e.courseCode === (session.courseCodeId || session.course) || e.title === session.title));
+        const alreadyInBatch = detected.some(e => e.examDate === session.dateStr && e.title === session.title);
+
+        if (!alreadyActive && !alreadyTrashed && !alreadyInBatch) {
+          const code = (session.courseCodeId || session.course || "EXAM").toUpperCase().slice(0, 10);
+          detected.push({
+            id: "exam-cal-" + Math.random().toString(36).substring(2, 9),
+            courseCode: code,
+            title: session.title || "University Exam",
+            examDate: session.dateStr,
+            confidence: 3,
+            topics: [
+              { id: "top-cal-1-" + Date.now(), name: "Review Core Lecture Material", completed: false },
+              { id: "top-cal-2-" + Date.now(), name: "Practice Past Exams & Problem Sets", completed: false }
+            ]
+          });
+        }
+      }
+    });
+
+    if (detected.length > 0) {
+      setExamReadiness(prev => [...prev, ...detected]);
+    }
+    return detected.length;
+  };
+
 
   const [studySessions, setStudySessions] = useState<StudySessionLog[]>([]);
   const [timerCourse, setTimerCourse] = useState<string>("GENERAL");
@@ -2843,9 +2888,25 @@ Active Content: ${activePage?.markdown || "None"}`;
                       Track upcoming countdowns, measure personal confidence levels, and master review topic checklists.
                     </p>
                   </div>
-                  <button
-                    onClick={() => {
-                      const newId = "exam-" + Date.now();
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const count = syncExamsFromCalendar();
+                        if (count > 0) {
+                          triggerInAppNotification("Exams Synced", `${count} exam(s) imported from calendar.`, "exam");
+                        } else {
+                          triggerInAppNotification("Calendar Up to Date", "No new exams found in timetable.", "info");
+                        }
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-2 bg-[#262626] hover:bg-[#303030] text-neutral-300 font-medium text-xs rounded-lg border border-[#3A3A3A] transition"
+                      title="Scan imported .ics timetable for exam sessions"
+                    >
+                      <RotateCw className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Sync Calendar</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const newId = "exam-" + Date.now();
                       const newExam: ExamReadinessCourse = {
                         id: newId,
                         courseCode: "NEW COURSE",
@@ -2862,7 +2923,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Exam Target</span>
-                  </button>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
