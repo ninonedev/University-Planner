@@ -257,21 +257,35 @@ export default function UniPlanner() {
   const handleOpenLectureNote = (session: ParsedClassSession, colorThemeName: string) => {
     const todayStr = new Date().toISOString().split("T")[0];
     const sessionDate = session.dateStr || todayStr;
-    const subjectName = (session.course || session.title || "General").trim();
+    
+    // Pick the full title first, falling back to course
+    let rawSubject = (session.title || session.course || "General").trim();
+
+    // If the subject name is stuck in ALL CAPS, convert it to clean Title Case
+    const formatName = (str: string) => {
+      if (str === str.toUpperCase() && str.length > 3) {
+        return str
+          .toLowerCase()
+          .split(" ")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+      }
+      return str;
+    };
+
+    const subjectName = formatName(rawSubject);
     const noteTitle = `${subjectName} - ${sessionDate}`;
     const generatedFolderId = "folder-" + Date.now();
     let targetFolderId = generatedFolderId;
 
-    // Use session color if available, otherwise fallback to the theme color passed
     const chosenColor = (session as any).color || colorThemeName || "indigo";
 
     setFolders((prevFolders) => {
       const existingFolder = prevFolders.find(
-        (f) => f.name.trim().toUpperCase() === subjectName.toUpperCase()
+        (f) => f.name.trim().toLowerCase() === subjectName.toLowerCase()
       );
       if (existingFolder) {
         targetFolderId = existingFolder.id;
-        // Keep folder color in sync with timetable color if not already set or changed
         const shouldUpdateColor = existingFolder.color !== chosenColor;
         const shouldUncollapse = existingFolder.collapsed;
         if (shouldUncollapse || shouldUpdateColor) {
