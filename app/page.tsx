@@ -262,15 +262,23 @@ export default function UniPlanner() {
     const generatedFolderId = "folder-" + Date.now();
     let targetFolderId = generatedFolderId;
 
+    // Use session color if available, otherwise fallback to the theme color passed
+    const chosenColor = (session as any).color || colorThemeName || "indigo";
+
     setFolders((prevFolders) => {
       const existingFolder = prevFolders.find(
         (f) => f.name.trim().toUpperCase() === subjectName.toUpperCase()
       );
       if (existingFolder) {
         targetFolderId = existingFolder.id;
-        if (existingFolder.collapsed) {
+        // Keep folder color in sync with timetable color if not already set or changed
+        const shouldUpdateColor = existingFolder.color !== chosenColor;
+        const shouldUncollapse = existingFolder.collapsed;
+        if (shouldUncollapse || shouldUpdateColor) {
           return prevFolders.map((f) =>
-            f.id === existingFolder.id ? { ...f, collapsed: false } : f
+            f.id === existingFolder.id
+              ? { ...f, collapsed: false, color: chosenColor }
+              : f
           );
         }
         return prevFolders;
@@ -278,7 +286,7 @@ export default function UniPlanner() {
       const newFolder: NoteFolder = {
         id: generatedFolderId,
         name: subjectName,
-        color: colorThemeName || "indigo",
+        color: chosenColor,
         collapsed: false,
       };
       return [...prevFolders, newFolder];
@@ -322,7 +330,7 @@ export default function UniPlanner() {
         id: "page-" + Date.now(),
         title: noteTitle,
         folderId: targetFolderId,
-        color: colorThemeName || "indigo",
+        color: chosenColor,
         markdown: templateMarkdown,
         jsonContent: "",
       };
