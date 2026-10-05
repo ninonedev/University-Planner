@@ -401,6 +401,7 @@ export default function UniPlanner() {
   const [folders, setFolders] = useState<NoteFolder[]>([]);
   const [trashedPages, setTrashedPages] = useState<PageDoc[]>([]);
   const [trashedFolders, setTrashedFolders] = useState<NoteFolder[]>([]);
+  const [trashedExams, setTrashedExams] = useState<ExamReadinessCourse[]>([]);
   const [activePageId, setActivePageId] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
 
@@ -617,6 +618,10 @@ export default function UniPlanner() {
       const savedPages = localStorage.getItem("uni_planner_pages");
       const savedFolders = localStorage.getItem("uni_planner_folders");
       const savedTrash = localStorage.getItem("uni_planner_trash");
+            const savedTrashedExams = localStorage.getItem("uni_planner_trashed_exams");
+      if (savedTrashedExams) {
+        try { setTrashedExams(JSON.parse(savedTrashedExams)); } catch (e) {}
+      }
       const savedTrashedFolders = localStorage.getItem("uni_planner_trashed_folders");
       const savedLayout = localStorage.getItem("uni_planner_layout");
 
@@ -678,11 +683,12 @@ export default function UniPlanner() {
       localStorage.setItem("uni_planner_quick_todos", JSON.stringify(quickTodos));
       localStorage.setItem("uni_planner_trash", JSON.stringify(trashedPages));
       localStorage.setItem("uni_planner_trashed_folders", JSON.stringify(trashedFolders));
+      localStorage.setItem("uni_planner_trashed_exams", JSON.stringify(trashedExams));
       setSaveStatus("saved");
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [tasks, plannerLayout, pages, folders, quickTodos, trashedPages, trashedFolders, courseGrades, studySessions, decks, loaded]);
+  }, [tasks, plannerLayout, pages, folders, quickTodos, trashedPages, trashedFolders, trashedExams, examReadiness, courseGrades, studySessions, decks, loaded]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -1802,7 +1808,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     return COLOR_SWATCHES.find((s) => s.name === colorName) || COLOR_SWATCHES[0];
   };
 
-  const totalTrashCount = trashedPages.length + trashedFolders.length;
+  const totalTrashCount = trashedPages.length + trashedFolders.length + trashedExams.length;
 
   return (
     <div className="flex h-screen bg-[#191919] text-[#E3E3E3] font-sans antialiased overflow-hidden">
@@ -2981,12 +2987,12 @@ Active Content: ${activePage?.markdown || "None"}`;
                             </div>
                             <button
                               onClick={() => {
-                                if (confirm(`Remove "${exam.title}" from exam cockpit?`)) {
-                                  setExamReadiness(examReadiness.filter(x => x.id !== exam.id));
-                                }
+                                setExamReadiness(examReadiness.filter(x => x.id !== exam.id));
+                                setTrashedExams(prev => [...prev, exam]);
+                                triggerInAppNotification("Moved to Trash", `"${exam.title}" sent to trash bin.`, "info");
                               }}
                               className="text-[#666] hover:text-rose-400 p-1.5 transition"
-                              title="Delete Exam Target"
+                              title="Move Exam to Trash"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -3586,6 +3592,43 @@ Active Content: ${activePage?.markdown || "None"}`;
                         ))}
                     </div>
                   )}
+                                  {trashedExams.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Exam Targets</span>
+                      {trashedExams.map((exam) => (
+                        <div key={exam.id} className="flex items-center justify-between p-2.5 bg-[#191919] border border-[#2E2E2E] rounded-xl text-xs">
+                          <div className="flex items-center gap-2 truncate">
+                            <GraduationCap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span className="font-semibold text-amber-400">{exam.courseCode}:</span>
+                            <span className="truncate text-zinc-200">{exam.title}</span>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              onClick={() => {
+                                setTrashedExams(prev => prev.filter(x => x.id !== exam.id));
+                                setExamReadiness(prev => [...prev, exam]);
+                                triggerInAppNotification("Exam Restored", `"${exam.title}" restored to cockpit.`, "exam");
+                              }}
+                              className="px-2.5 py-1 bg-[#2C2C2C] hover:bg-[#383838] text-emerald-400 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Restore</span>
+                            </button>
+                            <button
+                              onClick={() => {
+                                setTrashedExams(prev => prev.filter(x => x.id !== exam.id));
+                              }}
+                              className="p-1.5 hover:text-red-400 text-zinc-500 cursor-pointer"
+                              title="Delete Permanently"
+                            >
+                              <Trash className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                 </>
               )}
             </div>
