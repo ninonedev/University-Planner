@@ -429,13 +429,8 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   <BookOpen className="w-4 h-4 text-indigo-400" />
                   <span>All Documents</span>
                 </div>
-
-                  <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-indigo-400" />
-                  <span>All Documents</span>
-                </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400">
-                  {books.length}
+                  {books.filter((b) => !b.trashed).length}
                 </span>
               </button>
             </div>
@@ -456,7 +451,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   .filter((f) => f.isTimetableSubject)
                   .map((folder) => {
                     const count = books.filter(
-                      (b) => b.folderId === folder.id || b.folderId === folder.name
+                      (b) => !b.trashed && (b.folderId === folder.id || b.folderId === folder.name)
                     ).length;
                     const isSelected = selectedFolderId === folder.id;
 
@@ -512,7 +507,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   .filter((f) => !f.isTimetableSubject)
                   .map((folder) => {
                     const count = books.filter(
-                      (b) => b.folderId === folder.id || b.folderId === folder.name
+                      (b) => !b.trashed && (b.folderId === folder.id || b.folderId === folder.name)
                     ).length;
                     const isSelected = selectedFolderId === folder.id;
                     const palette = PRESET_COLORS.find((p) => p.name === folder.color) || PRESET_COLORS[0];
