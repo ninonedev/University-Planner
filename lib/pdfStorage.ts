@@ -49,18 +49,50 @@ export async function saveBookToDB(book: StoredBook): Promise<void> {
   });
 }
 
+const TRASHED_META_KEY = "uni_planner_trashed_books_meta";
+
+function getTrashedMeta(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(TRASHED_META_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function setTrashedMeta(meta: Record<string, string>): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(TRASHED_META_KEY, JSON.stringify(meta));
+}
+
 export async function getAllBooksFromDB(): Promise<StoredBook[]> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly");
     const store = tx.objectStore(STORE_NAME);
     const req = store.getAll();
-    req.onsuccess = () => resolve(req.result || []);
+    req.onsuccess = () => {
+      const books: StoredBook[] = req.result || [];
+      const trashedMap = getTrashedMeta();
+      const enriched = books.map((b) => {
+        if (trashedMap[b.id]) {
+          return { ...b, trashed: true, trashedAt: trashedMap[b.id] };
+        }
+        return { ...b, trashed: false };
+      });
+      resolve(enriched);
+    };
     req.onerror = () => reject(req.error);
   });
 }
 
 export async function deleteBookFromDB(id: string): Promise<void> {
+  const meta = getTrashedMeta();
+  if (meta[id]) {
+    delete meta[id];
+    setTrashedMeta(meta);
+  }
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
@@ -87,73 +119,13 @@ export function saveCustomFolders(folders: CustomBookFolder[]): void {
 }
 
 export async function softDeleteBookFromDB(id: string): Promise<void> {
-  const db = await openDB();
-  return new Promise(async (resolve, reject) => {
-    try {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      const getReq = store.get(id);
-
-      getReq.onsuccess = async () => {
-        const book = getReq.result as StoredBook | undefined;
-        if (!book) {
-          return resolve();
-        }
-
-        let cleanBlob = book.blob;
-        if (book.blob && typeof book.blob.arrayBuffer === "function") {
-          try {
-            const buf = await book.blob.arrayBuffer();
-            cleanBlob = new Blob([buf], { type: book.blob.type || "application/pdf" });
-          } catch {
-            cleanBlob = book.blob;
-          }
-        }
-
-        const putTx = db.transaction(STORE_NAME, "readwrite");
-        const putStore = putTx.objectStore(STORE_NAME);
-        const updatedBook: StoredBook = {
-          ...book,
-          blob: cleanBlob,
-          trashed: true,
-          trashedAt: new Date().toISOString()
-        };
-
-        const putReq = putStore.put(updatedBook);
-        putReq.onsuccess = () => resolve();
-        putReq.onerror = () => reject(putReq.error);
-      };
-
-      getReq.onerror = () => reject(getReq.error);
-    } catch (err) {
-      reject(err);
-    }
-  });
+  const meta = getTrashedMeta();
+  meta[id] = new Date().toISOString();
+  setTrashedMeta(meta);
 }
 
 export async function restoreBookFromDB(id: string): Promise<void> {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    const getReq = store.get(id);
-    getReq.onsuccess = () => {
-      const book = getReq.result as StoredBook | undefined;
-      if (book) {
-        const freshBlob = book.blob ? book.blob.slice(0, book.blob.size, book.blob.type) : book.blob;
-        const updatedBook: StoredBook = {
-          ...book,
-          blob: freshBlob,
-          trashed: false
-        };
-        delete updatedBook.trashedAt;
-        const putReq = store.put(updatedBook);
-        putReq.onsuccess = () => resolve();
-        putReq.onerror = () => reject(putReq.error);
-      } else {
-        resolve();
-      }
-    };
-    getReq.onerror = () => reject(getReq.error);
-  });
+  const meta = getTrashedMeta();
+  delete meta[id];
+  setTrashedMeta(meta);
 }
