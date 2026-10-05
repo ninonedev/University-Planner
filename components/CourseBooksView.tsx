@@ -10,6 +10,9 @@ import {
   X,
   Maximize2,
   Minimize2,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
   FolderPlus,
   Folder,
   FolderOpen,
@@ -63,6 +66,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [pdfZoom, setPdfZoom] = useState<number>(100);
   const [isLoading, setIsLoading] = useState(true);
 
   // New/Edit folder modal state
@@ -348,6 +352,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   <BookOpen className="w-4 h-4 text-indigo-400" />
                   <span>All Documents</span>
                 </div>
+
+                  <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-indigo-400" />
+                  <span>All Documents</span>
+                </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400">
                   {books.length}
                 </span>
@@ -499,6 +508,31 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {/* Zoom Controls */}
+                  <div className="flex items-center gap-1 bg-[#121215] px-2 py-1 rounded-lg border border-[#27272D] mr-2">
+                    <button
+                      onClick={() => setPdfZoom((prev) => Math.max(50, prev - 15))}
+                      className="p-1 rounded hover:bg-[#25252C] text-neutral-400 hover:text-white transition cursor-pointer"
+                      title="Zoom Out (-)"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setPdfZoom(100)}
+                      className="text-[11px] font-mono font-medium text-neutral-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-[#25252C] transition cursor-pointer"
+                      title="Reset Zoom to 100%"
+                    >
+                      {pdfZoom}%
+                    </button>
+                    <button
+                      onClick={() => setPdfZoom((prev) => Math.min(250, prev + 15))}
+                      className="p-1 rounded hover:bg-[#25252C] text-neutral-400 hover:text-white transition cursor-pointer"
+                      title="Zoom In (+)"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
                   <button
                     onClick={() => setIsFullScreen(!isFullScreen)}
                     className="p-1.5 rounded-md hover:bg-[#26262C] text-neutral-400 hover:text-white transition cursor-pointer"
@@ -510,6 +544,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     onClick={() => {
                       setActiveBookId(null);
                       setIsFullScreen(false);
+                      setPdfZoom(100);
                     }}
                     className="p-1.5 rounded-md hover:bg-[#26262C] text-neutral-400 hover:text-white transition cursor-pointer"
                     title="Close Reader"
@@ -519,12 +554,31 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
               </div>
 
-              <div className="flex-1 w-full h-full bg-[#0D0D0E]">
-                <iframe
-                  src={`${activePdfUrl}#toolbar=1&navpanes=1`}
-                  className="w-full h-full border-none"
-                  title={activeBook.name}
-                />
+              <div
+                className="flex-1 w-full h-full bg-[#0D0D0E] overflow-auto flex items-start justify-center p-2 select-none"
+                onWheel={(e) => {
+                  if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    setPdfZoom((prev) => (e.deltaY < 0 ? Math.min(250, prev + 10) : Math.max(50, prev - 10)));
+                  }
+                }}
+              >
+                <div
+                  className="transition-transform duration-150 origin-top flex items-center justify-center"
+                  style={{
+                    width: `${pdfZoom}%`,
+                    height: `${pdfZoom}%`,
+                    minWidth: "100%",
+                    minHeight: "100%"
+                  }}
+                >
+                  <iframe
+                    src={`${activePdfUrl}#toolbar=1&navpanes=1&zoom=${pdfZoom}`}
+                    key={`${activeBook.id}-${pdfZoom}`}
+                    className="w-full h-full min-h-[85vh] rounded-lg border border-[#222] shadow-2xl bg-white"
+                    title={activeBook.name}
+                  />
+                </div>
               </div>
             </div>
           ) : (
