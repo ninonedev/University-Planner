@@ -256,20 +256,40 @@ export default function UniPlanner() {
 
   const handleOpenLectureNote = (session: ParsedClassSession, colorThemeName: string) => {
     const todayStr = new Date().toISOString().split("T")[0];
-    const sessionName = session.course || session.title || "Lecture Notes";
-    const existing = pages.find((p: any) => p.sessionId === session.id || p.title === sessionName);
-    if (existing) {
-      setActivePageId(existing.id);
-      setActiveTab("notes");
-      return;
-    }
+    const sessionDate = session.dateStr || todayStr;
+    const subjectName = (session.course || session.title || "General").trim();
+    const noteTitle = `${subjectName} - ${sessionDate}`;
+    const generatedFolderId = "folder-" + Date.now();
+    let targetFolderId = generatedFolderId;
 
-    const templateMarkdown = `# ${sessionName}
+    setFolders((prevFolders) => {
+      const existingFolder = prevFolders.find(
+        (f) => f.name.trim().toUpperCase() === subjectName.toUpperCase()
+      );
+      if (existingFolder) {
+        targetFolderId = existingFolder.id;
+        if (existingFolder.collapsed) {
+          return prevFolders.map((f) =>
+            f.id === existingFolder.id ? { ...f, collapsed: false } : f
+          );
+        }
+        return prevFolders;
+      }
+      const newFolder: NoteFolder = {
+        id: generatedFolderId,
+        name: subjectName,
+        color: colorThemeName || "indigo",
+        collapsed: false,
+      };
+      return [...prevFolders, newFolder];
+    });
 
-**Course / Module:** ${session.course || "General"}  
-**Date:** ${session.dateStr || todayStr}  
+    const templateMarkdown = `# ${noteTitle}
+
+**Course:** ${subjectName}  
+**Date:** ${sessionDate}  
 **Time:** ${session.startTime || ""} - ${session.endTime || ""}  
-**Location:** ${session.room || "N/A"}  
+**Room:** ${session.room || "TBA"}  
 
 ---
 
@@ -282,24 +302,39 @@ export default function UniPlanner() {
 ### Summary & Takeaways
 - 
 
-### Action Items & Review Tasks
+### Action Items
 - [ ] Review lecture slides
-- [ ] Complete weekly exercises`;
+`;
 
-    const newPage: any = {
-      id: "page_" + Date.now(),
-      title: sessionName,
-      icon: "📚",
-      category: "Lecture Notes",
-      sessionId: session.id,
-      content: templateMarkdown,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    setPages((prev) => [newPage, ...prev]);
-    setActivePageId(newPage.id);
-    setActiveTab("notes");
+    setPages((prevPages) => {
+      const existingPage = prevPages.find(
+        (p) =>
+          p.folderId === targetFolderId &&
+          (p.title.trim().toLowerCase() === noteTitle.toLowerCase() ||
+           p.title.trim().toLowerCase() === sessionDate.toLowerCase())
+      );
+      if (existingPage) {
+        setActivePageId(existingPage.id);
+        setActiveTab("notes");
+        return prevPages;
+      }
+      const newPage: PageDoc = {
+        id: "page-" + Date.now(),
+        title: noteTitle,
+        folderId: targetFolderId,
+        color: colorThemeName || "indigo",
+        markdown: templateMarkdown,
+        jsonContent: "",
+      };
+      setActivePageId(newPage.id);
+      setActiveTab("notes");
+      try {
+        saveNoteFile(newPage.id, newPage.title, templateMarkdown, "");
+      } catch (e) {
+        console.warn("Could not save note to file:", e);
+      }
+      return [...prevPages, newPage];
+    });
   };
 
   const handleOpenBooks = (subjectName: string) => {
