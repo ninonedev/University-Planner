@@ -1,4 +1,9 @@
 "use client";
+import TimetableView from "@/components/TimetableView";
+import { CourseBooksView } from "@/components/CourseBooksView";
+import MoodleSyncModal from "@/components/MoodleSyncModal";
+import { ParsedClassSession, ParsedUniversitySchedule } from "@/lib/icsParser";
+
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -225,7 +230,82 @@ const TEMPLATES = {
 
 export default function UniPlanner() {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos">("planner");
+  const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks">("planner");
+
+  // === Restored Timetable, Books & Sync State ===
+  const [scheduleClasses, setScheduleClasses] = useState<ParsedClassSession[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("uni_planner_classes");
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  });
+  const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [selectedBookSubject, setSelectedBookSubject] = useState<string | undefined>(undefined);
+
+  const handleImportSchedule = (data: ParsedUniversitySchedule) => {
+    setScheduleClasses(data.classes);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("uni_planner_classes", JSON.stringify(data.classes));
+    }
+  };
+
+  const handleOpenLectureNote = (session: ParsedClassSession, colorThemeName: string) => {
+    const todayStr = new Date().toISOString().split("T")[0];
+    const sessionName = session.course || session.title || "Lecture Notes";
+    const existing = pages.find((p: any) => p.sessionId === session.id || p.title === sessionName);
+    if (existing) {
+      setActivePageId(existing.id);
+      setActiveTab("notes");
+      return;
+    }
+
+    const templateMarkdown = `# ${sessionName}
+
+**Course / Module:** ${session.course || "General"}  
+**Date:** ${session.dateStr || todayStr}  
+**Time:** ${session.startTime || ""} - ${session.endTime || ""}  
+**Location:** ${session.room || "N/A"}  
+
+---
+
+### Key Concepts & Objectives
+- 
+
+### Detailed Lecture Notes
+- 
+
+### Summary & Takeaways
+- 
+
+### Action Items & Review Tasks
+- [ ] Review lecture slides
+- [ ] Complete weekly exercises`;
+
+    const newPage: any = {
+      id: "page_" + Date.now(),
+      title: sessionName,
+      icon: "📚",
+      category: "Lecture Notes",
+      sessionId: session.id,
+      content: templateMarkdown,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    setPages((prev) => [newPage, ...prev]);
+    setActivePageId(newPage.id);
+    setActiveTab("notes");
+  };
+
+  const handleOpenBooks = (subjectName: string) => {
+    setSelectedBookSubject(subjectName);
+    setActiveTab("coursebooks");
+  };
   const [plannerLayout, setPlannerLayout] = useState<"board" | "month" | "list">("board");
   
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
@@ -1609,6 +1689,9 @@ Active Content: ${activePage?.markdown || "None"}`;
       case "grades": return { label: "Grade Targets & GPA", icon: GraduationCap, color: "text-amber-400" };
       case "analytics": return { label: "Study Analytics", icon: BarChart2, color: "text-cyan-400" };
       case "todos": return { label: "Daily To-Do List", icon: ListTodo, color: "text-teal-400" };
+      case "timetable": return { label: "Weekly Timetable", icon: Calendar, color: "text-sky-400" };
+      case "coursebooks": return { label: "Course Books", icon: FileText, color: "text-purple-400" };
+      default: return { label: "Academic Planner", icon: Calendar, color: "text-emerald-400" };
     }
   }, [activeTab]);
 
@@ -1723,6 +1806,27 @@ Active Content: ${activePage?.markdown || "None"}`;
                   )}
                   <span className="text-[10px] font-mono text-[#666]">⌘5</span>
                 </div>
+              </button>
+              <button
+                onClick={() => setActiveTab("timetable")}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  activeTab === "timetable" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <span>📅</span>
+                <span>Timetable</span>
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedBookSubject(undefined);
+                  setActiveTab("coursebooks");
+                }}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  activeTab === "coursebooks" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <span>📚</span>
+                <span>Course Books</span>
               </button>
             </div>
 
@@ -2595,6 +2699,29 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
             )}
 
+        {activeTab === "timetable" && (
+          <div className="flex-1 h-full overflow-hidden">
+            <TimetableView
+              classes={scheduleClasses}
+              onOpenSyncModal={() => setIsSyncModalOpen(true)}
+              onOpenLectureNote={handleOpenLectureNote}
+              onOpenBooks={handleOpenBooks}
+            />
+          </div>
+        )}
+
+        {activeTab === "coursebooks" && (
+          <div className="flex-1 h-full overflow-hidden">
+            <CourseBooksView courses={Array.from(new Set(scheduleClasses.map((c) => c.course)))} initialSubject={selectedBookSubject} />
+          </div>
+        )}
+
+        <MoodleSyncModal
+          isOpen={isSyncModalOpen}
+          onClose={() => setIsSyncModalOpen(false)}
+          onImportSuccess={handleImportSchedule}
+        />
+
             {/* TAB 3: GRADES & GPA */}
             {activeTab === "grades" && (
               <div className="space-y-6 w-full">
@@ -2699,6 +2826,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                         Clear Completed
                       </button>
                     )}
+
+
+
+
+
                   </div>
                 </div>
 
@@ -2810,6 +2942,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
                     ))
                   )}
+
+
+
                 </div>
               </div>
             )}

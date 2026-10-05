@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import { X, Globe, Download, Loader2, CheckCircle2 } from "lucide-react";
+import { parseIcsContent, ParsedUniversitySchedule } from "@/lib/icsParser";
+
+interface MoodleSyncModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onImportSuccess: (data: ParsedUniversitySchedule) => void;
+}
+
+export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: MoodleSyncModalProps) {
+  const [urlInput, setUrlInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleProcessIcsText = (raw: string) => {
+    const parsed = parseIcsContent(raw);
+    onImportSuccess(parsed);
+    onClose();
+  };
+
+  const handleSyncFromUrl = async () => {
+    if (!urlInput.trim()) return;
+    setLoading(true);
+    try {
+      const targetUrl = urlInput.trim().replace(/^webcal:\/\//i, "https://");
+      const res = await fetch(targetUrl);
+      const text = await res.text();
+      handleProcessIcsText(text);
+      setUrlInput("");
+    } catch {
+      alert("Direct URL fetch failed due to CORS. Please download the .ics file from Moodle/Canvas and drop it below.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
+      <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#2C2C30] pb-3">
+          <div className="flex items-center gap-2">
+            <Globe className="w-5 h-5 text-blue-400" />
+            <h3 className="font-semibold text-sm text-white">Import University Calendar (.ics)</h3>
+          </div>
+          <button onClick={onClose} className="text-[#888] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <p className="text-xs text-[#888] leading-relaxed">
+          Export your calendar from Moodle, Canvas, or Blackboard. Classes will automatically map to your <strong>Weekly Timetable</strong> with room locations, and assignments will populate your <strong>Academic Planner</strong>.
+        </p>
+
+        {/* Drag & Drop Area */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] font-mono text-neutral-300 uppercase">Drop .ics File Here</label>
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file) {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                  if (evt.target?.result) handleProcessIcsText(evt.target.result as string);
+                };
+                reader.readAsText(file);
+              }
+            }}
+            onClick={() => document.getElementById("moodle-file-input")?.click()}
+            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 ${
+              isDragging
+                ? "border-blue-500 bg-blue-950/30 scale-[0.99]"
+                : "border-[#333] hover:border-blue-500/60 bg-[#17171A]"
+            }`}
+          >
+            <input
+              id="moodle-file-input"
+              type="file"
+              accept=".ics"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = (evt) => {
+                    if (evt.target?.result) handleProcessIcsText(evt.target.result as string);
+                  };
+                  reader.readAsText(file);
+                }
+              }}
+            />
+            <Download className={`w-8 h-8 ${isDragging ? "text-blue-400 animate-bounce" : "text-[#777]"}`} />
+            <div>
+              <span className="text-xs text-neutral-200 font-medium block">Click or drag & drop your university .ics file</span>
+              <span className="text-[10px] text-[#666]">Exports from Moodle, Canvas, or Blackboard supported</span>
+            </div>
+          </div>
+        </div>
+
+        {/* URL Sync Input */}
+        <div className="space-y-1.5 pt-1 border-t border-[#2A2A2E]">
+          <label className="text-[10px] font-mono text-neutral-300 uppercase">Or Paste Webcal Feed Link</label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              placeholder="webcal://moodle.youruni.edu/calendar/export..."
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              className="flex-1 bg-[#161619] border border-[#333] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-blue-500 font-mono"
+            />
+            <button
+              onClick={handleSyncFromUrl}
+              disabled={loading || !urlInput.trim()}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1"
+            >
+              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Sync"}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-2 border-t border-[#2C2C30]">
+          <button onClick={onClose} className="px-4 py-1.5 rounded-lg bg-[#27272B] hover:bg-[#333] text-white text-xs cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,3632 @@
+"use client";
+
+import { useState, useEffect, useMemo, useRef } from "react";
+import dynamic from "next/dynamic";
+import { GoogleGenAI, Type } from "@google/genai";
+import JSZip from "jszip";
+import { 
+  Calendar, CheckSquare, Sparkles, BookOpen, 
+  Send, LayoutGrid, Clock, Plus, Trash2, FileText, X,
+  FilePlus, Trash, RotateCcw, Columns3, ListFilter,
+  ChevronLeft, ChevronRight, CalendarDays, Download,
+  Filter, HelpCircle, Lightbulb, ListChecks, Search,
+  Play, Pause, RotateCw, GraduationCap, FileUp, GripVertical, Bot, User,
+  PanelLeftClose, PanelLeft, PanelRightClose, PanelRight, Keyboard, Undo2,
+  CheckCircle2, FileSpreadsheet, FlaskConical, Bookmark, AlertCircle,
+  Flame, Bell, Hourglass, Loader2, HardDrive, UploadCloud, File, Settings, ChevronUp,
+  CheckCheck, Terminal, ArrowRight, Command, BarChart2,
+  Wifi, WifiOff, Archive, Paperclip, Layers, Check, Award, Link2, ExternalLink,
+  Folder, FolderPlus, FolderOpen, Palette, ChevronDown, Edit2, ListTodo
+} from "lucide-react";
+import type { EditorHandle } from "@/components/Editor";
+import { 
+  initFilesystem, 
+  saveLocalTasks, 
+  loadLocalTasks, 
+  saveLocalGrades, 
+  loadLocalGrades, 
+  saveNoteFile,
+  saveStudySessions,
+  loadStudySessions,
+  saveDecks,
+  loadDecks,
+  saveAttachmentFile,
+  StudySessionLog,
+  FlashcardDeck,
+  Flashcard,
+  NoteFolder
+} from "@/lib/storage";
+import { extractTextFromPdf } from "@/lib/pdf";
+
+function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gemini-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#4E95FF" />
+          <stop offset="50%" stopColor="#8F71FF" />
+          <stop offset="100%" stopColor="#FF75C3" />
+        </linearGradient>
+      </defs>
+      <path 
+        d="M12 2C12 7.52285 7.52285 12 2 12C7.52285 12 12 16.4771 12 22C12 16.4771 16.4771 12 22 12C16.4771 12 12 7.52285 12 2Z" 
+        fill="url(#gemini-grad)" 
+      />
+    </svg>
+  );
+}
+
+const COLOR_SWATCHES = [
+  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-indigo-400", border: "border-indigo-500/50" },
+  { name: "violet", label: "Violet", bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500/50" },
+  { name: "rose", label: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/50" },
+  { name: "amber", label: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/50" },
+  { name: "emerald", label: "Emerald", bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500/50" },
+  { name: "cyan", label: "Cyan", bg: "bg-cyan-500", text: "text-cyan-400", border: "border-cyan-500/50" },
+  { name: "slate", label: "Slate", bg: "bg-zinc-500", text: "text-zinc-400", border: "border-zinc-500/50" }
+];
+
+const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-48 text-sm text-[#777]">
+      Loading editor...
+    </div>
+  ),
+});
+
+type Priority = "high" | "medium" | "low";
+
+interface TaskAttachment {
+  name: string;
+  path: string;
+}
+
+interface Task {
+  id: string;
+  course: string;
+  title: string;
+  date: string;
+  priority: Priority;
+  done: boolean;
+  linkedNoteIds?: string[];
+  attachments?: TaskAttachment[];
+}
+
+interface QuickTodoItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+interface PageDoc {
+  id: string;
+  title: string;
+  jsonContent: string;
+  markdown: string;
+  folderId?: string;
+  color?: string;
+  linkedTaskId?: string;
+}
+
+interface CourseGradeItem {
+  id: string;
+  name: string;
+  weight: number;
+  score: number | null;
+}
+
+interface CourseGrade {
+  id: string;
+  courseCode: string;
+  targetGrade: number;
+  items: CourseGradeItem[];
+}
+
+interface ChatMessage {
+  role: "user" | "model";
+  text: string;
+}
+
+interface InAppAlert {
+  id: string;
+  title: string;
+  body: string;
+  time: string;
+  read: boolean;
+  type: "timer" | "task" | "exam" | "info";
+}
+
+interface DiagnosticQuestion {
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  explanation: string;
+}
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+const ACTIVE_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite"
+];
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+  } catch (e) {}
+}
+
+async function callGeminiSafe(fn: (modelName: string) => Promise<any>) {
+  if (!navigator.onLine) {
+    throw new Error("Offline: Connect to Wi-Fi to use AI features.");
+  }
+  let lastErr = null;
+  for (const model of ACTIVE_MODELS) {
+    try {
+      return await fn(model);
+    } catch (err: any) {
+      lastErr = err;
+      const isTransient = err?.status === 503 || err?.message?.includes("503") || err?.message?.includes("high demand") || err?.status === 404;
+      if (isTransient) {
+        await new Promise((res) => setTimeout(res, 800));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+function toLocalDateString(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getMonday(d: Date): Date {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  date.setDate(diff);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function getDaysDifference(targetDateStr: string): number {
+  const [tY, tM, tD] = targetDateStr.split("-").map(Number);
+  const target = new Date(tY, tM - 1, tD);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffTime = target.getTime() - today.getTime();
+  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+}
+
+const TEMPLATES = {
+  cornell: `# Cornell Notes System\n\n### Essential Question\nWhat is the core question or problem addressed in this lecture?\n\n### Questions & Cues\n- Primary theorem or concept:\n- Potential exam question:\n\n### Lecture Notes\n- Detailed explanations and working diagrams...\n\n### Summary\n*2-3 sentence overview of the lecture.*`,
+  lab: `# Laboratory Experiment Outline\n\n## 1. Objective & Hypothesis\nState measurable objectives.\n\n## 2. Methodology & Variables\nList equipment, controls, and variables.\n\n## 3. Data & Error Analysis\nRecord and interpret observations.`,
+  reading: `# Academic Reading & Chapter Breakdown\n\n## Core Argument\nPrimary thesis of the text.\n\n## Key Evidence\n1. Point 1...\n2. Point 2...\n\n## Critical Reflection\nStrengths, weaknesses, and syllabus connections.`
+};
+
+export default function UniPlanner() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos">("planner");
+  const [plannerLayout, setPlannerLayout] = useState<"board" | "month" | "list">("board");
+  
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+
+  // Daily To-Do State
+  const [quickTodos, setQuickTodos] = useState<QuickTodoItem[]>([]);
+  const [newTodoInput, setNewTodoInput] = useState("");
+  const [todoFilter, setTodoFilter] = useState<"all" | "active" | "completed">("all");
+
+  const [saveStatus, setSaveStatus] = useState<"saved" | "saving">("saved");
+  const [isOnline, setIsOnline] = useState(true);
+
+  const [notifications, setNotifications] = useState<InAppAlert[]>([]);
+  const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
+  const notifDropdownRef = useRef<HTMLDivElement>(null);
+  const [activeBanner, setActiveBanner] = useState<InAppAlert | null>(null);
+
+  const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
+
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [courseFilter, setCourseFilter] = useState<string>("ALL");
+
+  const [pages, setPages] = useState<PageDoc[]>([]);
+  const [folders, setFolders] = useState<NoteFolder[]>([]);
+  const [trashedPages, setTrashedPages] = useState<PageDoc[]>([]);
+  const [trashedFolders, setTrashedFolders] = useState<NoteFolder[]>([]);
+  const [activePageId, setActivePageId] = useState<string>("");
+  const [loaded, setLoaded] = useState(false);
+
+  const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
+  const [folderModalMode, setFolderModalMode] = useState<"create" | "rename">("create");
+  const [targetFolderId, setTargetFolderId] = useState<string | null>(null);
+  const [folderNameInput, setFolderNameInput] = useState("");
+  const [folderColorInput, setFolderColorInput] = useState("indigo");
+
+  const [colorPickerTarget, setColorPickerTarget] = useState<{ id: string; type: "folder" | "page" } | null>(null);
+  const colorPickerRef = useRef<HTMLDivElement>(null);
+
+  const [courseGrades, setCourseGrades] = useState<CourseGrade[]>([]);
+  const [studySessions, setStudySessions] = useState<StudySessionLog[]>([]);
+  const [timerCourse, setTimerCourse] = useState<string>("GENERAL");
+
+  const [linkingTask, setLinkingTask] = useState<Task | null>(null);
+
+  const [decks, setDecks] = useState<FlashcardDeck[]>([]);
+  const [activeReviewDeck, setActiveReviewDeck] = useState<FlashcardDeck | null>(null);
+  const [reviewCardIndex, setReviewCardIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [generatingDeck, setGeneratingDeck] = useState(false);
+
+  const [diagnosticExam, setDiagnosticExam] = useState<(Task & { daysRemaining: number }) | null>(null);
+  const [diagnosticQuestions, setDiagnosticQuestions] = useState<DiagnosticQuestion[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [generatingQuiz, setGeneratingQuiz] = useState(false);
+
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isTrashOpen, setIsTrashOpen] = useState(false);
+  const [isSyllabusOpen, setIsSyllabusOpen] = useState(false);
+  const [syllabusText, setSyllabusText] = useState("");
+  const [parsingSyllabus, setParsingSyllabus] = useState(false);
+  const [isCountdownDrawerOpen, setIsCountdownDrawerOpen] = useState(false);
+
+  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+  const [pdfFile, setPdfFile] = useState<globalThis.File | null>(null);
+  const [pdfExtracting, setPdfExtracting] = useState(false);
+  const [pdfProcessingAi, setPdfProcessingAi] = useState(false);
+  const [isPdfDragging, setIsPdfDragging] = useState(false);
+
+  const [generatingPlanForId, setGeneratingPlanForId] = useState<string | null>(null);
+  const [activeExamPlan, setActiveExamPlan] = useState<{ title: string; course: string; content: string } | null>(null);
+
+  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
+
+  const [newTitle, setNewTitle] = useState("");
+  const [newCourse, setNewCourse] = useState("");
+  const [newPriority, setNewPriority] = useState<Priority>("medium");
+  const [newTaskDate, setNewTaskDate] = useState<string>(toLocalDateString(new Date()));
+
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [loadingAi, setLoadingAi] = useState(false);
+  const chatBottomRef = useRef<HTMLDivElement>(null);
+
+  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+  const editorRef = useRef<EditorHandle>(null);
+
+  const triggerInAppNotification = (title: string, body: string, type: "timer" | "task" | "exam" | "info" = "info") => {
+    playChime();
+    const newAlert: InAppAlert = {
+      id: "alert-" + Date.now(),
+      title,
+      body,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      read: false,
+      type
+    };
+
+    setNotifications((prev) => [newAlert, ...prev]);
+    setActiveBanner(newAlert);
+
+    setTimeout(() => {
+      setActiveBanner((cur) => (cur?.id === newAlert.id ? null : cur));
+    }, 5500);
+  };
+
+  useEffect(() => {
+    setIsOnline(navigator.onLine);
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(event.target as Node)) {
+        setIsToolsMenuOpen(false);
+      }
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
+        setIsNotificationCenterOpen(false);
+      }
+      if (colorPickerRef.current && !colorPickerRef.current.contains(event.target as Node)) {
+        setColorPickerTarget(null);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    async function loadData() {
+      await initFilesystem();
+
+      const diskTasks = await loadLocalTasks();
+      let loadedTasks: Task[] = [];
+      if (diskTasks) {
+        loadedTasks = diskTasks;
+        setTasks(diskTasks);
+      } else {
+        const today = new Date();
+        const inThreeDays = new Date(today);
+        inThreeDays.setDate(today.getDate() + 3);
+        loadedTasks = [
+          { id: "1", course: "CS 201", title: "Midterm: Binary Search Trees & Graphs", date: toLocalDateString(inThreeDays), priority: "high", done: false, linkedNoteIds: [] },
+          { id: "2", course: "MATH 150", title: "Linear Algebra Problem Set 4", date: toLocalDateString(today), priority: "medium", done: false, linkedNoteIds: [] },
+        ];
+        setTasks(loadedTasks);
+      }
+
+      const todayStr = toLocalDateString(new Date());
+      const dueToday = loadedTasks.filter((t) => t.date === todayStr && !t.done);
+      if (dueToday.length > 0) {
+        setTimeout(() => {
+          triggerInAppNotification(
+            "Due Today Reminder",
+            `You have ${dueToday.length} task${dueToday.length > 1 ? "s" : ""} due today: ${dueToday[0].title}`,
+            "task"
+          );
+        }, 1200);
+      }
+
+      const diskGrades = await loadLocalGrades();
+      if (diskGrades) {
+        setCourseGrades(diskGrades);
+      } else {
+        setCourseGrades([
+          {
+            id: "grade-1",
+            courseCode: "CS 201",
+            targetGrade: 90,
+            items: [
+              { id: "g1", name: "Problem Sets", weight: 30, score: 92 },
+              { id: "g2", name: "Midterm Exam", weight: 30, score: 85 },
+              { id: "g3", name: "Final Project", weight: 40, score: null },
+            ]
+          }
+        ]);
+      }
+
+      const savedSessions = await loadStudySessions();
+      if (savedSessions) setStudySessions(savedSessions);
+
+      const savedDecks = await loadDecks();
+      if (savedDecks) setDecks(savedDecks);
+
+      const savedTodos = localStorage.getItem("uni_planner_quick_todos");
+      if (savedTodos) {
+        try { setQuickTodos(JSON.parse(savedTodos)); } catch (e) {}
+      } else {
+        setQuickTodos([
+          { id: "t1", text: "Print lecture syllabus", done: true },
+          { id: "t2", text: "Review Chapter 4 notes for 15 mins", done: false },
+          { id: "t3", text: "Send lab partner question 2 solution", done: false }
+        ]);
+      }
+
+      const savedPages = localStorage.getItem("uni_planner_pages");
+      const savedFolders = localStorage.getItem("uni_planner_folders");
+      const savedTrash = localStorage.getItem("uni_planner_trash");
+      const savedTrashedFolders = localStorage.getItem("uni_planner_trashed_folders");
+      const savedLayout = localStorage.getItem("uni_planner_layout");
+
+      if (savedFolders) {
+        try { setFolders(JSON.parse(savedFolders)); } catch (e) { console.error(e); }
+      }
+
+      if (savedTrash) {
+        try { setTrashedPages(JSON.parse(savedTrash)); } catch (e) { console.error(e); }
+      }
+
+      if (savedTrashedFolders) {
+        try { setTrashedFolders(JSON.parse(savedTrashedFolders)); } catch (e) { console.error(e); }
+      }
+
+      if (savedLayout === "list" || savedLayout === "board" || savedLayout === "month") {
+        setPlannerLayout(savedLayout);
+      }
+
+      if (savedPages) {
+        try {
+          const parsed: PageDoc[] = JSON.parse(savedPages);
+          if (parsed.length > 0) {
+            setPages(parsed);
+            setActivePageId(parsed[0].id);
+          }
+        } catch (e) { console.error(e); }
+      } else {
+        const defaultPage: PageDoc = {
+          id: "page-1",
+          title: "Lecture Notes & Brainstorming",
+          jsonContent: "",
+          markdown: "# Lecture Notes\n\nStart typing notes using `/` commands...",
+          color: "indigo"
+        };
+        setPages([defaultPage]);
+        setActivePageId(defaultPage.id);
+      }
+
+      setLoaded(true);
+    }
+
+    loadData();
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    setSaveStatus("saving");
+
+    const timer = setTimeout(() => {
+      saveLocalTasks(tasks);
+      saveLocalGrades(courseGrades);
+      saveStudySessions(studySessions);
+      saveDecks(decks);
+      localStorage.setItem("uni_planner_layout", plannerLayout);
+      localStorage.setItem("uni_planner_pages", JSON.stringify(pages));
+      localStorage.setItem("uni_planner_folders", JSON.stringify(folders));
+      localStorage.setItem("uni_planner_quick_todos", JSON.stringify(quickTodos));
+      localStorage.setItem("uni_planner_trash", JSON.stringify(trashedPages));
+      localStorage.setItem("uni_planner_trashed_folders", JSON.stringify(trashedFolders));
+      setSaveStatus("saved");
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [tasks, plannerLayout, pages, folders, quickTodos, trashedPages, trashedFolders, courseGrades, studySessions, decks, loaded]);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (timerRunning) {
+      interval = setInterval(() => {
+        setTimerSeconds((prev) => {
+          if (prev <= 1) {
+            setTimerRunning(false);
+            const nextMode = timerMode === "focus" ? "break" : "focus";
+            setTimerMode(nextMode);
+
+            if (nextMode === "break") {
+              const newSession: StudySessionLog = {
+                id: "sess-" + Date.now(),
+                course: timerCourse,
+                durationMinutes: 25,
+                date: toLocalDateString(new Date())
+              };
+              setStudySessions((prev) => [...prev, newSession]);
+              triggerInAppNotification("Focus Block Complete!", `Logged 25m for ${timerCourse}. Take a 5-minute break!`, "timer");
+            } else {
+              triggerInAppNotification("Break Finished", "Ready to study? Time for your next focus session.", "timer");
+            }
+
+            return nextMode === "focus" ? 25 * 60 : 5 * 60;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => { if (interval) clearInterval(interval); };
+  }, [timerRunning, timerMode, timerCourse]);
+
+  // DAILY TO-DO ACTIONS
+  const handleAddQuickTodo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTodoInput.trim()) return;
+
+    const newItem: QuickTodoItem = {
+      id: "todo-" + Date.now(),
+      text: newTodoInput.trim(),
+      done: false
+    };
+
+    setQuickTodos([newItem, ...quickTodos]);
+    setNewTodoInput("");
+  };
+
+  const handleToggleQuickTodo = (id: string) => {
+    setQuickTodos(quickTodos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  };
+
+  const handleDeleteQuickTodo = (id: string) => {
+    setQuickTodos(quickTodos.filter((t) => t.id !== id));
+  };
+
+  const handlePromoteTodoToPlanner = (todo: QuickTodoItem) => {
+    const newTask: Task = {
+      id: Date.now().toString(),
+      course: "GENERAL",
+      title: todo.text,
+      date: toLocalDateString(new Date()),
+      priority: "medium",
+      done: false,
+      linkedNoteIds: [],
+      attachments: []
+    };
+    setTasks([newTask, ...tasks]);
+    handleDeleteQuickTodo(todo.id);
+    triggerInAppNotification("Promoted to Planner", `Scheduled "${todo.text}" for today!`, "task");
+  };
+
+  const handleClearCompletedTodos = () => {
+    setQuickTodos(quickTodos.filter((t) => !t.done));
+  };
+
+  // FOLDER MANAGEMENT MODAL
+  const handleOpenCreateFolderModal = () => {
+    setFolderModalMode("create");
+    setFolderNameInput("");
+    setFolderColorInput("indigo");
+    setIsFolderModalOpen(true);
+  };
+
+  const handleOpenRenameFolderModal = (folder: NoteFolder, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFolderModalMode("rename");
+    setTargetFolderId(folder.id);
+    setFolderNameInput(folder.name);
+    setFolderColorInput(folder.color);
+    setIsFolderModalOpen(true);
+  };
+
+  const handleSaveFolderModal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!folderNameInput.trim()) return;
+
+    if (folderModalMode === "create") {
+      const newFolder: NoteFolder = {
+        id: "f-" + Date.now(),
+        name: folderNameInput.trim(),
+        color: folderColorInput,
+        collapsed: false
+      };
+      setFolders((prev) => [...prev, newFolder]);
+      triggerInAppNotification("Folder Created", `Created "${newFolder.name}"`, "info");
+    } else if (folderModalMode === "rename" && targetFolderId) {
+      setFolders((prev) =>
+        prev.map((f) =>
+          f.id === targetFolderId
+            ? { ...f, name: folderNameInput.trim(), color: folderColorInput }
+            : f
+        )
+      );
+      triggerInAppNotification("Folder Updated", `Updated folder settings.`, "info");
+    }
+
+    setIsFolderModalOpen(false);
+    setFolderNameInput("");
+    setTargetFolderId(null);
+  };
+
+  const handleToggleFolderCollapse = (folderId: string) => {
+    setFolders((prev) =>
+      prev.map((f) => (f.id === folderId ? { ...f, collapsed: !f.collapsed } : f))
+    );
+  };
+
+  const handleDeleteFolder = (folderId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const folderToDelete = folders.find((f) => f.id === folderId);
+    if (!folderToDelete) return;
+
+    const childPages = pages.filter((p) => p.folderId === folderId);
+    setTrashedFolders((prev) => [folderToDelete, ...prev]);
+    setTrashedPages((prev) => [...childPages, ...prev]);
+
+    setFolders((prev) => prev.filter((f) => f.id !== folderId));
+    setPages((prev) => prev.filter((p) => p.folderId !== folderId));
+
+    if (childPages.some((p) => p.id === activePageId)) {
+      const remaining = pages.filter((p) => p.folderId !== folderId);
+      if (remaining.length > 0) {
+        setActivePageId(remaining[0].id);
+      }
+    }
+
+    triggerInAppNotification(
+      "Folder Moved to Trash",
+      `"${folderToDelete.name}" and ${childPages.length} note${childPages.length === 1 ? "" : "s"} moved to Trash.`,
+      "info"
+    );
+  };
+
+  const handleRestoreFolder = (folder: NoteFolder) => {
+    const folderPagesToRestore = trashedPages.filter((p) => p.folderId === folder.id);
+    setTrashedFolders((prev) => prev.filter((f) => f.id !== folder.id));
+    setFolders((prev) => [...prev, folder]);
+    setTrashedPages((prev) => prev.filter((p) => p.folderId !== folder.id));
+    setPages((prev) => [...prev, ...folderPagesToRestore]);
+
+    if (folderPagesToRestore.length > 0) {
+      setActivePageId(folderPagesToRestore[0].id);
+      setActiveTab("notes");
+    }
+
+    triggerInAppNotification(
+      "Folder Restored",
+      `Restored "${folder.name}" with ${folderPagesToRestore.length} notes!`,
+      "info"
+    );
+  };
+
+  const handlePermanentDeleteFolder = (folderId: string) => {
+    setTrashedFolders((prev) => prev.filter((f) => f.id !== folderId));
+    setTrashedPages((prev) => prev.filter((p) => p.folderId !== folderId));
+    triggerInAppNotification("Folder Deleted Permanently", "Folder and notes removed.", "info");
+  };
+
+  const handleChangeColor = (targetId: string, type: "folder" | "page", colorName: string) => {
+    if (type === "folder") {
+      setFolders((prev) => prev.map((f) => (f.id === targetId ? { ...f, color: colorName } : f)));
+    } else {
+      setPages((prev) => prev.map((p) => (p.id === targetId ? { ...p, color: colorName } : p)));
+    }
+    setColorPickerTarget(null);
+  };
+
+  const handleMovePageToFolder = (pageId: string, targetFolderId?: string) => {
+    setPages((prev) =>
+      prev.map((p) => (p.id === pageId ? { ...p, folderId: targetFolderId } : p))
+    );
+  };
+
+  const handleCreatePageInFolder = (folderId?: string) => {
+    const parentFolder = folders.find((f) => f.id === folderId);
+    const newPage: PageDoc = {
+      id: "page-" + Date.now(),
+      title: "Untitled Page",
+      jsonContent: "",
+      markdown: "",
+      folderId: folderId,
+      color: parentFolder ? parentFolder.color : "indigo"
+    };
+
+    setPages((prev) => [...prev, newPage]);
+    setActivePageId(newPage.id);
+    setActiveTab("notes");
+    saveNoteFile(newPage.id, newPage.title, "", "");
+    return newPage;
+  };
+
+  const handleCreateNoteForTask = (task: Task) => {
+    const matchingFolder = folders.find((f) => f.name.toUpperCase().includes(task.course.toUpperCase()));
+    const newPageTitle = `[${task.course}] Notes: ${task.title}`;
+    const newPage: PageDoc = {
+      id: "page-" + Date.now(),
+      title: newPageTitle,
+      jsonContent: "",
+      markdown: `# ${newPageTitle}\n\nDedicated study note for task deadline on **${task.date}**.\n\n- Key concepts:\n- Working solutions:\n`,
+      folderId: matchingFolder?.id,
+      color: matchingFolder ? matchingFolder.color : "indigo",
+      linkedTaskId: task.id
+    };
+
+    setPages((prev) => [...prev, newPage]);
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === task.id
+          ? { ...t, linkedNoteIds: Array.from(new Set([...(t.linkedNoteIds || []), newPage.id])) }
+          : t
+      )
+    );
+
+    setActivePageId(newPage.id);
+    setActiveTab("notes");
+    saveNoteFile(newPage.id, newPage.title, newPage.markdown, "");
+    triggerInAppNotification("Note Linked", `Created dedicated note for "${task.title}".`, "info");
+  };
+
+  const handleToggleNoteLinkToTask = (taskId: string, noteId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId) return t;
+        const current = t.linkedNoteIds || [];
+        const next = current.includes(noteId)
+          ? current.filter((id) => id !== noteId)
+          : [...current, noteId];
+        return { ...t, linkedNoteIds: next };
+      })
+    );
+
+    setPages((prev) =>
+      prev.map((p) => {
+        if (p.id !== noteId) return p;
+        return { ...p, linkedTaskId: p.linkedTaskId === taskId ? undefined : taskId };
+      })
+    );
+  };
+
+  const handleAssignActiveNoteToTask = (taskId: string) => {
+    if (!activePage) return;
+    handleToggleNoteLinkToTask(taskId, activePage.id);
+    triggerInAppNotification("Updated Link", "Note connection updated.", "info");
+  };
+
+  const handleGenerateFlashcardsFromNote = async () => {
+    if (!activePage?.markdown?.trim()) {
+      triggerInAppNotification("Note Empty", "Add some lecture notes before generating flashcards.", "info");
+      return;
+    }
+    setGeneratingDeck(true);
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+      });
+
+      const prompt = `Generate 8 high-yield active recall flashcards from these lecture notes. Return strict JSON.
+Lecture content:
+${activePage.markdown}`;
+
+      const response = await callGeminiSafe((modelName) =>
+        ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  question: { type: Type.STRING },
+                  answer: { type: Type.STRING },
+                },
+                required: ["question", "answer"],
+              },
+            },
+          },
+        })
+      );
+
+      if (response.text) {
+        const rawCards = JSON.parse(response.text) as { question: string; answer: string }[];
+        const todayStr = toLocalDateString(new Date());
+
+        const newDeck: FlashcardDeck = {
+          id: "deck-" + Date.now(),
+          course: "REVIEW",
+          title: `${activePage.title || "Note"} Deck`,
+          cards: rawCards.map((c, i) => ({
+            id: `card-${Date.now()}-${i}`,
+            question: c.question,
+            answer: c.answer,
+            easeFactor: 2.5,
+            intervalDays: 1,
+            nextReviewDate: todayStr,
+          })),
+        };
+
+        setDecks((prev) => [newDeck, ...prev]);
+        setActiveReviewDeck(newDeck);
+        setReviewCardIndex(0);
+        setIsFlipped(false);
+        triggerInAppNotification("Flashcards Generated", `Created deck with ${newDeck.cards.length} cards!`, "info");
+      }
+    } catch (err: any) {
+      triggerInAppNotification("Generation Failed", err?.message || "Could not generate flashcards.", "info");
+    } finally {
+      setGeneratingDeck(false);
+    }
+  };
+
+  const handleGradeCard = (rating: "again" | "hard" | "good" | "easy") => {
+    if (!activeReviewDeck) return;
+    const currentCard = activeReviewDeck.cards[reviewCardIndex];
+    let newInterval = currentCard.intervalDays;
+    let newEase = currentCard.easeFactor;
+
+    if (rating === "again") {
+      newInterval = 1;
+      newEase = Math.max(1.3, newEase - 0.2);
+    } else if (rating === "hard") {
+      newInterval = Math.max(1, Math.round(newInterval * 1.2));
+      newEase = Math.max(1.3, newEase - 0.15);
+    } else if (rating === "good") {
+      newInterval = Math.round(newInterval * newEase);
+    } else if (rating === "easy") {
+      newInterval = Math.round(newInterval * newEase * 1.3);
+      newEase += 0.15;
+    }
+
+    const nextDate = new Date();
+    nextDate.setDate(nextDate.getDate() + newInterval);
+    const updatedCard: Flashcard = {
+      ...currentCard,
+      easeFactor: newEase,
+      intervalDays: newInterval,
+      nextReviewDate: toLocalDateString(nextDate),
+    };
+
+    const updatedCards = activeReviewDeck.cards.map((c, idx) => (idx === reviewCardIndex ? updatedCard : c));
+    const updatedDeck = { ...activeReviewDeck, cards: updatedCards };
+
+    setActiveReviewDeck(updatedDeck);
+    setDecks((prev) => prev.map((d) => (d.id === updatedDeck.id ? updatedDeck : d)));
+
+    if (reviewCardIndex + 1 < activeReviewDeck.cards.length) {
+      setReviewCardIndex((prev) => prev + 1);
+      setIsFlipped(false);
+    } else {
+      triggerInAppNotification("Review Complete!", "All cards in this session reviewed.", "info");
+      setActiveReviewDeck(null);
+    }
+  };
+
+  const handleAttachFileToTask = async (taskId: string, file: globalThis.File) => {
+    const savedPath = await saveAttachmentFile(file);
+    const newAttachment: TaskAttachment = { name: file.name, path: savedPath };
+
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId ? { ...t, attachments: [...(t.attachments || []), newAttachment] } : t
+      )
+    );
+    triggerInAppNotification("Rubric Attached", `Attached ${file.name} to task.`, "task");
+  };
+
+  const handleStartExamDiagnostic = async (item: Task & { daysRemaining: number }) => {
+    setDiagnosticExam(item);
+    setGeneratingQuiz(true);
+    setDiagnosticQuestions([]);
+    setSelectedAnswers({});
+    setQuizSubmitted(false);
+    setCurrentQuestionIndex(0);
+
+    const linkedIds = item.linkedNoteIds || [];
+    let groundedContent = pages
+      .filter((p) => linkedIds.includes(p.id))
+      .map((p) => `### Note: ${p.title}\n${p.markdown}`)
+      .join("\n\n");
+
+    if (!groundedContent.trim()) {
+      groundedContent = pages
+        .filter((p) => p.title.toLowerCase().includes(item.course.toLowerCase()) || p.markdown.includes(item.course))
+        .map((p) => `### Note: ${p.title}\n${p.markdown}`)
+        .join("\n\n");
+    }
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+      });
+
+      const prompt = `You are a university professor creating an exam readiness test.
+Exam title: "${item.title}" (${item.course}).
+Create a 5-question multiple choice readiness test STRICTLY based on the following course study notes:
+
+${groundedContent || "Core curriculum concepts for " + item.course}
+
+Return JSON array with properties:
+- question (string)
+- options (array of 4 strings)
+- correctAnswer (number index 0-3)
+- explanation (short string with exact reference to concepts)`;
+
+      const response = await callGeminiSafe((modelName) =>
+        ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  question: { type: Type.STRING },
+                  options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                  correctAnswer: { type: Type.INTEGER },
+                  explanation: { type: Type.STRING },
+                },
+                required: ["question", "options", "correctAnswer", "explanation"],
+              },
+            },
+          },
+        })
+      );
+
+      if (response.text) {
+        setDiagnosticQuestions(JSON.parse(response.text));
+      }
+    } catch (err: any) {
+      triggerInAppNotification("Quiz Error", err?.message || "Failed to generate diagnostic test.", "info");
+      setDiagnosticExam(null);
+    } finally {
+      setGeneratingQuiz(false);
+    }
+  };
+
+  const calculatedReadinessScore = useMemo(() => {
+    if (!quizSubmitted || diagnosticQuestions.length === 0) return 0;
+    let correct = 0;
+    diagnosticQuestions.forEach((q, idx) => {
+      if (selectedAnswers[idx] === q.correctAnswer) correct++;
+    });
+    return Math.round((correct / diagnosticQuestions.length) * 100);
+  }, [quizSubmitted, diagnosticQuestions, selectedAnswers]);
+
+  const handleExportWorkspaceBackup = async () => {
+    try {
+      const zip = new JSZip();
+      zip.file("tasks.json", JSON.stringify(tasks, null, 2));
+      zip.file("grades.json", JSON.stringify(courseGrades, null, 2));
+      zip.file("study_analytics.json", JSON.stringify(studySessions, null, 2));
+      zip.file("flashcards.json", JSON.stringify(decks, null, 2));
+      zip.file("folders.json", JSON.stringify(folders, null, 2));
+      zip.file("quick_todos.json", JSON.stringify(quickTodos, null, 2));
+
+      const notesFolder = zip.folder("Notes");
+      pages.forEach((page) => {
+        const safeTitle = (page.title || "Untitled").replace(/[/\\?%*:|"<>]/g, "_");
+        notesFolder?.file(`${safeTitle}.md`, page.markdown || "");
+        notesFolder?.file(`${page.id}.json`, JSON.stringify(page, null, 2));
+      });
+
+      const blob = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const dateStr = toLocalDateString(new Date());
+      link.href = url;
+      link.download = `UniPlanner_Backup_${dateStr}.zip`;
+      link.click();
+      URL.revokeObjectURL(url);
+      triggerInAppNotification("Backup Complete", "Downloaded UniPlanner .zip archive.", "info");
+    } catch (err) {
+      triggerInAppNotification("Backup Error", "Failed to package backup.", "info");
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isCmd = e.metaKey || e.ctrlKey;
+
+      if (isCmd && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      } else if (isCmd && e.key === "\\") {
+        e.preventDefault();
+        setIsLeftSidebarOpen((prev) => !prev);
+      } else if (isCmd && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setIsRightSidebarOpen((prev) => !prev);
+      } else if (isCmd && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        handleCreatePageInFolder();
+      } else if (isCmd && e.key === "1") {
+        e.preventDefault();
+        setActiveTab("planner");
+      } else if (isCmd && e.key === "2") {
+        e.preventDefault();
+        setActiveTab("notes");
+      } else if (isCmd && e.key === "3") {
+        e.preventDefault();
+        setActiveTab("grades");
+      } else if (isCmd && e.key === "4") {
+        e.preventDefault();
+        setActiveTab("analytics");
+      } else if (isCmd && e.key === "5") {
+        e.preventDefault();
+        setActiveTab("todos");
+      } else if (isCmd && e.key === "/") {
+        e.preventDefault();
+        setIsShortcutsOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const distinctCourses = useMemo(() => {
+    const list = Array.from(new Set(tasks.map((t) => t.course.trim().toUpperCase()))).filter(Boolean);
+    return ["ALL", ...list.sort()];
+  }, [tasks]);
+
+  const distinctCoursesOnly = useMemo(() => {
+    const list = Array.from(new Set(tasks.map((t) => t.course.trim().toUpperCase()))).filter(Boolean);
+    return list.length > 0 ? list.sort() : ["GENERAL", "CS 101", "MATH 150"];
+  }, [tasks]);
+
+  const visibleTasks = useMemo(() => {
+    if (courseFilter === "ALL") return tasks;
+    return tasks.filter((t) => t.course.trim().toUpperCase() === courseFilter);
+  }, [tasks, courseFilter]);
+
+  const upcomingHighPriorityDeadlines = useMemo(() => {
+    return tasks
+      .filter((t) => !t.done && (t.priority === "high" || /exam|midterm|final|quiz|test|project/i.test(t.title)))
+      .map((t) => ({ ...t, daysRemaining: getDaysDifference(t.date) }))
+      .filter((t) => t.daysRemaining >= 0)
+      .sort((a, b) => a.daysRemaining - b.daysRemaining);
+  }, [tasks]);
+
+  const nearestExam = upcomingHighPriorityDeadlines[0] || null;
+
+  const filteredQuickTodos = useMemo(() => {
+    if (todoFilter === "active") return quickTodos.filter((t) => !t.done);
+    if (todoFilter === "completed") return quickTodos.filter((t) => t.done);
+    return quickTodos;
+  }, [quickTodos, todoFilter]);
+
+  const analyticsData = useMemo(() => {
+    const totals: Record<string, number> = {};
+    let totalMinutes = 0;
+    const daysStudied = new Set<string>();
+
+    studySessions.forEach((s) => {
+      totals[s.course] = (totals[s.course] || 0) + s.durationMinutes;
+      totalMinutes += s.durationMinutes;
+      daysStudied.add(s.date);
+    });
+
+    return {
+      courseBreakdown: Object.entries(totals).map(([course, mins]) => ({
+        course,
+        hours: (mins / 60).toFixed(1),
+        minutes: mins
+      })),
+      totalHours: (totalMinutes / 60).toFixed(1),
+      totalBlocks: Math.round(totalMinutes / 25),
+      streakDays: daysStudied.size
+    };
+  }, [studySessions]);
+
+  const currentWeekDays = useMemo(() => {
+    const monday = getMonday(selectedDate);
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      days.push(d);
+    }
+    return days;
+  }, [selectedDate]);
+
+  const monthGridDays = useMemo(() => {
+    const year = selectedDate.getFullYear();
+    const month = selectedDate.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+
+    const startDate = getMonday(firstDay);
+    const days = [];
+    const cur = new Date(startDate);
+
+    while (cur <= lastDay || days.length % 7 !== 0) {
+      days.push(new Date(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return days;
+  }, [selectedDate]);
+
+  const activePage = pages.find((p) => p.id === activePageId) || pages[0];
+  const unreadAlertsCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
+  const incompleteTodosCount = useMemo(() => quickTodos.filter((t) => !t.done).length, [quickTodos]);
+
+  const handleDocChange = (json: string, markdown: string) => {
+    if (!activePage) return;
+    setPages((prev) =>
+      prev.map((p) =>
+        p.id === activePage.id ? { ...p, jsonContent: json, markdown } : p
+      )
+    );
+    saveNoteFile(activePage.id, activePage.title, markdown, json);
+  };
+
+  const handleMoveToTrash = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (pages.length <= 1) {
+      triggerInAppNotification("Notebook Warning", "Cannot delete the only remaining notebook.", "info");
+      return;
+    }
+    const pageToDelete = pages.find((p) => p.id === id);
+    if (!pageToDelete) return;
+
+    setTrashedPages((prev) => [pageToDelete, ...prev]);
+    const filtered = pages.filter((p) => p.id !== id);
+    setPages(filtered);
+
+    if (activePageId === id) {
+      setActivePageId(filtered[0].id);
+    }
+
+    triggerInAppNotification("Notebook Trashed", `"${pageToDelete.title}" was moved to trash.`, "info");
+  };
+
+  const handleRestorePage = (page: PageDoc) => {
+    if (page.folderId) {
+      const parentTrashedFolder = trashedFolders.find((f) => f.id === page.folderId);
+      if (parentTrashedFolder) {
+        setTrashedFolders((prev) => prev.filter((f) => f.id !== parentTrashedFolder.id));
+        setFolders((prev) => [...prev, parentTrashedFolder]);
+      }
+    }
+
+    setTrashedPages((prev) => prev.filter((p) => p.id !== page.id));
+    setPages((prev) => [...prev, page]);
+    setActivePageId(page.id);
+    setActiveTab("notes");
+    triggerInAppNotification("Restored", `Restored "${page.title}"`, "info");
+  };
+
+  const handlePermanentDelete = (id: string) => {
+    setTrashedPages((prev) => prev.filter((p) => p.id !== page.id));
+  };
+
+  const handleUpdatePageTitle = (title: string) => {
+    setPages((prev) =>
+      prev.map((p) => (p.id === activePageId ? { ...p, title } : p))
+    );
+    if (activePage) {
+      saveNoteFile(activePage.id, title, activePage.markdown, activePage.jsonContent);
+    }
+  };
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+
+    const newTask: Task = {
+      id: Date.now().toString(),
+      course: newCourse.trim().toUpperCase() || "GEN",
+      title: newTitle.trim(),
+      date: newTaskDate,
+      priority: newPriority,
+      done: false,
+      linkedNoteIds: [],
+      attachments: [],
+    };
+
+    setTasks([...tasks, newTask]);
+    setNewTitle("");
+    setNewCourse("");
+    triggerInAppNotification("Task Scheduled", `"${newTask.title}" added for ${newTask.date}`, "task");
+  };
+
+  const handleDeleteTask = (id: string) => {
+    const taskToDelete = tasks.find((t) => t.id === id);
+    if (!taskToDelete) return;
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const toggleTask = (id: string) => {
+    const target = tasks.find((t) => t.id === id);
+    if (!target) return;
+    const nextDone = !target.done;
+
+    setTasks(tasks.map((t) => (t.id === id ? { ...t, done: nextDone } : t)));
+    if (nextDone) {
+      triggerInAppNotification("Task Completed", `Marked "${target.title}" as complete!`, "task");
+    }
+  };
+
+  const handleMoveTaskDate = (id: string, newDateStr: string) => {
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    setTasks(tasks.map((t) => (t.id === id ? { ...t, date: newDateStr } : t)));
+  };
+
+  const navigateMonth = (direction: number) => {
+    const next = new Date(selectedDate);
+    next.setMonth(selectedDate.getMonth() + direction);
+    setSelectedDate(next);
+  };
+
+  const onDragStart = (taskId: string) => setDraggedTaskId(taskId);
+  const onDropDay = (targetDateStr: string) => {
+    if (!draggedTaskId) return;
+    handleMoveTaskDate(draggedTaskId, targetDateStr);
+    setDraggedTaskId(null);
+  };
+
+  const handleJumpToTask = (task: Task) => {
+    setSelectedDate(new Date(task.date));
+    setActiveTab("planner");
+    setCourseFilter("ALL");
+    setIsSearchOpen(false);
+
+    setTimeout(() => {
+      const el = document.getElementById(`task-card-${task.id}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 150);
+  };
+
+  const handleJumpToPage = (pageId: string) => {
+    setActivePageId(pageId);
+    setActiveTab("notes");
+    setIsSearchOpen(false);
+  };
+
+  const handleProcessPdfSlides = async () => {
+    if (!pdfFile) return;
+
+    setPdfExtracting(true);
+    let extractedText = "";
+
+    try {
+      extractedText = await extractTextFromPdf(pdfFile);
+    } catch (e) {
+      triggerInAppNotification("PDF Error", "Could not extract text from this PDF.", "info");
+      setPdfExtracting(false);
+      return;
+    }
+
+    setPdfExtracting(false);
+    setPdfProcessingAi(true);
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+      });
+
+      const prompt = `You are an elite academic professor. Transform these lecture slides into an organized study note:
+${extractedText}`;
+
+      const response = await callGeminiSafe((modelName) =>
+        ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+        })
+      );
+
+      if (response.text) {
+        const cleanName = pdfFile.name.replace(/\.[^/.]+$/, "");
+        const newPage = handleCreatePageInFolder();
+        newPage.title = cleanName;
+        
+        if (editorRef.current) {
+          await editorRef.current.loadMarkdown(response.text);
+        } else {
+          setPages((prev) =>
+            prev.map((p) => (p.id === newPage.id ? { ...p, title: cleanName, markdown: response.text } : p))
+          );
+        }
+
+        saveNoteFile(newPage.id, cleanName, response.text, "");
+        setIsPdfModalOpen(false);
+        setPdfFile(null);
+        triggerInAppNotification("PDF Processed", `Created study note from ${pdfFile.name}`, "info");
+      }
+    } catch (err: any) {
+      triggerInAppNotification("AI Error", err?.message || "Failed to structure PDF.", "info");
+    } finally {
+      setPdfProcessingAi(false);
+    }
+  };
+
+  const handleGenerateExamPrepPlan = async (item: Task & { daysRemaining: number }) => {
+    setGeneratingPlanForId(item.id);
+    setActiveExamPlan(null);
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+      });
+
+      const prompt = `Create a practical ${item.daysRemaining}-day exam revision plan for ${item.course}: ${item.title}.`;
+
+      const response = await callGeminiSafe((modelName) =>
+        ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+        })
+      );
+
+      if (response.text) {
+        setActiveExamPlan({
+          title: item.title,
+          course: item.course,
+          content: response.text,
+        });
+      }
+    } catch (err: any) {
+      triggerInAppNotification("AI Warning", err?.message || "Unable to draft prep plan.", "info");
+    } finally {
+      setGeneratingPlanForId(null);
+    }
+  };
+
+  const handleSavePlanToNotes = () => {
+    if (!activeExamPlan) return;
+    const newPage = handleCreatePageInFolder();
+    newPage.title = `${activeExamPlan.course} Prep: ${activeExamPlan.title}`;
+    if (editorRef.current) {
+      editorRef.current.loadMarkdown(activeExamPlan.content);
+    }
+    setIsCountdownDrawerOpen(false);
+    setActiveTab("notes");
+    triggerInAppNotification("Plan Saved", "Saved exam plan into notebook!", "info");
+  };
+
+  const handleSendChatMessage = async (customPrompt?: string) => {
+    const textToSend = customPrompt || aiPrompt;
+    if (!textToSend.trim()) return;
+
+    const updatedHistory: ChatMessage[] = [
+      ...chatMessages,
+      { role: "user", text: textToSend }
+    ];
+    setChatMessages(updatedHistory);
+    setAiPrompt("");
+    setLoadingAi(true);
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+      });
+
+      const systemInstruction = `You are an elite academic tutor.
+Active Note: "${activePage?.title || "Untitled"}"
+Active Content: ${activePage?.markdown || "None"}`;
+
+      const response = await callGeminiSafe((modelName) =>
+        ai.models.generateContent({
+          model: modelName,
+          contents: updatedHistory.map((m) => ({ role: m.role, parts: [{ text: m.text }] })) as any,
+          config: { systemInstruction, temperature: 0.7 },
+        })
+      );
+
+      if (response.text) {
+        setChatMessages([...updatedHistory, { role: "model", text: response.text }]);
+      }
+    } catch (err: any) {
+      setChatMessages([...updatedHistory, { role: "model", text: err?.message || "Could not connect to Gemini." }]);
+    } finally {
+      setLoadingAi(false);
+    }
+  };
+
+  const handleExportICS = () => {
+    if (tasks.length === 0) {
+      triggerInAppNotification("Export Calendar", "No assignments to export.", "info");
+      return;
+    }
+    const icsEvents = tasks.map((t) => {
+      const cleanDate = t.date.replace(/-/g, "");
+      return [
+        "BEGIN:VEVENT",
+        `UID:${t.id}@uniplanner`,
+        `DTSTAMP:${cleanDate}T090000Z`,
+        `DTSTART;VALUE=DATE:${cleanDate}`,
+        `SUMMARY:[${t.course}] ${t.title}`,
+        `DESCRIPTION:Priority: ${t.priority.toUpperCase()}\\nCompleted: ${t.done ? "Yes" : "No"}`,
+        "END:VEVENT"
+      ].join("\r\n");
+    }).join("\r\n");
+
+    const icsContent = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Uni Planner//Semester Schedule//EN",
+      icsEvents,
+      "END:VCALENDAR"
+    ].join("\r\n");
+
+    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "University_Schedule.ics";
+    link.click();
+    URL.revokeObjectURL(url);
+    triggerInAppNotification("Export Complete", "Exported .ics calendar successfully.", "info");
+  };
+
+  const handleExportMarkdown = () => {
+    if (!activePage) return;
+    const blob = new Blob([activePage.markdown || ""], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${(activePage.title || "Note").replace(/\s+/g, "_")}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+    triggerInAppNotification("Export Note", `Saved "${activePage.title}.md" to downloads.`, "info");
+  };
+
+  const handleExtractSyllabus = async () => {
+    if (!syllabusText.trim()) return;
+    setParsingSyllabus(true);
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+      });
+
+      const prompt = `Extract all assignments and exams with fields course, title, date (YYYY-MM-DD), and priority (high, medium, low) from:\n${syllabusText}`;
+
+      const response = await callGeminiSafe((modelName) =>
+        ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  course: { type: Type.STRING },
+                  title: { type: Type.STRING },
+                  date: { type: Type.STRING },
+                  priority: { type: Type.STRING, enum: ["high", "medium", "low"] },
+                },
+                required: ["course", "title", "date", "priority"],
+              },
+            },
+          },
+        })
+      );
+
+      if (response.text) {
+        const parsed = JSON.parse(response.text) as Omit<Task, "id" | "done">[];
+        const newFormattedTasks: Task[] = parsed.map((item, index) => ({
+          id: (Date.now() + index).toString(),
+          course: item.course.toUpperCase(),
+          title: item.title,
+          date: item.date,
+          priority: item.priority || "medium",
+          done: false,
+          linkedNoteIds: [],
+          attachments: [],
+        }));
+
+        setTasks((prev) => [...prev, ...newFormattedTasks]);
+        setSyllabusText("");
+        setIsSyllabusOpen(false);
+        triggerInAppNotification("Syllabus Parsed", `Added ${newFormattedTasks.length} milestones.`, "task");
+      }
+    } catch (err: any) {
+      triggerInAppNotification("Syllabus Error", err?.message || "Unable to parse syllabus.", "info");
+    } finally {
+      setParsingSyllabus(false);
+    }
+  };
+
+  const formatTimer = () => {
+    const mins = Math.floor(timerSeconds / 60);
+    const secs = timerSeconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  const priorityColor = (p: Priority) => {
+    switch (p) {
+      case "high": return "bg-rose-950/80 text-rose-300 border-rose-800/60";
+      case "medium": return "bg-amber-950/70 text-amber-300 border-amber-800/60";
+      case "low": return "bg-emerald-950/70 text-emerald-300 border-emerald-800/60";
+    }
+  };
+
+  const availableYears = [2025, 2026, 2027, 2028];
+
+  const filteredSearchPages = pages.filter((p) =>
+    p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.markdown.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  const filteredSearchTasks = tasks.filter((t) =>
+    t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    t.course.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const commandActions = [
+    {
+      id: "cmd-pomodoro-toggle",
+      title: timerRunning ? "Pause Pomodoro Timer" : `Start 25m Focus Block (${timerCourse})`,
+      category: "Timer",
+      icon: timerRunning ? Pause : Play,
+      action: () => setTimerRunning(!timerRunning)
+    },
+    {
+      id: "cmd-view-todos",
+      title: "View Daily To-Dos",
+      category: "Tasks",
+      icon: ListTodo,
+      action: () => setActiveTab("todos")
+    },
+    {
+      id: "cmd-new-note",
+      title: "Create New Lecture Note",
+      category: "Notes",
+      icon: FilePlus,
+      action: () => handleCreatePageInFolder()
+    },
+    {
+      id: "cmd-new-folder",
+      title: "Create New Notes Folder",
+      category: "Notes",
+      icon: FolderPlus,
+      action: () => handleOpenCreateFolderModal()
+    },
+    {
+      id: "cmd-flashcards",
+      title: "Generate Flashcard Deck from Note",
+      category: "Study",
+      icon: Layers,
+      action: () => handleGenerateFlashcardsFromNote()
+    },
+    {
+      id: "cmd-import-pdf",
+      title: "Import PDF Slide Deck",
+      category: "Tools",
+      icon: FileUp,
+      action: () => setIsPdfModalOpen(true)
+    },
+    {
+      id: "cmd-analytics",
+      title: "View Study Time & Course Hours",
+      category: "Analytics",
+      icon: BarChart2,
+      action: () => setActiveTab("analytics")
+    },
+    {
+      id: "cmd-backup",
+      title: "Download Full Workspace Backup (.zip)",
+      category: "Export",
+      icon: Archive,
+      action: () => handleExportWorkspaceBackup()
+    }
+  ];
+
+  const filteredCommands = useMemo(() => {
+    if (!searchQuery.trim()) return commandActions;
+    const query = searchQuery.toLowerCase();
+    return commandActions.filter(
+      (cmd) => cmd.title.toLowerCase().includes(query) || cmd.category.toLowerCase().includes(query)
+    );
+  }, [searchQuery, timerRunning, timerCourse]);
+
+  const activeTabMeta = useMemo(() => {
+    switch (activeTab) {
+      case "planner": return { label: "Academic Planner", icon: Calendar, color: "text-emerald-400" };
+      case "notes": return { label: "Lecture Notes", icon: FileText, color: "text-indigo-400" };
+      case "grades": return { label: "Grade Targets & GPA", icon: GraduationCap, color: "text-amber-400" };
+      case "analytics": return { label: "Study Analytics", icon: BarChart2, color: "text-cyan-400" };
+      case "todos": return { label: "Daily To-Do List", icon: ListTodo, color: "text-teal-400" };
+    }
+  }, [activeTab]);
+
+  const TabIcon = activeTabMeta.icon;
+
+  const getSwatch = (colorName?: string) => {
+    return COLOR_SWATCHES.find((s) => s.name === colorName) || COLOR_SWATCHES[0];
+  };
+
+  const totalTrashCount = trashedPages.length + trashedFolders.length;
+
+  return (
+    <div className="flex h-screen bg-[#191919] text-[#E3E3E3] font-sans antialiased overflow-hidden">
+      {/* Collapsible Left Sidebar */}
+      {isLeftSidebarOpen && (
+        <aside className="w-64 border-r border-[#2F2F2F] bg-[#202020] flex flex-col justify-between p-4 select-none shrink-0 transition-all duration-200 relative">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-2 text-[#9B9B9B]">
+              <div className="flex items-center gap-2 font-semibold text-sm text-white">
+                <BookOpen className="w-4 h-4 text-indigo-400" />
+                <span>ACADEMIC WORKSPACE</span>
+              </div>
+              <button
+                onClick={() => setIsLeftSidebarOpen(false)}
+                className="p-1 rounded hover:bg-[#2A2A2A] text-[#777] hover:text-white transition cursor-pointer"
+                title="Collapse sidebar (⌘\)"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Quick Command & Search Bar */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#191919] border border-[#2F2F2F] text-xs text-[#888] hover:text-white hover:border-[#444] transition cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <Terminal className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Commands & Search...</span>
+              </div>
+              <span className="text-[10px] font-mono bg-[#252525] px-1.5 py-0.5 rounded text-[#777]">⌘K</span>
+            </button>
+
+            {/* Workspace Navigation Views */}
+            <div className="space-y-1">
+              <span className="text-[10px] font-mono tracking-wider text-[#666] px-2 uppercase">WORKSPACE</span>
+              <button
+                onClick={() => setActiveTab("planner")}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
+                  activeTab === "planner" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-emerald-400" />
+                  <span>Academic Planner</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#666]">⌘1</span>
+              </button>
+              <button
+                onClick={() => setActiveTab("notes")}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
+                  activeTab === "notes" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-indigo-400" />
+                  <span>Lecture Notes</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#666]">⌘2</span>
+              </button>
+              <button
+                onClick={() => setActiveTab("grades")}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
+                  activeTab === "grades" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-amber-400" />
+                  <span>Grade Targets & GPA</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#666]">⌘3</span>
+              </button>
+              <button
+                onClick={() => setActiveTab("analytics")}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
+                  activeTab === "analytics" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <BarChart2 className="w-4 h-4 text-cyan-400" />
+                  <span>Study Analytics</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#666]">⌘4</span>
+              </button>
+
+              {/* Added: Daily To-Dos in Workspace Navigation */}
+              <button
+                onClick={() => setActiveTab("todos")}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
+                  activeTab === "todos" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <ListTodo className="w-4 h-4 text-teal-400" />
+                  <span>Daily To-Dos</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {incompleteTodosCount > 0 && (
+                    <span className="w-4 h-4 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-bold flex items-center justify-center font-mono">
+                      {incompleteTodosCount}
+                    </span>
+                  )}
+                  <span className="text-[10px] font-mono text-[#666]">⌘5</span>
+                </div>
+              </button>
+            </div>
+
+            {/* FOLDERS & NOTEBOOK PAGES */}
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between px-2">
+                <span className="text-[10px] font-mono tracking-wider text-[#666] uppercase">FOLDERS & PAGES</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={handleOpenCreateFolderModal}
+                    className="text-[#888] hover:text-white p-1 rounded hover:bg-[#2C2C2C] transition cursor-pointer"
+                    title="Add Folder"
+                  >
+                    <FolderPlus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleCreatePageInFolder()}
+                    className="text-[#888] hover:text-white p-1 rounded hover:bg-[#2C2C2C] transition cursor-pointer"
+                    title="Add Root Page (⌘N)"
+                  >
+                    <FilePlus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1 max-h-52 overflow-y-auto pr-1">
+                {folders.length === 0 && pages.length === 0 && (
+                  <div className="text-[11px] text-[#666] px-2 py-2">No folders or notes yet. Click + to add!</div>
+                )}
+
+                {/* Folder Trees */}
+                {folders.map((folder) => {
+                  const folderPages = pages.filter((p) => p.folderId === folder.id);
+                  const swatch = getSwatch(folder.color);
+
+                  return (
+                    <div key={folder.id} className="space-y-0.5">
+                      <div
+                        onClick={() => handleToggleFolderCollapse(folder.id)}
+                        className="group flex items-center justify-between px-2 py-1 rounded-md text-xs cursor-pointer hover:bg-[#282828] text-neutral-300 transition"
+                      >
+                        <div className="flex items-center gap-1.5 truncate">
+                          {folder.collapsed ? (
+                            <ChevronRight className="w-3.5 h-3.5 text-[#666]" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5 text-[#666]" />
+                          )}
+                          <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
+                          <span className="font-semibold truncate text-[11px] text-white">{folder.name}</span>
+                          <span className="text-[10px] font-mono text-[#666]">({folderPages.length})</span>
+                        </div>
+
+                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                          <button
+                            onClick={(e) => handleOpenRenameFolderModal(folder, e)}
+                            className="p-0.5 text-[#777] hover:text-white cursor-pointer"
+                            title="Edit Folder Name & Color"
+                          >
+                            <Edit2 className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCreatePageInFolder(folder.id);
+                            }}
+                            className="p-0.5 text-[#777] hover:text-emerald-400 cursor-pointer"
+                            title="Add Note to Folder"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={(e) => handleDeleteFolder(folder.id, e)}
+                            className="p-0.5 text-[#777] hover:text-rose-400 cursor-pointer"
+                            title="Move Folder and Notes to Trash"
+                          >
+                            <Trash className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {!folder.collapsed && (
+                        <div className="pl-4 space-y-0.5 border-l border-[#2B2B2B] ml-2.5 my-0.5">
+                          {folderPages.map((page) => {
+                            const pageSwatch = getSwatch(page.color || folder.color);
+                            const isActive = activeTab === "notes" && activePageId === page.id;
+
+                            return (
+                              <div
+                                key={page.id}
+                                onClick={() => {
+                                  setActivePageId(page.id);
+                                  setActiveTab("notes");
+                                }}
+                                className={`group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer transition ${
+                                  isActive
+                                    ? "bg-[#2F2F32] text-white font-medium"
+                                    : "text-[#9B9B9B] hover:bg-[#252525]"
+                                }`}
+                              >
+                                <div className="flex items-center gap-1.5 truncate">
+                                  <span className={`w-1.5 h-1.5 rounded-full ${pageSwatch.bg} shrink-0`} />
+                                  <span className="truncate text-[11px]">{page.title || "Untitled"}</span>
+                                </div>
+
+                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setColorPickerTarget({ id: page.id, type: "page" });
+                                    }}
+                                    className="p-0.5 text-[#666] hover:text-white cursor-pointer"
+                                    title="Change Page Color"
+                                  >
+                                    <Palette className="w-2.5 h-2.5" />
+                                  </button>
+                                  {pages.length > 1 && (
+                                    <button
+                                      onClick={(e) => handleMoveToTrash(page.id, e)}
+                                      className="p-0.5 text-[#666] hover:text-red-400 cursor-pointer"
+                                    >
+                                      <Trash className="w-2.5 h-2.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Root Unfiled Notes */}
+                {pages.filter((p) => !p.folderId).length > 0 && (
+                  <div className="pt-1 space-y-0.5 border-t border-[#2A2A2A]">
+                    <span className="text-[9px] font-mono text-[#666] uppercase px-2">Unfiled Notes</span>
+                    {pages
+                      .filter((p) => !p.folderId)
+                      .map((page) => {
+                        const pageSwatch = getSwatch(page.color);
+                        const isActive = activeTab === "notes" && activePageId === page.id;
+
+                        return (
+                          <div
+                            key={page.id}
+                            onClick={() => {
+                              setActivePageId(page.id);
+                              setActiveTab("notes");
+                            }}
+                            className={`group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer transition ${
+                              isActive ? "bg-[#2F2F32] text-white font-medium" : "text-[#9B9B9B] hover:bg-[#252525]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 truncate">
+                              <span className={`w-1.5 h-1.5 rounded-full ${pageSwatch.bg} shrink-0`} />
+                              <span className="truncate text-[11px]">{page.title || "Untitled"}</span>
+                            </div>
+
+                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setColorPickerTarget({ id: page.id, type: "page" });
+                                }}
+                                className="p-0.5 text-[#666] hover:text-white cursor-pointer"
+                              >
+                                <Palette className="w-2.5 h-2.5" />
+                              </button>
+                              {pages.length > 1 && (
+                                <button
+                                  onClick={(e) => handleMoveToTrash(page.id, e)}
+                                  className="p-0.5 text-[#666] hover:text-red-400 cursor-pointer"
+                                >
+                                  <Trash className="w-2.5 h-2.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Pomodoro Focus */}
+            <div className="p-3 bg-[#191919] border border-[#2B2B2B] rounded-xl space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-neutral-300">
+                  {timerMode === "focus" ? "🎯 Focus Session" : "☕ Short Break"}
+                </span>
+                <span className="font-mono text-indigo-400 text-sm font-bold">{formatTimer()}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5 bg-[#222] border border-[#333] px-2 py-1 rounded text-[11px]">
+                <span className="text-[#777] font-mono">Course:</span>
+                <select
+                  value={timerCourse}
+                  onChange={(e) => setTimerCourse(e.target.value)}
+                  className="bg-transparent text-white outline-none cursor-pointer text-xs w-full font-semibold"
+                >
+                  {distinctCoursesOnly.map((c) => (
+                    <option key={c} value={c} className="bg-[#1C1C1C]">{c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-between gap-1 pt-1">
+                <button
+                  onClick={() => setTimerRunning(!timerRunning)}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-1 rounded bg-[#272727] hover:bg-[#333] text-[11px] text-white transition font-medium cursor-pointer"
+                >
+                  {timerRunning ? <Pause className="w-3 h-3 text-amber-400" /> : <Play className="w-3 h-3 text-emerald-400" />}
+                  <span>{timerRunning ? "Pause" : "Start"}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setTimerRunning(false);
+                    setTimerSeconds(timerMode === "focus" ? 25 * 60 : 5 * 60);
+                  }}
+                  className="p-1.5 rounded bg-[#272727] hover:bg-[#333] text-[#888] hover:text-white transition cursor-pointer"
+                >
+                  <RotateCw className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Unified Footer */}
+          <div className="pt-2 border-t border-[#2A2A2A] relative" ref={toolsMenuRef}>
+            {isToolsMenuOpen && (
+              <div className="absolute bottom-12 left-0 w-full bg-[#202020] border border-[#333] rounded-xl shadow-2xl p-1.5 space-y-0.5 z-40 animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <button
+                  onClick={() => { setIsPdfModalOpen(true); setIsToolsMenuOpen(false); }}
+                  className="w-full flex items-center gap-2.5 p-2 rounded-lg text-xs text-[#DDD] hover:text-white hover:bg-[#282828] transition cursor-pointer text-left"
+                >
+                  <FileUp className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                  <span>Import PDF Slide Deck</span>
+                </button>
+
+                <button
+                  onClick={() => { handleExportWorkspaceBackup(); setIsToolsMenuOpen(false); }}
+                  className="w-full flex items-center gap-2.5 p-2 rounded-lg text-xs text-[#DDD] hover:text-white hover:bg-[#282828] transition cursor-pointer text-left"
+                >
+                  <Archive className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>Backup Workspace (.zip)</span>
+                </button>
+
+                <button
+                  onClick={() => { setIsShortcutsOpen(true); setIsToolsMenuOpen(false); }}
+                  className="w-full flex items-center justify-between p-2 rounded-lg text-xs text-[#DDD] hover:text-white hover:bg-[#282828] transition cursor-pointer text-left"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Keyboard className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Shortcuts Hub</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-[#777]">⌘/</span>
+                </button>
+
+                <div className="h-px bg-[#2C2C2C] my-1" />
+
+                <button
+                  onClick={() => { setIsTrashOpen(true); setIsToolsMenuOpen(false); }}
+                  className="w-full flex items-center justify-between p-2 rounded-lg text-xs text-[#BBB] hover:text-white hover:bg-[#282828] transition cursor-pointer text-left"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Trash2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                    <span>Trash</span>
+                  </div>
+                  {totalTrashCount > 0 && (
+                    <span className="bg-[#2A2A2A] text-zinc-400 text-[10px] px-1.5 py-0.5 rounded-full font-mono">
+                      {totalTrashCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
+
+            <button
+              onClick={() => setIsToolsMenuOpen((prev) => !prev)}
+              className={`w-full flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer border ${
+                isToolsMenuOpen 
+                  ? "bg-[#282828] border-[#444] text-white" 
+                  : "bg-[#1B1B1B] border-[#2A2A2A] text-[#888] hover:text-white hover:bg-[#242424]"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Settings className={`w-3.5 h-3.5 ${isToolsMenuOpen ? "text-indigo-400" : "text-[#777]"}`} />
+                <span className="font-medium">Settings & Tools</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {totalTrashCount > 0 && !isToolsMenuOpen && (
+                  <span className="bg-[#2A2A2A] text-zinc-400 text-[9px] px-1.5 py-0.5 rounded-full font-mono">
+                    {totalTrashCount}
+                  </span>
+                )}
+                <ChevronUp className={`w-3.5 h-3.5 text-[#666] transition-transform duration-200 ${isToolsMenuOpen ? "rotate-180" : ""}`} />
+              </div>
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex overflow-hidden relative">
+        <section className="flex-1 flex flex-col overflow-y-auto p-4 md:p-6 lg:p-8 border-r border-[#2F2F2F]">
+          
+          {/* Top Bar Header */}
+          <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[#252528]/80">
+            <div className="flex items-center gap-2.5">
+              {!isLeftSidebarOpen && (
+                <button
+                  onClick={() => setIsLeftSidebarOpen(true)}
+                  className="p-1.5 rounded-lg bg-[#242424] hover:bg-[#2F2F2F] text-[#AAA] hover:text-white transition cursor-pointer border border-[#333]"
+                  title="Open sidebar (⌘\)"
+                >
+                  <PanelLeft className="w-4 h-4 text-indigo-400" />
+                </button>
+              )}
+
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#202020] border border-[#2F2F2F] text-[11px] font-mono text-[#888]">
+                <HardDrive className={`w-3 h-3 ${saveStatus === "saving" ? "text-amber-400 animate-spin" : "text-emerald-400"}`} />
+                <span className="hidden sm:inline">{saveStatus === "saving" ? "Saving..." : "Saved to Disk ✓"}</span>
+              </div>
+
+              {!isOnline && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-800 text-[11px] font-mono text-rose-300">
+                  <WifiOff className="w-3 h-3 text-rose-400" />
+                  <span className="hidden sm:inline">Offline Mode</span>
+                </div>
+              )}
+            </div>
+
+            {/* Active Workspace Label */}
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F1F24] border border-[#2D2D35] shadow-inner select-none">
+              <TabIcon className={`w-3.5 h-3.5 ${activeTabMeta.color}`} />
+              <span className="text-xs font-semibold text-neutral-200 tracking-wide">{activeTabMeta.label}</span>
+            </div>
+
+            {/* Right Header Buttons */}
+            <div className="flex items-center gap-2">
+              {nearestExam && (
+                <button
+                  onClick={() => setIsCountdownDrawerOpen(true)}
+                  className={`hidden md:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer shadow-sm group ${
+                    nearestExam.daysRemaining <= 1
+                      ? "bg-rose-950/70 border-rose-700/80 text-rose-200 animate-pulse"
+                      : nearestExam.daysRemaining <= 5
+                      ? "bg-amber-950/60 border-amber-700/70 text-amber-200"
+                      : "bg-[#222227] border-[#383832] text-neutral-300 hover:border-indigo-500/70"
+                  }`}
+                >
+                  <Flame className={`w-3.5 h-3.5 ${nearestExam.daysRemaining <= 1 ? "text-rose-400" : "text-amber-400"}`} />
+                  <span className="font-bold">D-{nearestExam.daysRemaining}</span>
+                  <span className="truncate max-w-[120px] text-neutral-300">{nearestExam.title}</span>
+                </button>
+              )}
+
+              {/* Notification Center */}
+              <div className="relative" ref={notifDropdownRef}>
+                <button
+                  onClick={() => setIsNotificationCenterOpen((prev) => !prev)}
+                  className={`p-1.5 rounded-lg border transition cursor-pointer relative ${
+                    isNotificationCenterOpen 
+                      ? "bg-[#2F2F2F] border-[#444] text-white" 
+                      : "bg-[#242424] hover:bg-[#2F2F2F] text-[#AAA] hover:text-white border-[#333]"
+                  }`}
+                  title="Notification Center"
+                >
+                  <Bell className="w-4 h-4 text-amber-400" />
+                  {unreadAlertsCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center animate-pulse">
+                      {unreadAlertsCount}
+                    </span>
+                  )}
+                </button>
+
+                {isNotificationCenterOpen && (
+                  <div className="absolute right-0 top-10 w-80 bg-[#202020] border border-[#333] rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#2C2C2C]">
+                      <div className="flex items-center gap-2">
+                        <Bell className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="text-xs font-semibold text-white">Notifications</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {notifications.length > 0 && (
+                          <button
+                            onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
+                            className="text-[10px] text-[#777] hover:text-neutral-300 transition cursor-pointer"
+                          >
+                            Mark read
+                          </button>
+                        )}
+                        {notifications.length > 0 && (
+                          <button
+                            onClick={() => setNotifications([])}
+                            className="text-[10px] text-[#777] hover:text-rose-400 transition cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      {notifications.length === 0 ? (
+                        <div className="text-center py-6 text-xs text-[#666]">No notifications yet.</div>
+                      ) : (
+                        notifications.map((notif) => (
+                          <div
+                            key={notif.id}
+                            className={`p-2.5 rounded-xl border text-xs space-y-1 transition ${
+                              notif.read ? "bg-[#181818] border-[#292929] opacity-75" : "bg-[#242426] border-[#38383E] text-white"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-neutral-200">{notif.title}</span>
+                              <span className="text-[10px] text-[#777] font-mono">{notif.time}</span>
+                            </div>
+                            <p className="text-[11px] text-[#AAA] leading-relaxed">{notif.body}</p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {!isRightSidebarOpen && (
+                <button
+                  onClick={() => setIsRightSidebarOpen(true)}
+                  className="p-1.5 rounded-lg bg-[#242424] hover:bg-[#2F2F2F] hover:scale-105 transition cursor-pointer border border-[#333] flex items-center justify-center group"
+                  title="Open Gemini Assistant (⌘J)"
+                >
+                  <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_8px_rgba(142,113,255,0.4)] group-hover:scale-110 transition-transform" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Centered Main Workspace Body */}
+          <div className="w-full max-w-5xl mx-auto flex-1 flex flex-col">
+
+            {/* TAB 1: ACADEMIC PLANNER */}
+            {activeTab === "planner" && (
+              <div className="space-y-6 w-full">
+                <header className="flex flex-wrap justify-between items-center gap-4 bg-[#202020] border border-[#2F2F2F] p-4 rounded-xl shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => navigateMonth(-1)} className="p-1.5 rounded-md bg-[#282828] hover:bg-[#333] text-[#AAA] hover:text-white transition cursor-pointer">
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+
+                    <select
+                      value={selectedDate.getMonth()}
+                      onChange={(e) => {
+                        const next = new Date(selectedDate);
+                        next.setMonth(Number(e.target.value));
+                        setSelectedDate(next);
+                      }}
+                      className="bg-[#282828] border border-[#3A3A3A] text-white text-sm font-semibold rounded-md px-3 py-1.5 outline-none cursor-pointer"
+                    >
+                      {MONTH_NAMES.map((m, idx) => (<option key={m} value={idx}>{m}</option>))}
+                    </select>
+
+                    <select
+                      value={selectedDate.getFullYear()}
+                      onChange={(e) => {
+                        const next = new Date(selectedDate);
+                        next.setFullYear(Number(e.target.value));
+                        setSelectedDate(next);
+                      }}
+                      className="bg-[#282828] border border-[#3A3A3A] text-white text-sm font-semibold rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
+                    >
+                      {availableYears.map((yr) => (<option key={yr} value={yr}>{yr}</option>))}
+                    </select>
+
+                    <button onClick={() => navigateMonth(1)} className="p-1.5 rounded-md bg-[#282828] hover:bg-[#333] text-[#AAA] hover:text-white transition cursor-pointer">
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+
+                    <button onClick={() => setSelectedDate(new Date())} className="text-xs px-2.5 py-1.5 rounded-md bg-[#282828] text-neutral-300 hover:text-white transition font-medium cursor-pointer">
+                      Today
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 bg-[#191919] border border-[#333] px-2.5 py-1 rounded-md text-xs">
+                      <Filter className="w-3.5 h-3.5 text-zinc-400" />
+                      <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className="bg-transparent text-white text-xs outline-none cursor-pointer">
+                        {distinctCourses.map((c) => (<option key={c} value={c} className="bg-[#1C1C1C]">{c === "ALL" ? "All Courses" : c}</option>))}
+                      </select>
+                    </div>
+
+                    <div className="flex items-center bg-[#191919] border border-[#333] rounded-lg p-0.5 text-xs">
+                      <button onClick={() => setPlannerLayout("board")} className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${plannerLayout === "board" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"}`}>Week</button>
+                      <button onClick={() => setPlannerLayout("month")} className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${plannerLayout === "month" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"}`}>Month</button>
+                      <button onClick={() => setPlannerLayout("list")} className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${plannerLayout === "list" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"}`}>All Tasks</button>
+                    </div>
+
+                    <button onClick={() => setIsSyllabusOpen(true)} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-medium text-white transition cursor-pointer">
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>Import Syllabus</span>
+                    </button>
+                  </div>
+                </header>
+
+                {/* Task Add Form */}
+                <form onSubmit={handleAddTask} className="flex flex-wrap gap-2.5 p-3.5 bg-[#202020] border border-[#2F2F2F] rounded-xl w-full shadow-sm">
+                  <input type="text" placeholder="Course" value={newCourse} onChange={(e) => setNewCourse(e.target.value)} className="w-28 bg-[#191919] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500" />
+                  <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[#191919] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500" />
+                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[#191919] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer">
+                    <option value="high">High Priority</option>
+                    <option value="medium">Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                  </select>
+                  <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} className="bg-[#191919] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer" />
+                  <button type="submit" className="flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                    <Plus className="w-3.5 h-3.5" /> Add Task
+                  </button>
+                </form>
+
+                {/* Week Kanban */}
+                {plannerLayout === "board" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 w-full">
+                    {currentWeekDays.map((dayDate) => {
+                      const dateStr = toLocalDateString(dayDate);
+                      const dayTasks = visibleTasks.filter((t) => t.date === dateStr);
+                      const isToday = toLocalDateString(new Date()) === dateStr;
+
+                      return (
+                        <div
+                          key={dateStr}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={() => onDropDay(dateStr)}
+                          className={`border rounded-xl p-3 flex flex-col min-h-[390px] transition ${
+                            isToday ? "bg-[#212124] border-indigo-500/50" : "bg-[#1D1D1D] border-[#2B2B2B]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between border-b border-[#2B2B2B] pb-2 mb-3">
+                            <div>
+                              <span className="text-xs font-semibold block text-neutral-200">
+                                {dayDate.toLocaleDateString("en-US", { weekday: "short" })}
+                              </span>
+                              <span className="text-[10px] text-[#777]">
+                                {dayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#262626] text-[#888]">
+                              {dayTasks.length}
+                            </span>
+                          </div>
+
+                          <div className="space-y-2.5 flex-1 overflow-y-auto">
+                            {dayTasks.map((task) => {
+                              const linkedNotes = pages.filter((p) => (task.linkedNoteIds || []).includes(p.id));
+
+                              return (
+                                <div
+                                  id={`task-card-${task.id}`}
+                                  key={task.id}
+                                  draggable
+                                  onDragStart={() => onDragStart(task.id)}
+                                  onDragOver={(e) => e.preventDefault()}
+                                  onDrop={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const file = e.dataTransfer.files?.[0];
+                                    if (file) handleAttachFileToTask(task.id, file);
+                                  }}
+                                  className="bg-[#242424] border border-[#333] rounded-lg p-2.5 space-y-2 hover:border-[#444] cursor-grab active:cursor-grabbing transition group shadow-sm"
+                                >
+                                  <div className="flex items-start gap-2">
+                                    <input type="checkbox" checked={task.done} onChange={() => toggleTask(task.id)} className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-3.5 h-3.5 cursor-pointer mt-0.5" />
+                                    <span className={`text-xs leading-snug flex-1 ${task.done ? "line-through text-[#666]" : "text-neutral-200"}`}>{task.title}</span>
+                                  </div>
+
+                                  {/* Explicit Linked Lecture Notes Chips */}
+                                  {linkedNotes.length > 0 && (
+                                    <div className="space-y-1 pt-0.5">
+                                      {linkedNotes.map((note) => {
+                                        const noteSwatch = getSwatch(note.color);
+
+                                        return (
+                                          <button
+                                            key={note.id}
+                                            onClick={() => handleJumpToPage(note.id)}
+                                            className="w-full flex items-center justify-between gap-1 bg-[#1A1A24] hover:bg-[#20202F] border border-indigo-500/40 text-indigo-300 text-[10px] px-2 py-0.5 rounded text-left transition cursor-pointer truncate"
+                                          >
+                                            <div className="flex items-center gap-1.5 truncate">
+                                              <span className={`w-1.5 h-1.5 rounded-full ${noteSwatch.bg} shrink-0`} />
+                                              <span className="truncate">{note.title}</span>
+                                            </div>
+                                            <ExternalLink className="w-2.5 h-2.5 shrink-0 text-indigo-400/70" />
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+
+                                  {/* Attached Rubric / PDF files */}
+                                  {task.attachments && task.attachments.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                      {task.attachments.map((att, idx) => (
+                                        <div key={idx} className="flex items-center gap-1 bg-[#1A1A22] border border-emerald-500/30 text-emerald-300 text-[9px] px-1.5 py-0.5 rounded truncate max-w-full" title={att.name}>
+                                          <Paperclip className="w-2.5 h-2.5 shrink-0" />
+                                          <span className="truncate">{att.name}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                  {/* Task Actions Footer */}
+                                  <div className="flex items-center justify-between pt-1 border-t border-[#2F2F2F]">
+                                    <span className="text-[9px] bg-[#2E2836] text-purple-300 px-1.5 py-0.5 rounded font-mono">{task.course}</span>
+                                    
+                                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                                      <button
+                                        onClick={() => setLinkingTask(task)}
+                                        className="text-[#777] hover:text-indigo-400 p-0.5 cursor-pointer"
+                                        title="Connect / Link Lecture Notes"
+                                      >
+                                        <Link2 className="w-3 h-3" />
+                                      </button>
+                                      <button
+                                        onClick={() => handleCreateNoteForTask(task)}
+                                        className="text-[#777] hover:text-emerald-400 p-0.5 cursor-pointer"
+                                        title="Create Note specifically for this task"
+                                      >
+                                        <FilePlus className="w-3 h-3" />
+                                      </button>
+                                      <label className="cursor-pointer text-[#777] hover:text-indigo-400 p-0.5" title="Attach Rubric/PDF">
+                                        <Paperclip className="w-3 h-3" />
+                                        <input
+                                          type="file"
+                                          className="hidden"
+                                          onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) handleAttachFileToTask(task.id, file);
+                                          }}
+                                        />
+                                      </label>
+                                      <button onClick={() => handleDeleteTask(task.id)} className="text-[#666] hover:text-red-400 p-0.5 cursor-pointer">
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Month View */}
+                {plannerLayout === "month" && (
+                  <div className="border border-[#2F2F2F] rounded-xl overflow-hidden bg-[#1B1B1B] w-full shadow-md">
+                    <div className="grid grid-cols-7 border-b border-[#2F2F2F] text-center text-xs font-semibold text-[#888] py-2.5 bg-[#202020]">
+                      {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (<div key={d}>{d}</div>))}
+                    </div>
+                    <div className="grid grid-cols-7">
+                      {monthGridDays.map((d, idx) => {
+                        const dStr = toLocalDateString(d);
+                        const dayTasks = visibleTasks.filter((t) => t.date === dStr);
+                        const isSelectedMonth = d.getMonth() === selectedDate.getMonth();
+                        const isToday = toLocalDateString(new Date()) === dStr;
+
+                        return (
+                          <div
+                            key={idx}
+                            onClick={() => { setSelectedDate(d); setNewTaskDate(dStr); }}
+                            className={`min-h-[110px] p-2.5 border-b border-r border-[#262626] transition flex flex-col justify-between hover:bg-[#232323] cursor-pointer ${
+                              !isSelectedMonth ? "bg-[#161616] opacity-35" : "bg-[#1B1B1B]"
+                            } ${isToday ? "ring-1 ring-inset ring-indigo-500/80 bg-[#1D1D24]" : ""}`}
+                          >
+                            <span className={`text-xs font-mono px-1.5 py-0.5 rounded w-max ${isToday ? "bg-indigo-600 text-white font-bold" : "text-neutral-200"}`}>{d.getDate()}</span>
+                            <div className="space-y-1">
+                              {dayTasks.slice(0, 3).map((t) => (
+                                <div key={t.id} className="truncate text-[9px] px-1.5 py-0.5 rounded bg-[#252528] text-neutral-300 border border-[#383838] truncate">{t.title}</div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* All Tasks List */}
+                {plannerLayout === "list" && (
+                  <div className="space-y-2.5 w-full">
+                    {visibleTasks.length === 0 ? (
+                      <div className="text-center py-12 text-xs text-[#666] bg-[#202020] border border-[#2F2F2F] rounded-xl">
+                        No tasks found. Add a task above to populate your workspace!
+                      </div>
+                    ) : (
+                      visibleTasks.map((task) => {
+                        const linkedNotes = pages.filter((p) => (task.linkedNoteIds || []).includes(p.id));
+
+                        return (
+                          <div key={task.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#202020] border border-[#2F2F2F] hover:border-[#383838] transition w-full shadow-sm">
+                            <div className="flex items-center gap-3.5">
+                              <input type="checkbox" checked={task.done} onChange={() => toggleTask(task.id)} className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-4 h-4 cursor-pointer" />
+                              <div>
+                                <span className={`text-sm ${task.done ? "line-through text-[#666]" : "text-white"}`}>{task.title}</span>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-[10px] bg-[#2E2836] text-purple-300 px-1.5 py-0.5 rounded font-mono font-medium">{task.course}</span>
+                                  <span className={`text-[9px] uppercase font-mono px-1.5 py-0.5 rounded border ${priorityColor(task.priority)}`}>{task.priority}</span>
+                                  <span className="text-[10px] text-[#888] font-mono">{task.date}</span>
+
+                                  {linkedNotes.length > 0 && (
+                                    <span className="flex items-center gap-1 text-[10px] text-indigo-400 font-mono">
+                                      <FileText className="w-2.5 h-2.5" />
+                                      <span>{linkedNotes.length} notes linked</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => setLinkingTask(task)}
+                                className="text-[#777] hover:text-indigo-400 p-1.5 cursor-pointer"
+                                title="Connect Notes"
+                              >
+                                <Link2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleCreateNoteForTask(task)}
+                                className="text-[#777] hover:text-emerald-400 p-1.5 cursor-pointer"
+                                title="Create note for this task"
+                              >
+                                <FilePlus className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => handleDeleteTask(task.id)} className="text-[#666] hover:text-red-400 p-1.5 transition cursor-pointer">
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: NOTEBOOK PAGES */}
+            {activeTab === "notes" && (
+              <div className="flex flex-col h-full w-full space-y-4">
+                <header className="flex flex-wrap justify-between items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-mono text-[#888]">DOCUMENT</span>
+
+                    {/* Move to Folder Dropdown */}
+                    <div className="flex items-center gap-1.5 bg-[#202025] border border-[#333] px-2.5 py-1 rounded-lg text-xs">
+                      <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                      <span className="text-[11px] text-[#777]">Folder:</span>
+                      <select
+                        value={activePage?.folderId || ""}
+                        onChange={(e) => handleMovePageToFolder(activePage.id, e.target.value || undefined)}
+                        className="bg-transparent text-white text-xs outline-none cursor-pointer max-w-[130px] truncate"
+                      >
+                        <option value="" className="bg-[#1C1C1C]">Root (No Folder)</option>
+                        {folders.map((f) => (
+                          <option key={f.id} value={f.id} className="bg-[#1C1C1C]">{f.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Change Note Color Button */}
+                    <button
+                      onClick={() => setColorPickerTarget({ id: activePage.id, type: "page" })}
+                      className="flex items-center gap-1 bg-[#202025] hover:bg-[#28282E] border border-[#333] px-2.5 py-1 rounded-lg text-xs transition cursor-pointer"
+                      title="Change Note Color"
+                    >
+                      <Palette className="w-3.5 h-3.5 text-indigo-400" />
+                      <span className="text-[11px] text-neutral-300">Color</span>
+                      <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg} ml-0.5`} />
+                    </button>
+
+                    {/* Link Active Note to an Academic Task */}
+                    <div className="flex items-center gap-1.5 bg-[#202025] border border-[#333] px-2.5 py-1 rounded-lg text-xs">
+                      <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                      <span className="text-[11px] text-[#777]">Task:</span>
+                      <select
+                        value={activePage?.linkedTaskId || ""}
+                        onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
+                        className="bg-transparent text-white text-xs outline-none cursor-pointer max-w-[140px] truncate"
+                      >
+                        <option value="" className="bg-[#1C1C1C]">None (Unlinked)</option>
+                        {tasks.map((t) => (
+                          <option key={t.id} value={t.id} className="bg-[#1C1C1C]">
+                            [{t.course}] {t.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleGenerateFlashcardsFromNote}
+                      disabled={generatingDeck}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer"
+                    >
+                      {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
+                      <span>Generate Flashcard Deck</span>
+                    </button>
+
+                    <button
+                      onClick={handleExportMarkdown}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#242424] hover:bg-[#2E2E2E] border border-[#333] text-xs text-[#AAA] hover:text-white transition cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 text-indigo-400" />
+                      <span>Export .md</span>
+                    </button>
+                  </div>
+                </header>
+
+                <div className="flex items-center gap-2 border-b border-transparent focus-within:border-[#3E3E3E] pb-1">
+                  <span className={`w-3 h-3 rounded-full ${getSwatch(activePage?.color).bg} shrink-0`} />
+                  <input
+                    type="text"
+                    value={activePage?.title || ""}
+                    onChange={(e) => handleUpdatePageTitle(e.target.value)}
+                    placeholder="Untitled Page"
+                    className="w-full bg-transparent text-2xl font-bold text-white outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-[#252525]">
+                  <button
+                    onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#222] hover:bg-[#2D2D2D] border border-[#333] rounded-md text-xs text-neutral-300 hover:text-white transition cursor-pointer"
+                  >
+                    <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Key Takeaways</span>
+                  </button>
+                  <button
+                    onClick={() => handleSendChatMessage("Generate a 5-question active recall test with answers based strictly on this note.")}
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#222] hover:bg-[#2D2D2D] border border-[#333] rounded-md text-xs text-neutral-300 hover:text-white transition cursor-pointer"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Active Recall Quiz</span>
+                  </button>
+                  <button
+                    onClick={() => handleSendChatMessage("Explain the most complicated concept in this note using an everyday analogy (Feynman Technique).")}
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#222] hover:bg-[#2D2D2D] border border-[#333] rounded-md text-xs text-neutral-300 hover:text-white transition cursor-pointer"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Explain Like I'm 5</span>
+                  </button>
+                </div>
+
+                <div className="flex-1 mt-1">
+                  {loaded && activePage && (
+                    <BlockNoteEditor
+                      ref={editorRef}
+                      key={activePage.id}
+                      initialContentJson={activePage.jsonContent || undefined}
+                      onChangeDoc={handleDocChange}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: GRADES & GPA */}
+            {activeTab === "grades" && (
+              <div className="space-y-6 w-full">
+                <h1 className="text-2xl font-bold text-white">Course Grade Targets & GPA</h1>
+                <div className="space-y-4">
+                  {courseGrades.map((course) => (
+                    <div key={course.id} className="bg-[#202020] border border-[#2F2F2F] rounded-xl p-5 space-y-4 shadow-sm">
+                      <div className="flex items-center justify-between border-b border-[#2C2C2C] pb-3">
+                        <input
+                          type="text"
+                          value={course.courseCode}
+                          onChange={(e) => setCourseGrades(courseGrades.map((c) => c.id === course.id ? { ...c, courseCode: e.target.value.toUpperCase() } : c))}
+                          className="bg-[#191919] border border-[#333] rounded px-2.5 py-1 text-sm font-bold text-white w-28 outline-none"
+                        />
+                        <span className="text-xs text-[#888]">Target: {course.targetGrade}%</span>
+                      </div>
+                      <div className="space-y-2">
+                        {course.items.map((item) => (
+                          <div key={item.id} className="flex items-center gap-2 text-xs">
+                            <input type="text" value={item.name} readOnly className="flex-1 bg-[#191919] border border-[#333] rounded px-2.5 py-1.5 text-white outline-none" />
+                            <span className="text-[#888] font-mono">{item.weight}% wt</span>
+                            <span className="text-emerald-400 font-mono font-bold">{item.score !== null ? `${item.score}%` : "Pending"}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
+            {activeTab === "analytics" && (
+              <div className="space-y-6 w-full">
+                <div>
+                  <h1 className="text-2xl font-bold text-white">Study Session & Focus Analytics</h1>
+                  <p className="text-xs text-[#888]">Visual tracking of focused study hours per course logged via Pomodoro.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                    <span className="text-xs text-[#888] uppercase font-mono">Total Study Time</span>
+                    <div className="text-2xl font-bold text-indigo-400 font-mono">{analyticsData.totalHours} hrs</div>
+                    <span className="text-[11px] text-[#666]">Across all recorded sessions</span>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                    <span className="text-xs text-[#888] uppercase font-mono">Focus Blocks Completed</span>
+                    <div className="text-2xl font-bold text-emerald-400 font-mono">{analyticsData.totalBlocks} blocks</div>
+                    <span className="text-[11px] text-[#666]">25-minute Pomodoro sprints</span>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                    <span className="text-xs text-[#888] uppercase font-mono">Study Consistency</span>
+                    <div className="text-2xl font-bold text-amber-400 font-mono">🔥 {analyticsData.streakDays} Days</div>
+                    <span className="text-[11px] text-[#666]">Active learning days logged</span>
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-4 shadow-sm">
+                  <h3 className="text-sm font-semibold text-white">Hours Dedicated Per Course</h3>
+                  {analyticsData.courseBreakdown.length === 0 ? (
+                    <div className="text-center py-8 text-xs text-[#666]">No focus blocks logged yet. Select a course in the left sidebar and complete a 25m sprint!</div>
+                  ) : (
+                    <div className="space-y-3">
+                      {analyticsData.courseBreakdown.map((item) => (
+                        <div key={item.course} className="space-y-1.5">
+                          <div className="flex justify-between items-center text-xs">
+                            <span className="font-mono font-bold text-purple-300">{item.course}</span>
+                            <span className="font-mono text-neutral-300">{item.hours} hrs ({item.minutes}m)</span>
+                          </div>
+                          <div className="w-full bg-[#181818] h-2 rounded-full overflow-hidden border border-[#292929]">
+                            <div
+                              className="bg-indigo-500 h-full rounded-full transition-all duration-300"
+                              style={{
+                                width: `${Math.min(100, (item.minutes / Math.max(1, Number(analyticsData.totalHours) * 60)) * 100)}%`
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: DAILY TO-DOS PRIMARY DASHBOARD */}
+            {activeTab === "todos" && (
+              <div className="space-y-6 w-full">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2C2C2C] pb-4">
+                  <div>
+                    <h1 className="text-2xl font-bold text-white">Daily To-Do List</h1>
+                    <p className="text-xs text-[#888]">Quick action items, errands, and micro-tasks for your day.</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {quickTodos.some((t) => t.done) && (
+                      <button
+                        onClick={handleClearCompletedTodos}
+                        className="px-3 py-1.5 rounded-lg bg-[#242426] hover:bg-[#2C2C30] border border-[#38383E] text-xs text-[#AAA] hover:text-white transition cursor-pointer"
+                      >
+                        Clear Completed
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Quick Add Form */}
+                <form onSubmit={handleAddQuickTodo} className="flex gap-2 p-3 bg-[#202020] border border-[#2F2F2F] rounded-xl shadow-sm">
+                  <input
+                    type="text"
+                    placeholder="What do you need to do today? (e.g. Email professor, print assignment rubric...)"
+                    value={newTodoInput}
+                    onChange={(e) => setNewTodoInput(e.target.value)}
+                    className="flex-1 bg-[#191919] border border-[#333] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-teal-500"
+                  />
+                  <button
+                    type="submit"
+                    className="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer shadow-md"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Task</span>
+                  </button>
+                </form>
+
+                {/* Filter and Progress Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1C1C1F] border border-[#28282C] p-3 rounded-xl">
+                  <div className="flex items-center gap-1 bg-[#161618] p-1 rounded-lg border border-[#2E2E33] text-xs">
+                    <button
+                      onClick={() => setTodoFilter("all")}
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "all" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-white"}`}
+                    >
+                      All ({quickTodos.length})
+                    </button>
+                    <button
+                      onClick={() => setTodoFilter("active")}
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "active" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-white"}`}
+                    >
+                      Active ({incompleteTodosCount})
+                    </button>
+                    <button
+                      onClick={() => setTodoFilter("completed")}
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "completed" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-white"}`}
+                    >
+                      Completed ({quickTodos.filter(t => t.done).length})
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3 text-xs font-mono text-[#888]">
+                    <span>
+                      {quickTodos.length > 0
+                        ? `${Math.round(((quickTodos.length - incompleteTodosCount) / quickTodos.length) * 100)}% Complete`
+                        : "0% Complete"}
+                    </span>
+                    <div className="w-24 bg-[#252528] h-2 rounded-full overflow-hidden border border-[#333]">
+                      <div
+                        className="bg-teal-500 h-full rounded-full transition-all duration-300"
+                        style={{
+                          width: `${quickTodos.length > 0 ? ((quickTodos.length - incompleteTodosCount) / quickTodos.length) * 100 : 0}%`
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* To-Do Items List */}
+                <div className="space-y-2">
+                  {filteredQuickTodos.length === 0 ? (
+                    <div className="text-center py-16 text-xs text-[#666] bg-[#202020] border border-[#2F2F2F] rounded-xl">
+                      {todoFilter === "completed"
+                        ? "No completed tasks yet."
+                        : "No tasks right now. Add one above to get started!"}
+                    </div>
+                  ) : (
+                    filteredQuickTodos.map((todo) => (
+                      <div
+                        key={todo.id}
+                        className={`group flex items-center justify-between p-3.5 rounded-xl border text-xs transition ${
+                          todo.done
+                            ? "bg-[#18181A] border-[#262629] opacity-60"
+                            : "bg-[#202023] border-[#2E2E33] hover:border-[#3D3D45] text-neutral-200 shadow-sm"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
+                          <input
+                            type="checkbox"
+                            checked={todo.done}
+                            onChange={() => handleToggleQuickTodo(todo.id)}
+                            className="rounded border-[#444] bg-[#2A2A2A] text-teal-500 w-4 h-4 cursor-pointer"
+                          />
+                          <span className={`text-sm break-all ${todo.done ? "line-through text-[#666]" : "text-white"}`}>
+                            {todo.text}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handlePromoteTodoToPlanner(todo)}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#26262B] hover:bg-[#323238] border border-[#383840] text-emerald-400 text-[11px] transition cursor-pointer"
+                            title="Schedule on Academic Planner"
+                          >
+                            <Calendar className="w-3 h-3" />
+                            <span className="hidden sm:inline">Add to Planner</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteQuickTodo(todo.id)}
+                            className="p-1.5 text-[#666] hover:text-rose-400 transition cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Gemini Tutor Right Sidebar */}
+        {isRightSidebarOpen && (
+          <section className="w-80 bg-[#1C1C1C] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
+            <div className="flex items-center justify-between border-b border-[#2B2B2B] pb-3">
+              <div className="flex items-center gap-2">
+                <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
+                <h2 className="text-sm font-semibold bg-gradient-to-r from-[#4E95FF] via-[#8F71FF] to-[#FF75C3] bg-clip-text text-transparent font-medium">
+                  Gemini Tutor
+                </h2>
+              </div>
+              <button 
+                onClick={() => setIsRightSidebarOpen(false)} 
+                className="p-1 rounded hover:bg-[#2A2A2A] text-[#777] hover:text-white transition cursor-pointer"
+                title="Collapse assistant (⌘J)"
+              >
+                <PanelRightClose className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 text-xs leading-relaxed">
+              {chatMessages.length === 0 ? (
+                <div className="text-center text-[#666] pt-12 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#232328] border border-[#2F2F38] flex items-center justify-center mx-auto shadow-inner">
+                    <GeminiIcon className="w-6 h-6" />
+                  </div>
+                  <p className="max-w-[200px] mx-auto text-neutral-400">Ask questions about your syllabus, exam plans, or lecture notes.</p>
+                </div>
+              ) : (
+                chatMessages.map((msg, i) => (
+                  <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[#252525] border-[#383838] text-white ml-4" : "bg-[#1E1E22] border-[#2E2E38] text-[#DDD] mr-2"}`}>
+                    <div className="flex items-center gap-1.5 mb-1 text-[10px] font-mono text-[#888]">
+                      {msg.role === "user" ? <User className="w-3 h-3" /> : <GeminiIcon className="w-3 h-3" />}
+                      <span>{msg.role === "user" ? "You" : "Gemini"}</span>
+                    </div>
+                    {msg.text}
+                  </div>
+                ))
+              )}
+              {loadingAi && (
+                <div className="flex items-center gap-2 text-indigo-400 text-xs italic pl-1">
+                  <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
+                  <span>Gemini is thinking...</span>
+                </div>
+              )}
+              <div ref={chatBottomRef} />
+            </div>
+
+            <div className="relative">
+              <input
+                type="text"
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
+                placeholder="Ask Gemini a question..."
+                className="w-full bg-[#262626] border border-[#3A3A3A] rounded-md py-2 pl-3 pr-8 text-xs text-white placeholder-[#666] outline-none focus:border-indigo-500"
+              />
+              <button onClick={() => handleSendChatMessage()} className="absolute right-2 top-2 text-[#888] hover:text-white transition cursor-pointer">
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Floating Top-Right Notification Banner */}
+        {activeBanner && (
+          <div className="absolute top-6 right-6 z-50 animate-in fade-in slide-in-from-top-3 duration-200">
+            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#222226] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm backdrop-blur-md">
+              <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 shrink-0 mt-0.5"><Bell className="w-4 h-4" /></div>
+              <div className="flex-1 pr-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">{activeBanner.title}</span>
+                  <span className="text-[10px] text-[#777] font-mono">{activeBanner.time}</span>
+                </div>
+                <p className="text-[11px] text-[#AAA] mt-0.5 leading-snug">{activeBanner.body}</p>
+              </div>
+              <button onClick={() => setActiveBanner(null)} className="text-[#666] hover:text-white transition cursor-pointer p-0.5"><X className="w-3.5 h-3.5" /></button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* DEDICATED IN-APP FOLDER MODAL */}
+      {isFolderModalOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <form
+            onSubmit={handleSaveFolderModal}
+            className="bg-[#202024] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2">
+                <FolderPlus className="w-4 h-4 text-indigo-400" />
+                <h3 className="font-semibold text-sm text-white">
+                  {folderModalMode === "create" ? "Create New Folder" : "Edit Folder"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFolderModalOpen(false)}
+                className="text-[#777] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-[11px] font-mono text-[#888] block mb-1">FOLDER NAME</label>
+                <input
+                  type="text"
+                  autoFocus
+                  required
+                  placeholder="e.g. Physics 101, Data Structures..."
+                  value={folderNameInput}
+                  onChange={(e) => setFolderNameInput(e.target.value)}
+                  className="w-full bg-[#18181A] border border-[#333] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-mono text-[#888] block mb-2">FOLDER COLOR BADGE</label>
+                <div className="grid grid-cols-7 gap-2">
+                  {COLOR_SWATCHES.map((swatch) => (
+                    <button
+                      type="button"
+                      key={swatch.name}
+                      onClick={() => setFolderColorInput(swatch.name)}
+                      className={`flex flex-col items-center gap-1 p-2 rounded-xl border transition cursor-pointer ${
+                        folderColorInput === swatch.name
+                          ? "border-white bg-[#2B2B33]"
+                          : "border-transparent hover:bg-[#25252A]"
+                      }`}
+                    >
+                      <span className={`w-4 h-4 rounded-full ${swatch.bg}`} />
+                      <span className="text-[9px] text-neutral-400 capitalize">{swatch.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#2C2C2C]">
+              <button
+                type="button"
+                onClick={() => setIsFolderModalOpen(false)}
+                className="px-3 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer shadow-md"
+              >
+                {folderModalMode === "create" ? "Create Folder" : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* QUICK COLOR PICKER POPUP */}
+      {colorPickerTarget && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div ref={colorPickerRef} className="bg-[#202024] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
+            <div className="flex items-center justify-between border-b border-[#2D2D2D] pb-2 text-xs font-semibold text-white">
+              <span>Choose Color Badge</span>
+              <button onClick={() => setColorPickerTarget(null)} className="text-[#777] hover:text-white cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+            </div>
+            <div className="grid grid-cols-4 gap-2 pt-1">
+              {COLOR_SWATCHES.map((swatch) => (
+                <button
+                  key={swatch.name}
+                  onClick={() => handleChangeColor(colorPickerTarget.id, colorPickerTarget.type, swatch.name)}
+                  className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-[#2A2A30] transition cursor-pointer"
+                >
+                  <span className={`w-5 h-5 rounded-full ${swatch.bg} shadow-md`} />
+                  <span className="text-[10px] text-neutral-300 font-mono capitalize">{swatch.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TRASH MANAGEMENT MODAL */}
+      {isTrashOpen && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2">
+                <Trash2 className="w-4 h-4 text-zinc-400" />
+                <h3 className="font-semibold text-sm text-white">Trash ({totalTrashCount})</h3>
+              </div>
+              <button onClick={() => setIsTrashOpen(false)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+              {totalTrashCount === 0 ? (
+                <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
+              ) : (
+                <>
+                  {trashedFolders.length > 0 && (
+                    <div className="space-y-1.5">
+                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Folders</span>
+                      {trashedFolders.map((folder) => {
+                        const noteCount = trashedPages.filter((p) => p.folderId === folder.id).length;
+                        const swatch = getSwatch(folder.color);
+
+                        return (
+                          <div key={folder.id} className="flex items-center justify-between p-2.5 bg-[#191919] border border-[#2E2E2E] rounded-xl text-xs">
+                            <div className="flex items-center gap-2 truncate">
+                              <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
+                              <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                              <span className="truncate text-zinc-200 font-semibold">{folder.name}</span>
+                              <span className="text-[10px] text-[#666] font-mono">({noteCount} notes)</span>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => handleRestoreFolder(folder)}
+                                className="px-2.5 py-1 bg-[#2C2C2C] hover:bg-[#383838] text-emerald-400 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                                title="Restore Folder & Notes"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                onClick={() => handlePermanentDeleteFolder(folder.id)}
+                                className="p-1.5 hover:text-red-400 text-zinc-500 cursor-pointer"
+                                title="Delete Permanently"
+                              >
+                                <Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {trashedPages.filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId)).length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Individual Notes</span>
+                      {trashedPages
+                        .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
+                        .map((page) => (
+                          <div key={page.id} className="flex items-center justify-between p-2.5 bg-[#191919] border border-[#2E2E2E] rounded-xl text-xs">
+                            <span className="truncate text-zinc-200">{page.title || "Untitled"}</span>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => handleRestorePage(page)}
+                                className="px-2.5 py-1 bg-[#2C2C2C] hover:bg-[#383838] text-emerald-400 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                onClick={() => handlePermanentDelete(page.id)}
+                                className="p-1.5 hover:text-red-400 text-zinc-500 cursor-pointer"
+                              >
+                                <Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-[#2C2C2C]">
+              <button
+                onClick={() => setIsTrashOpen(false)}
+                className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Link Notes to Task Selector */}
+      {linkingTask && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2">
+                <Link2 className="w-4 h-4 text-indigo-400" />
+                <h3 className="font-semibold text-sm text-white">Link Notes to Task</h3>
+              </div>
+              <button onClick={() => setLinkingTask(null)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            <p className="text-xs text-[#888]">
+              Select which lecture notes contain material for: <span className="text-white font-semibold">{linkingTask.title}</span>. Diagnostic mock tests will draw questions from these notes.
+            </p>
+
+            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              {pages.map((p) => {
+                const isLinked = (linkingTask.linkedNoteIds || []).includes(p.id);
+
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => handleToggleNoteLinkToTask(linkingTask.id, p.id)}
+                    className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                      isLinked
+                        ? "bg-indigo-950/40 border-indigo-500/80 text-white font-medium"
+                        : "bg-[#18181A] border-[#2C2C32] text-neutral-300 hover:border-[#444]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 truncate">
+                      <span className={`w-2 h-2 rounded-full ${getSwatch(p.color).bg} shrink-0`} />
+                      <span className="truncate">{p.title || "Untitled"}</span>
+                    </div>
+                    <div className={`w-4 h-4 rounded flex items-center justify-center border ${isLinked ? "bg-indigo-600 border-indigo-500 text-white" : "border-[#444]"}`}>
+                      {isLinked && <Check className="w-3 h-3 stroke-[3]" />}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-[#2C2C2C]">
+              <button
+                onClick={() => setLinkingTask(null)}
+                className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Flashcard Spaced Repetition Modal */}
+      {activeReviewDeck && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl flex flex-col">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-indigo-400" />
+                <h3 className="font-semibold text-sm text-white">{activeReviewDeck.title}</h3>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#27272D] text-neutral-400">
+                  {reviewCardIndex + 1} / {activeReviewDeck.cards.length}
+                </span>
+              </div>
+              <button onClick={() => setActiveReviewDeck(null)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            <div
+              onClick={() => setIsFlipped(!isFlipped)}
+              className="min-h-[220px] p-6 rounded-xl bg-[#161619] border border-[#2D2D33] hover:border-indigo-500/40 flex flex-col justify-between cursor-pointer transition select-none text-center"
+            >
+              <div className="text-[10px] font-mono text-[#666] uppercase">
+                {isFlipped ? "Answer" : "Question (Click to flip)"}
+              </div>
+              <div className="my-auto text-sm md:text-base font-medium text-white leading-relaxed">
+                {isFlipped
+                  ? activeReviewDeck.cards[reviewCardIndex]?.answer
+                  : activeReviewDeck.cards[reviewCardIndex]?.question}
+              </div>
+              <div className="text-[10px] text-[#555] font-mono">
+                {isFlipped ? "Rate your recall below" : "Click anywhere to reveal answer"}
+              </div>
+            </div>
+
+            {isFlipped ? (
+              <div className="grid grid-cols-4 gap-2 pt-2">
+                <button
+                  onClick={() => handleGradeCard("again")}
+                  className="py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-semibold cursor-pointer"
+                >
+                  Again (1d)
+                </button>
+                <button
+                  onClick={() => handleGradeCard("hard")}
+                  className="py-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-800 text-amber-300 text-xs font-semibold cursor-pointer"
+                >
+                  Hard
+                </button>
+                <button
+                  onClick={() => handleGradeCard("good")}
+                  className="py-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 text-xs font-semibold cursor-pointer"
+                >
+                  Good
+                </button>
+                <button
+                  onClick={() => handleGradeCard("easy")}
+                  className="py-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-800 text-indigo-300 text-xs font-semibold cursor-pointer"
+                >
+                  Easy
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsFlipped(true)}
+                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                Reveal Answer
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Grounded Diagnostic Exam Mock Quiz Modal */}
+      {diagnosticExam && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-5 shadow-2xl flex flex-col max-h-[85vh]">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-amber-400" />
+                <h3 className="font-semibold text-sm text-white">Readiness Diagnostic: {diagnosticExam.title}</h3>
+              </div>
+              <button onClick={() => setDiagnosticExam(null)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            {generatingQuiz ? (
+              <div className="py-16 text-center space-y-3">
+                <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto" />
+                <p className="text-xs text-neutral-300 font-medium">Gemini is synthesizing a 5-question test strictly grounded on your linked lecture notes...</p>
+              </div>
+            ) : quizSubmitted ? (
+              <div className="space-y-4 overflow-y-auto pr-1">
+                <div className="p-4 rounded-xl bg-[#161619] border border-[#2D2D35] flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-mono text-[#777] uppercase block">Calculated Readiness</span>
+                    <span className="text-2xl font-bold text-white font-mono">{calculatedReadinessScore}% Prepared</span>
+                  </div>
+                  <div className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                    calculatedReadinessScore >= 80
+                      ? "bg-emerald-950/80 border-emerald-700 text-emerald-300"
+                      : calculatedReadinessScore >= 60
+                      ? "bg-amber-950/80 border-amber-700 text-amber-300"
+                      : "bg-rose-950/80 border-rose-700 text-rose-300"
+                  }`}>
+                    {calculatedReadinessScore >= 80 ? "Exam Ready" : calculatedReadinessScore >= 60 ? "Review Weak Spots" : "Intense Study Needed"}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {diagnosticQuestions.map((q, idx) => {
+                    const isCorrect = selectedAnswers[idx] === q.correctAnswer;
+                    return (
+                      <div key={idx} className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${isCorrect ? "bg-emerald-950/15 border-emerald-900/60" : "bg-rose-950/15 border-rose-900/60"}`}>
+                        <div className="font-semibold text-white">Q{idx + 1}: {q.question}</div>
+                        <div className="text-[11px] text-neutral-300">
+                          Your Answer: <span className={isCorrect ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>{q.options[selectedAnswers[idx]] || "Skipped"}</span>
+                        </div>
+                        {!isCorrect && (
+                          <div className="text-[11px] text-emerald-300">Correct: {q.options[q.correctAnswer]}</div>
+                        )}
+                        <p className="text-[10px] text-[#888] pt-1 border-t border-[#29292F]">{q.explanation}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  onClick={() => setDiagnosticExam(null)}
+                  className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-xs text-[#888]">
+                  <span>Question {currentQuestionIndex + 1} of {diagnosticQuestions.length}</span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#161619] border border-[#2D2D35] text-sm text-white font-medium">
+                  {diagnosticQuestions[currentQuestionIndex]?.question}
+                </div>
+
+                <div className="space-y-2">
+                  {diagnosticQuestions[currentQuestionIndex]?.options.map((option, optIdx) => (
+                    <button
+                      key={optIdx}
+                      onClick={() => setSelectedAnswers({ ...selectedAnswers, [currentQuestionIndex]: optIdx })}
+                      className={`w-full p-3 rounded-xl border text-xs text-left transition cursor-pointer ${
+                        selectedAnswers[currentQuestionIndex] === optIdx
+                          ? "bg-indigo-600/30 border-indigo-500 text-white"
+                          : "bg-[#18181C] border-[#2C2C32] text-neutral-300 hover:border-[#444]"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex justify-between pt-2">
+                  <button
+                    disabled={currentQuestionIndex === 0}
+                    onClick={() => setCurrentQuestionIndex((prev) => prev - 1)}
+                    className="px-3 py-1.5 rounded-lg bg-[#27272D] disabled:opacity-40 text-xs text-white cursor-pointer"
+                  >
+                    Previous
+                  </button>
+
+                  {currentQuestionIndex + 1 < diagnosticQuestions.length ? (
+                    <button
+                      onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
+                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      Next
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setQuizSubmitted(true)}
+                      className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      Calculate Score
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Global Command Palette (Cmd+K) */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-24 z-50 p-4">
+          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-xl w-full p-4 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3 border-b border-[#2C2C2C] pb-3">
+              <Terminal className="w-4 h-4 text-indigo-400 shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Type a command or search notes & tasks..."
+                className="w-full bg-transparent text-sm text-white outline-none placeholder-[#666]"
+              />
+              <button onClick={() => { setIsSearchOpen(false); setSearchQuery(""); }} className="text-[#666] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+              {filteredCommands.length > 0 && (
+                <div>
+                  <span className="text-[10px] font-mono uppercase text-[#777] px-2 flex items-center gap-1.5"><Sparkles className="w-3 h-3 text-indigo-400" /><span>Quick Commands</span></span>
+                  <div className="space-y-1 mt-1.5">
+                    {filteredCommands.slice(0, 5).map((cmd) => {
+                      const Icon = cmd.icon;
+                      return (
+                        <div key={cmd.id} onClick={() => { cmd.action(); setIsSearchOpen(false); setSearchQuery(""); }} className="p-2 rounded-lg bg-[#191919] hover:bg-indigo-950/40 border border-transparent hover:border-indigo-600/40 cursor-pointer flex items-center justify-between text-xs transition group">
+                          <div className="flex items-center gap-2.5"><Icon className="w-3.5 h-3.5 text-indigo-400 shrink-0"/><span className="text-white group-hover:text-indigo-200">{cmd.title}</span></div>
+                          <span className="text-[10px] text-[#666] font-mono px-1.5 py-0.5 rounded bg-[#242424]">{cmd.category}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <span className="text-[10px] font-mono uppercase text-[#777] px-2">Notebook Pages</span>
+                <div className="space-y-1 mt-1.5">
+                  {filteredSearchPages.slice(0, 3).map((p) => (
+                    <div key={p.id} onClick={() => { handleJumpToPage(p.id); setSearchQuery(""); }} className="p-2 rounded-lg bg-[#191919] hover:bg-[#282828] cursor-pointer flex items-center justify-between text-xs transition">
+                      <span className="text-white truncate">{p.title || "Untitled"}</span>
+                      <span className="text-[10px] text-[#777] font-mono">Jump →</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-mono uppercase text-[#777] px-2">Assignments & Deadlines</span>
+                <div className="space-y-1 mt-1.5">
+                  {filteredSearchTasks.slice(0, 3).map((t) => (
+                    <div key={t.id} onClick={() => { handleJumpToTask(t); setSearchQuery(""); }} className="p-2 rounded-lg bg-[#191919] hover:bg-[#282828] cursor-pointer flex items-center justify-between text-xs transition">
+                      <span className="text-white truncate">{t.title}</span>
+                      <span className="text-[10px] text-[#777] font-mono">Jump →</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDF Modal */}
+      {isPdfModalOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2"><UploadCloud className="w-4 h-4 text-purple-400"/><h3 className="font-semibold text-sm text-white">Import PDF Slide Deck</h3></div>
+              <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <div
+              onDragOver={(e) => { e.preventDefault(); setIsPdfDragging(true); }}
+              onDragLeave={() => setIsPdfDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsPdfDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file && file.type === "application/pdf") setPdfFile(file);
+              }}
+              className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition cursor-pointer ${isPdfDragging ? "border-purple-500 bg-purple-950/20" : "border-[#333] bg-[#191919]"}`}
+              onClick={() => document.getElementById("pdf-file-picker")?.click()}
+            >
+              <input id="pdf-file-picker" type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPdfFile(f); }} />
+              {pdfFile ? <span className="text-xs font-semibold text-white">{pdfFile.name}</span> : <span className="text-xs text-neutral-300">Click or drop a PDF slide deck</span>}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="px-3.5 py-1.5 rounded-lg bg-[#2B2B2B] text-white text-xs cursor-pointer">Cancel</button>
+              <button onClick={handleProcessPdfSlides} disabled={!pdfFile || pdfExtracting || pdfProcessingAi} className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+                {pdfProcessingAi ? "Structuring Note..." : "Generate Lecture Note"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Upcoming Exams Drawer */}
+      {isCountdownDrawerOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <Flame className="w-4 h-4 text-rose-400" />
+                <h3 className="font-semibold text-sm text-white">Upcoming Exams & Readiness Diagnostics</h3>
+              </div>
+              <button 
+                onClick={() => {
+                  setIsCountdownDrawerOpen(false);
+                  setActiveExamPlan(null);
+                }} 
+                className="text-[#888] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {activeExamPlan ? (
+              <div className="space-y-4 overflow-y-auto flex-1 pr-1">
+                <div className="flex items-center justify-between bg-[#191919] p-3 rounded-xl border border-[#2D2D2D]">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase bg-[#2A2333] text-purple-300 px-1.5 py-0.5 rounded font-bold mr-2">
+                      {activeExamPlan.course}
+                    </span>
+                    <span className="text-xs font-semibold text-white">{activeExamPlan.title}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleSavePlanToNotes}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+                    >
+                      <FilePlus className="w-3.5 h-3.5" />
+                      <span>Save to Notebook</span>
+                    </button>
+                    <button
+                      onClick={() => setActiveExamPlan(null)}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#2A2A2A] hover:bg-[#333] text-neutral-300 text-xs transition cursor-pointer"
+                    >
+                      Back to Exams
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#18181A] border border-[#2E2E34] text-xs text-neutral-300 leading-relaxed whitespace-pre-wrap font-sans">
+                  {activeExamPlan.content}
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-[#888] shrink-0">
+                  Assess test readiness or generate revision plans:
+                </p>
+
+                <div className="space-y-2.5 overflow-y-auto flex-1 pr-1">
+                  {upcomingHighPriorityDeadlines.length === 0 ? (
+                    <div className="text-center py-8 text-xs text-[#555]">No upcoming exams scheduled!</div>
+                  ) : (
+                    upcomingHighPriorityDeadlines.map((item) => {
+                      const isGeneratingThis = generatingPlanForId === item.id;
+                      const linkedCount = (item.linkedNoteIds || []).length;
+
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-3.5 rounded-xl bg-[#191919] border border-[#2D2D2D] flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#2A2333] text-purple-300 font-bold">
+                                {item.course}
+                              </span>
+                              <span className="font-semibold text-white">{item.title}</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px] text-[#777]">
+                              <Clock className="w-3 h-3" />
+                              <span>Date: {item.date}</span>
+                              {linkedCount > 0 ? (
+                                <span className="text-indigo-400 font-mono">• {linkedCount} note{linkedCount > 1 ? "s" : ""} linked</span>
+                              ) : (
+                                <span className="text-[#666] font-mono">• (Course scope fallback)</span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className={`font-mono font-bold text-xs px-2.5 py-1 rounded-lg border ${
+                              item.daysRemaining <= 1
+                                ? "bg-rose-950/80 text-rose-300 border-rose-800"
+                                : item.daysRemaining <= 5
+                                ? "bg-amber-950/80 text-amber-300 border-amber-800"
+                                : "bg-[#252525] text-neutral-300 border-[#383838]"
+                            }`}>
+                              {item.daysRemaining === 0 ? "TODAY" : item.daysRemaining === 1 ? "TOMORROW" : `D-${item.daysRemaining}`}
+                            </span>
+
+                            <button
+                              onClick={() => {
+                                setIsCountdownDrawerOpen(false);
+                                handleStartExamDiagnostic(item);
+                              }}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white text-xs font-semibold transition cursor-pointer"
+                            >
+                              <Award className="w-3.5 h-3.5" />
+                              <span>Diagnostic Quiz</span>
+                            </button>
+
+                            <button
+                              onClick={() => handleGenerateExamPrepPlan(item)}
+                              disabled={isGeneratingThis || generatingPlanForId !== null}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition cursor-pointer"
+                            >
+                              {isGeneratingThis ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                              <span>Prep Plan</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            )}
+
+            <div className="flex justify-end pt-2 border-t border-[#2C2C2C] shrink-0">
+              <button
+                onClick={() => {
+                  setIsCountdownDrawerOpen(false);
+                  setActiveExamPlan(null);
+                }}
+                className="px-3.5 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs transition cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Syllabus Modal */}
+      {isSyllabusOpen && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-white">Import Syllabus</h3></div>
+              <button onClick={() => setIsSyllabusOpen(false)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[#181818] border border-[#333] rounded-lg p-3 text-xs text-white outline-none font-mono" />
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setIsSyllabusOpen(false)} className="px-3 py-1.5 rounded text-xs text-[#888] cursor-pointer">Cancel</button>
+              <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-xs font-semibold cursor-pointer">
+                {parsingSyllabus ? "Extracting..." : "Map to Calendar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Shortcuts Directory (Cmd+/) */}
+      {isShortcutsOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#2C2C2C] pb-3">
+              <div className="flex items-center gap-2"><Keyboard className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-white">Keyboard Shortcuts</h3></div>
+              <button onClick={() => setIsShortcutsOpen(false)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 bg-[#191919] rounded-xl border border-[#2B2B2B] space-y-2">
+                <span className="font-semibold text-neutral-300 block mb-1">Navigation</span>
+                <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 1</span></div>
+                <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 2</span></div>
+                <div className="flex justify-between"><span>GPA Targets</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 3</span></div>
+                <div className="flex justify-between"><span>Study Analytics</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 4</span></div>
+                <div className="flex justify-between"><span>Daily To-Dos</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 5</span></div>
+              </div>
+              <div className="p-3 bg-[#191919] rounded-xl border border-[#2B2B2B] space-y-2">
+                <span className="font-semibold text-neutral-300 block mb-1">Tools & Palette</span>
+                <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ K</span></div>
+                <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ N</span></div>
+                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ \</span></div>
+                <div className="flex justify-between"><span>Toggle Gemini AI</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ J</span></div>
+                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ /</span></div>
+              </div>
+            </div>
+            <div className="flex justify-end pt-1">
+              <button onClick={() => setIsShortcutsOpen(false)} className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs cursor-pointer">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
