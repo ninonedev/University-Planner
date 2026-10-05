@@ -162,15 +162,25 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const filteredBooks = useMemo(() => {
     return books.filter((b) => {
+      const matchQuery =
+        !searchQuery || b.name.toLowerCase().includes(searchQuery.toLowerCase());
+
+      if (selectedFolderId === "trash") {
+        return Boolean(b.trashed) && matchQuery;
+      }
+
+      if (b.trashed) return false;
+
       const matchFolder =
         selectedFolderId === "all" ||
         b.folderId === selectedFolderId ||
         (activeFolder && b.folderId === activeFolder.name);
-      const matchQuery =
-        !searchQuery || b.name.toLowerCase().includes(searchQuery.toLowerCase());
+
       return matchFolder && matchQuery;
     });
   }, [books, selectedFolderId, activeFolder, searchQuery]);
+
+  const trashedCount = useMemo(() => books.filter((b) => b.trashed).length, [books]);
 
   const activeBook = useMemo(() => {
     return books.find((b) => b.id === activeBookId) || null;
@@ -262,6 +272,27 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   };
 
   const handleDeleteBook = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (activeBookId === id) {
+      if (activePdfUrl) {
+        URL.revokeObjectURL(activePdfUrl);
+        setActivePdfUrl(null);
+      }
+      setActiveBookId(null);
+    }
+    await softDeleteBookFromDB(id);
+    await loadBooks();
+    window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
+  };
+
+  const handleRestoreBook = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    await restoreBookFromDB(id);
+    await loadBooks();
+    window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
+  };
+
+  const handlePermanentDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (activeBookId === id) {
       if (activePdfUrl) {
@@ -533,6 +564,28 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               )}
             </div>
           </div>
+
+          {/* Recycle Bin Navigation Item */}
+          <div className="pt-2 border-t border-[#27272B] mt-auto">
+            <button
+              onClick={() => setSelectedFolderId("trash")}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition ${
+                selectedFolderId === "trash"
+                  ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+                  : "text-neutral-400 hover:text-rose-300 hover:bg-[#202025]"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Recycle Bin</span>
+              </div>
+              {trashedCount > 0 && (
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">
+                  {trashedCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Center / Right Content: Bookshelf or Embedded PDF Reader */}
@@ -704,13 +757,34 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
                         <div className="flex items-center justify-between pt-2 border-t border-[#29292F] text-[10px] text-neutral-500 font-mono">
                           <span>{formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
-                          <button
-                            onClick={(e) => handleDeleteBook(book.id, e)}
-                            className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-400 transition"
-                            title="Delete book"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            {selectedFolderId === "trash" ? (
+                              <>
+                                <button
+                                  onClick={(e) => handleRestoreBook(book.id, e)}
+                                  className="p-1 hover:text-emerald-400 transition text-neutral-400"
+                                  title="Restore document"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={(e) => handlePermanentDelete(book.id, e)}
+                                  className="p-1 hover:text-rose-400 transition text-neutral-400"
+                                  title="Delete permanently"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                onClick={(e) => handleDeleteBook(book.id, e)}
+                                className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-400 transition"
+                                title="Move to Recycle Bin"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
