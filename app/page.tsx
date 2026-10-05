@@ -2907,7 +2907,20 @@ Active Content: ${activePage?.markdown || "None"}`;
 
         {activeTab === "coursebooks" && (
           <div className="flex-1 h-full overflow-hidden">
-            <CourseBooksView courses={Array.from(new Set(scheduleClasses.map((c) => c.course)))} initialSubject={selectedBookSubject} />
+            <CourseBooksView
+              courses={Array.from(
+                new Set(
+                  scheduleClasses
+                    .map((c) => {
+                      const candidate = (c.title || c.course || "").trim();
+                      // If title has a full description or courseCode, prioritize it cleanly
+                      return candidate;
+                    })
+                    .filter(Boolean)
+                )
+              )}
+              initialSubject={selectedBookSubject}
+            />
           </div>
         )}
 

@@ -14,7 +14,9 @@ import {
   Folder,
   FolderOpen,
   MoreVertical,
-  Edit2
+  Edit2,
+  EyeOff,
+  Eye
 } from "lucide-react";
 import {
   StoredBook,
@@ -45,6 +47,18 @@ const PRESET_COLORS = [
 export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initialSubject }) => {
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
+  const [hiddenSubjects, setHiddenSubjects] = useState<string[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("uni_planner_hidden_book_subjects");
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
+  const [showHiddenSubjects, setShowHiddenSubjects] = useState(false);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,6 +78,19 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     loadBooks();
     setCustomFolders(getCustomFolders());
   }, []);
+
+  
+  const handleToggleHideSubject = (subjectName: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const updated = hiddenSubjects.includes(subjectName)
+      ? hiddenSubjects.filter((s) => s !== subjectName)
+      : [...hiddenSubjects, subjectName];
+    setHiddenSubjects(updated);
+    localStorage.setItem("uni_planner_hidden_book_subjects", JSON.stringify(updated));
+    if (selectedFolderId === subjectName && updated.includes(subjectName)) {
+      setSelectedFolderId("all");
+    }
+  };
 
   const loadBooks = async () => {
     setIsLoading(true);
