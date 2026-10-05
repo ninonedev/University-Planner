@@ -270,9 +270,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       }
       setActiveBookId(null);
     }
-    // Allow a microtick for the iframe handle to release
-    await new Promise((r) => setTimeout(r, 20));
-    await softDeleteBookFromDB(id);
+    await deleteBookFromDB(id);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
