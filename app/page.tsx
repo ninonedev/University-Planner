@@ -407,6 +407,7 @@ export default function UniPlanner() {
   const [trashedExams, setTrashedExams] = useState<ExamReadinessCourse[]>([]);
   const [activePageId, setActivePageId] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
+  const [isNotesDropdownOpen, setIsNotesDropdownOpen] = useState(true);
 
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [folderModalMode, setFolderModalMode] = useState<"create" | "rename">("create");
@@ -1904,18 +1905,221 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </div>
                 <span className="text-[10px] font-mono text-[#666]">⌘1</span>
               </button>
-              <button
-                onClick={() => setActiveTab("notes")}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
-                  activeTab === "notes" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-indigo-400" />
-                  <span>Lecture Notes</span>
+              {/* Nested Lecture Notes with Collapsible Folders & Pages Dropdown */}
+              <div className="space-y-1">
+                <div
+                  onClick={() => {
+                    setActiveTab("notes");
+                    setIsNotesDropdownOpen(!isNotesDropdownOpen);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
+                    activeTab === "notes" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-indigo-400" />
+                    <span>Lecture Notes</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-[#666]">⌘2</span>
+                    {isNotesDropdownOpen ? (
+                      <ChevronDown className="w-3.5 h-3.5 text-[#777]" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5 text-[#777]" />
+                    )}
+                  </div>
                 </div>
-                <span className="text-[10px] font-mono text-[#666]">⌘2</span>
-              </button>
+
+                {/* Collapsible Dropdown Menu */}
+                {isNotesDropdownOpen && (
+                  <div className="pl-2 pr-1 pt-1 pb-1.5 bg-[#1C1C1C]/70 border border-[#2B2B2B] rounded-lg space-y-2 mt-1 shadow-inner">
+                    {/* Header with Quick Actions */}
+                    <div className="flex items-center justify-between px-2 pt-1">
+                      <span className="text-[9px] font-mono tracking-wider text-[#777] uppercase">Folders & Pages</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenCreateFolderModal();
+                          }}
+                          className="text-[#888] hover:text-white p-0.5 rounded hover:bg-[#2C2C2C] transition cursor-pointer"
+                          title="Add Folder"
+                        >
+                          <FolderPlus className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCreatePageInFolder();
+                          }}
+                          className="text-[#888] hover:text-white p-0.5 rounded hover:bg-[#2C2C2C] transition cursor-pointer"
+                          title="Add Root Page (⌘N)"
+                        >
+                          <FilePlus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Folders List: Restricted to 3 visible items with scroll */}
+                    <div className="max-h-[96px] overflow-y-auto space-y-0.5 pr-1 text-xs">
+                      {folders.length === 0 && (
+                        <div className="text-[10px] text-[#666] px-2 py-1">No folders yet. Click + to add!</div>
+                      )}
+                      {folders.map((folder) => {
+                        const folderPages = pages.filter((p) => p.folderId === folder.id);
+                        const swatch = getSwatch(folder.color);
+
+                        return (
+                          <div key={folder.id} className="space-y-0.5">
+                            <div
+                              onClick={() => handleToggleFolderCollapse(folder.id)}
+                              className="group flex items-center justify-between px-1.5 py-1 rounded text-xs cursor-pointer hover:bg-[#282828] text-neutral-300 transition"
+                            >
+                              <div className="flex items-center gap-1.5 truncate">
+                                {folder.collapsed ? (
+                                  <ChevronRight className="w-3 h-3 text-[#666]" />
+                                ) : (
+                                  <ChevronDown className="w-3 h-3 text-[#666]" />
+                                )}
+                                <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
+                                <span className="font-semibold truncate text-[11px] text-white">{folder.name}</span>
+                                <span className="text-[9px] font-mono text-[#666]">({folderPages.length})</span>
+                              </div>
+
+                              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+                                <button
+                                  onClick={(e) => handleOpenRenameFolderModal(folder, e)}
+                                  className="p-0.5 text-[#777] hover:text-white cursor-pointer"
+                                  title="Edit Folder"
+                                >
+                                  <Edit2 className="w-2.5 h-2.5" />
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCreatePageInFolder(folder.id);
+                                  }}
+                                  className="p-0.5 text-[#777] hover:text-emerald-400 cursor-pointer"
+                                  title="Add Note to Folder"
+                                >
+                                  <Plus className="w-2.5 h-2.5" />
+                                </button>
+                                <button
+                                  onClick={(e) => handleDeleteFolder(folder.id, e)}
+                                  className="p-0.5 text-[#777] hover:text-rose-400 cursor-pointer"
+                                  title="Move to Trash"
+                                >
+                                  <Trash className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {!folder.collapsed && (
+                              <div className="pl-3.5 space-y-0.5 border-l border-[#2B2B2B] ml-2 my-0.5">
+                                {folderPages.map((page) => {
+                                  const pageSwatch = getSwatch(page.color || folder.color);
+                                  const isActive = activeTab === "notes" && activePageId === page.id;
+
+                                  return (
+                                    <div
+                                      key={page.id}
+                                      onClick={() => {
+                                        setActivePageId(page.id);
+                                        setActiveTab("notes");
+                                      }}
+                                      className={`group flex items-center justify-between px-1.5 py-0.5 rounded text-[11px] cursor-pointer transition ${
+                                        isActive ? "bg-[#2F2F32] text-white font-medium" : "text-[#9B9B9B] hover:bg-[#252525]"
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-1.5 truncate">
+                                        <span className={`w-1.5 h-1.5 rounded-full ${pageSwatch.bg} shrink-0`} />
+                                        <span className="truncate">{page.title || "Untitled"}</span>
+                                      </div>
+
+                                      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setColorPickerTarget({ id: page.id, type: "page" });
+                                          }}
+                                          className="p-0.5 text-[#666] hover:text-white cursor-pointer"
+                                        >
+                                          <Palette className="w-2 h-2" />
+                                        </button>
+                                        {pages.length > 1 && (
+                                          <button
+                                            onClick={(e) => handleMoveToTrash(page.id, e)}
+                                            className="p-0.5 text-[#666] hover:text-red-400 cursor-pointer"
+                                          >
+                                            <Trash className="w-2 h-2" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Unfiled Notes List: Restricted to 3 visible items with scroll */}
+                    {pages.filter((p) => !p.folderId).length > 0 && (
+                      <div className="pt-1 space-y-0.5 border-t border-[#282828]">
+                        <span className="text-[9px] font-mono text-[#666] uppercase px-1">Unfiled Notes</span>
+                        <div className="max-h-[80px] overflow-y-auto space-y-0.5 pr-1">
+                          {pages
+                            .filter((p) => !p.folderId)
+                            .map((page) => {
+                              const pageSwatch = getSwatch(page.color);
+                              const isActive = activeTab === "notes" && activePageId === page.id;
+
+                              return (
+                                <div
+                                  key={page.id}
+                                  onClick={() => {
+                                    setActivePageId(page.id);
+                                    setActiveTab("notes");
+                                  }}
+                                  className={`group flex items-center justify-between px-1.5 py-0.5 rounded text-[11px] cursor-pointer transition ${
+                                    isActive ? "bg-[#2F2F32] text-white font-medium" : "text-[#9B9B9B] hover:bg-[#252525]"
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-1.5 truncate">
+                                    <span className={`w-1.5 h-1.5 rounded-full ${pageSwatch.bg} shrink-0`} />
+                                    <span className="truncate">{page.title || "Untitled"}</span>
+                                  </div>
+
+                                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setColorPickerTarget({ id: page.id, type: "page" });
+                                      }}
+                                      className="p-0.5 text-[#666] hover:text-white cursor-pointer"
+                                    >
+                                      <Palette className="w-2 h-2" />
+                                    </button>
+                                    {pages.length > 1 && (
+                                      <button
+                                        onClick={(e) => handleMoveToTrash(page.id, e)}
+                                        className="p-0.5 text-[#666] hover:text-red-400 cursor-pointer"
+                                      >
+                                        <Trash className="w-2 h-2" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
               <button
                 onClick={() => setActiveTab("grades")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
@@ -1982,189 +2186,6 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <span>📚</span>
                 <span>Course Books</span>
               </button>
-            </div>
-
-            {/* FOLDERS & NOTEBOOK PAGES */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between px-2">
-                <span className="text-[10px] font-mono tracking-wider text-[#666] uppercase">FOLDERS & PAGES</span>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={handleOpenCreateFolderModal}
-                    className="text-[#888] hover:text-white p-1 rounded hover:bg-[#2C2C2C] transition cursor-pointer"
-                    title="Add Folder"
-                  >
-                    <FolderPlus className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => handleCreatePageInFolder()}
-                    className="text-[#888] hover:text-white p-1 rounded hover:bg-[#2C2C2C] transition cursor-pointer"
-                    title="Add Root Page (⌘N)"
-                  >
-                    <FilePlus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1 max-h-52 overflow-y-auto pr-1">
-                {folders.length === 0 && pages.length === 0 && (
-                  <div className="text-[11px] text-[#666] px-2 py-2">No folders or notes yet. Click + to add!</div>
-                )}
-
-                {/* Folder Trees */}
-                {folders.map((folder) => {
-                  const folderPages = pages.filter((p) => p.folderId === folder.id);
-                  const swatch = getSwatch(folder.color);
-
-                  return (
-                    <div key={folder.id} className="space-y-0.5">
-                      <div
-                        onClick={() => handleToggleFolderCollapse(folder.id)}
-                        className="group flex items-center justify-between px-2 py-1 rounded-md text-xs cursor-pointer hover:bg-[#282828] text-neutral-300 transition"
-                      >
-                        <div className="flex items-center gap-1.5 truncate">
-                          {folder.collapsed ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-[#666]" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-[#666]" />
-                          )}
-                          <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
-                          <span className="font-semibold truncate text-[11px] text-white">{folder.name}</span>
-                          <span className="text-[10px] font-mono text-[#666]">({folderPages.length})</span>
-                        </div>
-
-                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                          <button
-                            onClick={(e) => handleOpenRenameFolderModal(folder, e)}
-                            className="p-0.5 text-[#777] hover:text-white cursor-pointer"
-                            title="Edit Folder Name & Color"
-                          >
-                            <Edit2 className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCreatePageInFolder(folder.id);
-                            }}
-                            className="p-0.5 text-[#777] hover:text-emerald-400 cursor-pointer"
-                            title="Add Note to Folder"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={(e) => handleDeleteFolder(folder.id, e)}
-                            className="p-0.5 text-[#777] hover:text-rose-400 cursor-pointer"
-                            title="Move Folder and Notes to Trash"
-                          >
-                            <Trash className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {!folder.collapsed && (
-                        <div className="pl-4 space-y-0.5 border-l border-[#2B2B2B] ml-2.5 my-0.5">
-                          {folderPages.map((page) => {
-                            const pageSwatch = getSwatch(page.color || folder.color);
-                            const isActive = activeTab === "notes" && activePageId === page.id;
-
-                            return (
-                              <div
-                                key={page.id}
-                                onClick={() => {
-                                  setActivePageId(page.id);
-                                  setActiveTab("notes");
-                                }}
-                                className={`group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer transition ${
-                                  isActive
-                                    ? "bg-[#2F2F32] text-white font-medium"
-                                    : "text-[#9B9B9B] hover:bg-[#252525]"
-                                }`}
-                              >
-                                <div className="flex items-center gap-1.5 truncate">
-                                  <span className={`w-1.5 h-1.5 rounded-full ${pageSwatch.bg} shrink-0`} />
-                                  <span className="truncate text-[11px]">{page.title || "Untitled"}</span>
-                                </div>
-
-                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setColorPickerTarget({ id: page.id, type: "page" });
-                                    }}
-                                    className="p-0.5 text-[#666] hover:text-white cursor-pointer"
-                                    title="Change Page Color"
-                                  >
-                                    <Palette className="w-2.5 h-2.5" />
-                                  </button>
-                                  {pages.length > 1 && (
-                                    <button
-                                      onClick={(e) => handleMoveToTrash(page.id, e)}
-                                      className="p-0.5 text-[#666] hover:text-red-400 cursor-pointer"
-                                    >
-                                      <Trash className="w-2.5 h-2.5" />
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {/* Root Unfiled Notes */}
-                {pages.filter((p) => !p.folderId).length > 0 && (
-                  <div className="pt-1 space-y-0.5 border-t border-[#2A2A2A]">
-                    <span className="text-[9px] font-mono text-[#666] uppercase px-2">Unfiled Notes</span>
-                    {pages
-                      .filter((p) => !p.folderId)
-                      .map((page) => {
-                        const pageSwatch = getSwatch(page.color);
-                        const isActive = activeTab === "notes" && activePageId === page.id;
-
-                        return (
-                          <div
-                            key={page.id}
-                            onClick={() => {
-                              setActivePageId(page.id);
-                              setActiveTab("notes");
-                            }}
-                            className={`group flex items-center justify-between px-2 py-1 rounded text-xs cursor-pointer transition ${
-                              isActive ? "bg-[#2F2F32] text-white font-medium" : "text-[#9B9B9B] hover:bg-[#252525]"
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <span className={`w-1.5 h-1.5 rounded-full ${pageSwatch.bg} shrink-0`} />
-                              <span className="truncate text-[11px]">{page.title || "Untitled"}</span>
-                            </div>
-
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setColorPickerTarget({ id: page.id, type: "page" });
-                                }}
-                                className="p-0.5 text-[#666] hover:text-white cursor-pointer"
-                              >
-                                <Palette className="w-2.5 h-2.5" />
-                              </button>
-                              {pages.length > 1 && (
-                                <button
-                                  onClick={(e) => handleMoveToTrash(page.id, e)}
-                                  className="p-0.5 text-[#666] hover:text-red-400 cursor-pointer"
-                                >
-                                  <Trash className="w-2.5 h-2.5" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* Pomodoro Focus */}
