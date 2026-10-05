@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "checkpoint": "bash scripts/checkpoint.sh",
+    "autosave": "bash scripts/autosave.sh",
+    "restore": "git reset --hard"
   },
   "dependencies": {
     "@blocknote/core": "^0.55.0",
