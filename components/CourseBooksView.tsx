@@ -705,22 +705,38 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
               {filteredBooks.length === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-                  <div className="p-4 rounded-2xl bg-[#202025] border border-[#2D2D35] mb-3">
-                    <BookOpen className="w-10 h-10 text-neutral-500" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-neutral-300">
-                    No books in {activeFolder ? activeFolder.name : "library"}
-                  </h3>
-                  <p className="text-xs text-neutral-500 max-w-sm mt-1 mb-4">
-                    Upload syllabus PDFs, slides, or chapter scans. They stay saved locally in your browser.
-                  </p>
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-2 px-3.5 py-1.5 bg-[#25252A] hover:bg-[#303035] text-xs font-medium text-white rounded-lg border border-[#3A3A40] transition cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    Select PDF to Upload
-                  </button>
+                  {selectedFolderId === "trash" ? (
+                    <>
+                      <div className="p-4 rounded-2xl bg-[#202025] border border-[#2D2D35] mb-3">
+                        <Trash2 className="w-10 h-10 text-neutral-500" />
+                      </div>
+                      <h3 className="text-sm font-semibold text-neutral-300">
+                        Recycle Bin is empty
+                      </h3>
+                      <p className="text-xs text-neutral-500 max-w-sm mt-1">
+                        Deleted documents will appear here. You can restore or permanently delete them at any time.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="p-4 rounded-2xl bg-[#202025] border border-[#2D2D35] mb-3">
+                        <BookOpen className="w-10 h-10 text-neutral-500" />
+                      </div>
+                      <h3 className="text-sm font-semibold text-neutral-300">
+                        No books in {activeFolder ? activeFolder.name : "library"}
+                      </h3>
+                      <p className="text-xs text-neutral-500 max-w-sm mt-1 mb-4">
+                        Upload syllabus PDFs, slides, or chapter scans. They stay saved locally in your browser.
+                      </p>
+                      <button
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex items-center gap-2 px-3.5 py-1.5 bg-[#25252A] hover:bg-[#303035] text-xs font-medium text-white rounded-lg border border-[#3A3A40] transition cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        Select PDF to Upload
+                      </button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-4 overflow-y-auto">
