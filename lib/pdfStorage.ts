@@ -5,6 +5,8 @@ export interface StoredBook {
   sizeBytes: number;
   uploadedAt: string;
   blob: Blob;
+  trashed?: boolean;
+  trashedAt?: string;
 }
 
 export interface CustomBookFolder {
@@ -82,4 +84,48 @@ export function getCustomFolders(): CustomBookFolder[] {
 export function saveCustomFolders(folders: CustomBookFolder[]): void {
   if (typeof window === "undefined") return;
   localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(folders));
+}
+
+export async function softDeleteBookFromDB(id: string): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const book = getReq.result as StoredBook | undefined;
+      if (book) {
+        book.trashed = true;
+        book.trashedAt = new Date().toISOString();
+        const putReq = store.put(book);
+        putReq.onsuccess = () => resolve();
+        putReq.onerror = () => reject(putReq.error);
+      } else {
+        resolve();
+      }
+    };
+    getReq.onerror = () => reject(getReq.error);
+  });
+}
+
+export async function restoreBookFromDB(id: string): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const book = getReq.result as StoredBook | undefined;
+      if (book) {
+        book.trashed = false;
+        delete book.trashedAt;
+        const putReq = store.put(book);
+        putReq.onsuccess = () => resolve();
+        putReq.onerror = () => reject(putReq.error);
+      } else {
+        resolve();
+      }
+    };
+    getReq.onerror = () => reject(getReq.error);
+  });
 }

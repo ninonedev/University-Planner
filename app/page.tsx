@@ -1,14 +1,19 @@
 "use client";
 import TimetableView from "@/components/TimetableView";
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { CourseBooksView } from "@/components/CourseBooksView";
 import MoodleSyncModal from "@/components/MoodleSyncModal";
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { ParsedClassSession, ParsedUniversitySchedule } from "@/lib/icsParser";
 
 
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { GoogleGenAI, Type } from "@google/genai";
 import JSZip from "jszip";
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { 
   Calendar, CheckSquare, Sparkles, BookOpen, 
   Send, LayoutGrid, Clock, Plus, Trash2, FileText, X,
@@ -24,6 +29,7 @@ import {
   Folder, FolderPlus, FolderOpen, Palette, ChevronDown, Edit2, ListTodo, Star
 } from "lucide-react";
 import type { EditorHandle } from "@/components/Editor";
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { 
   initFilesystem, 
   saveLocalTasks, 
@@ -41,6 +47,7 @@ import {
   Flashcard,
   NoteFolder
 } from "@/lib/storage";
+import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import { extractTextFromPdf } from "@/lib/pdf";
 
 function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -405,6 +412,7 @@ export default function UniPlanner() {
   const [trashedPages, setTrashedPages] = useState<PageDoc[]>([]);
   const [trashedFolders, setTrashedFolders] = useState<NoteFolder[]>([]);
   const [trashedExams, setTrashedExams] = useState<ExamReadinessCourse[]>([]);
+  const [trashedBooks, setTrashedBooks] = useState<StoredBook[]>([]);
   const [activePageId, setActivePageId] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [isNotesDropdownOpen, setIsNotesDropdownOpen] = useState(true);
@@ -1856,7 +1864,24 @@ Active Content: ${activePage?.markdown || "None"}`;
     return COLOR_SWATCHES.find((s) => s.name === colorName) || COLOR_SWATCHES[0];
   };
 
-  const totalTrashCount = trashedPages.length + trashedFolders.length + trashedExams.length;
+  
+  const loadTrashedBooks = async () => {
+    try {
+      const all = await getAllBooksFromDB();
+      setTrashedBooks(all.filter((b) => b.trashed));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    loadTrashedBooks();
+    const handleBooksUpdate = () => loadTrashedBooks();
+    window.addEventListener("uni_planner_books_updated", handleBooksUpdate);
+    return () => window.removeEventListener("uni_planner_books_updated", handleBooksUpdate);
+  }, []);
+
+  const totalTrashCount = trashedPages.length + trashedFolders.length + trashedExams.length + trashedBooks.length;
 
   return (
     <div className="flex h-screen bg-[#191919] text-[#E3E3E3] font-sans antialiased overflow-hidden">
@@ -3699,7 +3724,54 @@ Active Content: ${activePage?.markdown || "None"}`;
                         ))}
                     </div>
                   )}
-                                  {trashedExams.length > 0 && (
+                                  {trashedBooks.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-mono text-[#777] uppercase px-1">Books & PDFs ({trashedBooks.length})</span>
+                  <div className="space-y-1">
+                    {trashedBooks.map((b) => (
+                      <div
+                        key={b.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-[#252525] border border-[#333] text-xs"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <BookOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                          <span className="truncate text-white font-medium">{b.name}</span>
+                          <span className="text-[10px] text-[#777]">({(b.sizeBytes / (1024 * 1024)).toFixed(1)} MB)</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={async () => {
+                              await restoreBookFromDB(b.id);
+                              await loadTrashedBooks();
+                              window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
+                              triggerInAppNotification("Book Restored", `Restored "${b.name}".`, "info");
+                            }}
+                            className="px-2 py-1 rounded bg-[#333] hover:bg-[#444] text-xs text-white cursor-pointer"
+                          >
+                            Restore
+                          </button>
+                          <button
+                            onClick={async () => {
+                              if (confirm(`Permanently remove "${b.name}"? This cannot be undone.`)) {
+                                await deleteBookFromDB(b.id);
+                                await loadTrashedBooks();
+                                window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
+                                triggerInAppNotification("Deleted", `Permanently deleted "${b.name}".`, "info");
+                              }
+                            }}
+                            className="p-1 rounded hover:bg-rose-500/20 text-[#888] hover:text-rose-400 cursor-pointer"
+                            title="Delete Permanently"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {trashedExams.length > 0 && (
                     <div className="space-y-1.5 pt-1">
                       <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Exam Targets</span>
                       {trashedExams.map((exam) => (

@@ -22,6 +22,8 @@ import {
   getAllBooksFromDB,
   saveBookToDB,
   deleteBookFromDB,
+  softDeleteBookFromDB,
+  restoreBookFromDB,
   getCustomFolders,
   saveCustomFolders
 } from "@/lib/pdfStorage";
@@ -190,11 +192,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handleDeleteBook = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm("Remove this PDF from workspace?")) {
-      await deleteBookFromDB(id);
-      if (activeBookId === id) setActiveBookId(null);
-      await loadBooks();
-    }
+    await softDeleteBookFromDB(id);
+    if (activeBookId === id) setActiveBookId(null);
+    await loadBooks();
+    window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
 
   const handleSaveCustomFolder = () => {
