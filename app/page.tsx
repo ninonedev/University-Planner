@@ -258,10 +258,8 @@ export default function UniPlanner() {
     const todayStr = new Date().toISOString().split("T")[0];
     const sessionDate = session.dateStr || todayStr;
     
-    // Pick the full title first, falling back to course
     let rawSubject = (session.title || session.course || "General").trim();
 
-    // If the subject name is stuck in ALL CAPS, convert it to clean Title Case
     const formatName = (str: string) => {
       if (str === str.toUpperCase() && str.length > 3) {
         return str
@@ -306,13 +304,30 @@ export default function UniPlanner() {
       return [...prevFolders, newFolder];
     });
 
+    const instructorLine = session.instructor && session.instructor !== "Not specified"
+      ? `**Instructor / Lecturer:** ${session.instructor}  
+`
+      : "";
+    const courseCodeLine = session.courseCodeId
+      ? `**Course ID:** ${session.courseCodeId}  
+`
+      : "";
+    const descriptionSection = session.description && session.description.trim().length > 0
+      ? `
+### Session Overview
+> ${session.description.trim().split("
+").join("
+> ")}
+`
+      : "";
+
     const templateMarkdown = `# ${noteTitle}
 
 **Course:** ${subjectName}  
-**Date:** ${sessionDate}  
+${courseCodeLine}${instructorLine}**Date:** ${sessionDate}  
 **Time:** ${session.startTime || ""} - ${session.endTime || ""}  
-**Room:** ${session.room || "TBA"}  
-
+**Location / Room:** ${session.room || "TBA"}  
+${descriptionSection}
 ---
 
 ### Key Concepts & Objectives
@@ -326,6 +341,7 @@ export default function UniPlanner() {
 
 ### Action Items
 - [ ] Review lecture slides
+- [ ] Complete follow-up exercises
 `;
 
     setPages((prevPages) => {
@@ -357,6 +373,12 @@ export default function UniPlanner() {
       }
       return [...prevPages, newPage];
     });
+
+    setTimeout(() => {
+      if (editorRef.current) {
+        editorRef.current.loadMarkdown(templateMarkdown);
+      }
+    }, 120);
   };
 
   const handleOpenBooks = (subjectName: string) => {
@@ -2749,6 +2771,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       ref={editorRef}
                       key={activePage.id}
                       initialContentJson={activePage.jsonContent || undefined}
+                      initialMarkdown={activePage.markdown || undefined}
                       onChangeDoc={handleDocChange}
                     />
                   )}
