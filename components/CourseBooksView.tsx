@@ -383,7 +383,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           <button
             onClick={() => {
                           setActiveBookId(book.id);
-                        }}}
+                        }}
                         className="group flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
                       >
                         <div className="flex items-start gap-3">
