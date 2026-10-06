@@ -510,7 +510,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 const folder = allFolders.find(f => f.id === selectedFolderId || f.name === selectedFolderId);
                 if (folder) setLinkTitleInput("");
               }
-              setIsLinkModalOpen(true);
+              
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#25252A] hover:bg-[#2F2F36] text-neutral-200 text-xs font-semibold rounded-lg border border-[#3A3A42] transition cursor-pointer"
           >
