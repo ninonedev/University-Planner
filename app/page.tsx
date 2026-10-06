@@ -919,39 +919,49 @@ export default function UniPlanner() {
   };
 
   const handleEmptyAllTrash = async () => {
-    if (!window.confirm("Permanently empty the entire trash? All trashed folders, notes, and books will be permanently deleted.")) {
+    if (!window.confirm("Permanently empty the entire trash? All trashed folders, notes, exams, and books will be permanently deleted.")) {
       return;
     }
 
-    // 1. Clear trashed folders and pages from state
-    if (typeof setTrashedFolders === "function") setTrashedFolders([]);
-    if (typeof setTrashedPages === "function") setTrashedPages([]);
+    try {
+      // 1. Permanently delete trashed note folders, notes, and exams
+      if (typeof setTrashedFolders === "function") setTrashedFolders([]);
+      if (typeof setTrashedPages === "function") setTrashedPages([]);
+      if (typeof setTrashedExams === "function") setTrashedExams([]);
 
-    // 2. Permanently delete trashed books from IndexedDB
-    if (Array.isArray(trashedBooks)) {
-      for (const b of trashedBooks) {
-        try {
-          await deleteBookFromDB(b.id);
-        } catch (err) {
-          console.error("Failed to delete book:", b.id, err);
+      // 2. Permanently delete trashed books from IndexedDB
+      if (Array.isArray(trashedBooks) && trashedBooks.length > 0) {
+        for (const b of trashedBooks) {
+          try {
+            await deleteBookFromDB(b.id);
+          } catch (err) {
+            console.error("Failed to delete book:", b.id, err);
+          }
+        }
+        if (typeof loadTrashedBooks === "function") {
+          await loadTrashedBooks();
         }
       }
-      setBooks((prev) => prev.filter((b) => !b.trashed));
-    }
 
-    // 3. Permanently delete trashed custom book folders from localStorage
-    try {
-      const rawFolders = localStorage.getItem("uni_planner_book_custom_folders");
-      if (rawFolders) {
-        const parsed = JSON.parse(rawFolders);
-        const activeOnly = parsed.filter((f: any) => !f.trashed);
-        localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
+      // 3. Permanently delete trashed custom book folders from localStorage
+      try {
+        const rawFolders = localStorage.getItem("uni_planner_book_custom_folders");
+        if (rawFolders) {
+          const parsed = JSON.parse(rawFolders);
+          const activeOnly = parsed.filter((f: any) => !f.trashed);
+          localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
+        }
+      } catch (err) {
+        console.error("Failed to purge trashed custom folders:", err);
       }
-    } catch (err) {
-      console.error("Failed to purge trashed custom folders:", err);
-    }
 
-    triggerInAppNotification("Trash Emptied", "All trashed items have been permanently deleted.", "info");
+      // 4. Notify all components and views
+      window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
+      triggerInAppNotification("Trash Emptied", "All trashed items have been permanently deleted.", "info");
+    } catch (error) {
+      console.error("Error emptying trash:", error);
+      triggerInAppNotification("Error", "Could not complete emptying trash.", "error");
+    }
   };
 
   const handleChangeColor = (targetId: string, type: "folder" | "page", colorName: string) => {
