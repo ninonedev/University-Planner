@@ -2757,13 +2757,13 @@ Active Content: ${activePage?.markdown || "None"}`;
                                           <button
                                             key={note.id}
                                             onClick={() => handleJumpToPage(note.id)}
-                                            className="w-full flex items-center justify-between gap-1.5 bg-indigo-500/10 hover:bg-indigo-500/15 dark:bg-[#1A1A24] dark:hover:bg-[var(--bg-card)] border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10.5px] px-2 py-1 rounded-md text-left transition cursor-pointer font-medium"
+                                            className="w-full flex items-center justify-between gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-[10px] px-2 py-0.5 rounded text-left transition cursor-pointer truncate"
                                           >
                                             <div className="flex items-center gap-1.5 truncate">
                                               <span className={`w-1.5 h-1.5 rounded-full ${noteSwatch.bg} shrink-0`} />
                                               <span className="truncate">{note.title}</span>
                                             </div>
-                                            <ExternalLink className="w-3 h-3 shrink-0 text-indigo-600/70 dark:text-indigo-400/70" />
+                                            <ExternalLink className="w-2.5 h-2.5 shrink-0 text-[var(--text-muted)]" />
                                           </button>
                                         );
                                       })}
@@ -2774,7 +2774,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   {task.attachments && task.attachments.length > 0 && (
                                     <div className="flex flex-wrap gap-1">
                                       {task.attachments.map((att, idx) => (
-                                        <div key={idx} className="flex items-center gap-1 bg-[#1A1A22] border border-emerald-500/30 text-emerald-300 text-[9px] px-1.5 py-0.5 rounded truncate max-w-full" title={att.name}>
+                                        <div key={idx} className="flex items-center gap-1 bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] text-[9px] px-1.5 py-0.5 rounded truncate max-w-full" title={att.name}>
                                           <Paperclip className="w-2.5 h-2.5 shrink-0" />
                                           <span className="truncate">{att.name}</span>
                                         </div>
