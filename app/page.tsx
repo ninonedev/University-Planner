@@ -4155,17 +4155,17 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* MODAL: Link Notes to Task Selector */}
       {linkingTask && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col text-[var(--text-main)]">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-indigo-400" />
+                <Link2 className="w-4 h-4 text-indigo-500" />
                 <h3 className="font-semibold text-sm text-[var(--text-main)]">Link Notes to Task</h3>
               </div>
-              <button onClick={() => setLinkingTask(null)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
+              <button onClick={() => setLinkingTask(null)} className="text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
 
-            <p className="text-xs text-[#888]">
+            <p className="text-xs text-[var(--text-muted)]">
               Select which lecture notes contain material for: <span className="text-[var(--text-main)] font-semibold">{linkingTask.title}</span>. Diagnostic mock tests will draw questions from these notes.
             </p>
 
@@ -4179,15 +4179,15 @@ Active Content: ${activePage?.markdown || "None"}`;
                     onClick={() => handleToggleNoteLinkToTask(linkingTask.id, p.id)}
                     className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition ${
                       isLinked
-                        ? "bg-indigo-950/40 border-indigo-500/80 text-[var(--text-main)] font-medium"
-                        : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-[#444]"
+                        ? "bg-indigo-500/10 border-indigo-500/80 text-[var(--text-main)] font-medium"
+                        : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-indigo-400/50"
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
                       <span className={`w-2 h-2 rounded-full ${getSwatch(p.color).bg} shrink-0`} />
                       <span className="truncate">{p.title || "Untitled"}</span>
                     </div>
-                    <div className={`w-4 h-4 rounded flex items-center justify-center border ${isLinked ? "bg-indigo-600 border-indigo-500 text-white" : "border-[#444]"}`}>
+                    <div className={`w-4 h-4 rounded flex items-center justify-center border ${isLinked ? "bg-indigo-600 border-indigo-500 text-white" : "border-[var(--border-color)]"}`}>
                       {isLinked && <Check className="w-3 h-3 stroke-[3]" />}
                     </div>
                   </div>
