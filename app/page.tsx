@@ -2783,11 +2783,18 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   )}
 
                                   {/* Task Actions Footer */}
-                                  <div className="pt-1 border-t border-[var(--border-color)]">
-                                    <div className="flex items-center justify-between">
-                                      {task.course && task.course.trim().toUpperCase() !== "GENERAL" ? (
-                                        <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono truncate max-w-[110px] font-semibold">{task.course}</span>
-                                      ) : <div />}
+                                  <div className="pt-1.5 border-t border-[var(--border-color)] space-y-1.5">
+                                    <div className="flex items-start justify-between gap-1.5">
+                                      <div className="flex-1 min-w-0">
+                                        {task.course && task.course.trim().toUpperCase() !== "GENERAL" ? (
+                                          <span 
+                                            className="inline-block text-[9.5px] leading-snug bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono font-medium break-words whitespace-normal"
+                                            title={task.course}
+                                          >
+                                            {task.course}
+                                          </span>
+                                        ) : null}
+                                      </div>
                                       
                                       <button
                                         type="button"
@@ -2795,7 +2802,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                           e.stopPropagation();
                                           setActiveTaskMenuId(prev => prev === task.id ? null : task.id);
                                         }}
-                                        className={`p-1 rounded-md transition cursor-pointer ${activeTaskMenuId === task.id ? "bg-[var(--bg-surface-hover)] text-[var(--text-main)]" : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"}`}
+                                        className={`p-1 rounded-md shrink-0 transition cursor-pointer ${activeTaskMenuId === task.id ? "bg-[var(--bg-surface-hover)] text-[var(--text-main)]" : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"}`}
                                         title="Task Options"
                                       >
                                         <MoreVertical className="w-3.5 h-3.5" />
