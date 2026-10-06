@@ -9,7 +9,7 @@ import {
   Search,
   Link2,
   ExternalLink,
-  Presentation,
+  Presentation, Download,
   X,
   Maximize2,
   Minimize2,
@@ -261,18 +261,22 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-        alert(`${file.name} is not a PDF.`);
+      const isPptx = file.name.toLowerCase().endsWith(".pptx") || file.name.toLowerCase().endsWith(".ppt");
+      const isPdf = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
+      if (!isPdf && !isPptx) {
+        alert(`${file.name} is not a supported PDF or PowerPoint presentation.`);
         continue;
       }
 
+      const isPptxFile = file.name.toLowerCase().endsWith(".pptx") || file.name.toLowerCase().endsWith(".ppt");
       const newBook: StoredBook = {
         id: "book-" + Date.now() + "-" + i,
-        name: file.name.replace(/\.pdf$/i, ""),
+        name: file.name.replace(/\.(pdf|pptx|ppt)$/i, ""),
         folderId: targetFolderId,
         sizeBytes: file.size,
         uploadedAt: new Date().toLocaleDateString(),
-        blob: file
+        blob: file,
+        fileType: isPptxFile ? "pptx" : "pdf"
       };
 
       await saveBookToDB(newBook);
@@ -681,25 +685,91 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   }
                 }}
               >
-                <div
-                  className="transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] will-change-transform flex justify-center"
-                  style={{
-                    transform: `scale(${pdfZoom / 100})`,
-                    transformOrigin: "top center",
-                    width: "100%",
-                    maxWidth: "960px",
-                    height: "100%",
-                    minHeight: "88vh"
-                  }}
-                >
-                  <iframe
-                    src={activePdfUrl}
-                    key={activeBook.id}
-                    style={{ colorScheme: "dark", backgroundColor: "#121215" }}
-                    className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] shadow-2xl"
-                    title={activeBook.name}
-                  />
-                </div>
+                {Boolean(
+                  activeBook.fileType === "pptx" ||
+                  activeBook.name.toLowerCase().endsWith(".pptx") ||
+                  activeBook.name.toLowerCase().endsWith(".ppt") ||
+                  (activeBook.blob && (activeBook.blob.type.includes("presentation") || activeBook.blob.type.includes("powerpoint")))
+                ) ? (
+                  <div className="w-full max-w-2xl mx-auto flex flex-col items-center justify-center p-8 bg-[#18181D] border border-[#2A2A32] rounded-2xl shadow-2xl space-y-6 text-center my-auto">
+                    <div className="w-20 h-20 rounded-2xl bg-amber-950/40 border border-amber-600/40 text-amber-400 flex items-center justify-center shadow-lg">
+                      <Presentation className="w-10 h-10" />
+                    </div>
+
+                    <div className="space-y-2 max-w-lg">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-amber-950/60 text-amber-400 border border-amber-800/40 font-semibold">
+                        PowerPoint Presentation (.pptx)
+                      </span>
+                      <h3 className="text-lg font-bold text-white tracking-tight">
+                        {activeBook.name}
+                      </h3>
+                      <p className="text-xs text-neutral-400 leading-relaxed">
+                        Browsers cannot render binary PowerPoint slides inline. You can open and present this slide deck directly in Microsoft PowerPoint, Apple Keynote, or Google Slides.
+                      </p>
+                    </div>
+
+                    <div className="w-full max-w-md bg-[#131316] border border-[#26262D] rounded-xl p-3 text-xs text-neutral-400 font-mono flex items-center justify-around">
+                      <div>
+                        <span className="text-neutral-500 block text-[10px]">FILE SIZE</span>
+                        <span className="text-neutral-200 font-semibold">{formatSize(activeBook.sizeBytes)}</span>
+                      </div>
+                      <div className="h-6 w-px bg-[#26262D]" />
+                      <div>
+                        <span className="text-neutral-500 block text-[10px]">UPLOADED</span>
+                        <span className="text-neutral-200 font-semibold">{activeBook.uploadedAt}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (activeBook.blob) {
+                            const url = URL.createObjectURL(activeBook.blob);
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = activeBook.name.endsWith(".pptx") ? activeBook.name : `${activeBook.name}.pptx`;
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                          }
+                        }}
+                        className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-semibold text-xs rounded-xl shadow-lg shadow-amber-950/50 flex items-center gap-2 transition transform active:scale-95 cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download & Open Presentation
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveBookId(null)}
+                        className="px-4 py-2.5 bg-[#202026] hover:bg-[#282830] text-neutral-300 font-medium text-xs rounded-xl border border-[#2F2F37] transition cursor-pointer"
+                      >
+                        Back to Library
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className="transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] will-change-transform flex justify-center"
+                    style={{
+                      transform: `scale(${pdfZoom / 100})`,
+                      transformOrigin: "top center",
+                      width: "100%",
+                      maxWidth: "960px",
+                      height: "100%",
+                      minHeight: "88vh"
+                    }}
+                  >
+                    <iframe
+                      src={activePdfUrl || ""}
+                      key={activeBook.id}
+                      style={{ colorScheme: "dark", backgroundColor: "#121215" }}
+                      className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] shadow-2xl"
+                      title={activeBook.name}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           ) : (
