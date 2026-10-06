@@ -262,16 +262,16 @@ export default function TimetableView({
       
       {/* Live In-Progress / Up Next Banner */}
       {liveStatus && (
-        <div className={`p-3.5 rounded-2xl border transition-all flex flex-wrap items-center justify-between gap-3 shadow-md ${
+        <div className={`p-3.5 rounded-2xl border transition-all flex flex-wrap items-center justify-between gap-3 shadow-sm ${
           liveStatus.type === "active"
-            ? "bg-gradient-to-r from-emerald-950/40 via-[#1A221E] to-[#161618] border-emerald-500/30"
-            : "bg-gradient-to-r from-blue-950/30 via-[#1C1F2A] to-[#161618] border-blue-500/25"
+            ? "bg-emerald-50/70 border-emerald-300 dark:bg-gradient-to-r dark:from-emerald-950/40 dark:via-[#1A221E] dark:to-[#161618] dark:border-emerald-500/30"
+            : "bg-blue-50/70 border-blue-200 dark:bg-gradient-to-r dark:from-blue-950/30 dark:via-[#1C1F2A] dark:to-[#161618] dark:border-blue-500/25"
         }`}>
           <div className="flex items-center gap-3 min-w-0">
             <div className={`p-2.5 rounded-xl border flex items-center justify-center ${
               liveStatus.type === "active"
-                ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30 animate-pulse"
-                : "bg-blue-500/15 text-blue-400 border-blue-500/20"
+                ? "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30 animate-pulse"
+                : "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-blue-500/20"
             }`}>
               {liveStatus.type === "active" ? <Radio className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
             </div>
@@ -280,8 +280,8 @@ export default function TimetableView({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border ${
                   liveStatus.type === "active"
-                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                    : "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30"
+                    : "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30"
                 }`}>
                   {liveStatus.type === "active" ? "● Live In-Progress" : "Up Next"}
                 </span>
