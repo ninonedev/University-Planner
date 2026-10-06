@@ -3835,7 +3835,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 onClick={() => handleRestoreFolder(folder)}
-                                className="px-2.5 py-1 bg-[#2C2C2C] hover:bg-[#383838] text-emerald-400 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
                                 title="Restore Folder & Notes"
                               >
                                 <RotateCcw className="w-3 h-3" />
@@ -3866,7 +3866,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 onClick={() => handleRestorePage(page)}
-                                className="px-2.5 py-1 bg-[#2C2C2C] hover:bg-[#383838] text-emerald-400 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
                               >
                                 <RotateCcw className="w-3 h-3" />
                                 <span>Restore</span>
@@ -3904,7 +3904,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                               window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
                               triggerInAppNotification("Book Restored", `Restored "${b.name}".`, "info");
                             }}
-                            className="px-2 py-1 rounded bg-[#333] hover:bg-[#444] text-xs text-[var(--text-main)] cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-hover)] hover:bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs text-[var(--text-main)] cursor-pointer transition font-medium"
                           >
                             Restore
                           </button>
@@ -3946,7 +3946,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                 setExamReadiness(prev => [...prev, exam]);
                                 triggerInAppNotification("Exam Restored", `"${exam.title}" restored to cockpit.`, "exam");
                               }}
-                              className="px-2.5 py-1 bg-[#2C2C2C] hover:bg-[#383838] text-emerald-400 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
                             >
                               <RotateCcw className="w-3 h-3" />
                               <span>Restore</span>
@@ -3973,7 +3973,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex justify-end pt-2 border-t border-[var(--border-color)]">
               <button
                 onClick={() => setIsTrashOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-[var(--text-main)] text-xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-surface-hover)] hover:bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-main)] transition cursor-pointer shadow-sm"
               >
                 Close
               </button>
