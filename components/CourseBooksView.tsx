@@ -261,7 +261,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      if (file.type !== "application/pdf" && (!file.name.toLowerCase().endsWith(".pdf") && !file.name.toLowerCase().endsWith(".pptx") && !file.name.toLowerCase().endsWith(".ppt"))) {
         alert(`${file.name} is not a PDF.`);
         continue;
       }
@@ -757,7 +757,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         className="flex items-center gap-2 px-3.5 py-1.5 bg-[#25252A] hover:bg-[#303035] text-xs font-medium text-white rounded-lg border border-[#3A3A40] transition cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        Select PDF to Upload
+                        Upload File (PDF / PPTX) or PPTX
                       </button>
                     </>
                   )}
