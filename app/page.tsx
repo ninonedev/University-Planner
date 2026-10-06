@@ -2663,24 +2663,19 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 {/* Task Add Form */}
                 <form onSubmit={handleAddTask} className="flex flex-wrap gap-2.5 p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl w-full shadow-sm">
-                  <div className="relative">
-                    <input 
-                      type="text" 
-                      list="available-courses-list"
-                      placeholder="Subject (optional)" 
-                      value={newCourse} 
-                      onChange={(e) => setNewCourse(e.target.value)} 
-                      className="w-36 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" 
-                    />
-                    <datalist id="available-courses-list">
-                      {Array.from(new Set([
-                        ...folders.map(f => f.name.toUpperCase()),
-                        ...tasks.map(t => t.course).filter(Boolean)
-                      ])).map(c => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
-                  </div>
+                  <select
+                    value={newCourse}
+                    onChange={(e) => setNewCourse(e.target.value)}
+                    className="w-40 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer"
+                  >
+                    <option value="">No Subject (Optional)</option>
+                    {Array.from(new Set([
+                      ...folders.map(f => f.name.toUpperCase()),
+                      ...tasks.map(t => t.course).filter(c => Boolean(c) && c !== "GENERAL")
+                    ])).map(courseName => (
+                      <option key={courseName} value={courseName}>{courseName}</option>
+                    ))}
+                  </select>
                   <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" />
                   <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer">
                     <option value="high">High Priority</option>
@@ -2784,9 +2779,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   {/* Task Actions Footer */}
                                   <div className="pt-1 border-t border-[var(--border-color)]">
                                     <div className="flex items-center justify-between">
-                                      {task.course ? (
+                                      {task.course && task.course !== "GENERAL" ? (
                                         <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono truncate max-w-[110px] font-semibold">{task.course}</span>
-                                      ) : <span />}
+                                      ) : <div />}
                                       
                                       <button
                                         type="button"
@@ -2804,42 +2799,61 @@ Active Content: ${activePage?.markdown || "None"}`;
                                     {/* Action drawer embedded cleanly inside the card without clipping */}
                                     {activeTaskMenuId === task.id && (
                                       <div 
-                                        className="mt-2 pt-2 border-t border-dashed border-[var(--border-color)] flex items-center justify-around gap-1 bg-[var(--bg-surface)] p-1.5 rounded-lg text-xs"
+                                        className="mt-2 pt-2 border-t border-dashed border-[var(--border-color)] space-y-1.5"
                                         onClick={(e) => e.stopPropagation()}
                                       >
-                                        <button
-                                          onClick={() => { setActiveTaskMenuId(null); setLinkingTask(task); }}
-                                          className="p-1.5 rounded hover:bg-[var(--bg-card)] text-indigo-600 dark:text-indigo-400 transition cursor-pointer"
-                                          title="Link Lecture Notes"
-                                        >
-                                          <Link2 className="w-3.5 h-3.5" />
-                                        </button>
-                                        <button
-                                          onClick={() => { setActiveTaskMenuId(null); handleCreateNoteForTask(task); }}
-                                          className="p-1.5 rounded hover:bg-[var(--bg-card)] text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
-                                          title="Create New Note for Task"
-                                        >
-                                          <FilePlus className="w-3.5 h-3.5" />
-                                        </button>
-                                        <label className="p-1.5 rounded hover:bg-[var(--bg-card)] text-sky-600 dark:text-sky-400 transition cursor-pointer" title="Attach PDF / Rubric">
-                                          <Paperclip className="w-3.5 h-3.5" />
-                                          <input
-                                            type="file"
-                                            className="hidden"
+                                        <div className="flex items-center justify-around gap-1 bg-[var(--bg-surface)] p-1.5 rounded-lg text-xs">
+                                          <button
+                                            onClick={() => { setActiveTaskMenuId(null); setLinkingTask(task); }}
+                                            className="p-1.5 rounded hover:bg-[var(--bg-card)] text-indigo-600 dark:text-indigo-400 transition cursor-pointer"
+                                            title="Link Lecture Notes"
+                                          >
+                                            <Link2 className="w-3.5 h-3.5" />
+                                          </button>
+                                          <button
+                                            onClick={() => { setActiveTaskMenuId(null); handleCreateNoteForTask(task); }}
+                                            className="p-1.5 rounded hover:bg-[var(--bg-card)] text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
+                                            title="Create New Note for Task"
+                                          >
+                                            <FilePlus className="w-3.5 h-3.5" />
+                                          </button>
+                                          <label className="p-1.5 rounded hover:bg-[var(--bg-card)] text-sky-600 dark:text-sky-400 transition cursor-pointer" title="Attach PDF / Rubric">
+                                            <Paperclip className="w-3.5 h-3.5" />
+                                            <input
+                                              type="file"
+                                              className="hidden"
+                                              onChange={(e) => {
+                                                setActiveTaskMenuId(null);
+                                                const file = e.target.files?.[0];
+                                                if (file) handleAttachFileToTask(task.id, file);
+                                              }}
+                                            />
+                                          </label>
+                                          <button
+                                            onClick={() => { setActiveTaskMenuId(null); handleDeleteTask(task.id); }}
+                                            className="p-1.5 rounded hover:bg-rose-500/10 text-rose-500 transition cursor-pointer"
+                                            title="Delete Task"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                          </button>
+                                        </div>
+
+                                        <div className="pt-1 flex items-center justify-between gap-1 text-[10px] px-1">
+                                          <span className="text-[var(--text-muted)] text-[10px] font-medium">Subject:</span>
+                                          <select
+                                            value={task.course === "GENERAL" ? "" : (task.course || "")}
                                             onChange={(e) => {
-                                              setActiveTaskMenuId(null);
-                                              const file = e.target.files?.[0];
-                                              if (file) handleAttachFileToTask(task.id, file);
+                                              const val = e.target.value;
+                                              setTasks(prev => prev.map(t => t.id === task.id ? { ...t, course: val } : t));
                                             }}
-                                          />
-                                        </label>
-                                        <button
-                                          onClick={() => { setActiveTaskMenuId(null); handleDeleteTask(task.id); }}
-                                          className="p-1.5 rounded hover:bg-rose-500/10 text-rose-500 transition cursor-pointer"
-                                          title="Delete Task"
-                                        >
-                                          <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
+                                            className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded px-1.5 py-0.5 text-[10px] text-[var(--text-main)] outline-none max-w-[130px] cursor-pointer"
+                                          >
+                                            <option value="">None</option>
+                                            {Array.from(new Set(folders.map(f => f.name.toUpperCase()))).map(subj => (
+                                              <option key={subj} value={subj}>{subj}</option>
+                                            ))}
+                                          </select>
+                                        </div>
                                       </div>
                                     )}
                                   </div>
