@@ -1511,7 +1511,7 @@ Return JSON array with properties:
 
     const newTask: Task = {
       id: Date.now().toString(),
-      course: newCourse.trim().toUpperCase() || "GEN",
+      course: newCourse.trim().toUpperCase(),
       title: newTitle.trim(),
       date: newTaskDate,
       priority: newPriority,
@@ -2663,14 +2663,31 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 {/* Task Add Form */}
                 <form onSubmit={handleAddTask} className="flex flex-wrap gap-2.5 p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl w-full shadow-sm">
-                  <input type="text" placeholder="Course" value={newCourse} onChange={(e) => setNewCourse(e.target.value)} className="w-28 bg-[var(--bg-card)] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" />
-                  <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[var(--bg-card)] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" />
-                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[var(--bg-card)] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer">
+                  <div className="relative">
+                    <input 
+                      type="text" 
+                      list="available-courses-list"
+                      placeholder="Subject (optional)" 
+                      value={newCourse} 
+                      onChange={(e) => setNewCourse(e.target.value)} 
+                      className="w-36 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" 
+                    />
+                    <datalist id="available-courses-list">
+                      {Array.from(new Set([
+                        ...folders.map(f => f.name.toUpperCase()),
+                        ...tasks.map(t => t.course).filter(Boolean)
+                      ])).map(c => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" />
+                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer">
                     <option value="high">High Priority</option>
                     <option value="medium">Medium Priority</option>
                     <option value="low">Low Priority</option>
                   </select>
-                  <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} className="bg-[var(--bg-card)] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer" />
+                  <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer" />
                   <button type="submit" className="flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
                     <Plus className="w-3.5 h-3.5" /> Add Task
                   </button>
@@ -2767,7 +2784,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   {/* Task Actions Footer */}
                                   <div className="pt-1 border-t border-[var(--border-color)]">
                                     <div className="flex items-center justify-between">
-                                      <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono truncate max-w-[100px] font-semibold">{task.course || "GENERAL"}</span>
+                                      {task.course ? (
+                                        <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono truncate max-w-[110px] font-semibold">{task.course}</span>
+                                      ) : <span />}
                                       
                                       <button
                                         type="button"
