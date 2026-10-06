@@ -2715,8 +2715,6 @@ Active Content: ${activePage?.markdown || "None"}`;
                                 <div
                                   id={`task-card-${task.id}`}
                                   key={task.id}
-                                  draggable
-                                  onDragStart={() => onDragStart(task.id)}
                                   onDragOver={(e) => e.preventDefault()}
                                   onDrop={(e) => {
                                     e.preventDefault();
@@ -2724,7 +2722,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                     const file = e.dataTransfer.files?.[0];
                                     if (file) handleAttachFileToTask(task.id, file);
                                   }}
-                                  className="bg-[var(--bg-card)] border border-[#333] rounded-lg p-2.5 space-y-2 hover:border-[#444] cursor-grab active:cursor-grabbing transition group shadow-sm"
+                                  className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-2.5 space-y-2 transition group shadow-sm"
                                 >
                                   <div className="flex items-start gap-2">
                                     <input type="checkbox" checked={task.done} onChange={() => toggleTask(task.id)} className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-3.5 h-3.5 cursor-pointer mt-0.5" />
