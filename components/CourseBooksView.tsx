@@ -913,7 +913,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         {cardContent}
                       </div>
                     );
-                  })                  })}
+                  })}
                 </div>
               )}
             </div>
