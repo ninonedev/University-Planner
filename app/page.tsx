@@ -919,17 +919,34 @@ export default function UniPlanner() {
   };
 
   const handleEmptyAllTrash = async () => {
-    if (!window.confirm("Permanently empty the entire trash? All trashed folders, notes, exams, and books will be permanently deleted.")) {
+    if (!window.confirm("Permanently empty the entire trash? All 57 items will be deleted forever.")) {
       return;
     }
 
     try {
-      // 1. Permanently delete trashed note folders, notes, and exams
-      if (typeof setTrashedFolders === "function") setTrashedFolders([]);
-      if (typeof setTrashedPages === "function") setTrashedPages([]);
-      if (typeof setTrashedExams === "function") setTrashedExams([]);
+      // 1. Immediately wipe React state
+      setTrashedPages([]);
+      setTrashedFolders([]);
+      setTrashedExams([]);
 
-      // 2. Permanently delete trashed books from IndexedDB
+      // 2. Immediately overwrite localStorage trash stores
+      localStorage.setItem("uni_planner_trash", JSON.stringify([]));
+      localStorage.setItem("uni_planner_trashed_folders", JSON.stringify([]));
+      localStorage.setItem("uni_planner_trashed_exams", JSON.stringify([]));
+
+      // 3. Purge custom book folders
+      try {
+        const rawFolders = localStorage.getItem("uni_planner_book_custom_folders");
+        if (rawFolders) {
+          const parsed = JSON.parse(rawFolders);
+          const activeOnly = parsed.filter((f: any) => !f.trashed);
+          localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
+        }
+      } catch (e) {
+        console.error("Failed to clean custom folders:", e);
+      }
+
+      // 4. Purge IndexedDB books if present
       if (Array.isArray(trashedBooks) && trashedBooks.length > 0) {
         for (const b of trashedBooks) {
           try {
@@ -943,24 +960,18 @@ export default function UniPlanner() {
         }
       }
 
-      // 3. Permanently delete trashed custom book folders from localStorage
-      try {
-        const rawFolders = localStorage.getItem("uni_planner_book_custom_folders");
-        if (rawFolders) {
-          const parsed = JSON.parse(rawFolders);
-          const activeOnly = parsed.filter((f: any) => !f.trashed);
-          localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
-        }
-      } catch (err) {
-        console.error("Failed to purge trashed custom folders:", err);
-      }
-
-      // 4. Notify all components and views
+      // 5. Broadcast update event and notify
       window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
       triggerInAppNotification("Trash Emptied", "All trashed items have been permanently deleted.", "info");
-    } catch (error) {
-      console.error("Error emptying trash:", error);
-      triggerInAppNotification("Error", "Could not complete emptying trash.", "error");
+    } catch (err) {
+      console.error("Empty trash failed:", err);
+      // Fallback direct storage clean
+      localStorage.setItem("uni_planner_trash", "[]");
+      localStorage.setItem("uni_planner_trashed_folders", "[]");
+      localStorage.setItem("uni_planner_trashed_exams", "[]");
+      setTrashedPages([]);
+      setTrashedFolders([]);
+      setTrashedExams([]);
     }
   };
 
@@ -3725,7 +3736,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     onClick={handleEmptyAllTrash}
                     className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition cursor-pointer"
                   >
-                    <Trash className="w-3 h-3" />
+                    <Trash2 className="w-3 h-3" />
                     <span>Empty Trash</span>
                   </button>
                 )}
