@@ -819,12 +819,23 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             const a = document.createElement("a");
                             a.href = url;
                             a.download = book.name;
+                            document.body.appendChild(a);
                             a.click();
+                            document.body.removeChild(a);
                             URL.revokeObjectURL(url);
                             return;
                           }
-                          if (book.fileType === "link" && book.url) {
-                            window.open(book.url, "_blank", "noopener,noreferrer");
+                          if (book.url || book.fileType === "link") {
+                            const targetUrl = book.url || "";
+                            if (targetUrl) {
+                              const a = document.createElement("a");
+                              a.href = targetUrl;
+                              a.target = "_blank";
+                              a.rel = "noopener noreferrer";
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                            }
                             return;
                           }
                           setActiveBookId(book.id);
@@ -859,8 +870,40 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         </div>
 
                         <div className="flex items-center justify-between pt-2 border-t border-[#29292F] text-[10px] text-neutral-500 font-mono">
-                          <span>{formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
-                          <div className="flex items-center gap-1">
+                          <span>{book.url ? "Web Link" : formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
+                          <div className="flex items-center gap-1.5">
+                            {book.url && (
+                              <a
+                                href={book.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="px-1.5 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-400 border border-emerald-700/50 flex items-center gap-1 text-[10px] transition cursor-pointer"
+                                title="Open resource in new tab"
+                              >
+                                <ExternalLink className="w-2.5 h-2.5" />
+                                <span>Open</span>
+                              </a>
+                            )}
+                            {book.fileType === "pptx" && book.blob && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const url = URL.createObjectURL(book.blob!);
+                                  const a = document.createElement("a");
+                                  a.href = url;
+                                  a.download = book.name;
+                                  document.body.appendChild(a);
+                                  a.click();
+                                  document.body.removeChild(a);
+                                  URL.revokeObjectURL(url);
+                                }}
+                                className="px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/80 text-amber-400 border border-amber-700/50 flex items-center gap-1 text-[10px] transition cursor-pointer"
+                                title="Download PPTX file"
+                              >
+                                <span>Download</span>
+                              </button>
+                            )}
                             {selectedFolderId === "trash" ? (
                               <>
                                 <button
