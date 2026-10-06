@@ -189,6 +189,55 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
 
+  const [isRenamingTitle, setIsRenamingTitle] = useState(false);
+  const [renameTitleValue, setRenameTitleValue] = useState("");
+
+  useEffect(() => {
+    if (activeBook) {
+      setRenameTitleValue(activeBook.name);
+      setIsRenamingTitle(false);
+    }
+  }, [activeBook?.id, activeBook?.name]);
+
+  const handleSaveBookRename = async (newName: string) => {
+    const trimmed = newName.trim();
+    if (!activeBook || !trimmed || trimmed === activeBook.name) {
+      setIsRenamingTitle(false);
+      return;
+    }
+
+    try {
+      const updatedBooks = books.map((b) =>
+        b.id === activeBook.id ? { ...b, name: trimmed } : b
+      );
+      setBooks(updatedBooks);
+      setIsRenamingTitle(false);
+
+      // Persist into IndexedDB
+      const req = indexedDB.open("UniPlannerBooksDB", 1);
+      req.onsuccess = (e: any) => {
+        try {
+          const db = e.target.result;
+          const tx = db.transaction("books", "readwrite");
+          const store = tx.objectStore("books");
+          const getReq = store.get(activeBook.id);
+          getReq.onsuccess = () => {
+            const data = getReq.result;
+            if (data) {
+              data.name = trimmed;
+              store.put(data);
+            }
+          };
+        } catch (dbErr) {
+          console.error("Failed to update book name in IndexedDB:", dbErr);
+        }
+      };
+    } catch (err) {
+      console.error("Rename error:", err);
+      setIsRenamingTitle(false);
+    }
+  };
+
   const activePdfUrl = useMemo(() => {
     if (!activeBook) return null;
     if (activeBook.url) return activeBook.url;
@@ -619,7 +668,34 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#242428] bg-[#19191D]">
                 <div className="flex items-center gap-2 truncate">
                   <FileText className="w-4 h-4 text-indigo-400 shrink-0" />
-                  <span className="text-xs font-bold text-white truncate">{activeBook.name}</span>
+                  {isRenamingTitle ? (
+                    <input
+                      type="text"
+                      autoFocus
+                      value={renameTitleValue}
+                      onChange={(e) => setRenameTitleValue(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleSaveBookRename(renameTitleValue);
+                        } else if (e.key === "Escape") {
+                          setRenameTitleValue(activeBook.name);
+                          setIsRenamingTitle(false);
+                        }
+                      }}
+                      onBlur={() => handleSaveBookRename(renameTitleValue)}
+                      className="bg-[#121215] border border-indigo-500 rounded px-2 py-0.5 text-xs font-bold text-white outline-none ring-1 ring-indigo-500/50 min-w-[200px] max-w-[360px]"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIsRenamingTitle(true)}
+                      className="group flex items-center gap-1.5 text-left text-xs font-bold text-white hover:text-indigo-300 transition truncate max-w-[340px] cursor-pointer"
+                      title="Click to rename document"
+                    >
+                      <span className="truncate">{activeBook.name}</span>
+                      <Edit2 className="w-3 h-3 text-neutral-500 group-hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition shrink-0" />
+                    </button>
+                  )}
                   <span className="text-[10px] px-2 py-0.5 bg-[#25252B] text-neutral-400 rounded-md font-mono">
                     {allFolders.find((f) => f.id === activeBook.folderId)?.name || activeBook.folderId}
                   </span>
