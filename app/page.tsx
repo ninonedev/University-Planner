@@ -1962,10 +1962,10 @@ Active Content: ${activePage?.markdown || "None"}`;
   const totalTrashCount = safeTrashedCount;
 
   return (
-    <div className="flex h-screen bg-[#191919] text-[#E3E3E3] font-sans antialiased overflow-hidden">
+    <div className="flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] font-sans antialiased overflow-hidden transition-colors duration-200">
       {/* Collapsible Left Sidebar */}
       {isLeftSidebarOpen && (
-        <aside className="w-64 border-r border-[#2F2F2F] bg-[#202020] flex flex-col justify-between p-4 select-none shrink-0 transition-all duration-200 relative">
+        <aside className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)] flex flex-col justify-between p-4 select-none shrink-0 transition-all duration-200 relative">
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2 text-[#9B9B9B]">
               <div className="flex items-center gap-2 font-semibold text-sm text-white">
@@ -1984,7 +1984,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {/* Quick Command & Search Bar */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#191919] border border-[#2F2F2F] text-xs text-[#888] hover:text-white hover:border-[#444] transition cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-[var(--bg-app)] border border-[var(--border-color)] text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
             >
               <div className="flex items-center gap-2">
                 <Terminal className="w-3.5 h-3.5 text-indigo-400" />
@@ -2459,7 +2459,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Main Content Area */}
       <main className="flex-1 flex overflow-hidden relative">
-        <section className="flex-1 flex flex-col overflow-y-auto p-4 md:p-6 lg:p-8 border-r border-[#2F2F2F]">
+        <section className="flex-1 flex flex-col overflow-y-auto p-4 md:p-6 lg:p-8 border-r border-[var(--border-color)] bg-[var(--bg-app)]">
           
           {/* Top Bar Header */}
           <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[#252528]/80">
