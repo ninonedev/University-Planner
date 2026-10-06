@@ -3500,35 +3500,35 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </form>
 
                 {/* Filter and Progress Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1C1C1F] border border-[var(--border-color)] p-3 rounded-xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface)] border border-[var(--border-color)] p-3 rounded-xl shadow-sm">
                   <div className="flex items-center gap-1 bg-[var(--bg-card)] p-1 rounded-lg border border-[var(--border-color)] text-xs">
                     <button
                       onClick={() => setTodoFilter("all")}
-                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "all" ? "bg-teal-600 text-[var(--text-main)] font-medium" : "text-[#888] hover:text-[var(--text-main)]"}`}
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "all" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-[var(--text-main)]"}`}
                     >
                       All ({quickTodos.length})
                     </button>
                     <button
                       onClick={() => setTodoFilter("active")}
-                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "active" ? "bg-teal-600 text-[var(--text-main)] font-medium" : "text-[#888] hover:text-[var(--text-main)]"}`}
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "active" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-[var(--text-main)]"}`}
                     >
                       Active ({incompleteTodosCount})
                     </button>
                     <button
                       onClick={() => setTodoFilter("completed")}
-                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "completed" ? "bg-teal-600 text-[var(--text-main)] font-medium" : "text-[#888] hover:text-[var(--text-main)]"}`}
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "completed" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-[var(--text-main)]"}`}
                     >
                       Completed ({quickTodos.filter(t => t.done).length})
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs font-mono text-[#888]">
+                  <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
                     <span>
                       {quickTodos.length > 0
                         ? `${Math.round(((quickTodos.length - incompleteTodosCount) / quickTodos.length) * 100)}% Complete`
                         : "0% Complete"}
                     </span>
-                    <div className="w-24 bg-[var(--bg-card)] h-2 rounded-full overflow-hidden border border-[#333]">
+                    <div className="w-24 bg-[var(--bg-card)] h-2 rounded-full overflow-hidden border border-[var(--border-color)]">
                       <div
                         className="bg-teal-500 h-full rounded-full transition-all duration-300"
                         style={{
