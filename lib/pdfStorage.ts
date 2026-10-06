@@ -17,6 +17,7 @@ export interface CustomBookFolder {
   color: string;
   icon?: string;
   isTimetableSubject?: boolean;
+  trashed?: boolean;
 }
 
 const DB_NAME = "UniPlannerBooksDB";

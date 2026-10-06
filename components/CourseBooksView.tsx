@@ -183,7 +183,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     });
   }, [books, selectedFolderId, activeFolder, searchQuery]);
 
-  const trashedCount = useMemo(() => books.filter((b) => b.trashed).length, [books]);
+  const trashedFolders = useMemo(() => customFolders.filter((f) => f.trashed), [customFolders]);
+  const trashedCount = useMemo(
+    () => books.filter((b) => b.trashed).length + trashedFolders.length,
+    [books, trashedFolders]
+  );
 
   const activeBook = useMemo(() => {
     return books.find((b) => b.id === activeBookId) || null;
@@ -430,12 +434,32 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const handleDeleteFolder = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    const updated = customFolders.filter((f) => f.id !== id);
+    const updated = customFolders.map((f) =>
+      f.id === id ? { ...f, trashed: true } : f
+    );
     setCustomFolders(updated);
     saveCustomFolders(updated);
     if (selectedFolderId === id) {
       setSelectedFolderId("all");
     }
+  };
+
+  const handleRestoreFolder = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const updated = customFolders.map((f) =>
+      f.id === id ? { ...f, trashed: false } : f
+    );
+    setCustomFolders(updated);
+    saveCustomFolders(updated);
+  };
+
+  const handlePermanentDeleteFolder = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const updated = customFolders.filter((f) => f.id !== id);
+    setCustomFolders(updated);
+    saveCustomFolders(updated);
   };
 
   const formatSize = (bytes: number) => {
@@ -602,7 +626,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </button>
               </div>
 
-              {allFolders.filter((f) => !f.isTimetableSubject).length === 0 ? (
+              {allFolders.filter((f) => !f.isTimetableSubject && !f.trashed).length === 0 ? (
                 <div className="px-2 py-2 text-center border border-dashed border-[#2C2C32] rounded-xl">
                   <p className="text-[11px] text-neutral-500">Create your own custom folders (e.g. Past Exams, Research, Cheatsheets)</p>
                 </div>
@@ -836,7 +860,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     {activeFolder ? activeFolder.name : "All Documents"}
                   </span>
                   <span className="text-[11px] font-mono text-neutral-500">
-                    ({filteredBooks.length} {filteredBooks.length === 1 ? "item" : "items"})
+                    ({selectedFolderId === "trash" ? trashedCount : filteredBooks.length} {(selectedFolderId === "trash" ? trashedCount : filteredBooks.length) === 1 ? "item" : "items"})
                   </span>
                 </div>
 
@@ -851,7 +875,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 )}
               </div>
 
-              {filteredBooks.length === 0 ? (
+              {(selectedFolderId === "trash" ? trashedCount === 0 : filteredBooks.length === 0) ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
                   {selectedFolderId === "trash" ? (
                     <>
@@ -887,7 +911,55 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-4 overflow-y-auto">
+                <div className="space-y-6 pt-2 overflow-y-auto">
+                  {selectedFolderId === "trash" && trashedFolders.length > 0 && (
+                    <div className="space-y-2.5">
+                      <h3 className="text-xs font-mono uppercase tracking-wider text-rose-400 font-semibold flex items-center gap-1.5">
+                        <Folder className="w-3.5 h-3.5" />
+                        Deleted Custom Folders ({trashedFolders.length})
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                        {trashedFolders.map((folder) => (
+                          <div
+                            key={folder.id}
+                            className="flex items-center justify-between p-3 rounded-xl bg-[#19191D] border border-rose-500/20 shadow-sm"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="text-base shrink-0">{folder.icon || "📁"}</span>
+                              <span className="text-xs font-semibold text-white truncate">{folder.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={(e) => handleRestoreFolder(folder.id, e)}
+                                className="p-1.5 hover:text-emerald-400 text-neutral-400 hover:bg-[#25252A] rounded-lg transition"
+                                title="Restore folder"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => handlePermanentDeleteFolder(folder.id, e)}
+                                className="p-1.5 hover:text-rose-400 text-neutral-400 hover:bg-rose-500/20 rounded-lg transition"
+                                title="Delete permanently"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedFolderId === "trash" && filteredBooks.length > 0 && (
+                    <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-400 font-semibold flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                      Deleted Documents ({filteredBooks.length})
+                    </h3>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {filteredBooks.map((book) => {
                     const folder = allFolders.find(
                       (f) => f.id === book.folderId || f.name === book.folderId
@@ -974,6 +1046,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       </div>
                     );
                   })}
+                  </div>
                 </div>
               )}
             </div>
