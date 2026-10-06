@@ -1110,10 +1110,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       key={emoji}
                       type="button"
                       onClick={() => setFolderEmojiInput(emoji)}
-                      className={`text-base p-1.5 rounded-lg border transition ${
+                      className={`text-base p-1.5 rounded-lg border transition cursor-pointer ${
                         folderEmojiInput === emoji
-                          ? "bg-indigo-600/30 border-indigo-500"
-                          : "bg-[#242429] border-transparent hover:border-[#444]"
+                          ? "bg-indigo-500/20 border-indigo-500 ring-2 ring-indigo-500/30"
+                          : "bg-[var(--bg-surface)] border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)]"
                       }`}
                     >
                       {emoji}
@@ -1131,7 +1131,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       type="button"
                       onClick={() => setFolderColorInput(p.name)}
                       className={`w-6 h-6 rounded-full ${p.bg} transition ${
-                        folderColorInput === p.name ? "ring-2 ring-white scale-110" : "opacity-70 hover:opacity-100"
+                        folderColorInput === p.name ? "ring-2 ring-offset-2 ring-indigo-500 scale-110 opacity-100" : "opacity-65 hover:opacity-100"
                       }`}
                       title={p.name}
                     />
