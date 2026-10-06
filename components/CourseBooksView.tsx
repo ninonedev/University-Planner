@@ -723,19 +723,57 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          if (activeBook.blob) {
-                            const url = URL.createObjectURL(activeBook.blob);
-                            const a = document.createElement("a");
-                            a.href = url;
-                            a.download = activeBook.name.endsWith(".pptx") ? activeBook.name : `${activeBook.name}.pptx`;
-                            document.body.appendChild(a);
-                            a.click();
-                            document.body.removeChild(a);
-                            URL.revokeObjectURL(url);
+                        onClick={async () => {
+                          try {
+                            let fileBlob: Blob | null = activeBook.blob || null;
+
+                            if (!fileBlob) {
+                              // Fetch directly from IndexedDB by book id
+                              fileBlob = await new Promise<Blob | null>((resolve) => {
+                                const req = indexedDB.open("UniPlannerBooksDB", 1);
+                                req.onsuccess = () => {
+                                  try {
+                                    const db = req.result;
+                                    const tx = db.transaction("books", "readonly");
+                                    const store = tx.objectStore("books");
+                                    const getReq = store.get(activeBook.id);
+                                    getReq.onsuccess = () => resolve(getReq.result?.blob || null);
+                                    getReq.onerror = () => resolve(null);
+                                  } catch {
+                                    resolve(null);
+                                  }
+                                };
+                                req.onerror = () => resolve(null);
+                              });
+                            }
+
+                            if (!fileBlob) {
+                              alert("No presentation file data found. Try re-uploading the slide deck.");
+                              return;
+                            }
+
+                            // Create an immediate, fresh Object URL
+                            const downloadUrl = window.URL.createObjectURL(fileBlob);
+                            const anchor = document.createElement("a");
+                            anchor.style.display = "none";
+                            anchor.href = downloadUrl;
+                            
+                            const baseName = activeBook.name.replace(/\.(pptx|ppt|pdf)$/i, "");
+                            anchor.setAttribute("download", `${baseName}.pptx`);
+                            
+                            document.body.appendChild(anchor);
+                            anchor.click();
+                            
+                            setTimeout(() => {
+                              document.body.removeChild(anchor);
+                              window.URL.revokeObjectURL(downloadUrl);
+                            }, 500);
+                          } catch (err) {
+                            console.error("Presentation download failed:", err);
+                            alert("Failed to download presentation.");
                           }
                         }}
-                        className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-semibold text-xs rounded-xl shadow-lg shadow-amber-950/50 flex items-center gap-2 transition transform active:scale-95 cursor-pointer"
+                        className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700" hover:from-amber-500 hover:to-amber-600 text-white font-semibold text-xs rounded-xl shadow-lg shadow-amber-950/50 flex items-center gap-2 transition transform active:scale-95 cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
                         Download & Open Presentation
