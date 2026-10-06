@@ -457,7 +457,7 @@ export default function TimetableView({
                           <span className={`text-[8.5px] font-mono font-bold px-1 py-0.5 rounded border truncate max-w-[80px] ${theme.badgeBg}`}>
                             {cls.courseCodeId || cls.course}
                           </span>
-                          <span className="text-[9px] font-mono text-[#CCC] shrink-0 font-medium">
+                          <span className="text-[9px] font-mono text-[var(--text-muted)] shrink-0 font-semibold">
                             {cls.startTime}–{cls.endTime}
                           </span>
                         </div>
