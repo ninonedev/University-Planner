@@ -511,7 +511,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               setFolderEmojiInput("📁");
               setIsFolderModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#25252A] hover:bg-[#303036] border border-[#3A3A42] text-neutral-200 text-xs font-medium rounded-lg transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-xs font-medium rounded-lg transition cursor-pointer"
           >
             <FolderPlus className="w-4 h-4 text-neutral-400" />
             + New Folder
@@ -537,7 +537,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       </div>
 
       {/* Main Workspace Frame */}
-      <div className="flex-1 flex gap-4 min-h-[620px] border border-[#2D2D32] bg-[#17171A] rounded-2xl overflow-hidden p-4">
+      <div className="flex-1 flex gap-4 min-h-[620px] border border-[var(--border-color)] bg-[var(--bg-card)] rounded-2xl overflow-hidden p-4">
         {/* Left Side: Folder Tree & Subject Shelves */}
         <div className="w-72 border-r border-[#27272B] pr-4 flex flex-col space-y-4 shrink-0">
           <div className="relative">
@@ -547,7 +547,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               placeholder="Search books..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#202024] border border-[#2E2E34] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-neutral-500 outline-none focus:border-indigo-500"
+              className="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -559,14 +559,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
                   selectedFolderId === "all"
                     ? "bg-indigo-600/20 text-indigo-300 border border-indigo-500/40"
-                    : "text-neutral-400 hover:bg-[#202024] hover:text-white"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-main)]"
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-indigo-400" />
                   <span>All Documents</span>
                 </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-muted)]">
                   {books.filter((b) => !b.trashed).length}
                 </span>
               </button>
@@ -599,14 +599,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer group ${
                           isSelected
                             ? "bg-indigo-600/20 text-indigo-200 border border-indigo-500/40 font-semibold"
-                            : "text-neutral-300 hover:bg-[#202024] hover:text-white"
+                            : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-main)]"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate">
                           <span className="text-sm">{folder.icon || "🎓"}</span>
                           <span className="truncate">{folder.name}</span>
                         </div>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-muted)]">
                           {count}
                         </span>
                       </button>
@@ -656,7 +656,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer group ${
                           isSelected
                             ? "bg-indigo-600/20 text-white border border-indigo-500/40 font-semibold"
-                            : "text-neutral-300 hover:bg-[#202024] hover:text-white"
+                            : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-main)]"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate">
@@ -665,7 +665,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         </div>
 
                         <div className="relative z-30 flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400 mr-1">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-muted)] mr-1">
                             {count}
                           </span>
                           <button
@@ -679,7 +679,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               setFolderEmojiInput(folder.icon || "📁");
                               setIsFolderModalOpen(true);
                             }}
-                            className="p-1 rounded text-neutral-500 hover:text-indigo-300 hover:bg-[#2A2A32] transition"
+                            className="p-1 rounded text-neutral-500 hover:text-indigo-300 hover:bg-[var(--bg-surface-hover)] transition"
                             title="Edit folder"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -707,7 +707,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition ${
                 selectedFolderId === "trash"
                   ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
-                  : "text-neutral-400 hover:text-rose-300 hover:bg-[#202025]"
+                  : "text-neutral-400 hover:text-rose-300 hover:bg-[var(--bg-surface-hover)]"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -728,11 +728,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           {activeBook && activePdfUrl ? (
             /* PDF In-App Reader */
             <div
-              className={`flex flex-col h-full bg-[#121214] rounded-xl border border-[#27272B] overflow-hidden ${
+              className={`flex flex-col h-full bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] overflow-hidden ${
                 isFullScreen ? "fixed inset-4 z-50 shadow-2xl" : ""
               }`}
             >
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#242428] bg-[#19191D]">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
                 <div className="flex items-center gap-2 truncate">
                   <FileText className="w-4 h-4 text-indigo-400 shrink-0" />
                   {isRenamingTitle ? (
@@ -750,7 +750,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         }
                       }}
                       onBlur={() => handleSaveBookRename(renameTitleValue)}
-                      className="bg-[#121215] border border-indigo-500 rounded px-2 py-0.5 text-xs font-bold text-white outline-none ring-1 ring-indigo-500/50 min-w-[200px] max-w-[360px]"
+                      className="bg-[var(--bg-surface)] border border-indigo-500 rounded px-2 py-0.5 text-xs font-bold text-[var(--text-main)] outline-none ring-1 ring-indigo-500/50 min-w-[200px] max-w-[360px]"
                     />
                   ) : (
                     <button
@@ -768,10 +768,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       value={activeBook.folderId}
                       onChange={(e) => handleMoveBook(activeBook.id, e.target.value)}
                       title="Move to another subject"
-                      className="appearance-none bg-[#24242A] hover:bg-[#2C2C34] text-neutral-300 hover:text-white border border-[#34343E] hover:border-indigo-500/50 rounded-md pl-2 pr-5 py-0.5 text-[10px] font-mono cursor-pointer transition outline-none"
+                      className="appearance-none bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] border border-[var(--border-color)] hover:border-indigo-500/50 rounded-md pl-2 pr-5 py-0.5 text-[10px] font-mono cursor-pointer transition outline-none"
                     >
                       {allFolders.map((folder) => (
-                        <option key={folder.id} value={folder.id} className="bg-[#18181C] text-neutral-200">
+                        <option key={folder.id} value={folder.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
                           📁 {folder.name}
                         </option>
                       ))}
@@ -784,24 +784,24 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
                 <div className="flex items-center gap-2">
                   {/* Zoom Controls */}
-                  <div className="flex items-center gap-1 bg-[#121215] px-2 py-1 rounded-lg border border-[#27272D] mr-2">
+                  <div className="flex items-center gap-1 bg-[var(--bg-surface)] px-2 py-1 rounded-lg border border-[var(--border-color)] text-[var(--text-main)] mr-2">
                     <button
                       onClick={() => setPdfZoom((prev) => Math.max(50, prev - 15))}
-                      className="p-1 rounded hover:bg-[#25252C] text-neutral-400 hover:text-white transition cursor-pointer"
+                      className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-neutral-400 hover:text-white transition cursor-pointer"
                       title="Zoom Out (-)"
                     >
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setPdfZoom(100)}
-                      className="text-[11px] font-mono font-medium text-neutral-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-[#25252C] transition cursor-pointer"
+                      className="text-[11px] font-mono font-medium text-neutral-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
                       title="Reset Zoom to 100%"
                     >
                       {pdfZoom}%
                     </button>
                     <button
                       onClick={() => setPdfZoom((prev) => Math.min(250, prev + 15))}
-                      className="p-1 rounded hover:bg-[#25252C] text-neutral-400 hover:text-white transition cursor-pointer"
+                      className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-neutral-400 hover:text-white transition cursor-pointer"
                       title="Zoom In (+)"
                     >
                       <ZoomIn className="w-3.5 h-3.5" />
@@ -810,7 +810,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
                   <button
                     onClick={() => setIsFullScreen(!isFullScreen)}
-                    className="p-1.5 rounded-md hover:bg-[#26262C] text-neutral-400 hover:text-white transition cursor-pointer"
+                    className="p-1.5 rounded-md hover:bg-[var(--bg-surface-hover)] text-neutral-400 hover:text-white transition cursor-pointer"
                     title={isFullScreen ? "Exit Fullscreen" : "Fullscreen"}
                   >
                     {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -821,7 +821,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       setIsFullScreen(false);
                       setPdfZoom(100);
                     }}
-                    className="p-1.5 rounded-md hover:bg-[#26262C] text-neutral-400 hover:text-white transition cursor-pointer"
+                    className="p-1.5 rounded-md hover:bg-[var(--bg-surface-hover)] text-neutral-400 hover:text-white transition cursor-pointer"
                     title="Close Reader"
                   >
                     <X className="w-4 h-4" />
@@ -830,7 +830,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </div>
 
               <div
-                className="flex-1 w-full h-full bg-[#141417] overflow-auto flex justify-center items-start p-6"
+                className="flex-1 w-full h-full bg-[var(--bg-card)] overflow-auto flex justify-center items-start p-6"
                 onWheel={(e) => {
                   if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
@@ -899,7 +899,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
                   {selectedFolderId === "trash" ? (
                     <>
-                      <div className="p-4 rounded-2xl bg-[#202025] border border-[#2D2D35] mb-3">
+                      <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] mb-3">
                         <Trash2 className="w-10 h-10 text-neutral-500" />
                       </div>
                       <h3 className="text-sm font-semibold text-neutral-300">
@@ -911,7 +911,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     </>
                   ) : (
                     <>
-                      <div className="p-4 rounded-2xl bg-[#202025] border border-[#2D2D35] mb-3">
+                      <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] mb-3">
                         <BookOpen className="w-10 h-10 text-neutral-500" />
                       </div>
                       <h3 className="text-sm font-semibold text-neutral-300">
@@ -922,7 +922,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       </p>
                       <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-2 px-3.5 py-1.5 bg-[#25252A] hover:bg-[#303035] text-xs font-medium text-white rounded-lg border border-[#3A3A40] transition cursor-pointer"
+                        className="flex items-center gap-2 px-3.5 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-main)] rounded-lg border border-[var(--border-color)] transition cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         Select PDF to Upload
@@ -942,7 +942,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         {trashedFolders.map((folder) => (
                           <div
                             key={folder.id}
-                            className="flex items-center justify-between p-3 rounded-xl bg-[#19191D] border border-rose-500/20 shadow-sm"
+                            className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-surface)] border border-rose-500/20 text-[var(--text-main)] shadow-sm"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span className="text-base shrink-0">{folder.icon || "📁"}</span>
@@ -952,7 +952,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               <button
                                 type="button"
                                 onClick={(e) => handleRestoreFolder(folder.id, e)}
-                                className="p-1.5 hover:text-emerald-400 text-neutral-400 hover:bg-[#25252A] rounded-lg transition"
+                                className="p-1.5 hover:text-emerald-400 text-neutral-400 hover:bg-[var(--bg-surface-hover)] rounded-lg transition"
                                 title="Restore folder"
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
@@ -1002,7 +1002,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                           }
                           setActiveBookId(book.id);
                         }}
-                        className="group flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
+                        className="group flex flex-col justify-between p-4 bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
                       >
                         <div className="flex items-start gap-3">
                           <div
@@ -1077,7 +1077,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       {/* Modal: Create / Edit Custom Folder */}
       {isFolderModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-[#1C1C20] border border-[#2F2F36] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-[var(--text-main)]">
             <div className="flex items-center justify-between border-b border-[#2A2A30] pb-3">
               <h3 className="text-sm font-bold text-white">
                 {editingFolderId ? "Edit Folder" : "Create Custom Folder"}
@@ -1098,7 +1098,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   placeholder="e.g. Past Midterms, Lab Work, Formula Sheets"
                   value={folderNameInput}
                   onChange={(e) => setFolderNameInput(e.target.value)}
-                  className="w-full bg-[#242429] border border-[#35353C] rounded-lg px-3 py-2 text-white outline-none focus:border-indigo-500"
+                  className="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-[var(--text-main)] outline-none focus:border-indigo-500"
                 />
               </div>
 

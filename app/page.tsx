@@ -1990,7 +1990,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <Terminal className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Commands & Search...</span>
               </div>
-              <span className="text-[10px] font-mono bg-[#252525] px-1.5 py-0.5 rounded text-[#777]">⌘K</span>
+              <span className="text-[10px] font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[#777]">⌘K</span>
             </button>
 
             {/* Workspace Navigation Views */}
@@ -2118,7 +2118,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                             </div>
 
                             {!folder.collapsed && (
-                              <div className="pl-3.5 space-y-0.5 border-l border-[#2B2B2B] ml-2 my-0.5">
+                              <div className="pl-3.5 space-y-0.5 border-l border-[var(--border-color)] ml-2 my-0.5">
                                 {folderPages.map((page) => {
                                   const pageSwatch = getSwatch(page.color || folder.color);
                                   const isActive = activeTab === "notes" && activePageId === page.id;
@@ -2170,7 +2170,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                     {/* Unfiled Notes List: Restricted to 3 visible items with scroll */}
                     {pages.filter((p) => !p.folderId).length > 0 && (
-                      <div className="pt-1 space-y-0.5 border-t border-[#282828]">
+                      <div className="pt-1 space-y-0.5 border-t border-[var(--border-color)]">
                         <span className="text-[9px] font-mono text-[#666] uppercase px-1">Unfiled Notes</span>
                         <div className="max-h-[80px] overflow-y-auto space-y-0.5 pr-1">
                           {pages
@@ -2335,7 +2335,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
 
           {/* Unified Footer */}
-          <div className="pt-2 border-t border-[#2A2A2A] relative" ref={toolsMenuRef}>
+          <div className="pt-2 border-t border-[var(--border-color)] relative" ref={toolsMenuRef}>
             {isToolsMenuOpen && (
               <div className="absolute bottom-12 left-0 w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 space-y-0.5 z-40 animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <button
@@ -2381,7 +2381,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                           : "text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
                       }`}
                     >
-                      <span className="w-2 h-2 rounded-full bg-[#191919] border border-zinc-500 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--bg-card)] border border-zinc-500 shrink-0" />
                       <span>Dark</span>
                     </button>
 
@@ -2462,7 +2462,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         <section className="flex-1 flex flex-col overflow-y-auto p-4 md:p-6 lg:p-8 border-r border-[var(--border-color)] bg-[var(--bg-app)]">
           
           {/* Top Bar Header */}
-          <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[#252528]/80">
+          <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[var(--border-color)]/80">
             <div className="flex items-center gap-2.5">
               {!isLeftSidebarOpen && (
                 <button
@@ -2503,7 +2503,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       ? "bg-rose-950/70 border-rose-700/80 text-rose-200 animate-pulse"
                       : nearestExam.daysRemaining <= 5
                       ? "bg-amber-950/60 border-amber-700/70 text-amber-200"
-                      : "bg-[#222227] border-[#383832] text-neutral-300 hover:border-indigo-500/70"
+                      : "bg-[var(--bg-card)] border-[var(--border-color)] text-neutral-300 hover:border-indigo-500/70"
                   }`}
                 >
                   <Flame className={`w-3.5 h-3.5 ${nearestExam.daysRemaining <= 1 ? "text-rose-400" : "text-amber-400"}`} />
@@ -2519,7 +2519,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   className={`p-1.5 rounded-lg border transition cursor-pointer relative ${
                     isNotificationCenterOpen 
                       ? "bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]" 
-                      : "bg-[#242424] hover:bg-[#2F2F2F] text-[#AAA] hover:text-white border-[#333]"
+                      : "bg-[var(--bg-card)] hover:bg-[#2F2F2F] text-[#AAA] hover:text-white border-[#333]"
                   }`}
                   title="Notification Center"
                 >
@@ -2600,9 +2600,9 @@ Active Content: ${activePage?.markdown || "None"}`;
             {/* TAB 1: ACADEMIC PLANNER */}
             {activeTab === "planner" && (
               <div className="space-y-6 w-full">
-                <header className="flex flex-wrap justify-between items-center gap-4 bg-[#202020] border border-[#2F2F2F] p-4 rounded-xl shadow-sm">
+                <header className="flex flex-wrap justify-between items-center gap-4 bg-[var(--bg-card)] border border-[var(--border-color)] p-4 rounded-xl shadow-sm">
                   <div className="flex items-center gap-2">
-                    <button onClick={() => navigateMonth(-1)} className="p-1.5 rounded-md bg-[#282828] hover:bg-[#333] text-[#AAA] hover:text-white transition cursor-pointer">
+                    <button onClick={() => navigateMonth(-1)} className="p-1.5 rounded-md bg-[var(--bg-card)] hover:bg-[#333] text-[#AAA] hover:text-white transition cursor-pointer">
                       <ChevronLeft className="w-4 h-4" />
                     </button>
 
@@ -2613,7 +2613,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         next.setMonth(Number(e.target.value));
                         setSelectedDate(next);
                       }}
-                      className="bg-[#282828] border border-[#3A3A3A] text-white text-sm font-semibold rounded-md px-3 py-1.5 outline-none cursor-pointer"
+                      className="bg-[var(--bg-card)] border border-[var(--border-color)] text-white text-sm font-semibold rounded-md px-3 py-1.5 outline-none cursor-pointer"
                     >
                       {MONTH_NAMES.map((m, idx) => (<option key={m} value={idx}>{m}</option>))}
                     </select>
@@ -2625,29 +2625,29 @@ Active Content: ${activePage?.markdown || "None"}`;
                         next.setFullYear(Number(e.target.value));
                         setSelectedDate(next);
                       }}
-                      className="bg-[#282828] border border-[#3A3A3A] text-white text-sm font-semibold rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
+                      className="bg-[var(--bg-card)] border border-[var(--border-color)] text-white text-sm font-semibold rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
                     >
                       {availableYears.map((yr) => (<option key={yr} value={yr}>{yr}</option>))}
                     </select>
 
-                    <button onClick={() => navigateMonth(1)} className="p-1.5 rounded-md bg-[#282828] hover:bg-[#333] text-[#AAA] hover:text-white transition cursor-pointer">
+                    <button onClick={() => navigateMonth(1)} className="p-1.5 rounded-md bg-[var(--bg-card)] hover:bg-[#333] text-[#AAA] hover:text-white transition cursor-pointer">
                       <ChevronRight className="w-4 h-4" />
                     </button>
 
-                    <button onClick={() => setSelectedDate(new Date())} className="text-xs px-2.5 py-1.5 rounded-md bg-[#282828] text-neutral-300 hover:text-white transition font-medium cursor-pointer">
+                    <button onClick={() => setSelectedDate(new Date())} className="text-xs px-2.5 py-1.5 rounded-md bg-[var(--bg-card)] text-neutral-300 hover:text-white transition font-medium cursor-pointer">
                       Today
                     </button>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 bg-[#191919] border border-[#333] px-2.5 py-1 rounded-md text-xs">
+                    <div className="flex items-center gap-1.5 bg-[var(--bg-card)] border border-[#333] px-2.5 py-1 rounded-md text-xs">
                       <Filter className="w-3.5 h-3.5 text-zinc-400" />
                       <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className="bg-transparent text-white text-xs outline-none cursor-pointer">
                         {distinctCourses.map((c) => (<option key={c} value={c} className="bg-[var(--bg-card)] text-[var(--text-main)]">{c === "ALL" ? "All Courses" : c}</option>))}
                       </select>
                     </div>
 
-                    <div className="flex items-center bg-[#191919] border border-[#333] rounded-lg p-0.5 text-xs">
+                    <div className="flex items-center bg-[var(--bg-card)] border border-[#333] rounded-lg p-0.5 text-xs">
                       <button onClick={() => setPlannerLayout("board")} className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${plannerLayout === "board" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"}`}>Week</button>
                       <button onClick={() => setPlannerLayout("month")} className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${plannerLayout === "month" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"}`}>Month</button>
                       <button onClick={() => setPlannerLayout("list")} className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${plannerLayout === "list" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"}`}>All Tasks</button>
@@ -2661,15 +2661,15 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </header>
 
                 {/* Task Add Form */}
-                <form onSubmit={handleAddTask} className="flex flex-wrap gap-2.5 p-3.5 bg-[#202020] border border-[#2F2F2F] rounded-xl w-full shadow-sm">
-                  <input type="text" placeholder="Course" value={newCourse} onChange={(e) => setNewCourse(e.target.value)} className="w-28 bg-[#191919] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500" />
-                  <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[#191919] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500" />
-                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[#191919] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer">
+                <form onSubmit={handleAddTask} className="flex flex-wrap gap-2.5 p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl w-full shadow-sm">
+                  <input type="text" placeholder="Course" value={newCourse} onChange={(e) => setNewCourse(e.target.value)} className="w-28 bg-[var(--bg-card)] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500" />
+                  <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[var(--bg-card)] border border-[#333] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500" />
+                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[var(--bg-card)] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer">
                     <option value="high">High Priority</option>
                     <option value="medium">Medium Priority</option>
                     <option value="low">Low Priority</option>
                   </select>
-                  <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} className="bg-[#191919] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer" />
+                  <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} className="bg-[var(--bg-card)] border border-[#333] rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer" />
                   <button type="submit" className="flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
                     <Plus className="w-3.5 h-3.5" /> Add Task
                   </button>
@@ -2689,10 +2689,10 @@ Active Content: ${activePage?.markdown || "None"}`;
                           onDragOver={(e) => e.preventDefault()}
                           onDrop={() => onDropDay(dateStr)}
                           className={`border rounded-xl p-3 flex flex-col min-h-[390px] transition ${
-                            isToday ? "bg-[#212124] border-indigo-500/50" : "bg-[#1D1D1D] border-[#2B2B2B]"
+                            isToday ? "bg-[var(--bg-card)] border-indigo-500/50" : "bg-[#1D1D1D] border-[var(--border-color)]"
                           }`}
                         >
-                          <div className="flex items-center justify-between border-b border-[#2B2B2B] pb-2 mb-3">
+                          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 mb-3">
                             <div>
                               <span className="text-xs font-semibold block text-neutral-200">
                                 {dayDate.toLocaleDateString("en-US", { weekday: "short" })}
@@ -2701,7 +2701,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                 {dayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                               </span>
                             </div>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#262626] text-[#888]">
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-card)] text-[#888]">
                               {dayTasks.length}
                             </span>
                           </div>
@@ -2723,7 +2723,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                     const file = e.dataTransfer.files?.[0];
                                     if (file) handleAttachFileToTask(task.id, file);
                                   }}
-                                  className="bg-[#242424] border border-[#333] rounded-lg p-2.5 space-y-2 hover:border-[#444] cursor-grab active:cursor-grabbing transition group shadow-sm"
+                                  className="bg-[var(--bg-card)] border border-[#333] rounded-lg p-2.5 space-y-2 hover:border-[#444] cursor-grab active:cursor-grabbing transition group shadow-sm"
                                 >
                                   <div className="flex items-start gap-2">
                                     <input type="checkbox" checked={task.done} onChange={() => toggleTask(task.id)} className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-3.5 h-3.5 cursor-pointer mt-0.5" />
@@ -2740,7 +2740,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                           <button
                                             key={note.id}
                                             onClick={() => handleJumpToPage(note.id)}
-                                            className="w-full flex items-center justify-between gap-1 bg-[#1A1A24] hover:bg-[#20202F] border border-indigo-500/40 text-indigo-300 text-[10px] px-2 py-0.5 rounded text-left transition cursor-pointer truncate"
+                                            className="w-full flex items-center justify-between gap-1 bg-[#1A1A24] hover:bg-[var(--bg-card)] border border-indigo-500/40 text-indigo-300 text-[10px] px-2 py-0.5 rounded text-left transition cursor-pointer truncate"
                                           >
                                             <div className="flex items-center gap-1.5 truncate">
                                               <span className={`w-1.5 h-1.5 rounded-full ${noteSwatch.bg} shrink-0`} />
@@ -2766,7 +2766,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   )}
 
                                   {/* Task Actions Footer */}
-                                  <div className="flex items-center justify-between pt-1 border-t border-[#2F2F2F]">
+                                  <div className="flex items-center justify-between pt-1 border-t border-[var(--border-color)]">
                                     <span className="text-[9px] bg-[#2E2836] text-purple-300 px-1.5 py-0.5 rounded font-mono">{task.course}</span>
                                     
                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
@@ -2812,8 +2812,8 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 {/* Month View */}
                 {plannerLayout === "month" && (
-                  <div className="border border-[#2F2F2F] rounded-xl overflow-hidden bg-[#1B1B1B] w-full shadow-md">
-                    <div className="grid grid-cols-7 border-b border-[#2F2F2F] text-center text-xs font-semibold text-[#888] py-2.5 bg-[#202020]">
+                  <div className="border border-[var(--border-color)] rounded-xl overflow-hidden bg-[#1B1B1B] w-full shadow-md">
+                    <div className="grid grid-cols-7 border-b border-[var(--border-color)] text-center text-xs font-semibold text-[#888] py-2.5 bg-[var(--bg-card)]">
                       {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (<div key={d}>{d}</div>))}
                     </div>
                     <div className="grid grid-cols-7">
@@ -2827,14 +2827,14 @@ Active Content: ${activePage?.markdown || "None"}`;
                           <div
                             key={idx}
                             onClick={() => { setSelectedDate(d); setNewTaskDate(dStr); }}
-                            className={`min-h-[110px] p-2.5 border-b border-r border-[#262626] transition flex flex-col justify-between hover:bg-[#232323] cursor-pointer ${
-                              !isSelectedMonth ? "bg-[#161616] opacity-35" : "bg-[#1B1B1B]"
+                            className={`min-h-[110px] p-2.5 border-b border-r border-[var(--border-color)] transition flex flex-col justify-between hover:bg-[var(--bg-card)] cursor-pointer ${
+                              !isSelectedMonth ? "bg-[var(--bg-card)] opacity-35" : "bg-[#1B1B1B]"
                             } ${isToday ? "ring-1 ring-inset ring-indigo-500/80 bg-[#1D1D24]" : ""}`}
                           >
                             <span className={`text-xs font-mono px-1.5 py-0.5 rounded w-max ${isToday ? "bg-indigo-600 text-white font-bold" : "text-neutral-200"}`}>{d.getDate()}</span>
                             <div className="space-y-1">
                               {dayTasks.slice(0, 3).map((t) => (
-                                <div key={t.id} className="truncate text-[9px] px-1.5 py-0.5 rounded bg-[#252528] text-neutral-300 border border-[#383838] truncate">{t.title}</div>
+                                <div key={t.id} className="truncate text-[9px] px-1.5 py-0.5 rounded bg-[var(--bg-card)] text-neutral-300 border border-[var(--border-color)] truncate">{t.title}</div>
                               ))}
                             </div>
                           </div>
@@ -2848,7 +2848,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 {plannerLayout === "list" && (
                   <div className="space-y-2.5 w-full">
                     {visibleTasks.length === 0 ? (
-                      <div className="text-center py-12 text-xs text-[#666] bg-[#202020] border border-[#2F2F2F] rounded-xl">
+                      <div className="text-center py-12 text-xs text-[#666] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
                         No tasks found. Add a task above to populate your workspace!
                       </div>
                     ) : (
@@ -2856,7 +2856,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         const linkedNotes = pages.filter((p) => (task.linkedNoteIds || []).includes(p.id));
 
                         return (
-                          <div key={task.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[#202020] border border-[#2F2F2F] hover:border-[#383838] transition w-full shadow-sm">
+                          <div key={task.id} className="flex items-center justify-between p-3.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--border-color)] transition w-full shadow-sm">
                             <div className="flex items-center gap-3.5">
                               <input type="checkbox" checked={task.done} onChange={() => toggleTask(task.id)} className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-4 h-4 cursor-pointer" />
                               <div>
@@ -2969,7 +2969,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                     <button
                       onClick={handleExportMarkdown}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#242424] hover:bg-[#2E2E2E] border border-[#333] text-xs text-[#AAA] hover:text-white transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-card)] hover:bg-[#2E2E2E] border border-[#333] text-xs text-[#AAA] hover:text-white transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-indigo-400" />
                       <span>Export .md</span>
@@ -2977,7 +2977,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   </div>
                 </header>
 
-                <div className="flex items-center gap-2 border-b border-transparent focus-within:border-[#3E3E3E] pb-1">
+                <div className="flex items-center gap-2 border-b border-transparent focus-within:border-[var(--border-color)] pb-1">
                   <span className={`w-3 h-3 rounded-full ${getSwatch(activePage?.color).bg} shrink-0`} />
                   <input
                     type="text"
@@ -2988,7 +2988,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-[#252525]">
+                <div className="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-[var(--border-color)]">
                   <button
                     onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
                     className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
@@ -3085,7 +3085,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                           triggerInAppNotification("Calendar Up to Date", "No new exams found in timetable.", "info");
                         }
                       }}
-                      className="flex items-center gap-1.5 px-3 py-2 bg-[#262626] hover:bg-[#303030] text-neutral-300 font-medium text-xs rounded-lg border border-[#3A3A3A] transition"
+                      className="flex items-center gap-1.5 px-3 py-2 bg-[var(--bg-card)] hover:bg-[#303030] text-neutral-300 font-medium text-xs rounded-lg border border-[var(--border-color)] transition"
                       title="Scan imported .ics timetable for exam sessions"
                     >
                       <RotateCw className="w-3.5 h-3.5 text-amber-400" />
@@ -3124,17 +3124,17 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                     return (
                       <>
-                        <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                        <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                           <span className="text-xs text-[#888] uppercase font-mono">Enrolled Targets</span>
                           <div className="text-2xl font-bold text-amber-400 font-mono">{totalExams} Exams</div>
                           <span className="text-[11px] text-[#666]">Active revision modules</span>
                         </div>
-                        <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                        <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                           <span className="text-xs text-[#888] uppercase font-mono">Topics Mastered</span>
                           <div className="text-2xl font-bold text-emerald-400 font-mono">{completedTopics} / {allTopics.length} ({overallPercent}%)</div>
                           <span className="text-[11px] text-[#666]">Across all revision checklists</span>
                         </div>
-                        <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                        <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                           <span className="text-xs text-[#888] uppercase font-mono">Average Confidence</span>
                           <div className="text-2xl font-bold text-indigo-400 font-mono">★ {avgConf} / 5.0</div>
                           <span className="text-[11px] text-[#666]">Self-assessed preparedness</span>
@@ -3163,8 +3163,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                         : { label: "Needs Urgent Work", color: "text-rose-400 bg-rose-500/10 border-rose-500/30" };
 
                     return (
-                      <div key={exam.id} className="bg-[#202020] border border-[#2F2F2F] rounded-xl p-5 space-y-5 shadow-sm transition hover:border-[#383838]">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#2A2A2A] pb-4">
+                      <div key={exam.id} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 space-y-5 shadow-sm transition hover:border-[var(--border-color)]">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-color)] pb-4">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2.5 flex-wrap">
                               <input
@@ -3174,7 +3174,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   const val = e.target.value.toUpperCase();
                                   setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, courseCode: val } : x));
                                 }}
-                                className="bg-[#181818] border border-[#333] rounded px-2.5 py-1 text-sm font-bold text-amber-400 w-28 outline-none"
+                                className="bg-[var(--bg-card)] border border-[#333] rounded px-2.5 py-1 text-sm font-bold text-amber-400 w-28 outline-none"
                               />
                               <input
                                 type="text"
@@ -3183,7 +3183,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   const val = e.target.value;
                                   setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, title: val } : x));
                                 }}
-                                className="bg-transparent hover:bg-[#181818] focus:bg-[#181818] border border-transparent focus:border-[#333] rounded px-2 py-1 text-sm font-semibold text-white outline-none"
+                                className="bg-transparent hover:bg-[var(--bg-card)] focus:bg-[var(--bg-card)] border border-transparent focus:border-[#333] rounded px-2 py-1 text-sm font-semibold text-white outline-none"
                               />
                               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${readinessBadge.color}`}>
                                 {readinessBadge.label}
@@ -3208,7 +3208,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   const val = e.target.value;
                                   setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, examDate: val } : x));
                                 }}
-                                className="bg-[#181818] border border-[#333] rounded px-2 py-0.5 text-xs text-neutral-300 outline-none"
+                                className="bg-[var(--bg-card)] border border-[#333] rounded px-2 py-0.5 text-xs text-neutral-300 outline-none"
                               />
                             </div>
                           </div>
@@ -3254,7 +3254,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                             <span className="text-[#888] font-mono">Checklist Coverage: {finishedCount}/{totalCount} Topics</span>
                             <span className="text-white font-mono font-bold">{pct}%</span>
                           </div>
-                          <div className="w-full h-2 bg-[#181818] rounded-full overflow-hidden border border-[#2B2B2B]">
+                          <div className="w-full h-2 bg-[var(--bg-card)] rounded-full overflow-hidden border border-[var(--border-color)]">
                             <div
                               className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
                               style={{ width: `${pct}%` }}
@@ -3272,7 +3272,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                               <div
                                 key={topic.id}
                                 className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition ${
-                                  topic.completed ? "bg-[#1B221B] border-emerald-900/40 text-neutral-300" : "bg-[#181818] border-[#2E2E2E] text-white"
+                                  topic.completed ? "bg-[#1B221B] border-emerald-900/40 text-neutral-300" : "bg-[var(--bg-card)] border-[var(--border-color)] text-white"
                                 }`}
                               >
                                 <button
@@ -3334,7 +3334,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   setNewTopicText({ ...newTopicText, [exam.id]: "" });
                                 }
                               }}
-                              className="flex-1 bg-[#181818] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#666] outline-none focus:border-amber-500/60"
+                              className="flex-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#666] outline-none focus:border-amber-500/60"
                             />
                             <button
                               onClick={() => {
@@ -3365,7 +3365,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                     }
                                     setActiveTab("notes");
                                   }}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1B2234] hover:bg-[#232D45] text-indigo-300 border border-indigo-500/40 text-xs rounded-lg font-medium transition shadow-sm"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1B2234] hover:bg-[var(--bg-card)] text-indigo-300 border border-indigo-500/40 text-xs rounded-lg font-medium transition shadow-sm"
                                   title="Open course folder in notes"
                                 >
                                   <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -3375,7 +3375,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                 </button>
                                 <button
                                   onClick={() => setLinkingExam(exam)}
-                                  className="p-1.5 text-[#777] hover:text-white rounded hover:bg-[#262626] transition"
+                                  className="p-1.5 text-[#777] hover:text-white rounded hover:bg-[var(--bg-card)] transition"
                                   title="Change linked folder"
                                 >
                                   <Link2 className="w-3.5 h-3.5" />
@@ -3384,7 +3384,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                             ) : (
                               <button
                                 onClick={() => setLinkingExam(exam)}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#202020] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] border border-[#3A3A3A] text-xs rounded-lg font-medium transition"
+                                className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] border border-[var(--border-color)] text-xs rounded-lg font-medium transition"
                                 title="Connect this exam to its subject notes folder"
                               >
                                 <Folder className="w-3.5 h-3.5 text-indigo-400" />
@@ -3409,26 +3409,26 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                  <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                     <span className="text-xs text-[#888] uppercase font-mono">Total Study Time</span>
                     <div className="text-2xl font-bold text-indigo-400 font-mono">{analyticsData.totalHours} hrs</div>
                     <span className="text-[11px] text-[#666]">Across all recorded sessions</span>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                  <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                     <span className="text-xs text-[#888] uppercase font-mono">Focus Blocks Completed</span>
                     <div className="text-2xl font-bold text-emerald-400 font-mono">{analyticsData.totalBlocks} blocks</div>
                     <span className="text-[11px] text-[#666]">25-minute Pomodoro sprints</span>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-1 shadow-sm">
+                  <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                     <span className="text-xs text-[#888] uppercase font-mono">Study Consistency</span>
                     <div className="text-2xl font-bold text-amber-400 font-mono">🔥 {analyticsData.streakDays} Days</div>
                     <span className="text-[11px] text-[#666]">Active learning days logged</span>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#202020] border border-[#2F2F2F] space-y-4 shadow-sm">
+                <div className="p-5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-4 shadow-sm">
                   <h3 className="text-sm font-semibold text-white">Hours Dedicated Per Course</h3>
                   {analyticsData.courseBreakdown.length === 0 ? (
                     <div className="text-center py-8 text-xs text-[#666]">No focus blocks logged yet. Select a course in the left sidebar and complete a 25m sprint!</div>
@@ -3440,7 +3440,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                             <span className="font-mono font-bold text-purple-300">{item.course}</span>
                             <span className="font-mono text-neutral-300">{item.hours} hrs ({item.minutes}m)</span>
                           </div>
-                          <div className="w-full bg-[#181818] h-2 rounded-full overflow-hidden border border-[#292929]">
+                          <div className="w-full bg-[var(--bg-card)] h-2 rounded-full overflow-hidden border border-[var(--border-color)]">
                             <div
                               className="bg-indigo-500 h-full rounded-full transition-all duration-300"
                               style={{
@@ -3468,7 +3468,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     {quickTodos.some((t) => t.done) && (
                       <button
                         onClick={handleClearCompletedTodos}
-                        className="px-3 py-1.5 rounded-lg bg-[#242426] hover:bg-[#2C2C30] border border-[#38383E] text-xs text-[#AAA] hover:text-white transition cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-[#2C2C30] border border-[var(--border-color)] text-xs text-[#AAA] hover:text-white transition cursor-pointer"
                       >
                         Clear Completed
                       </button>
@@ -3482,13 +3482,13 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </div>
 
                 {/* Quick Add Form */}
-                <form onSubmit={handleAddQuickTodo} className="flex gap-2 p-3 bg-[#202020] border border-[#2F2F2F] rounded-xl shadow-sm">
+                <form onSubmit={handleAddQuickTodo} className="flex gap-2 p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm">
                   <input
                     type="text"
                     placeholder="What do you need to do today? (e.g. Email professor, print assignment rubric...)"
                     value={newTodoInput}
                     onChange={(e) => setNewTodoInput(e.target.value)}
-                    className="flex-1 bg-[#191919] border border-[#333] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-teal-500"
+                    className="flex-1 bg-[var(--bg-card)] border border-[#333] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-teal-500"
                   />
                   <button
                     type="submit"
@@ -3500,8 +3500,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </form>
 
                 {/* Filter and Progress Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1C1C1F] border border-[#28282C] p-3 rounded-xl">
-                  <div className="flex items-center gap-1 bg-[#161618] p-1 rounded-lg border border-[#2E2E33] text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1C1C1F] border border-[var(--border-color)] p-3 rounded-xl">
+                  <div className="flex items-center gap-1 bg-[var(--bg-card)] p-1 rounded-lg border border-[var(--border-color)] text-xs">
                     <button
                       onClick={() => setTodoFilter("all")}
                       className={`px-3 py-1 rounded-md transition cursor-pointer ${todoFilter === "all" ? "bg-teal-600 text-white font-medium" : "text-[#888] hover:text-white"}`}
@@ -3528,7 +3528,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         ? `${Math.round(((quickTodos.length - incompleteTodosCount) / quickTodos.length) * 100)}% Complete`
                         : "0% Complete"}
                     </span>
-                    <div className="w-24 bg-[#252528] h-2 rounded-full overflow-hidden border border-[#333]">
+                    <div className="w-24 bg-[var(--bg-card)] h-2 rounded-full overflow-hidden border border-[#333]">
                       <div
                         className="bg-teal-500 h-full rounded-full transition-all duration-300"
                         style={{
@@ -3542,7 +3542,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 {/* To-Do Items List */}
                 <div className="space-y-2">
                   {filteredQuickTodos.length === 0 ? (
-                    <div className="text-center py-16 text-xs text-[#666] bg-[#202020] border border-[#2F2F2F] rounded-xl">
+                    <div className="text-center py-16 text-xs text-[#666] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
                       {todoFilter === "completed"
                         ? "No completed tasks yet."
                         : "No tasks right now. Add one above to get started!"}
@@ -3553,8 +3553,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                         key={todo.id}
                         className={`group flex items-center justify-between p-3.5 rounded-xl border text-xs transition ${
                           todo.done
-                            ? "bg-[#18181A] border-[#262629] opacity-60"
-                            : "bg-[#202023] border-[#2E2E33] hover:border-[#3D3D45] text-neutral-200 shadow-sm"
+                            ? "bg-[var(--bg-card)] border-[var(--border-color)] opacity-60"
+                            : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[var(--border-color)] text-neutral-200 shadow-sm"
                         }`}
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
@@ -3572,7 +3572,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => handlePromoteTodoToPlanner(todo)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#26262B] hover:bg-[#323238] border border-[#383840] text-emerald-400 text-[11px] transition cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--bg-card)] hover:bg-[#323238] border border-[var(--border-color)] text-emerald-400 text-[11px] transition cursor-pointer"
                             title="Schedule on Academic Planner"
                           >
                             <Calendar className="w-3 h-3" />
@@ -3601,7 +3601,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         {/* Gemini Tutor Right Sidebar */}
         {isRightSidebarOpen && (
           <section className="w-80 bg-[#1C1C1C] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
-            <div className="flex items-center justify-between border-b border-[#2B2B2B] pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
                 <h2 className="text-sm font-semibold bg-gradient-to-r from-[#4E95FF] via-[#8F71FF] to-[#FF75C3] bg-clip-text text-transparent font-medium">
@@ -3620,14 +3620,14 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 text-xs leading-relaxed">
               {chatMessages.length === 0 ? (
                 <div className="text-center text-[#666] pt-12 space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#232328] border border-[#2F2F38] flex items-center justify-center mx-auto shadow-inner">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center mx-auto shadow-inner">
                     <GeminiIcon className="w-6 h-6" />
                   </div>
                   <p className="max-w-[200px] mx-auto text-neutral-400">Ask questions about your syllabus, exam plans, or lecture notes.</p>
                 </div>
               ) : (
                 chatMessages.map((msg, i) => (
-                  <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[#252525] border-[#383838] text-white ml-4" : "bg-[#1E1E22] border-[#2E2E38] text-[var(--text-main)] mr-2"}`}>
+                  <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[var(--bg-card)] border-[var(--border-color)] text-white ml-4" : "bg-[#1E1E22] border-[var(--border-color)] text-[var(--text-main)] mr-2"}`}>
                     <div className="flex items-center gap-1.5 mb-1 text-[10px] font-mono text-[#888]">
                       {msg.role === "user" ? <User className="w-3 h-3" /> : <GeminiIcon className="w-3 h-3" />}
                       <span>{msg.role === "user" ? "You" : "Gemini"}</span>
@@ -3652,7 +3652,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
                 placeholder="Ask Gemini a question..."
-                className="w-full bg-[#262626] border border-[#3A3A3A] rounded-md py-2 pl-3 pr-8 text-xs text-white placeholder-[#666] outline-none focus:border-indigo-500"
+                className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-md py-2 pl-3 pr-8 text-xs text-white placeholder-[#666] outline-none focus:border-indigo-500"
               />
               <button onClick={() => handleSendChatMessage()} className="absolute right-2 top-2 text-[#888] hover:text-white transition cursor-pointer">
                 <Send className="w-3.5 h-3.5" />
@@ -3664,7 +3664,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         {/* Floating Top-Right Notification Banner */}
         {activeBanner && (
           <div className="absolute top-6 right-6 z-50 animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#222226] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm backdrop-blur-md">
+            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-card)] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm backdrop-blur-md">
               <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 shrink-0 mt-0.5"><Bell className="w-4 h-4" /></div>
               <div className="flex-1 pr-2">
                 <div className="flex items-center justify-between">
@@ -3684,7 +3684,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleSaveFolderModal}
-            className="bg-[#202024] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
@@ -3712,7 +3712,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   placeholder="e.g. Physics 101, Data Structures..."
                   value={folderNameInput}
                   onChange={(e) => setFolderNameInput(e.target.value)}
-                  className="w-full bg-[#18181A] border border-[#333] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-indigo-500"
+                  className="w-full bg-[var(--bg-card)] border border-[#333] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -3727,7 +3727,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       className={`flex flex-col items-center gap-1 p-2 rounded-xl border transition cursor-pointer ${
                         folderColorInput === swatch.name
                           ? "border-white bg-[#2B2B33]"
-                          : "border-transparent hover:bg-[#25252A]"
+                          : "border-transparent hover:bg-[var(--bg-card)]"
                       }`}
                     >
                       <span className={`w-4 h-4 rounded-full ${swatch.bg}`} />
@@ -3738,7 +3738,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#2C2C2C]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-color)]">
               <button
                 type="button"
                 onClick={() => setIsFolderModalOpen(false)}
@@ -3760,8 +3760,8 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* QUICK COLOR PICKER POPUP */}
       {colorPickerTarget && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div ref={colorPickerRef} className="bg-[#202024] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
-            <div className="flex items-center justify-between border-b border-[#2D2D2D] pb-2 text-xs font-semibold text-white">
+          <div ref={colorPickerRef} className="bg-[var(--bg-card)] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 text-xs font-semibold text-white">
               <span>Choose Color Badge</span>
               <button onClick={() => setColorPickerTarget(null)} className="text-[#777] hover:text-white cursor-pointer"><X className="w-3.5 h-3.5" /></button>
             </div>
@@ -3784,7 +3784,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 {/* TRASH MANAGEMENT MODAL */}
       {isTrashOpen && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Trash2 className="w-4 h-4 text-zinc-400" />
@@ -3825,7 +3825,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         const swatch = getSwatch(folder.color);
 
                         return (
-                          <div key={folder.id} className="flex items-center justify-between p-2.5 bg-[#191919] border border-[#2E2E2E] rounded-xl text-xs">
+                          <div key={folder.id} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
                             <div className="flex items-center gap-2 truncate">
                               <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
                               <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -3861,7 +3861,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       {trashedPages
                         .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
                         .map((page) => (
-                          <div key={page.id} className="flex items-center justify-between p-2.5 bg-[#191919] border border-[#2E2E2E] rounded-xl text-xs">
+                          <div key={page.id} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
                             <span className="truncate text-zinc-200">{page.title || "Untitled"}</span>
                             <div className="flex items-center gap-1 shrink-0">
                               <button
@@ -3889,7 +3889,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     {trashedBooks.map((b) => (
                       <div
                         key={b.id}
-                        className="flex items-center justify-between p-2 rounded-lg bg-[#252525] border border-[#333] text-xs"
+                        className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-card)] border border-[#333] text-xs"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <BookOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
@@ -3933,7 +3933,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     <div className="space-y-1.5 pt-1">
                       <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Exam Targets</span>
                       {trashedExams.map((exam) => (
-                        <div key={exam.id} className="flex items-center justify-between p-2.5 bg-[#191919] border border-[#2E2E2E] rounded-xl text-xs">
+                        <div key={exam.id} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
                           <div className="flex items-center gap-2 truncate">
                             <GraduationCap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                             <span className="font-semibold text-amber-400">{exam.courseCode}:</span>
@@ -3970,7 +3970,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               )}
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#2C2C2C]">
+            <div className="flex justify-end pt-2 border-t border-[var(--border-color)]">
               <button
                 onClick={() => setIsTrashOpen(false)}
                 className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-white text-xs cursor-pointer"
@@ -4041,7 +4041,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       className={`w-full flex items-center justify-between p-2.5 rounded-lg border text-xs transition cursor-pointer text-left ${
                         isSelected
                           ? "bg-[#1F2937] border-indigo-500/50 text-white"
-                          : "bg-[#181818] border-[#2A2A2A] text-neutral-300 hover:border-[#383838]"
+                          : "bg-[var(--bg-card)] border-[var(--border-color)] text-neutral-300 hover:border-[var(--border-color)]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 truncate">
@@ -4057,7 +4057,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               )}
             </div>
 
-            <div className="flex justify-between items-center pt-2 border-t border-[#2C2C2C]">
+            <div className="flex justify-between items-center pt-2 border-t border-[var(--border-color)]">
               {linkingExam.linkedFolderId ? (
                 <button
                   onClick={() => {
@@ -4107,7 +4107,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition ${
                       isLinked
                         ? "bg-indigo-950/40 border-indigo-500/80 text-white font-medium"
-                        : "bg-[#18181A] border-[#2C2C32] text-neutral-300 hover:border-[#444]"
+                        : "bg-[var(--bg-card)] border-[var(--border-color)] text-neutral-300 hover:border-[#444]"
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
@@ -4122,7 +4122,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               })}
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#2C2C2C]">
+            <div className="flex justify-end pt-2 border-t border-[var(--border-color)]">
               <button
                 onClick={() => setLinkingTask(null)}
                 className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
@@ -4142,7 +4142,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-indigo-400" />
                 <h3 className="font-semibold text-sm text-white">{activeReviewDeck.title}</h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#27272D] text-neutral-400">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--bg-card)] text-neutral-400">
                   {reviewCardIndex + 1} / {activeReviewDeck.cards.length}
                 </span>
               </div>
@@ -4151,7 +4151,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className="min-h-[220px] p-6 rounded-xl bg-[#161619] border border-[#2D2D33] hover:border-indigo-500/40 flex flex-col justify-between cursor-pointer transition select-none text-center"
+              className="min-h-[220px] p-6 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-indigo-500/40 flex flex-col justify-between cursor-pointer transition select-none text-center"
             >
               <div className="text-[10px] font-mono text-[#666] uppercase">
                 {isFlipped ? "Answer" : "Question (Click to flip)"}
@@ -4224,7 +4224,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
             ) : quizSubmitted ? (
               <div className="space-y-4 overflow-y-auto pr-1">
-                <div className="p-4 rounded-xl bg-[#161619] border border-[#2D2D35] flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-mono text-[#777] uppercase block">Calculated Readiness</span>
                     <span className="text-2xl font-bold text-white font-mono">{calculatedReadinessScore}% Prepared</span>
@@ -4252,7 +4252,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         {!isCorrect && (
                           <div className="text-[11px] text-emerald-300">Correct: {q.options[q.correctAnswer]}</div>
                         )}
-                        <p className="text-[10px] text-[#888] pt-1 border-t border-[#29292F]">{q.explanation}</p>
+                        <p className="text-[10px] text-[#888] pt-1 border-t border-[var(--border-color)]">{q.explanation}</p>
                       </div>
                     );
                   })}
@@ -4271,7 +4271,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   <span>Question {currentQuestionIndex + 1} of {diagnosticQuestions.length}</span>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#161619] border border-[#2D2D35] text-sm text-white font-medium">
+                <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-sm text-white font-medium">
                   {diagnosticQuestions[currentQuestionIndex]?.question}
                 </div>
 
@@ -4283,7 +4283,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       className={`w-full p-3 rounded-xl border text-xs text-left transition cursor-pointer ${
                         selectedAnswers[currentQuestionIndex] === optIdx
                           ? "bg-indigo-600/30 border-indigo-500 text-white"
-                          : "bg-[#18181C] border-[#2C2C32] text-neutral-300 hover:border-[#444]"
+                          : "bg-[var(--bg-card)] border-[var(--border-color)] text-neutral-300 hover:border-[#444]"
                       }`}
                     >
                       {option}
@@ -4295,7 +4295,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   <button
                     disabled={currentQuestionIndex === 0}
                     onClick={() => setCurrentQuestionIndex((prev) => prev - 1)}
-                    className="px-3 py-1.5 rounded-lg bg-[#27272D] disabled:opacity-40 text-xs text-white cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--bg-card)] disabled:opacity-40 text-xs text-white cursor-pointer"
                   >
                     Previous
                   </button>
@@ -4325,7 +4325,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* Global Command Palette (Cmd+K) */}
       {isSearchOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-24 z-50 p-4">
-          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-xl w-full p-4 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-xl w-full p-4 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-3">
               <Terminal className="w-4 h-4 text-indigo-400 shrink-0" />
               <input
@@ -4347,9 +4347,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                     {filteredCommands.slice(0, 5).map((cmd) => {
                       const Icon = cmd.icon;
                       return (
-                        <div key={cmd.id} onClick={() => { cmd.action(); setIsSearchOpen(false); setSearchQuery(""); }} className="p-2 rounded-lg bg-[#191919] hover:bg-indigo-950/40 border border-transparent hover:border-indigo-600/40 cursor-pointer flex items-center justify-between text-xs transition group">
+                        <div key={cmd.id} onClick={() => { cmd.action(); setIsSearchOpen(false); setSearchQuery(""); }} className="p-2 rounded-lg bg-[var(--bg-card)] hover:bg-indigo-950/40 border border-transparent hover:border-indigo-600/40 cursor-pointer flex items-center justify-between text-xs transition group">
                           <div className="flex items-center gap-2.5"><Icon className="w-3.5 h-3.5 text-indigo-400 shrink-0"/><span className="text-white group-hover:text-indigo-200">{cmd.title}</span></div>
-                          <span className="text-[10px] text-[#666] font-mono px-1.5 py-0.5 rounded bg-[#242424]">{cmd.category}</span>
+                          <span className="text-[10px] text-[#666] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-card)]">{cmd.category}</span>
                         </div>
                       );
                     })}
@@ -4361,7 +4361,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <span className="text-[10px] font-mono uppercase text-[#777] px-2">Notebook Pages</span>
                 <div className="space-y-1 mt-1.5">
                   {filteredSearchPages.slice(0, 3).map((p) => (
-                    <div key={p.id} onClick={() => { handleJumpToPage(p.id); setSearchQuery(""); }} className="p-2 rounded-lg bg-[#191919] hover:bg-[var(--bg-surface-hover)] cursor-pointer flex items-center justify-between text-xs transition">
+                    <div key={p.id} onClick={() => { handleJumpToPage(p.id); setSearchQuery(""); }} className="p-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] cursor-pointer flex items-center justify-between text-xs transition">
                       <span className="text-white truncate">{p.title || "Untitled"}</span>
                       <span className="text-[10px] text-[#777] font-mono">Jump →</span>
                     </div>
@@ -4373,7 +4373,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <span className="text-[10px] font-mono uppercase text-[#777] px-2">Assignments & Deadlines</span>
                 <div className="space-y-1 mt-1.5">
                   {filteredSearchTasks.slice(0, 3).map((t) => (
-                    <div key={t.id} onClick={() => { handleJumpToTask(t); setSearchQuery(""); }} className="p-2 rounded-lg bg-[#191919] hover:bg-[var(--bg-surface-hover)] cursor-pointer flex items-center justify-between text-xs transition">
+                    <div key={t.id} onClick={() => { handleJumpToTask(t); setSearchQuery(""); }} className="p-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] cursor-pointer flex items-center justify-between text-xs transition">
                       <span className="text-white truncate">{t.title}</span>
                       <span className="text-[10px] text-[#777] font-mono">Jump →</span>
                     </div>
@@ -4388,7 +4388,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* PDF Modal */}
       {isPdfModalOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><UploadCloud className="w-4 h-4 text-purple-400"/><h3 className="font-semibold text-sm text-white">Import PDF Slide Deck</h3></div>
               <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
@@ -4402,7 +4402,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 const file = e.dataTransfer.files?.[0];
                 if (file && file.type === "application/pdf") setPdfFile(file);
               }}
-              className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition cursor-pointer ${isPdfDragging ? "border-purple-500 bg-purple-950/20" : "border-[#333] bg-[#191919]"}`}
+              className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition cursor-pointer ${isPdfDragging ? "border-purple-500 bg-purple-950/20" : "border-[#333] bg-[var(--bg-card)]"}`}
               onClick={() => document.getElementById("pdf-file-picker")?.click()}
             >
               <input id="pdf-file-picker" type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPdfFile(f); }} />
@@ -4421,7 +4421,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* Upcoming Exams Drawer */}
       {isCountdownDrawerOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3 shrink-0">
               <div className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-rose-400" />
@@ -4440,7 +4440,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             {activeExamPlan ? (
               <div className="space-y-4 overflow-y-auto flex-1 pr-1">
-                <div className="flex items-center justify-between bg-[#191919] p-3 rounded-xl border border-[#2D2D2D]">
+                <div className="flex items-center justify-between bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)]">
                   <div>
                     <span className="text-[10px] font-mono uppercase bg-[#2A2333] text-purple-300 px-1.5 py-0.5 rounded font-bold mr-2">
                       {activeExamPlan.course}
@@ -4464,7 +4464,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#18181A] border border-[#2E2E34] text-xs text-neutral-300 leading-relaxed whitespace-pre-wrap font-sans">
+                <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-neutral-300 leading-relaxed whitespace-pre-wrap font-sans">
                   {activeExamPlan.content}
                 </div>
               </div>
@@ -4485,7 +4485,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       return (
                         <div
                           key={item.id}
-                          className="p-3.5 rounded-xl bg-[#191919] border border-[#2D2D2D] flex items-center justify-between gap-3 text-xs"
+                          className="p-3.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-between gap-3 text-xs"
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
@@ -4511,7 +4511,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                 ? "bg-rose-950/80 text-rose-300 border-rose-800"
                                 : item.daysRemaining <= 5
                                 ? "bg-amber-950/80 text-amber-300 border-amber-800"
-                                : "bg-[#252525] text-neutral-300 border-[#383838]"
+                                : "bg-[var(--bg-card)] text-neutral-300 border-[var(--border-color)]"
                             }`}>
                               {item.daysRemaining === 0 ? "TODAY" : item.daysRemaining === 1 ? "TOMORROW" : `D-${item.daysRemaining}`}
                             </span>
@@ -4544,7 +4544,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </>
             )}
 
-            <div className="flex justify-end pt-2 border-t border-[#2C2C2C] shrink-0">
+            <div className="flex justify-end pt-2 border-t border-[var(--border-color)] shrink-0">
               <button
                 onClick={() => {
                   setIsCountdownDrawerOpen(false);
@@ -4562,12 +4562,12 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* Syllabus Modal */}
       {isSyllabusOpen && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-white">Import Syllabus</h3></div>
               <button onClick={() => setIsSyllabusOpen(false)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
-            <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[#181818] border border-[#333] rounded-lg p-3 text-xs text-white outline-none font-mono" />
+            <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[var(--bg-card)] border border-[#333] rounded-lg p-3 text-xs text-white outline-none font-mono" />
             <div className="flex justify-end gap-2">
               <button onClick={() => setIsSyllabusOpen(false)} className="px-3 py-1.5 rounded text-xs text-[#888] cursor-pointer">Cancel</button>
               <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-xs font-semibold cursor-pointer">
@@ -4581,27 +4581,27 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* Shortcuts Directory (Cmd+/) */}
       {isShortcutsOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><Keyboard className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-white">Keyboard Shortcuts</h3></div>
               <button onClick={() => setIsShortcutsOpen(false)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 bg-[#191919] rounded-xl border border-[#2B2B2B] space-y-2">
+              <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-neutral-300 block mb-1">Navigation</span>
-                <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 1</span></div>
-                <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 2</span></div>
-                <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 3</span></div>
-                <div className="flex justify-between"><span>Study Analytics</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 4</span></div>
-                <div className="flex justify-between"><span>Daily To-Dos</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ 5</span></div>
+                <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ 1</span></div>
+                <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ 2</span></div>
+                <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ 3</span></div>
+                <div className="flex justify-between"><span>Study Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ 4</span></div>
+                <div className="flex justify-between"><span>Daily To-Dos</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ 5</span></div>
               </div>
-              <div className="p-3 bg-[#191919] rounded-xl border border-[#2B2B2B] space-y-2">
+              <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-neutral-300 block mb-1">Tools & Palette</span>
-                <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ K</span></div>
-                <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ N</span></div>
-                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ \</span></div>
-                <div className="flex justify-between"><span>Toggle Gemini AI</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ J</span></div>
-                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[#282828] px-1.5 py-0.5 rounded text-white">⌘ /</span></div>
+                <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ K</span></div>
+                <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ N</span></div>
+                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ \</span></div>
+                <div className="flex justify-between"><span>Toggle Gemini AI</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ J</span></div>
+                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-white">⌘ /</span></div>
               </div>
             </div>
             <div className="flex justify-end pt-1">

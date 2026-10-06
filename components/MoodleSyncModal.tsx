@@ -41,7 +41,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-      <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-lg w-full p-6 text-[var(--text-main)] space-y-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#2C2C30] pb-3">
           <div className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-blue-400" />
@@ -81,7 +81,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
             className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 ${
               isDragging
                 ? "border-blue-500 bg-blue-950/30 scale-[0.99]"
-                : "border-[#333] hover:border-blue-500/60 bg-[#17171A]"
+                : "border-[var(--border-color)] hover:border-blue-500/60 bg-[var(--bg-surface)]"
             }`}
           >
             <input
@@ -117,7 +117,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
               placeholder="webcal://moodle.youruni.edu/calendar/export..."
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="flex-1 bg-[#161619] border border-[#333] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-blue-500 font-mono"
+              className="flex-1 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] outline-none focus:border-blue-500 font-mono"
             />
             <button
               onClick={handleSyncFromUrl}
@@ -130,7 +130,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
         </div>
 
         <div className="flex justify-end pt-2 border-t border-[#2C2C30]">
-          <button onClick={onClose} className="px-4 py-1.5 rounded-lg bg-[#27272B] hover:bg-[#333] text-white text-xs cursor-pointer">
+          <button onClick={onClose} className="px-4 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-xs cursor-pointer">
             Close
           </button>
         </div>

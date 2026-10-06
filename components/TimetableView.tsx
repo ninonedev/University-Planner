@@ -214,10 +214,10 @@ export default function TimetableView({
 
         {/* Navigation */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-[#202024] border border-[#333] rounded-xl p-1 gap-1 shadow-sm">
+          <div className="flex items-center bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl p-1 gap-1 shadow-sm">
             <button
               onClick={() => navigateWeek(-1)}
-              className="p-1.5 rounded-lg hover:bg-[#2B2B30] text-[#AAA] hover:text-white transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
               title="Previous Week"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -235,7 +235,7 @@ export default function TimetableView({
 
             <button
               onClick={() => navigateWeek(1)}
-              className="p-1.5 rounded-lg hover:bg-[#2B2B30] text-[#AAA] hover:text-white transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
               title="Next Week"
             >
               <ChevronRight className="w-4 h-4" />
@@ -244,7 +244,7 @@ export default function TimetableView({
 
           <button
             onClick={jumpToToday}
-            className="px-3 py-1.5 rounded-xl bg-[#222226] hover:bg-[#2C2C30] border border-[#333] text-xs font-medium text-neutral-300 hover:text-white transition cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer"
           >
             Current Week
           </button>
@@ -323,7 +323,7 @@ export default function TimetableView({
                   const palette = getThemeForCourse(courseName);
                   onOpenLectureNote(liveStatus.session, palette.name);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs font-medium text-white transition cursor-pointer shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer shadow-sm"
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Open Notes</span>
@@ -334,7 +334,7 @@ export default function TimetableView({
       )}
 
       {/* Grid */}
-      <div className="bg-[#18181A] border border-[#2B2B2E] rounded-2xl p-4 overflow-x-auto shadow-inner">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 overflow-x-auto shadow-inner">
         <div className="min-w-[980px]">
           {/* Day Headers */}
           <div className="grid grid-cols-[64px_repeat(5,1fr)] gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5">
@@ -349,7 +349,7 @@ export default function TimetableView({
                   className={`text-center py-2 rounded-xl border ${
                     isToday
                       ? "bg-blue-950/40 border-blue-500/50 text-blue-300 shadow-sm"
-                      : "bg-[#1E1E22] border-[#2C2C30] text-neutral-300"
+                      : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)]"
                   }`}
                 >
                   <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
@@ -397,7 +397,7 @@ export default function TimetableView({
                 <div
                   key={dStr}
                   className={`relative rounded-xl border border-dashed transition ${
-                    isToday ? "border-blue-900/40 bg-blue-950/5" : "border-[#252528] bg-[#1A1A1D]/40"
+                    isToday ? "border-blue-900/40 bg-blue-950/5" : "border-[var(--border-color)] bg-[var(--bg-surface)]/40"
                   }`}
                 >
                   {Array.from({ length: GRID_END_HOUR - GRID_START_HOUR }).map((_, idx) => (
@@ -501,14 +501,14 @@ export default function TimetableView({
 
         return (
           <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-            <div className="bg-[#1F1F23] border border-[#333] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md text-[var(--text-main)] w-full p-6 shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-[#2D2D32] pb-3">
                 <span className="text-xs font-bold tracking-widest text-[#AAA] uppercase">
                   COURSE DATE INFORMATION
                 </span>
                 <button
                   onClick={() => setSelectedClass(null)}
-                  className="text-[#888] hover:text-white p-1 rounded-lg hover:bg-[#2C2C32] transition cursor-pointer"
+                  className="text-[#888] hover:text-white p-1 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -524,7 +524,7 @@ export default function TimetableView({
                     <span className="text-[11px] font-bold text-[#888] tracking-wider uppercase block">
                       {selectedClass.courseType || "LECTURE"}
                     </span>
-                    <div className="flex items-center gap-1.5 bg-[#171719] px-2 py-1 rounded-full border border-[#2B2B2E]">
+                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] px-2 py-1 rounded-full border border-[var(--border-color)] text-[var(--text-main)]">
                       {Object.entries(COURSE_PALETTES).map(([key, pal]) => {
                         const isSelected = currentTheme.name.toLowerCase() === key;
                         const dotHex = key === "emerald" ? "#10b981" :
@@ -550,7 +550,7 @@ export default function TimetableView({
                   </div>
 
                   {selectedClass.courseCodeId && (
-                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#2B2B32] text-xs font-mono font-medium text-neutral-200">
+                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-[var(--bg-surface)] text-xs font-mono font-medium text-[var(--text-main)]">
                       {selectedClass.courseCodeId}
                     </span>
                   )}
@@ -643,7 +643,7 @@ export default function TimetableView({
 
                 <button
                   onClick={() => setSelectedClass(null)}
-                  className="w-full py-2 bg-[#2A2A30] hover:bg-[#34343C] text-[#BBB] hover:text-white text-xs font-medium rounded-xl transition cursor-pointer"
+                  className="w-full py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] text-xs font-medium rounded-xl transition cursor-pointer"
                 >
                   Close
                 </button>
