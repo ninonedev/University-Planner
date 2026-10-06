@@ -919,9 +919,7 @@ export default function UniPlanner() {
   };
 
   const handleEmptyAllTrash = async () => {
-    if (!window.confirm("Permanently empty the entire trash? All 57 items will be deleted forever.")) {
-      return;
-    }
+    console.log("[Trash] Executing purge...");
 
     try {
       // 1. Immediately wipe React state
@@ -3733,7 +3731,13 @@ Active Content: ${activePage?.markdown || "None"}`;
               <div className="flex items-center gap-2">
                 {totalTrashCount > 0 && (
                   <button
-                    onClick={handleEmptyAllTrash}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log("[Trash] Empty button clicked!");
+                      handleEmptyAllTrash();
+                    }}
                     className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
