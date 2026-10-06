@@ -12,7 +12,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import JSZip from "jszip";
 import { 
   Calendar, CheckSquare, Sparkles, BookOpen, 
-  Send, LayoutGrid, Clock, Plus, Trash2, FileText, X,
+  Send, LayoutGrid, Clock, Plus, Trash2, MoreVertical, FileText, X,
   FilePlus, Trash, RotateCcw, Columns3, ListFilter,
   ChevronLeft, ChevronRight, CalendarDays, Download,
   Filter, HelpCircle, Lightbulb, ListChecks, Search,
@@ -377,6 +377,7 @@ export default function UniPlanner() {
     setSelectedBookSubject(subjectName);
     setActiveTab("coursebooks");
   };
+  const [activeTaskMenuId, setActiveTaskMenuId] = useState<string | null>(null);
   const [plannerLayout, setPlannerLayout] = useState<"board" | "month" | "list">("board");
   
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
@@ -2766,39 +2767,64 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   )}
 
                                   {/* Task Actions Footer */}
-                                  <div className="flex items-center justify-between pt-1 border-t border-[var(--border-color)]">
-                                    <span className="text-[9px] bg-[#2E2836] text-purple-300 px-1.5 py-0.5 rounded font-mono">{task.course}</span>
-                                    
-                                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                                  <div className="pt-1 border-t border-[var(--border-color)]">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono truncate max-w-[100px] font-semibold">{task.course || "GENERAL"}</span>
+                                      
                                       <button
-                                        onClick={() => setLinkingTask(task)}
-                                        className="text-[#777] hover:text-indigo-400 p-0.5 cursor-pointer"
-                                        title="Connect / Link Lecture Notes"
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setActiveTaskMenuId(prev => prev === task.id ? null : task.id);
+                                        }}
+                                        className={`p-1 rounded-md transition cursor-pointer ${activeTaskMenuId === task.id ? "bg-[var(--bg-surface-hover)] text-[var(--text-main)]" : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"}`}
+                                        title="Task Options"
                                       >
-                                        <Link2 className="w-3 h-3" />
-                                      </button>
-                                      <button
-                                        onClick={() => handleCreateNoteForTask(task)}
-                                        className="text-[#777] hover:text-emerald-400 p-0.5 cursor-pointer"
-                                        title="Create Note specifically for this task"
-                                      >
-                                        <FilePlus className="w-3 h-3" />
-                                      </button>
-                                      <label className="cursor-pointer text-[#777] hover:text-indigo-400 p-0.5" title="Attach Rubric/PDF">
-                                        <Paperclip className="w-3 h-3" />
-                                        <input
-                                          type="file"
-                                          className="hidden"
-                                          onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) handleAttachFileToTask(task.id, file);
-                                          }}
-                                        />
-                                      </label>
-                                      <button onClick={() => handleDeleteTask(task.id)} className="text-[#666] hover:text-red-400 p-0.5 cursor-pointer">
-                                        <Trash2 className="w-3 h-3" />
+                                        <MoreVertical className="w-3.5 h-3.5" />
                                       </button>
                                     </div>
+
+                                    {/* Action drawer embedded cleanly inside the card without clipping */}
+                                    {activeTaskMenuId === task.id && (
+                                      <div 
+                                        className="mt-2 pt-2 border-t border-dashed border-[var(--border-color)] flex items-center justify-around gap-1 bg-[var(--bg-surface)] p-1.5 rounded-lg text-xs"
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
+                                        <button
+                                          onClick={() => { setActiveTaskMenuId(null); setLinkingTask(task); }}
+                                          className="p-1.5 rounded hover:bg-[var(--bg-card)] text-indigo-600 dark:text-indigo-400 transition cursor-pointer"
+                                          title="Link Lecture Notes"
+                                        >
+                                          <Link2 className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                          onClick={() => { setActiveTaskMenuId(null); handleCreateNoteForTask(task); }}
+                                          className="p-1.5 rounded hover:bg-[var(--bg-card)] text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
+                                          title="Create New Note for Task"
+                                        >
+                                          <FilePlus className="w-3.5 h-3.5" />
+                                        </button>
+                                        <label className="p-1.5 rounded hover:bg-[var(--bg-card)] text-sky-600 dark:text-sky-400 transition cursor-pointer" title="Attach PDF / Rubric">
+                                          <Paperclip className="w-3.5 h-3.5" />
+                                          <input
+                                            type="file"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                              setActiveTaskMenuId(null);
+                                              const file = e.target.files?.[0];
+                                              if (file) handleAttachFileToTask(task.id, file);
+                                            }}
+                                          />
+                                        </label>
+                                        <button
+                                          onClick={() => { setActiveTaskMenuId(null); handleDeleteTask(task.id); }}
+                                          className="p-1.5 rounded hover:bg-rose-500/10 text-rose-500 transition cursor-pointer"
+                                          title="Delete Task"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               );
