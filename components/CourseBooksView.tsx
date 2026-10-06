@@ -238,6 +238,36 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     }
   };
 
+  const handleMoveBook = async (bookId: string, newFolderId: string) => {
+    try {
+      const updatedBooks = books.map((b) =>
+        b.id === bookId ? { ...b, folderId: newFolderId } : b
+      );
+      setBooks(updatedBooks);
+
+      const req = indexedDB.open("UniPlannerBooksDB", 1);
+      req.onsuccess = (e: any) => {
+        try {
+          const db = e.target.result;
+          const tx = db.transaction("books", "readwrite");
+          const store = tx.objectStore("books");
+          const getReq = store.get(bookId);
+          getReq.onsuccess = () => {
+            const data = getReq.result;
+            if (data) {
+              data.folderId = newFolderId;
+              store.put(data);
+            }
+          };
+        } catch (dbErr) {
+          console.error("Failed to move book in IndexedDB:", dbErr);
+        }
+      };
+    } catch (err) {
+      console.error("Move book error:", err);
+    }
+  };
+
   const activePdfUrl = useMemo(() => {
     if (!activeBook) return null;
     if (activeBook.url) return activeBook.url;
@@ -696,9 +726,23 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       <Edit2 className="w-3 h-3 text-neutral-500 group-hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition shrink-0" />
                     </button>
                   )}
-                  <span className="text-[10px] px-2 py-0.5 bg-[#25252B] text-neutral-400 rounded-md font-mono">
-                    {allFolders.find((f) => f.id === activeBook.folderId)?.name || activeBook.folderId}
-                  </span>
+                  <div className="relative inline-flex items-center shrink-0">
+                    <select
+                      value={activeBook.folderId}
+                      onChange={(e) => handleMoveBook(activeBook.id, e.target.value)}
+                      title="Move to another subject"
+                      className="appearance-none bg-[#24242A] hover:bg-[#2C2C34] text-neutral-300 hover:text-white border border-[#34343E] hover:border-indigo-500/50 rounded-md pl-2 pr-5 py-0.5 text-[10px] font-mono cursor-pointer transition outline-none"
+                    >
+                      {allFolders.map((folder) => (
+                        <option key={folder.id} value={folder.id} className="bg-[#18181C] text-neutral-200">
+                          📁 {folder.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-neutral-400 text-[8px]">
+                      ▼
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
