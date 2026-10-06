@@ -809,50 +809,21 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     const folder = allFolders.find(
                       (f) => f.id === book.folderId || f.name === book.folderId
                     );
+                    const isLink = Boolean(book.url || book.fileType === "link");
 
-                    const isExternal = Boolean(book.url || book.fileType === "link");
-
-                    return (
-                      <div
-                        key={book.id}
-                        onClick={() => {
-                          if (book.fileType === "pptx" && book.blob) {
-                            const url = URL.createObjectURL(book.blob);
-                            const a = document.createElement("a");
-                            a.href = url;
-                            a.download = book.name;
-                            document.body.appendChild(a);
-                            a.click();
-                            document.body.removeChild(a);
-                            URL.revokeObjectURL(url);
-                            return;
-                          }
-                          if (!isExternal) {
-                            setActiveBookId(book.id);
-                          }
-                        }}
-                        className="group relative flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
-                      >
-                        {isExternal && (
-                          <a
-                            href={book.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="absolute inset-0 z-10 rounded-xl"
-                            aria-label={`Open ${book.name}`}
-                          />
-                        )}
+                    const cardContent = (
+                      <>
                         <div className="flex items-start gap-3">
                           <div className={`p-2.5 rounded-xl shrink-0 border ${
                             book.fileType === "pptx"
                               ? "bg-amber-950/40 border-amber-700/40 text-amber-400 group-hover:bg-amber-900/50"
-                              : book.fileType === "link"
+                              : isLink
                               ? "bg-emerald-950/40 border-emerald-700/40 text-emerald-400 group-hover:bg-emerald-900/50"
                               : "bg-indigo-950/40 border-indigo-700/40 text-indigo-400 group-hover:bg-indigo-900/50"
                           }`}>
                             {book.fileType === "pptx" ? (
                               <Presentation className="w-5 h-5" />
-                            ) : book.fileType === "link" ? (
+                            ) : isLink ? (
                               <ExternalLink className="w-5 h-5" />
                             ) : (
                               <FileText className="w-5 h-5" />
@@ -870,43 +841,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         </div>
 
                         <div className="flex items-center justify-between pt-2 border-t border-[#29292F] text-[10px] text-neutral-500 font-mono">
-                          <span>{book.url ? "Web Link" : formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
-                          <div className="relative z-20 flex items-center gap-1.5">
-                            {book.url && (
-                              <a
-                                href={book.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
-                                className="px-1.5 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-400 border border-emerald-700/50 flex items-center gap-1 text-[10px] transition cursor-pointer"
-                                title="Open resource in new tab"
-                              >
-                                <ExternalLink className="w-2.5 h-2.5" />
-                                <span>Open</span>
-                              </a>
-                            )}
-                            {book.fileType === "pptx" && book.blob && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const url = URL.createObjectURL(book.blob!);
-                                  const a = document.createElement("a");
-                                  a.href = url;
-                                  a.download = book.name;
-                                  document.body.appendChild(a);
-                                  a.click();
-                                  document.body.removeChild(a);
-                                  URL.revokeObjectURL(url);
-                                }}
-                                className="px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/80 text-amber-400 border border-amber-700/50 flex items-center gap-1 text-[10px] transition cursor-pointer"
-                                title="Download PPTX file"
-                              >
-                                <span>Download</span>
-                              </button>
-                            )}
+                          <span>{isLink ? "Moodle / Web Link" : formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
+                          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                             {selectedFolderId === "trash" ? (
                               <>
                                 <button
+                                  type="button"
                                   onClick={(e) => handleRestoreBook(book.id, e)}
                                   className="p-1 hover:text-emerald-400 transition text-neutral-400"
                                   title="Restore document"
@@ -914,6 +854,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                                   <RotateCcw className="w-3.5 h-3.5" />
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={(e) => handlePermanentDelete(book.id, e)}
                                   className="p-1 hover:text-rose-400 transition text-neutral-400"
                                   title="Delete permanently"
@@ -923,6 +864,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               </>
                             ) : (
                               <button
+                                type="button"
                                 onClick={(e) => handleDeleteBook(book.id, e)}
                                 className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-400 transition"
                                 title="Move to Recycle Bin"
@@ -932,9 +874,46 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             )}
                           </div>
                         </div>
+                      </>
+                    );
+
+                    if (isLink && book.url) {
+                      return (
+                        <a
+                          key={book.id}
+                          href={book.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group block p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-emerald-500/50 rounded-xl transition cursor-pointer space-y-3 no-underline"
+                        >
+                          {cardContent}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={book.id}
+                        onClick={() => {
+                          if (book.fileType === "pptx" && book.blob) {
+                            const url = URL.createObjectURL(book.blob);
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = book.name;
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                            return;
+                          }
+                          setActiveBookId(book.id);
+                        }}
+                        className="group flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
+                      >
+                        {cardContent}
                       </div>
                     );
-                  })}
+                  })                  })}
                 </div>
               )}
             </div>
