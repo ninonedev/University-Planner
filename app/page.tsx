@@ -2969,7 +2969,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                     <button
                       onClick={handleExportMarkdown}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-card)] hover:bg-[#2E2E2E] border border-[#333] text-xs text-[#AAA] hover:text-[var(--text-main)] transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
                     >
                       <Download className="w-3.5 h-3.5 text-indigo-400" />
                       <span>Export .md</span>
