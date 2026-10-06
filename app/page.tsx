@@ -3349,7 +3349,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                 }));
                                 setNewTopicText({ ...newTopicText, [exam.id]: "" });
                               }}
-                              className="px-3 py-1.5 bg-[#2B2B2B] hover:bg-[#333] text-[var(--text-main)] text-xs rounded-lg font-medium transition"
+                              className="px-3 py-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-xs rounded-lg font-medium transition cursor-pointer shadow-sm"
                             >
                               Add Topic
                             </button>
