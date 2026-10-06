@@ -334,14 +334,14 @@ export default function TimetableView({
               return (
                 <div
                   key={dStr}
-                  className={`text-center py-2 rounded-xl border ${
+                  className={`text-center py-2 rounded-xl border transition-all ${
                     isToday
-                      ? "bg-blue-950/40 border-blue-500/50 text-blue-300 shadow-sm"
+                      ? "bg-blue-600 border-blue-500 text-white shadow-md ring-2 ring-blue-500/20"
                       : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)]"
                   }`}
                 >
                   <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
-                  <div className="text-[10px] font-mono text-[#888] mt-0.5">
+                  <div className={`text-[10px] font-mono mt-0.5 ${isToday ? "text-blue-100 font-medium" : "text-[var(--text-muted)]"}`}>
                     {String(dayDate.getDate()).padStart(2, "0")}/{String(dayDate.getMonth() + 1).padStart(2, "0")}/{String(dayDate.getFullYear()).slice(-2)}
                   </div>
                 </div>
