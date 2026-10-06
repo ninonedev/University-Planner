@@ -2016,7 +2016,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     setIsNotesDropdownOpen(!isNotesDropdownOpen);
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
-                    activeTab === "notes" ? "bg-[#2F2F2F] text-white" : "text-[#9B9B9B] hover:bg-[#262626]"
+                    activeTab === "notes" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -2292,7 +2292,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             </div>
 
             {/* Pomodoro Focus */}
-            <div className="p-3 bg-[#191919] border border-[#2B2B2B] rounded-xl space-y-2">
+            <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl space-y-2 shadow-sm">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-neutral-300">
                   {timerMode === "focus" ? "🎯 Focus Session" : "☕ Short Break"}
@@ -2300,7 +2300,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <span className="font-mono text-indigo-400 text-sm font-bold">{formatTimer()}</span>
               </div>
 
-              <div className="flex items-center gap-1.5 bg-[#222] border border-[#333] px-2 py-1 rounded text-[11px]">
+              <div className="flex items-center gap-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] px-2 py-1 rounded text-[11px] text-[var(--text-main)]">
                 <span className="text-[#777] font-mono">Course:</span>
                 <select
                   value={timerCourse}
@@ -2474,7 +2474,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </button>
               )}
 
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#202020] border border-[#2F2F2F] text-[11px] font-mono text-[#888]">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-[11px] font-mono text-[var(--text-muted)]">
                 <HardDrive className={`w-3 h-3 ${saveStatus === "saving" ? "text-amber-400 animate-spin" : "text-emerald-400"}`} />
                 <span className="hidden sm:inline">{saveStatus === "saving" ? "Saving..." : "Saved to Disk ✓"}</span>
               </div>
@@ -2488,9 +2488,9 @@ Active Content: ${activePage?.markdown || "None"}`;
             </div>
 
             {/* Active Workspace Label */}
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F1F24] border border-[#2D2D35] shadow-inner select-none">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-sm select-none">
               <TabIcon className={`w-3.5 h-3.5 ${activeTabMeta.color}`} />
-              <span className="text-xs font-semibold text-neutral-200 tracking-wide">{activeTabMeta.label}</span>
+              <span className="text-xs font-semibold text-[var(--text-main)] tracking-wide">{activeTabMeta.label}</span>
             </div>
 
             {/* Right Header Buttons */}
@@ -2912,7 +2912,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     <span className="text-xs font-mono text-[#888]">DOCUMENT</span>
 
                     {/* Move to Folder Dropdown */}
-                    <div className="flex items-center gap-1.5 bg-[#202025] border border-[#333] px-2.5 py-1 rounded-lg text-xs">
+                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] shadow-sm">
                       <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                       <span className="text-[11px] text-[#777]">Folder:</span>
                       <select
@@ -2930,7 +2930,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     {/* Change Note Color Button */}
                     <button
                       onClick={() => setColorPickerTarget({ id: activePage.id, type: "page" })}
-                      className="flex items-center gap-1 bg-[#202025] hover:bg-[#28282E] border border-[#333] px-2.5 py-1 rounded-lg text-xs transition cursor-pointer"
+                      className="flex items-center gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
                       title="Change Note Color"
                     >
                       <Palette className="w-3.5 h-3.5 text-indigo-400" />
@@ -2939,7 +2939,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     </button>
 
                     {/* Link Active Note to an Academic Task */}
-                    <div className="flex items-center gap-1.5 bg-[#202025] border border-[#333] px-2.5 py-1 rounded-lg text-xs">
+                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] shadow-sm">
                       <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                       <span className="text-[11px] text-[#777]">Task:</span>
                       <select
@@ -2984,28 +2984,28 @@ Active Content: ${activePage?.markdown || "None"}`;
                     value={activePage?.title || ""}
                     onChange={(e) => handleUpdatePageTitle(e.target.value)}
                     placeholder="Untitled Page"
-                    className="w-full bg-transparent text-2xl font-bold text-white outline-none"
+                    className="w-full bg-transparent text-2xl font-bold text-[var(--text-main)] outline-none"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-[#252525]">
                   <button
                     onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#222] hover:bg-[#2D2D2D] border border-[#333] rounded-md text-xs text-neutral-300 hover:text-white transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
                   >
                     <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Key Takeaways</span>
                   </button>
                   <button
                     onClick={() => handleSendChatMessage("Generate a 5-question active recall test with answers based strictly on this note.")}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#222] hover:bg-[#2D2D2D] border border-[#333] rounded-md text-xs text-neutral-300 hover:text-white transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
                   >
                     <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
                     <span>Active Recall Quiz</span>
                   </button>
                   <button
                     onClick={() => handleSendChatMessage("Explain the most complicated concept in this note using an everyday analogy (Feynman Technique).")}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[#222] hover:bg-[#2D2D2D] border border-[#333] rounded-md text-xs text-neutral-300 hover:text-white transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-indigo-400" />
                     <span>Explain Like I'm 5</span>

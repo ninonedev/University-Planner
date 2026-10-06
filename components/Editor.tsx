@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, forwardRef, useRef } from "react";
+import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "react";
 import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
@@ -21,6 +21,28 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   ref
 ) {
   const isLoadedRef = useRef(false);
+  const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
+
+  // Keep BlockNote theme in sync with data-theme attribute
+  useEffect(() => {
+    const updateTheme = () => {
+      const activeTheme = document.documentElement.getAttribute("data-theme");
+      setEditorTheme(activeTheme === "creme" || activeTheme === "white" ? "light" : "dark");
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "attributes" && mutation.attributeName === "data-theme") {
+          updateTheme();
+        }
+      }
+    });
+
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   const editor = useCreateBlockNote({
     initialContent: initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]"
@@ -70,8 +92,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [editor, onChangeDoc]);
 
   return (
-    <div className="w-full h-full min-h-[500px]">
-      <BlockNoteView editor={editor} theme="dark" />
+    <div className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200">
+      <BlockNoteView editor={editor} theme={editorTheme} />
     </div>
   );
 });

@@ -19,36 +19,59 @@ body {
 
 
 /* App Themes */
+
 :root,
 [data-theme="dark"] {
-  --bg-app: #191919;
-  --bg-sidebar: #191919;
-  --bg-card: #202020;
-  --bg-hover: #282828;
-  --border-color: #333333;
-  --border-subtle: #2c2c2c;
-  --text-main: #E3E3E3;
-  --text-muted: #888888;
+  --bg-app: #181818;
+  --bg-sidebar: #1E1E1E;
+  --bg-surface: #242426;
+  --bg-surface-hover: #2E2E32;
+  --bg-card: #202022;
+  --border-color: #333336;
+  --border-subtle: #28282A;
+  --text-main: #EDEDED;
+  --text-muted: #8E8E93;
+  --badge-bg: #27272A;
 }
 
 [data-theme="creme"] {
-  --bg-app: #F7F4EE;
-  --bg-sidebar: #EFE9DE;
-  --bg-card: #FDFBF7;
-  --bg-hover: #E6DDCF;
-  --border-color: #DCD2C2;
-  --border-subtle: #E4DACB;
-  --text-main: #2D2721;
-  --text-muted: #7A6F64;
+  --bg-app: #F5EFEB;
+  --bg-sidebar: #ECE4DC;
+  --bg-surface: #E3D9CE;
+  --bg-surface-hover: #D7CBBF;
+  --bg-card: #FAF6F0;
+  --border-color: #D3C6B6;
+  --border-subtle: #DECFC0;
+  --text-main: #2C2621;
+  --text-muted: #796C60;
+  --badge-bg: #DFD5C8;
 }
 
 [data-theme="white"] {
-  --bg-app: #FFFFFF;
-  --bg-sidebar: #F8F9FA;
+  --bg-app: #F8F9FA;
+  --bg-sidebar: #F0F2F5;
+  --bg-surface: #E4E7EB;
+  --bg-surface-hover: #D9DDE2;
   --bg-card: #FFFFFF;
-  --bg-hover: #F1F3F5;
-  --border-color: #E5E7EB;
-  --border-subtle: #F3F4F6;
+  --border-color: #D1D5DB;
+  --border-subtle: #E5E7EB;
   --text-main: #111827;
   --text-muted: #6B7280;
+  --badge-bg: #E5E7EB;
 }
+
+/* Force BlockNote root container to adopt theme variables */
+[data-theme="creme"] .bn-container,
+[data-theme="creme"] .bn-editor {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border-radius: 1rem;
+}
+
+[data-theme="white"] .bn-container,
+[data-theme="white"] .bn-editor {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border-radius: 1rem;
+}
+
