@@ -396,6 +396,20 @@ export default function UniPlanner() {
   const [activeBanner, setActiveBanner] = useState<InAppAlert | null>(null);
 
   const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState<"dark" | "creme" | "white">("dark");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("uni_planner_theme") as "dark" | "creme" | "white" | null;
+    const initial = saved || "dark";
+    setCurrentTheme(initial);
+    document.documentElement.setAttribute("data-theme", initial);
+  }, []);
+
+  const handleApplyTheme = (themeName: "dark" | "creme" | "white") => {
+    setCurrentTheme(themeName);
+    localStorage.setItem("uni_planner_theme", themeName);
+    document.documentElement.setAttribute("data-theme", themeName);
+  };
   const toolsMenuRef = useRef<HTMLDivElement>(null);
 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -2350,6 +2364,54 @@ Active Content: ${activePage?.markdown || "None"}`;
                   </div>
                   <span className="text-[10px] font-mono text-[#777]">⌘/</span>
                 </button>
+
+                {/* Theme Selector */}
+                <div className="px-2 py-1.5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-[#888]">
+                    <span>Theme</span>
+                    <span className="capitalize font-mono text-[10px] text-zinc-400">{currentTheme}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 bg-[#181818] p-1 rounded-lg border border-[#2D2D2D]">
+                    <button
+                      type="button"
+                      onClick={() => handleApplyTheme("dark")}
+                      className={`flex items-center justify-center gap-1.5 py-1 px-1.5 rounded text-[11px] font-medium transition cursor-pointer ${
+                        currentTheme === "dark"
+                          ? "bg-[#2A2A2A] text-white shadow-sm"
+                          : "text-[#888] hover:text-[#DDD] hover:bg-[#202020]"
+                      }`}
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[#191919] border border-zinc-500 shrink-0" />
+                      <span>Dark</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleApplyTheme("creme")}
+                      className={`flex items-center justify-center gap-1.5 py-1 px-1.5 rounded text-[11px] font-medium transition cursor-pointer ${
+                        currentTheme === "creme"
+                          ? "bg-[#EFE9DE] text-[#2D2721] shadow-sm font-semibold"
+                          : "text-[#888] hover:text-[#DDD] hover:bg-[#202020]"
+                      }`}
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[#F7F4EE] border border-[#C5BBAA] shrink-0" />
+                      <span>Creme</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleApplyTheme("white")}
+                      className={`flex items-center justify-center gap-1.5 py-1 px-1.5 rounded text-[11px] font-medium transition cursor-pointer ${
+                        currentTheme === "white"
+                          ? "bg-white text-zinc-900 shadow-sm font-semibold"
+                          : "text-[#888] hover:text-[#DDD] hover:bg-[#202020]"
+                      }`}
+                    >
+                      <span className="w-2 h-2 rounded-full bg-white border border-zinc-300 shrink-0" />
+                      <span>White</span>
+                    </button>
+                  </div>
+                </div>
 
                 <div className="h-px bg-[#2C2C2C] my-1" />
 
