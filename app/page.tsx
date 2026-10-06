@@ -2757,13 +2757,13 @@ Active Content: ${activePage?.markdown || "None"}`;
                                           <button
                                             key={note.id}
                                             onClick={() => handleJumpToPage(note.id)}
-                                            className="w-full flex items-center justify-between gap-1 bg-[#1A1A24] hover:bg-[var(--bg-card)] border border-indigo-500/40 text-indigo-300 text-[10px] px-2 py-0.5 rounded text-left transition cursor-pointer truncate"
+                                            className="w-full flex items-center justify-between gap-1.5 bg-indigo-500/10 hover:bg-indigo-500/15 dark:bg-[#1A1A24] dark:hover:bg-[var(--bg-card)] border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[10.5px] px-2 py-1 rounded-md text-left transition cursor-pointer font-medium"
                                           >
                                             <div className="flex items-center gap-1.5 truncate">
                                               <span className={`w-1.5 h-1.5 rounded-full ${noteSwatch.bg} shrink-0`} />
                                               <span className="truncate">{note.title}</span>
                                             </div>
-                                            <ExternalLink className="w-2.5 h-2.5 shrink-0 text-indigo-400/70" />
+                                            <ExternalLink className="w-3 h-3 shrink-0 text-indigo-600/70 dark:text-indigo-400/70" />
                                           </button>
                                         );
                                       })}
