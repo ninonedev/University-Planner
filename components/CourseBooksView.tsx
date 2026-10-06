@@ -773,7 +773,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             alert("Failed to download presentation.");
                           }
                         }}
-                        className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700" hover:from-amber-500 hover:to-amber-600 text-white font-semibold text-xs rounded-xl shadow-lg shadow-amber-950/50 flex items-center gap-2 transition transform active:scale-95 cursor-pointer"
+                        className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-semibold text-xs rounded-xl shadow-lg shadow-amber-950/50 flex items-center gap-2 transition transform active:scale-95 cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
                         Download & Open Presentation
