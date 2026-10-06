@@ -813,7 +813,7 @@ export default function UniPlanner() {
   const handlePromoteTodoToPlanner = (todo: QuickTodoItem) => {
     const newTask: Task = {
       id: Date.now().toString(),
-      course: "GENERAL",
+      course: "",
       title: todo.text,
       date: toLocalDateString(new Date()),
       priority: "medium",
@@ -1509,9 +1509,10 @@ Return JSON array with properties:
     e.preventDefault();
     if (!newTitle.trim()) return;
 
+    const cleanCourse = newCourse.trim().toUpperCase() === "GENERAL" ? "" : newCourse.trim().toUpperCase();
     const newTask: Task = {
       id: Date.now().toString(),
-      course: newCourse.trim().toUpperCase(),
+      course: cleanCourse,
       title: newTitle.trim(),
       date: newTaskDate,
       priority: newPriority,
@@ -2663,19 +2664,24 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 {/* Task Add Form */}
                 <form onSubmit={handleAddTask} className="flex flex-wrap gap-2.5 p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl w-full shadow-sm">
-                  <select
-                    value={newCourse}
-                    onChange={(e) => setNewCourse(e.target.value)}
-                    className="w-40 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer"
-                  >
-                    <option value="">No Subject (Optional)</option>
-                    {Array.from(new Set([
-                      ...folders.map(f => f.name.toUpperCase()),
-                      ...tasks.map(t => t.course).filter(c => Boolean(c) && c !== "GENERAL")
-                    ])).map(courseName => (
-                      <option key={courseName} value={courseName}>{courseName}</option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      list="available-courses-list"
+                      placeholder="Subject (optional)"
+                      value={newCourse}
+                      onChange={(e) => setNewCourse(e.target.value)}
+                      className="w-36 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500 placeholder:text-[var(--text-muted)]"
+                    />
+                    <datalist id="available-courses-list">
+                      {Array.from(new Set([
+                        ...folders.map(f => f.name.toUpperCase()),
+                        ...tasks.map(t => t.course).filter(c => Boolean(c) && !c.includes("GENERAL"))
+                      ])).map(c => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </datalist>
+                  </div>
                   <input type="text" placeholder="Assignment or task title..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="flex-1 min-w-[200px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500" />
                   <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Priority)} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer">
                     <option value="high">High Priority</option>
@@ -2779,7 +2785,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   {/* Task Actions Footer */}
                                   <div className="pt-1 border-t border-[var(--border-color)]">
                                     <div className="flex items-center justify-between">
-                                      {task.course && task.course !== "GENERAL" ? (
+                                      {task.course && task.course.trim().toUpperCase() !== "GENERAL" ? (
                                         <span className="text-[9px] bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono truncate max-w-[110px] font-semibold">{task.course}</span>
                                       ) : <div />}
                                       
@@ -2838,21 +2844,24 @@ Active Content: ${activePage?.markdown || "None"}`;
                                           </button>
                                         </div>
 
-                                        <div className="pt-1 flex items-center justify-between gap-1 text-[10px] px-1">
-                                          <span className="text-[var(--text-muted)] text-[10px] font-medium">Subject:</span>
-                                          <select
+                                        <div className="pt-1.5 flex items-center justify-between gap-1.5 text-[10px] px-1 border-t border-[var(--border-color)]">
+                                          <span className="text-[var(--text-muted)] text-[10px] font-medium shrink-0">Subject:</span>
+                                          <input
+                                            type="text"
+                                            list={`sub-list-${task.id}`}
+                                            placeholder="None (click or type)"
                                             value={task.course === "GENERAL" ? "" : (task.course || "")}
                                             onChange={(e) => {
-                                              const val = e.target.value;
+                                              const val = e.target.value.toUpperCase();
                                               setTasks(prev => prev.map(t => t.id === task.id ? { ...t, course: val } : t));
                                             }}
-                                            className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded px-1.5 py-0.5 text-[10px] text-[var(--text-main)] outline-none max-w-[130px] cursor-pointer"
-                                          >
-                                            <option value="">None</option>
+                                            className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-0.5 text-[10px] text-[var(--text-main)] outline-none focus:border-indigo-500"
+                                          />
+                                          <datalist id={`sub-list-${task.id}`}>
                                             {Array.from(new Set(folders.map(f => f.name.toUpperCase()))).map(subj => (
-                                              <option key={subj} value={subj}>{subj}</option>
+                                              <option key={subj} value={subj} />
                                             ))}
-                                          </select>
+                                          </datalist>
                                         </div>
                                       </div>
                                     )}
