@@ -4,7 +4,9 @@ export interface StoredBook {
   folderId: string; // folder ID or subject name
   sizeBytes: number;
   uploadedAt: string;
-  blob: Blob;
+  blob?: Blob;
+  url?: string;
+  fileType?: "pdf" | "pptx" | "link";
   trashed?: boolean;
   trashedAt?: string;
 }

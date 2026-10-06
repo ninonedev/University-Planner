@@ -7,6 +7,9 @@ import {
   Trash2,
   FileText,
   Search,
+  Link2,
+  ExternalLink,
+  Presentation,
   X,
   Maximize2,
   Minimize2,
@@ -64,6 +67,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [showHiddenSubjects, setShowHiddenSubjects] = useState(false);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
+  const [linkUrlInput, setLinkUrlInput] = useState("");
+  const [linkTitleInput, setLinkTitleInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
@@ -188,7 +194,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const activePdfUrl = useMemo(() => {
     if (!activeBook) return null;
-    return URL.createObjectURL(activeBook.blob);
+    if (activeBook.url) return activeBook.url;
+    if (activeBook.blob) return URL.createObjectURL(activeBook.blob);
+    return null;
   }, [activeBook]);
 
   useEffect(() => {
@@ -238,6 +246,50 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeBookId, isFullScreen]);
+
+  const handleAddLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!linkUrlInput.trim()) return;
+
+    let title = linkTitleInput.trim();
+    if (!title) {
+      try {
+        const parsed = new URL(linkUrlInput.trim());
+        const pathname = decodeURIComponent(parsed.pathname);
+        const segments = pathname.split("/").filter(Boolean);
+        title = segments[segments.length - 1] || parsed.hostname;
+      } catch {
+        title = "Web Resource";
+      }
+    }
+
+    const targetFolderId =
+      selectedFolderId !== "all" && selectedFolderId !== "trash"
+        ? selectedFolderId
+        : allFolders[0]?.id || "general";
+
+    const newBook: StoredBook = {
+      id: "link_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7),
+      name: title,
+      folderId: targetFolderId,
+      sizeBytes: 0,
+      uploadedAt: new Date().toLocaleDateString(),
+      url: linkUrlInput.trim(),
+      fileType: "link"
+    };
+
+    await saveBookToDB(newBook);
+    setBooks((prev) => [newBook, ...prev]);
+    setLinkUrlInput("");
+    setLinkTitleInput("");
+    setIsLinkModalOpen(false);
+  };
+
+  const determineFileType = (fileName: string): "pdf" | "pptx" | "link" => {
+    const ext = fileName.toLowerCase().split(".").pop();
+    if (ext === "pptx" || ext === "ppt") return "pptx";
+    return "pdf";
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -383,18 +435,31 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
           <input
             type="file"
-            accept="application/pdf"
+            accept=".pdf,application/pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,.ppt,application/vnd.ms-powerpoint"
             multiple
             ref={fileInputRef}
             onChange={handleFileUpload}
             className="hidden"
           />
           <button
+            onClick={() => {
+              if (selectedFolderId !== "all" && selectedFolderId !== "trash") {
+                const folder = allFolders.find(f => f.id === selectedFolderId || f.name === selectedFolderId);
+                if (folder) setLinkTitleInput("");
+              }
+              setIsLinkModalOpen(true);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#25252A] hover:bg-[#2F2F36] text-neutral-200 text-xs font-semibold rounded-lg border border-[#3A3A42] transition cursor-pointer"
+          >
+            <Link2 className="w-3.5 h-3.5 text-indigo-400" />
+            Add Link
+          </button>
+          <button
             onClick={() => fileInputRef.current?.click()}
             className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow transition cursor-pointer"
           >
             <Upload className="w-4 h-4" />
-            Upload PDF
+            Upload File
           </button>
         </div>
       </div>
@@ -748,12 +813,39 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     return (
                       <div
                         key={book.id}
-                        onClick={() => setActiveBookId(book.id)}
+                        onClick={() => {
+                          if (book.fileType === "pptx" && book.blob) {
+                            const url = URL.createObjectURL(book.blob);
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = book.name;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                            return;
+                          }
+                          if (book.fileType === "link" && book.url) {
+                            window.open(book.url, "_blank", "noopener,noreferrer");
+                            return;
+                          }
+                          setActiveBookId(book.id);
+                        }}
                         className="group flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-700/40 text-indigo-400 shrink-0 group-hover:bg-indigo-900/50">
-                            <FileText className="w-5 h-5" />
+                          <div className={`p-2.5 rounded-xl shrink-0 border ${
+                            book.fileType === "pptx"
+                              ? "bg-amber-950/40 border-amber-700/40 text-amber-400 group-hover:bg-amber-900/50"
+                              : book.fileType === "link"
+                              ? "bg-emerald-950/40 border-emerald-700/40 text-emerald-400 group-hover:bg-emerald-900/50"
+                              : "bg-indigo-950/40 border-indigo-700/40 text-indigo-400 group-hover:bg-indigo-900/50"
+                          }`}>
+                            {book.fileType === "pptx" ? (
+                              <Presentation className="w-5 h-5" />
+                            ) : book.fileType === "link" ? (
+                              <ExternalLink className="w-5 h-5" />
+                            ) : (
+                              <FileText className="w-5 h-5" />
+                            )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="text-xs font-bold text-neutral-200 group-hover:text-white truncate">
@@ -806,6 +898,74 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           )}
         </div>
       </div>
+
+            {/* Modal: Add Web Link / Moodle Link */}
+      {isLinkModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <form onSubmit={handleAddLink} className="bg-[#1C1C20] border border-[#2F2F36] rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#2A2A30] pb-3">
+              <div className="flex items-center gap-2">
+                <Link2 className="w-4 h-4 text-indigo-400" />
+                <h3 className="text-sm font-bold text-white">Add Web Resource / Moodle Link</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsLinkModalOpen(false)}
+                className="text-neutral-500 hover:text-white transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-[11px] font-medium text-neutral-400 block mb-1">Resource URL</label>
+                <input
+                  type="url"
+                  required
+                  placeholder="https://moodle.jku.at/... or https://..."
+                  value={linkUrlInput}
+                  onChange={(e) => setLinkUrlInput(e.target.value)}
+                  className="w-full bg-[#141416] border border-[#2F2F36] rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium text-neutral-400 block mb-1">Title (Optional - Auto-detected if empty)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. General Chemistry Lecture 1"
+                  value={linkTitleInput}
+                  onChange={(e) => setLinkTitleInput(e.target.value)}
+                  className="w-full bg-[#141416] border border-[#2F2F36] rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="text-[11px] text-neutral-400 bg-[#222227] px-3 py-2 rounded-lg border border-[#2D2D33]">
+                Target Folder: <span className="text-indigo-300 font-semibold">
+                  {allFolders.find((f) => f.id === selectedFolderId || f.name === selectedFolderId)?.name || "General (All Documents)"}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsLinkModalOpen(false)}
+                className="px-3.5 py-1.5 text-xs text-neutral-400 hover:text-white transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition"
+              >
+                Add Link
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Modal: Create / Edit Custom Folder */}
       {isFolderModalOpen && (
