@@ -918,6 +918,42 @@ export default function UniPlanner() {
     triggerInAppNotification("Folder Deleted Permanently", "Folder and notes removed.", "info");
   };
 
+  const handleEmptyAllTrash = async () => {
+    if (!window.confirm("Permanently empty the entire trash? All trashed folders, notes, and books will be permanently deleted.")) {
+      return;
+    }
+
+    // 1. Clear trashed folders and pages from state
+    if (typeof setTrashedFolders === "function") setTrashedFolders([]);
+    if (typeof setTrashedPages === "function") setTrashedPages([]);
+
+    // 2. Permanently delete trashed books from IndexedDB
+    if (Array.isArray(trashedBooks)) {
+      for (const b of trashedBooks) {
+        try {
+          await deleteBookFromDB(b.id);
+        } catch (err) {
+          console.error("Failed to delete book:", b.id, err);
+        }
+      }
+      setBooks((prev) => prev.filter((b) => !b.trashed));
+    }
+
+    // 3. Permanently delete trashed custom book folders from localStorage
+    try {
+      const rawFolders = localStorage.getItem("uni_planner_book_custom_folders");
+      if (rawFolders) {
+        const parsed = JSON.parse(rawFolders);
+        const activeOnly = parsed.filter((f: any) => !f.trashed);
+        localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
+      }
+    } catch (err) {
+      console.error("Failed to purge trashed custom folders:", err);
+    }
+
+    triggerInAppNotification("Trash Emptied", "All trashed items have been permanently deleted.", "info");
+  };
+
   const handleChangeColor = (targetId: string, type: "folder" | "page", colorName: string) => {
     if (type === "folder") {
       setFolders((prev) => prev.map((f) => (f.id === targetId ? { ...f, color: colorName } : f)));
@@ -3659,7 +3695,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         </div>
       )}
 
-      {/* TRASH MANAGEMENT MODAL */}
+{/* TRASH MANAGEMENT MODAL */}
       {isTrashOpen && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-[#202020] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
@@ -3668,7 +3704,20 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <Trash2 className="w-4 h-4 text-zinc-400" />
                 <h3 className="font-semibold text-sm text-white">Trash ({totalTrashCount})</h3>
               </div>
-              <button onClick={() => setIsTrashOpen(false)} className="text-[#888] hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
+              <div className="flex items-center gap-2">
+                {totalTrashCount > 0 && (
+                  <button
+                    onClick={handleEmptyAllTrash}
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition cursor-pointer"
+                  >
+                    <Trash className="w-3 h-3" />
+                    <span>Empty Trash</span>
+                  </button>
+                )}
+                <button onClick={() => setIsTrashOpen(false)} className="text-[#888] hover:text-white cursor-pointer p-1">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
