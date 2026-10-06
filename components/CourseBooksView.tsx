@@ -429,11 +429,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handleDeleteFolder = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm("Delete this custom folder? Books inside will stay in your library.")) {
-      const updated = customFolders.filter((f) => f.id !== id);
-      setCustomFolders(updated);
-      saveCustomFolders(updated);
-      if (selectedFolderId === id) setSelectedFolderId("all");
+    e.preventDefault();
+    const updated = customFolders.filter((f) => f.id !== id);
+    setCustomFolders(updated);
+    saveCustomFolders(updated);
+    if (selectedFolderId === id) {
+      setSelectedFolderId("all");
     }
   };
 
@@ -630,30 +631,33 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                           <span className="truncate">{folder.name}</span>
                         </div>
 
-                        <div className="relative z-20 flex items-center gap-1.5">
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400">
+                        <div className="relative z-30 flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400 mr-1">
                             {count}
                           </span>
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
+                              e.preventDefault();
                               setEditingFolderId(folder.id);
                               setFolderNameInput(folder.name);
                               setFolderColorInput(folder.color || "Indigo");
                               setFolderEmojiInput(folder.icon || "📁");
                               setIsFolderModalOpen(true);
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1 hover:text-indigo-400 transition"
-                            title="Edit Folder"
+                            className="p-1 rounded text-neutral-500 hover:text-indigo-300 hover:bg-[#2A2A32] transition"
+                            title="Edit folder"
                           >
-                            <Edit2 className="w-3 h-3" />
+                            <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
+                            type="button"
                             onClick={(e) => handleDeleteFolder(folder.id, e)}
-                            className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-400 transition"
-                            title="Delete Folder"
+                            className="p-1 rounded text-neutral-500 hover:text-rose-400 hover:bg-rose-500/20 transition"
+                            title="Delete folder"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
