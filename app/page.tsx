@@ -2559,7 +2559,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
                     </div>
 
-                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-64 overflow-y-auto overflow-x-hidden pr-0.5">
                       {notifications.length === 0 ? (
                         <div className="text-center py-6 text-xs text-[#666]">No notifications yet.</div>
                       ) : (
@@ -2678,7 +2678,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 {/* Week Kanban */}
                 {plannerLayout === "board" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 w-full">
+                  <div className="grid grid-flow-col auto-cols-[minmax(210px,1fr)] xl:auto-cols-[minmax(230px,1fr)] gap-3.5 w-full overflow-x-auto pb-4">
                     {currentWeekDays.map((dayDate) => {
                       const dateStr = toLocalDateString(dayDate);
                       const dayTasks = visibleTasks.filter((t) => t.date === dateStr);
@@ -3838,7 +3838,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
             </div>
 
-            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-72 overflow-y-auto overflow-x-hidden pr-0.5">
               {totalTrashCount === 0 ? (
                 <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
               ) : (
@@ -4046,7 +4046,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               <span>+ Create Folder for {linkingExam.courseCode}</span>
             </button>
 
-            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+            <div className="space-y-1.5 max-h-64 overflow-y-auto overflow-x-hidden pr-0.5">
               <span className="text-[10px] font-mono text-[#777] uppercase px-1">Available Note Folders ({folders.length})</span>
               {folders.length === 0 ? (
                 <div className="p-4 text-center text-xs text-[#666]">No folders created yet. Click above to create one!</div>
@@ -4122,7 +4122,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               Select which lecture notes contain material for: <span className="text-[var(--text-main)] font-semibold">{linkingTask.title}</span>. Diagnostic mock tests will draw questions from these notes.
             </p>
 
-            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+            <div className="space-y-1.5 max-h-60 overflow-y-auto overflow-x-hidden pr-0.5">
               {pages.map((p) => {
                 const isLinked = (linkingTask.linkedNoteIds || []).includes(p.id);
 
@@ -4249,7 +4249,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <p className="text-xs text-[var(--text-main)] font-medium">Gemini is synthesizing a 5-question test strictly grounded on your linked lecture notes...</p>
               </div>
             ) : quizSubmitted ? (
-              <div className="space-y-4 overflow-y-auto pr-1">
+              <div className="space-y-4 overflow-y-auto overflow-x-hidden pr-0.5">
                 <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-mono text-[#777] uppercase block">Calculated Readiness</span>
@@ -4365,7 +4365,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               <button onClick={() => { setIsSearchOpen(false); setSearchQuery(""); }} className="text-[#666] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
 
-            <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+            <div className="space-y-4 max-h-80 overflow-y-auto overflow-x-hidden pr-0.5">
               {filteredCommands.length > 0 && (
                 <div>
                   <span className="text-[10px] font-mono uppercase text-[#777] px-2 flex items-center gap-1.5"><Sparkles className="w-3 h-3 text-indigo-400" /><span>Quick Commands</span></span>
