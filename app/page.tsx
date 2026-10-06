@@ -1921,7 +1921,12 @@ Active Content: ${activePage?.markdown || "None"}`;
     return () => window.removeEventListener("uni_planner_books_updated", handleBooksUpdate);
   }, []);
 
-  const totalTrashCount = trashedPages.length + trashedFolders.length + trashedExams.length + trashedBooks.length;
+  const safeTrashedCount =
+    (trashedPages?.length || 0) +
+    (trashedFolders?.length || 0) +
+    (trashedExams?.length || 0) +
+    (trashedBooks?.length || 0);
+  const totalTrashCount = safeTrashedCount;
 
   return (
     <div className="flex h-screen bg-[#191919] text-[#E3E3E3] font-sans antialiased overflow-hidden">
@@ -2337,7 +2342,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     <Trash2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                     <span>Trash</span>
                   </div>
-                  {totalTrashCount > 0 && (
+                  {(safeTrashedCount > 0 || (trashedPages?.length || 0) > 0 || (trashedFolders?.length || 0) > 0 || (trashedBooks?.length || 0) > 0) && (
                     <span className="bg-[#2A2A2A] text-zinc-400 text-[10px] px-1.5 py-0.5 rounded-full font-mono">
                       {totalTrashCount}
                     </span>
