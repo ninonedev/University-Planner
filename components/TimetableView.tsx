@@ -205,7 +205,7 @@ export default function TimetableView({
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white flex items-center gap-2">
+            <h1 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
               Weekly Timetable & Room Finder
             </h1>
             <p className="text-xs text-[#888]">Scheduled sessions with color-coded courses and room locations.</p>
@@ -227,7 +227,7 @@ export default function TimetableView({
               <span className="font-mono text-xs font-bold text-blue-400 bg-blue-950/80 px-2 py-0.5 rounded border border-blue-800/40">
                 KW {calendarWeek}
               </span>
-              <span className="text-xs font-medium text-neutral-200">
+              <span className="text-xs font-medium text-[var(--text-main)]">
                 {weekDays[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} –{" "}
                 {weekDays[4].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
               </span>
@@ -286,27 +286,27 @@ export default function TimetableView({
                   {liveStatus.type === "active" ? "● Live In-Progress" : "Up Next"}
                 </span>
 
-                <span className="text-xs font-semibold text-neutral-200">
+                <span className="text-xs font-semibold text-[var(--text-main)]">
                   {liveStatus.timeLabel}
                 </span>
 
-                <span className="text-[11px] text-neutral-400 font-mono">
+                <span className="text-[11px] text-[var(--text-muted)] font-mono">
                   ({liveStatus.session.startTime} – {liveStatus.session.endTime})
                 </span>
               </div>
 
               <div className="flex items-center gap-2 truncate">
-                <h3 className="text-sm font-bold text-white truncate">
+                <h3 className="text-sm font-bold text-[var(--text-main)] truncate">
                   {liveStatus.session.title || liveStatus.session.course}
                 </h3>
                 {liveStatus.session.room && (
-                  <span className="flex items-center gap-1 text-xs text-neutral-400 shrink-0">
-                    <MapPin className="w-3 h-3 text-neutral-500" />
+                  <span className="flex items-center gap-1 text-xs text-[var(--text-muted)] shrink-0">
+                    <MapPin className="w-3 h-3 text-[var(--text-muted)]" />
                     {liveStatus.session.room}
                   </span>
                 )}
                 {liveStatus.session.instructor && (
-                  <span className="flex items-center gap-1 text-xs text-neutral-500 shrink-0">
+                  <span className="flex items-center gap-1 text-xs text-[var(--text-muted)] shrink-0">
                     <User className="w-3 h-3" />
                     {liveStatus.session.instructor}
                   </span>
@@ -474,12 +474,12 @@ export default function TimetableView({
                           </span>
                         </div>
 
-                        <div className="text-[11px] font-semibold text-white leading-[14px] line-clamp-2 my-auto pr-0.5">
+                        <div className="text-[11px] font-semibold text-[var(--text-main)] leading-[14px] line-clamp-2 my-auto pr-0.5">
                           {cls.title}
                         </div>
 
                         {cls.room && (
-                          <div className="flex items-center gap-1 text-[9.5px] text-neutral-300 mt-1 shrink-0">
+                          <div className="flex items-center gap-1 text-[9.5px] text-[var(--text-main)] mt-1 shrink-0">
                             <MapPin className="w-2.5 h-2.5 text-rose-400 shrink-0" />
                             <span className="truncate font-medium">{cls.room}</span>
                           </div>
@@ -508,7 +508,7 @@ export default function TimetableView({
                 </span>
                 <button
                   onClick={() => setSelectedClass(null)}
-                  className="text-[#888] hover:text-white p-1 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
+                  className="text-[#888] hover:text-[var(--text-main)] p-1 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -516,7 +516,7 @@ export default function TimetableView({
 
               {/* Course Header with Live Color Dots */}
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-full bg-black border border-[#333] flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-md">
+                <div className="w-12 h-12 rounded-full bg-black border border-[#333] flex items-center justify-center font-bold text-sm text-[var(--text-main)] shrink-0 shadow-md">
                   {selectedClass.courseType?.includes("LECTURE") ? "LE" : "EX"}
                 </div>
                 <div className="space-y-1 flex-1">
@@ -554,7 +554,7 @@ export default function TimetableView({
                       {selectedClass.courseCodeId}
                     </span>
                   )}
-                  <h3 className="text-base font-bold text-white pt-1 leading-snug">
+                  <h3 className="text-base font-bold text-[var(--text-main)] pt-1 leading-snug">
                     {selectedClass.title}
                   </h3>
                 </div>
@@ -565,7 +565,7 @@ export default function TimetableView({
                 <div className="flex items-start gap-3">
                   <User className="w-5 h-5 text-[#888] mt-0.5 shrink-0" />
                   <div>
-                    <span className="text-sm font-bold text-white block">Course Instructor</span>
+                    <span className="text-sm font-bold text-[var(--text-main)] block">Course Instructor</span>
                     <span className="text-xs text-[#AAA]">{selectedClass.instructor || "Not specified"}</span>
                   </div>
                 </div>
@@ -575,7 +575,7 @@ export default function TimetableView({
                     href={selectedClass.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1 text-xs font-bold text-white hover:text-blue-400 transition"
+                    className="flex items-center gap-1 text-xs font-bold text-[var(--text-main)] hover:text-blue-400 transition"
                   >
                     <span>GO TO COURSE</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -589,7 +589,7 @@ export default function TimetableView({
               <div className="flex items-start gap-3">
                 <CalendarIcon className="w-5 h-5 text-[#888] mt-0.5 shrink-0" />
                 <div>
-                  <span className="text-sm font-bold text-white block">
+                  <span className="text-sm font-bold text-[var(--text-main)] block">
                     {new Date(selectedClass.dateStr + "T00:00:00").toLocaleDateString("en-US", {
                       weekday: "long",
                       day: "2-digit",
@@ -607,8 +607,8 @@ export default function TimetableView({
               <div className="flex items-start gap-3 pt-1">
                 <MapPin className="w-5 h-5 text-rose-400 mt-0.5 shrink-0" />
                 <div>
-                  <span className="text-sm font-bold text-white block">Room</span>
-                  <span className="text-xs text-neutral-200 font-semibold">{selectedClass.room}</span>
+                  <span className="text-sm font-bold text-[var(--text-main)] block">Room</span>
+                  <span className="text-xs text-[var(--text-main)] font-semibold">{selectedClass.room}</span>
                 </div>
               </div>
 
@@ -624,7 +624,7 @@ export default function TimetableView({
                   }}
                   className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl transition cursor-pointer flex items-center justify-center gap-2 shadow-lg"
                 >
-                  <BookOpen className="w-4 h-4 text-white" />
+                  <BookOpen className="w-4 h-4 text-[var(--text-main)]" />
                   <span>Open Course Books & PDFs</span>
                 </button>
 

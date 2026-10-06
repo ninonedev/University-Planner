@@ -75,3 +75,32 @@ body {
   border-radius: 1rem;
 }
 
+
+
+/* Theme typography overrides */
+[data-theme="creme"],
+[data-theme="white"] {
+  color: var(--text-main);
+}
+
+[data-theme="creme"] input,
+[data-theme="creme"] select,
+[data-theme="creme"] textarea,
+[data-theme="white"] input,
+[data-theme="white"] select,
+[data-theme="white"] textarea {
+  color: var(--text-main) !important;
+}
+
+[data-theme="creme"] input::placeholder,
+[data-theme="creme"] textarea::placeholder,
+[data-theme="white"] input::placeholder,
+[data-theme="white"] textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Ensure BlockNote text elements render crisp dark text in light modes */
+[data-theme="creme"] .bn-editor *,
+[data-theme="white"] .bn-editor * {
+  color: var(--text-main);
+}

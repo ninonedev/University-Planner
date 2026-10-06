@@ -45,9 +45,9 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
         <div className="flex items-center justify-between border-b border-[#2C2C30] pb-3">
           <div className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-blue-400" />
-            <h3 className="font-semibold text-sm text-white">Import University Calendar (.ics)</h3>
+            <h3 className="font-semibold text-sm text-[var(--text-main)]">Import University Calendar (.ics)</h3>
           </div>
-          <button onClick={onClose} className="text-[#888] hover:text-white cursor-pointer">
+          <button onClick={onClose} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -58,7 +58,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
 
         {/* Drag & Drop Area */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-mono text-neutral-300 uppercase">Drop .ics File Here</label>
+          <label className="text-[10px] font-mono text-[var(--text-main)] uppercase">Drop .ics File Here</label>
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -102,7 +102,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
             />
             <Download className={`w-8 h-8 ${isDragging ? "text-blue-400 animate-bounce" : "text-[#777]"}`} />
             <div>
-              <span className="text-xs text-neutral-200 font-medium block">Click or drag & drop your university .ics file</span>
+              <span className="text-xs text-[var(--text-main)] font-medium block">Click or drag & drop your university .ics file</span>
               <span className="text-[10px] text-[#666]">Exports from Moodle, Canvas, or Blackboard supported</span>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
 
         {/* URL Sync Input */}
         <div className="space-y-1.5 pt-1 border-t border-[#2A2A2E]">
-          <label className="text-[10px] font-mono text-neutral-300 uppercase">Or Paste Webcal Feed Link</label>
+          <label className="text-[10px] font-mono text-[var(--text-main)] uppercase">Or Paste Webcal Feed Link</label>
           <div className="flex gap-2">
             <input
               type="text"
