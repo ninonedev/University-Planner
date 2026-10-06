@@ -3673,7 +3673,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
         {/* Gemini Tutor Right Sidebar */}
         {isRightSidebarOpen && (
-          <section className="w-80 bg-[#1C1C1C] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
+          <section className="w-80 bg-[var(--bg-surface)] border-l border-[var(--border-color)] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
@@ -3683,7 +3683,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
               <button 
                 onClick={() => setIsRightSidebarOpen(false)} 
-                className="p-1 rounded hover:bg-[#2A2A2A] text-[#777] hover:text-[var(--text-main)] transition cursor-pointer"
+                className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
                 title="Collapse assistant (⌘J)"
               >
                 <PanelRightClose className="w-4 h-4" />
@@ -3692,16 +3692,16 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 text-xs leading-relaxed">
               {chatMessages.length === 0 ? (
-                <div className="text-center text-[#666] pt-12 space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center mx-auto shadow-inner">
+                <div className="text-center text-[var(--text-muted)] pt-12 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center mx-auto shadow-inner text-[var(--text-main)]">
                     <GeminiIcon className="w-6 h-6" />
                   </div>
                   <p className="max-w-[200px] mx-auto text-[var(--text-muted)]">Ask questions about your syllabus, exam plans, or lecture notes.</p>
                 </div>
               ) : (
                 chatMessages.map((msg, i) => (
-                  <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] ml-4" : "bg-[#1E1E22] border-[var(--border-color)] text-[var(--text-main)] mr-2"}`}>
-                    <div className="flex items-center gap-1.5 mb-1 text-[10px] font-mono text-[#888]">
+                  <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] ml-4" : "bg-[var(--bg-card)]/60 border-[var(--border-color)] text-[var(--text-main)] mr-2"}`}>
+                    <div className="flex items-center gap-1.5 mb-1 text-[10px] font-mono text-[var(--text-muted)]">
                       {msg.role === "user" ? <User className="w-3 h-3" /> : <GeminiIcon className="w-3 h-3" />}
                       <span>{msg.role === "user" ? "You" : "Gemini"}</span>
                     </div>
@@ -3710,7 +3710,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 ))
               )}
               {loadingAi && (
-                <div className="flex items-center gap-2 text-indigo-400 text-xs italic pl-1">
+                <div className="flex items-center gap-2 text-indigo-500 dark:text-indigo-400 text-xs italic pl-1">
                   <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
                   <span>Gemini is thinking...</span>
                 </div>
@@ -3725,9 +3725,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
                 placeholder="Ask Gemini a question..."
-                className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-md py-2 pl-3 pr-8 text-xs text-[var(--text-main)] placeholder-[#666] outline-none focus:border-indigo-500"
+                className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-md py-2 pl-3 pr-8 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-indigo-500"
               />
-              <button onClick={() => handleSendChatMessage()} className="absolute right-2 top-2 text-[#888] hover:text-[var(--text-main)] transition cursor-pointer">
+              <button onClick={() => handleSendChatMessage()} className="absolute right-2 top-2 text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer">
                 <Send className="w-3.5 h-3.5" />
               </button>
             </div>
