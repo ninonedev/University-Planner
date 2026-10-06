@@ -2519,7 +2519,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   className={`p-1.5 rounded-lg border transition cursor-pointer relative ${
                     isNotificationCenterOpen 
                       ? "bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]" 
-                      : "bg-[var(--bg-card)] hover:bg-[#2F2F2F] text-[#AAA] hover:text-[var(--text-main)] border-[#333]"
+                      : "bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] border-[var(--border-color)]"
                   }`}
                   title="Notification Center"
                 >
@@ -2542,7 +2542,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         {notifications.length > 0 && (
                           <button
                             onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
-                            className="text-[10px] text-[#777] hover:text-[var(--text-main)] transition cursor-pointer"
+                            className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer font-medium"
                           >
                             Mark read
                           </button>
