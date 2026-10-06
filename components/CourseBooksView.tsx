@@ -462,6 +462,27 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     saveCustomFolders(updated);
   };
 
+  const handleEmptyRecycleBin = async () => {
+    if (!window.confirm("Permanently delete all items in the Recycle Bin? This action cannot be undone.")) {
+      return;
+    }
+    // Delete all trashed books from IndexedDB
+    const trashedBooks = books.filter((b) => b.trashed);
+    for (const b of trashedBooks) {
+      try {
+        await deleteBookFromDB(b.id);
+      } catch (err) {
+        console.error("Failed to delete book:", b.id, err);
+      }
+    }
+    setBooks((prev) => prev.filter((b) => !b.trashed));
+
+    // Delete all trashed custom folders from storage
+    const activeFoldersOnly = customFolders.filter((f) => !f.trashed);
+    setCustomFolders(activeFoldersOnly);
+    saveCustomFolders(activeFoldersOnly);
+  };
+
   const formatSize = (bytes: number) => {
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
@@ -851,6 +872,17 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     ({selectedFolderId === "trash" ? trashedCount : filteredBooks.length} {(selectedFolderId === "trash" ? trashedCount : filteredBooks.length) === 1 ? "item" : "items"})
                   </span>
                 </div>
+
+                {selectedFolderId === "trash" && trashedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleEmptyRecycleBin}
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Empty Recycle Bin
+                  </button>
+                )}
 
                 {activeFolder && (
                   <button
