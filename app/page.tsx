@@ -2689,7 +2689,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                           onDragOver={(e) => e.preventDefault()}
                           onDrop={() => onDropDay(dateStr)}
                           className={`border rounded-xl p-3 flex flex-col min-h-[390px] transition ${
-                            isToday ? "bg-[var(--bg-card)] border-indigo-500/50" : "bg-[#1D1D1D] border-[var(--border-color)]"
+                            isToday ? "bg-[var(--bg-surface)] border-indigo-500/60 shadow-sm ring-2 ring-indigo-500/20" : "bg-[var(--bg-surface)] border-[var(--border-color)]"
                           }`}
                         >
                           <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 mb-3">
@@ -2697,11 +2697,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                               <span className="text-xs font-semibold block text-[var(--text-main)]">
                                 {dayDate.toLocaleDateString("en-US", { weekday: "short" })}
                               </span>
-                              <span className="text-[10px] text-[#777]">
+                              <span className="text-[10px] text-[var(--text-muted)]">
                                 {dayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                               </span>
                             </div>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-card)] text-[#888]">
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface-hover)] text-[var(--text-muted)] border border-[var(--border-color)]">
                               {dayTasks.length}
                             </span>
                           </div>
@@ -3894,7 +3894,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         <div className="flex items-center gap-2 truncate">
                           <BookOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                           <span className="truncate text-[var(--text-main)] font-medium">{b.name}</span>
-                          <span className="text-[10px] text-[#777]">({(b.sizeBytes / (1024 * 1024)).toFixed(1)} MB)</span>
+                          <span className="text-[10px] text-[var(--text-muted)]">({(b.sizeBytes / (1024 * 1024)).toFixed(1)} MB)</span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <button
