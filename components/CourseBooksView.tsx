@@ -504,19 +504,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             onChange={handleFileUpload}
             className="hidden"
           />
-          <button
-            onClick={() => {
-              if (selectedFolderId !== "all" && selectedFolderId !== "trash") {
-                const folder = allFolders.find(f => f.id === selectedFolderId || f.name === selectedFolderId);
-                if (folder) setLinkTitleInput("");
-              }
-              
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#25252A] hover:bg-[#2F2F36] text-neutral-200 text-xs font-semibold rounded-lg border border-[#3A3A42] transition cursor-pointer"
-          >
-            <Link2 className="w-3.5 h-3.5 text-indigo-400" />
-            Add Link
-          </button>
+
           <button
             onClick={() => fileInputRef.current?.click()}
             className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow transition cursor-pointer"
