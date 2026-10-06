@@ -463,9 +463,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   };
 
   const handleEmptyRecycleBin = async () => {
-    if (!window.confirm("Permanently delete all items in the Recycle Bin? This action cannot be undone.")) {
-      return;
-    }
+    console.log("Emptying recycle bin...");
     // Delete all trashed books from IndexedDB
     const trashedBooks = books.filter((b) => b.trashed);
     for (const b of trashedBooks) {
