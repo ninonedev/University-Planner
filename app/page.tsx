@@ -1366,14 +1366,24 @@ Return JSON array with properties:
   const unreadAlertsCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
   const incompleteTodosCount = useMemo(() => quickTodos.filter((t) => !t.done).length, [quickTodos]);
 
+  const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const handleDocChange = (json: string, markdown: string) => {
     if (!activePage) return;
-    setPages((prev) =>
-      prev.map((p) =>
-        p.id === activePage.id ? { ...p, jsonContent: json, markdown } : p
-      )
-    );
-    saveNoteFile(activePage.id, activePage.title, markdown, json);
+    
+    // 1. Keep data updated in memory without re-rendering the entire 3000-line page tree
+    activePage.jsonContent = json;
+    activePage.markdown = markdown;
+
+    // 2. Debounce writing to disk/storage
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    const targetId = activePage.id;
+    const targetTitle = activePage.title;
+    autoSaveTimerRef.current = setTimeout(() => {
+      saveNoteFile(targetId, targetTitle, markdown, json);
+    }, 1000);
   };
 
   const handleMoveToTrash = (id: string, e: React.MouseEvent) => {
