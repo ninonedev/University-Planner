@@ -592,7 +592,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                           <span className="truncate">{folder.name}</span>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="relative z-20 flex items-center gap-1.5">
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#25252A] text-neutral-400">
                             {count}
                           </span>
@@ -810,6 +810,8 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       (f) => f.id === book.folderId || f.name === book.folderId
                     );
 
+                    const isExternal = Boolean(book.url || book.fileType === "link");
+
                     return (
                       <div
                         key={book.id}
@@ -825,23 +827,21 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             URL.revokeObjectURL(url);
                             return;
                           }
-                          if (book.url || book.fileType === "link") {
-                            const targetUrl = book.url || "";
-                            if (targetUrl) {
-                              const a = document.createElement("a");
-                              a.href = targetUrl;
-                              a.target = "_blank";
-                              a.rel = "noopener noreferrer";
-                              document.body.appendChild(a);
-                              a.click();
-                              document.body.removeChild(a);
-                            }
-                            return;
+                          if (!isExternal) {
+                            setActiveBookId(book.id);
                           }
-                          setActiveBookId(book.id);
                         }}
-                        className="group flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
+                        className="group relative flex flex-col justify-between p-4 bg-[#1F1F24] hover:bg-[#25252B] border border-[#2D2D33] hover:border-indigo-500/50 rounded-xl transition cursor-pointer space-y-3"
                       >
+                        {isExternal && (
+                          <a
+                            href={book.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="absolute inset-0 z-10 rounded-xl"
+                            aria-label={`Open ${book.name}`}
+                          />
+                        )}
                         <div className="flex items-start gap-3">
                           <div className={`p-2.5 rounded-xl shrink-0 border ${
                             book.fileType === "pptx"
@@ -871,7 +871,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
                         <div className="flex items-center justify-between pt-2 border-t border-[#29292F] text-[10px] text-neutral-500 font-mono">
                           <span>{book.url ? "Web Link" : formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
-                          <div className="flex items-center gap-1.5">
+                          <div className="relative z-20 flex items-center gap-1.5">
                             {book.url && (
                               <a
                                 href={book.url}
