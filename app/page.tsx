@@ -173,8 +173,8 @@ const MONTH_NAMES = [
 ];
 
 const ACTIVE_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.5-flash-lite"
+  "gemini-2.0-flash",
+  "gemini-1.5-flash"
 ];
 
 function playChime() {
