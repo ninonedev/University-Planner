@@ -47,25 +47,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     const editorContainerRef = useRef<HTMLDivElement>(null);
 
-  const renderMath = () => {
-    if (!editorContainerRef.current) return;
-    try {
-      renderMathInElement(editorContainerRef.current, {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false },
-          { left: "\\(", right: "\\)", display: false },
-          { left: "\\[", right: "\\]", display: true }
-        ],
-        throwOnError: false,
-      });
-    } catch (err) {
-      console.error("Math rendering error:", err);
-    }
-  };
 
   useEffect(() => {
-    renderMath();
   });
 
   const editor = useCreateBlockNote({
@@ -110,7 +93,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       const markdown = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
       onChangeDoc(json, markdown);
-      requestAnimationFrame(renderMath);
     };
 
     editor.onEditorContentChange(emitChanges);
