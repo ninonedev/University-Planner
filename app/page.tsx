@@ -3090,7 +3090,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 <div className="flex-1 mt-1">
                   {loaded && activePage && (
-                    <LectureWorkspace noteId={activePage?.id}>
+                    <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
 <BlockNoteEditor
                       ref={editorRef}
                       key={activePage.id}

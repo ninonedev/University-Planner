@@ -22,6 +22,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
   const [copiedRef, setCopiedRef] = useState<boolean>(false);
 
   const standardPageDimRef = useRef<{ width: number; height: number } | null>(null);
+  const isRestoringRef = useRef(false);
 
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
   const [activeBook, setActiveBook] = useState<StoredBook | null>(null);
@@ -47,16 +48,18 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               if (raw) {
                 const parsed = JSON.parse(raw);
                 savedBookId = parsed.bookId;
-                savedPage = parsed.pageNum || 1;
+                savedPage = Number(parsed.pageNum) || 1;
               }
             } catch {}
           }
 
-          const matchedBook = savedBookId
-            ? validPdfBooks.find((b) => b.id === savedBookId) || validPdfBooks[0]
-            : validPdfBooks[0];
-
-          selectBook(matchedBook, savedPage);
+          if (savedBookId) {
+            const matchedBook = validPdfBooks.find((b) => b.id === savedBookId);
+            if (matchedBook) {
+              isRestoringRef.current = true;
+              selectBook(matchedBook, savedPage);
+            }
+          }
         }
       } catch (err) {
         console.error("Failed to load stored course books:", err);
@@ -65,6 +68,11 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
   }, []);
 
   const selectBook = async (book: StoredBook, targetPage?: number) => {
+    if (noteId && !targetPage) {
+      try {
+        localStorage.setItem("note_pdf_state_" + noteId, JSON.stringify({ bookId: book.id, pageNum: 1 }));
+      } catch {}
+    }
     setActiveBook(book);
     setDropdownOpen(false);
     setLoading(true);
@@ -102,6 +110,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
       const pageToOpen = targetPage && targetPage >= 1 && targetPage <= doc.numPages ? targetPage : 1;
       setPageNum(pageToOpen);
       setInputPage(String(pageToOpen));
+      setTimeout(() => { isRestoringRef.current = false; }, 100);
       setInputPage("1");
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to parse PDF");
