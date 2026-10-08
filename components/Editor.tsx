@@ -167,7 +167,15 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   const isLoadedRef = useRef(false);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
   const lastActiveBlockRef = useRef<any>(null);
-  const [mode, setMode] = useState<"edit" | "preview">("preview");
+  const [mode, setMode] = useState<"edit" | "preview">(() => {
+    if (typeof window !== "undefined") {
+      // If we are on a lecture page or split view is in URL/DOM, default to edit
+      const isLecture = window.location.pathname.includes("/lecture");
+      const isSplitActive = document.querySelector("[data-workspace-split='true']");
+      if (isLecture || isSplitActive) return "edit";
+    }
+    return "edit"; // Default to edit mode so writing notes is immediate
+  });
   const [markdownContent, setMarkdownContent] = useState<string>(initialMarkdown || "");
 
   useEffect(() => {
