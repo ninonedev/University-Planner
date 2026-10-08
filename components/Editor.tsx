@@ -18,44 +18,84 @@ export type EditorProps = {
   onChangeDoc: (json: string, markdown: string) => void;
 };
 
+// Normalize corrupted chemistry and physics LaTeX tokens from slide copy-pastes
 function sanitizeLatexMarkdown(raw: string): string {
   let text = raw;
+
+  // 1. Fix pipe OCR misreads inside formulas
   text = text.replace(/\|text\{/g, "\\text{");
   text = text.replace(/\|rightarrow/g, "\\rightarrow");
+  text = text.replace(/\|cdot/g, "\\cdot");
+  text = text.replace(/\|times/g, "\\times");
+
+  // 2. Fix empty braces and duplicate exponent braces (e.g. ert{}psiert{}^2{})
+  text = text.replace(/\^2\{\}/g, "^2");
+  text = text.replace(/\^3\{\}/g, "^3");
+  text = text.replace(/\{\}/g, "");
+
+  // 3. Normalize raw unicode arrows inside math expressions
+  text = text.replace(/(\$\$?[^$]+?)(→|—>|->)([^$]+?\$\$?)/g, "$1\\rightarrow $3");
+
+  // 4. Scrub repetitive copy-paste glitch patterns
   text = text.replace(/NaCl\\text\{NaCl\}/g, "NaCl");
   text = text.replace(/2Mg\(s\)\+O2\(g\)→2MgO\(s\)2\\text/g, "2\\text");
   text = text.replace(/andandand/g, " and ");
   text = text.replace(/Solid \(sss\)/g, "Solid (s)");
+
   return text;
+}
+
+function renderMathSnippet(math: string, displayMode: boolean): string {
+  let clean = math.trim();
+  // Ensure common chemical arrow replacements inside math strings
+  clean = clean.replace(/→/g, "\\rightarrow ");
+  clean = clean.replace(/⇌/g, "\\rightleftharpoons ");
+  clean = clean.replace(/↔/g, "\\leftrightarrow ");
+
+  try {
+    return katex.renderToString(clean, {
+      displayMode,
+      throwOnError: false,
+      strict: false,
+      trust: true,
+      macros: {
+        "\\text": "\\mathrm",
+      },
+    });
+  } catch (err) {
+    return `<code>${displayMode ? "$$" : "$"}${math}${displayMode ? "$$" : "$"}</code>`;
+  }
 }
 
 function renderMarkdownWithMath(md: string): string {
   const sanitized = sanitizeLatexMarkdown(md);
 
+  // 1. Process display equations: $$ ... $$ across multiple lines
   let processed = sanitized.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => {
-    try {
-      const rendered = katex.renderToString(eq.trim(), { displayMode: true, throwOnError: false });
-      return `<div class="my-4 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">${rendered}</div>`;
-    } catch {
-      return `<code>$$${eq}$$</code>`;
-    }
+    const rendered = renderMathSnippet(eq, true);
+    return `<div class="my-4 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">${rendered}</div>`;
   });
 
-  processed = processed.replace(/\$([^$\n]+?)\$/g, (_, eq) => {
-    try {
-      return katex.renderToString(eq.trim(), { displayMode: false, throwOnError: false });
-    } catch {
-      return `<code>$${eq}$</code>`;
+  // 2. Process inline math: $ ... $ (including when enclosed inside brackets/parentheses)
+  processed = processed.replace(/(^|[^\\])\$([^$\n]+?)\$/g, (match, prefix, eq) => {
+    // Avoid false positives like standalone dollar amounts ($50)
+    if (/^\s*\d+(\.\d+)?\s*$/.test(eq)) {
+      return match;
     }
+    const rendered = renderMathSnippet(eq, false);
+    return `${prefix}${rendered}`;
   });
 
+  // 3. Process headings
   processed = processed.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>');
   processed = processed.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]">$1</h2>');
   processed = processed.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-extrabold mt-8 mb-4">$1</h1>');
 
+  // 4. Formatting tags
   processed = processed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   processed = processed.replace(/\*(.*?)\*/g, '<em>$1</em>');
 
+  // 5. Lists & spacing
   processed = processed.replace(/^\s*[-*]\s+(.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
   processed = processed.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<li class="ml-4 list-decimal">$1</li>');
   processed = processed.replace(/\n\n/g, '<div class="h-3"></div>');
