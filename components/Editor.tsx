@@ -314,8 +314,25 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [editor, mode, onChangeDoc]);
 
   const renderedHtml = useMemo(() => {
-    return compileDocumentSafely(markdownContent);
+    let html = compileDocumentSafely(markdownContent);
+    return html.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
+      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-amber-500/20 text-amber-500 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">📌 Slide " + p + "</button>";
+    });
   }, [markdownContent]);
+
+  
+  const handlePreviewContainerClick = (e: React.MouseEvent) => {
+    const btn = (e.target as HTMLElement).closest("[data-slide-jump]");
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const pageStr = btn.getAttribute("data-slide-jump");
+      const page = parseInt(pageStr || "1", 10);
+      if (!isNaN(page)) {
+        window.dispatchEvent(new CustomEvent("jump-to-slide", { detail: { page } }));
+      }
+    }
+  };
 
   return (
     <div className="w-full flex flex-col gap-2">
@@ -356,7 +373,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           <BlockNoteView editor={editor} theme={editorTheme} />
         ) : (
           <div
-            className="prose dark:prose-invert max-w-none leading-relaxed text-[var(--text-main)] select-text"
+            onClick={handlePreviewContainerClick}
+            className="prose dark:prose-invert max-w-none leading-relaxed text-[var(--text-main)] select-text cursor-default"
             dangerouslySetInnerHTML={{ __html: renderedHtml }}
           />
         )}
