@@ -8,15 +8,15 @@ import "katex/dist/katex.min.css";
 import katex from "katex";
 import { useCreateBlockNote } from "@blocknote/react";
 
-export interface EditorHandle {
+export type EditorHandle = {
   loadMarkdown: (md: string) => Promise<void>;
-}
+};
 
-interface EditorProps {
+export type EditorProps = {
   initialContentJson?: string;
   initialMarkdown?: string;
   onChangeDoc: (json: string, markdown: string) => void;
-}
+};
 
 function sanitizeLatexMarkdown(raw: string): string {
   let text = raw;
@@ -32,34 +32,34 @@ function sanitizeLatexMarkdown(raw: string): string {
 function renderMarkdownWithMath(md: string): string {
   const sanitized = sanitizeLatexMarkdown(md);
 
-  let processed = sanitized.replace(/\$\$([\s\S]+?)\$\$/g, function(_, eq) {
+  let processed = sanitized.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => {
     try {
       const rendered = katex.renderToString(eq.trim(), { displayMode: true, throwOnError: false });
-      return "<div class="my-4 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">" + rendered + "</div>";
-    } catch (e) {
-      return "<code>$$" + eq + "$$</code>";
+      return `<div class="my-4 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">${rendered}</div>`;
+    } catch {
+      return `<code>$$${eq}$$</code>`;
     }
   });
 
-  processed = processed.replace(/\$([^$\n]+?)\$/g, function(_, eq) {
+  processed = processed.replace(/\$([^$\n]+?)\$/g, (_, eq) => {
     try {
       return katex.renderToString(eq.trim(), { displayMode: false, throwOnError: false });
-    } catch (e) {
-      return "<code>$" + eq + "$</code>";
+    } catch {
+      return `<code>$${eq}$</code>`;
     }
   });
 
-  processed = processed.replace(/^### (.*$)/gim, "<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>");
-  processed = processed.replace(/^## (.*$)/gim, "<h2 class="text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]">$1</h2>");
-  processed = processed.replace(/^# (.*$)/gim, "<h1 class="text-2xl font-extrabold mt-8 mb-4">$1</h1>");
+  processed = processed.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>');
+  processed = processed.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]">$1</h2>');
+  processed = processed.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-extrabold mt-8 mb-4">$1</h1>');
 
-  processed = processed.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-  processed = processed.replace(/\*(.*?)\*/g, "<em>$1</em>");
+  processed = processed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  processed = processed.replace(/\*(.*?)\*/g, '<em>$1</em>');
 
-  processed = processed.replace(/^\s*[-*]\s+(.*$)/gim, "<li class="ml-4 list-disc">$1</li>");
-  processed = processed.replace(/^\s*(\d+)\.\s+(.*$)/gim, "<li class="ml-4 list-decimal">$1</li>");
-  processed = processed.replace(/\n\n/g, "<div class="h-3"></div>");
-  processed = processed.replace(/\n/g, "<br/>");
+  processed = processed.replace(/^\s*[-*]\s+(.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
+  processed = processed.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<li class="ml-4 list-decimal">$1</li>');
+  processed = processed.replace(/\n\n/g, '<div class="h-3"></div>');
+  processed = processed.replace(/\n/g, '<br/>');
 
   return processed;
 }
@@ -155,22 +155,24 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           <button
             type="button"
             onClick={() => setMode("edit")}
-            className={"px-3 py-1 rounded-md text-xs font-semibold transition-all " + (
-              mode === "edit"
+            className={
+              "px-3 py-1 rounded-md text-xs font-semibold transition-all " +
+              (mode === "edit"
                 ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
-            )}
+                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200")
+            }
           >
             ✏️ Edit Notes
           </button>
           <button
             type="button"
             onClick={() => setMode("preview")}
-            className={"px-3 py-1 rounded-md text-xs font-semibold transition-all " + (
-              mode === "preview"
+            className={
+              "px-3 py-1 rounded-md text-xs font-semibold transition-all " +
+              (mode === "preview"
                 ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
-            )}
+                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200")
+            }
           >
             📐 Render Formulas
           </button>
