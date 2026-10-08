@@ -20,6 +20,9 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
   const [scale, setScale] = useState<number>(1.0);
   const [autoFit, setAutoFit] = useState<boolean>(true);
 
+  // Store locked presentation dimensions so every page scales uniformly
+  const standardPageDimRef = useRef<{ width: number; height: number } | null>(null);
+
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
   const [activeBook, setActiveBook] = useState<StoredBook | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -49,6 +52,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     setDropdownOpen(false);
     setLoading(true);
     setErrorMessage(null);
+    standardPageDimRef.current = null;
 
     try {
       const fullBookRecord: any = await restoreBookFromDB(book.id);
@@ -72,6 +76,12 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
       }
 
       const doc = await docTask.promise;
+      
+      // Cache page 1 dimensions to lock the global slide scale
+      const firstPage = await doc.getPage(1);
+      const vp = firstPage.getViewport({ scale: 1.0 });
+      standardPageDimRef.current = { width: vp.width, height: vp.height };
+
       setPdfDoc(doc);
       setTotalPages(doc.numPages);
       setPageNum(1);
@@ -101,7 +111,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     }
   };
 
-  // Safe Offscreen Canvas Renderer
+  // Safe Offscreen Canvas Renderer with uniform page scaling
   const renderPage = useCallback(
     async (doc: any, num: number) => {
       if (!doc || !canvasRef.current || !containerRef.current) return;
@@ -115,15 +125,16 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
       try {
         const page = await doc.getPage(num);
-        const unscaledViewport = page.getViewport({ scale: 1.0 });
-
-        let finalScale = scale;
+        
+        let targetScale = scale;
         if (autoFit && containerRef.current) {
-          const containerWidth = containerRef.current.clientWidth - 24;
-          finalScale = Math.max(0.6, containerWidth / unscaledViewport.width);
+          // Use the locked standard width from page 1 to prevent jumping
+          const baseWidth = standardPageDimRef.current?.width || page.getViewport({ scale: 1.0 }).width;
+          const containerWidth = containerRef.current.clientWidth - 28;
+          targetScale = Math.max(0.6, containerWidth / baseWidth);
         }
 
-        const viewport = page.getViewport({ scale: finalScale });
+        const viewport = page.getViewport({ scale: targetScale });
 
         const offscreenCanvas = document.createElement("canvas");
         offscreenCanvas.height = viewport.height;
@@ -169,6 +180,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     };
   }, [pdfDoc, pageNum, renderPage]);
 
+  // Debounce the resize event during divider dragging
   useEffect(() => {
     const handleResize = () => {
       if (!autoFit || !pdfDoc) return;
@@ -235,7 +247,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            {/* Direct Page Input Form */}
             <form onSubmit={handleInputSubmit} className="flex items-center gap-1">
               <input
                 type="text"
@@ -300,14 +311,17 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
-      {/* PDF Viewport */}
-      <div ref={containerRef} className="flex-1 overflow-auto p-2 flex justify-center items-start bg-stone-100/40 dark:bg-black/40">
+      {/* PDF Viewport - stable overflow gutter prevents layout jumping */}
+      <div 
+        ref={containerRef} 
+        className="flex-1 overflow-y-scroll overflow-x-hidden p-3 flex justify-center items-start bg-stone-100/40 dark:bg-black/40"
+      >
         {loading ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading presentation...</div>
         ) : errorMessage ? (
           <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorMessage}</div>
         ) : pdfDoc ? (
-          <canvas ref={canvasRef} className="shadow-lg rounded-lg bg-white max-w-full" />
+          <canvas ref={canvasRef} className="shadow-lg rounded-lg bg-white" />
         ) : (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No presentation loaded.</div>
         )}
