@@ -4,6 +4,8 @@ import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "re
 import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
+import "katex/dist/katex.min.css";
+import renderMathInElement from "katex/dist/contrib/auto-render";
 import { useCreateBlockNote } from "@blocknote/react";
 
 export interface EditorHandle {
@@ -43,6 +45,29 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => observer.disconnect();
   }, []);
+
+    const editorContainerRef = useRef<HTMLDivElement>(null);
+
+  const renderMath = () => {
+    if (!editorContainerRef.current) return;
+    try {
+      renderMathInElement(editorContainerRef.current, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
+        ],
+        throwOnError: false,
+      });
+    } catch (err) {
+      console.error("Math rendering error:", err);
+    }
+  };
+
+  useEffect(() => {
+    renderMath();
+  });
 
   const editor = useCreateBlockNote({
     initialContent: initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]"
@@ -86,13 +111,14 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       const markdown = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
       onChangeDoc(json, markdown);
+      requestAnimationFrame(renderMath);
     };
 
     editor.onEditorContentChange(emitChanges);
   }, [editor, onChangeDoc]);
 
   return (
-    <div className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200">
+    <div ref={editorContainerRef} className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200">
       <BlockNoteView editor={editor} theme={editorTheme} />
     </div>
   );
