@@ -148,11 +148,10 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [totalPages]);
 
-  const handleCopySlideTag = async () => {
-    const tag = `[Slide ${pageNum}]`;
-    await navigator.clipboard.writeText(tag);
+  const handlePinSlide = () => {
+    window.dispatchEvent(new CustomEvent("insert-slide-pin", { detail: { page: pageNum } }));
     setCopiedRef(true);
-    setTimeout(() => setCopiedRef(false), 1500);
+    setTimeout(() => setCopiedRef(false), 1200);
   };
 
   const handleInputSubmit = (e: React.FormEvent) => {
@@ -321,7 +320,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
             {/* Quick Slide Pin/Copy Reference Button */}
             <button
               type="button"
-              onClick={handleCopySlideTag}
+              onClick={handlePinSlide}
               className="flex items-center gap-1 px-2 py-0.5 ml-1 text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-md transition"
               title="Copy [Slide X] reference tag into your notes"
             >

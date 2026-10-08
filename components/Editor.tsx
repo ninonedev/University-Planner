@@ -267,6 +267,49 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     setMode(newMode);
   };
 
+  
+  useEffect(() => {
+    const handleInsertPin = (e: any) => {
+      const page = e.detail?.page;
+      if (!page) return;
+      const tag = " [Slide " + page + "] ";
+
+      if (mode === "edit" && editor) {
+        try {
+          const currentBlock = editor.getTextCursorPosition()?.block;
+          if (currentBlock) {
+            editor.insertBlocks(
+              [{ type: "paragraph", content: [{ type: "text", text: tag, styles: {} }] }],
+              currentBlock,
+              "after"
+            );
+          } else {
+            editor.insertBlocks(
+              [{ type: "paragraph", content: [{ type: "text", text: tag, styles: {} }] }],
+              editor.document[editor.document.length - 1],
+              "after"
+            );
+          }
+          const md = editor.blocksToMarkdownLossy(editor.document);
+          const json = JSON.stringify(editor.document);
+          setMarkdownContent(md);
+          onChangeDoc(json, md);
+        } catch {
+          setMarkdownContent((prev) => prev + "\n" + tag);
+        }
+      } else {
+        setMarkdownContent((prev) => {
+          const updated = prev + "\n" + tag;
+          onChangeDoc("[]", updated);
+          return updated;
+        });
+      }
+    };
+
+    window.addEventListener("insert-slide-pin", handleInsertPin);
+    return () => window.removeEventListener("insert-slide-pin", handleInsertPin);
+  }, [editor, mode, onChangeDoc]);
+
   const renderedHtml = useMemo(() => {
     return compileDocumentSafely(markdownContent);
   }, [markdownContent]);
