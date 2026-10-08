@@ -15,6 +15,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
   const [pdfDoc, setPdfDoc] = useState<any>(null);
   const [pageNum, setPageNum] = useState<number>(1);
+  const [inputPage, setInputPage] = useState<string>("1");
   const [totalPages, setTotalPages] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.0);
   const [autoFit, setAutoFit] = useState<boolean>(true);
@@ -74,6 +75,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
       setPdfDoc(doc);
       setTotalPages(doc.numPages);
       setPageNum(1);
+      setInputPage("1");
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to parse PDF");
       setPdfDoc(null);
@@ -82,12 +84,28 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     }
   };
 
-  // Safe Offscreen Renderer
+  const jumpToPage = (newPage: number) => {
+    if (!totalPages) return;
+    const bounded = Math.max(1, Math.min(totalPages, newPage));
+    setPageNum(bounded);
+    setInputPage(String(bounded));
+  };
+
+  const handleInputSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseInt(inputPage, 10);
+    if (!isNaN(parsed)) {
+      jumpToPage(parsed);
+    } else {
+      setInputPage(String(pageNum));
+    }
+  };
+
+  // Safe Offscreen Canvas Renderer
   const renderPage = useCallback(
     async (doc: any, num: number) => {
       if (!doc || !canvasRef.current || !containerRef.current) return;
 
-      // 1. Cancel previous task safely
       if (activeTaskRef.current) {
         try {
           activeTaskRef.current.cancel();
@@ -107,7 +125,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
         const viewport = page.getViewport({ scale: finalScale });
 
-        // 2. Draw to an offscreen canvas to prevent collision locks
         const offscreenCanvas = document.createElement("canvas");
         offscreenCanvas.height = viewport.height;
         offscreenCanvas.width = viewport.width;
@@ -119,7 +136,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
         await renderTask.promise;
 
-        // 3. Transfer to visible canvas only once render is fully done
         const mainCanvas = canvasRef.current;
         if (mainCanvas) {
           mainCanvas.height = viewport.height;
@@ -153,7 +169,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     };
   }, [pdfDoc, pageNum, renderPage]);
 
-  // Debounce the resize event during divider dragging
   useEffect(() => {
     const handleResize = () => {
       if (!autoFit || !pdfDoc) return;
@@ -208,22 +223,36 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
           )}
         </div>
 
+        {/* Jump-To Page Controls */}
         {pdfDoc && (
-          <div className="flex items-center gap-1 text-xs text-stone-600 dark:text-stone-300">
+          <div className="flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300">
             <button
-              onClick={() => setPageNum((p) => Math.max(1, p - 1))}
+              onClick={() => jumpToPage(pageNum - 1)}
               disabled={pageNum <= 1}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30"
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
+              title="Previous Page"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="font-mono text-xs px-1">
-              {pageNum} / {totalPages}
-            </span>
+
+            {/* Direct Page Input Form */}
+            <form onSubmit={handleInputSubmit} className="flex items-center gap-1">
+              <input
+                type="text"
+                value={inputPage}
+                onChange={(e) => setInputPage(e.target.value)}
+                onBlur={handleInputSubmit}
+                className="w-12 text-center text-xs font-mono py-0.5 px-1 bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-md focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition text-[var(--text-main)]"
+                title="Type page and press Enter"
+              />
+              <span className="font-mono text-xs text-stone-400">/ {totalPages}</span>
+            </form>
+
             <button
-              onClick={() => setPageNum((p) => Math.min(totalPages, p + 1))}
+              onClick={() => jumpToPage(pageNum + 1)}
               disabled={pageNum >= totalPages}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30"
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
+              title="Next Page"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -247,6 +276,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
                 setScale((s) => Math.max(0.6, s - 0.15));
               }}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+              title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
@@ -256,6 +286,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
                 setScale((s) => Math.min(3.0, s + 0.15));
               }}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+              title="Zoom In"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
