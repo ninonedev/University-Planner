@@ -20,16 +20,13 @@ export type EditorProps = {
 
 function formatMathString(raw: string): string {
   let s = raw;
-  // Replace OCR pipes
   s = s.replace(/\|text/g, "\\text");
   s = s.replace(/\|rightarrow/g, "\\rightarrow");
   s = s.replace(/\|cdot/g, "\\cdot");
   s = s.replace(/\|times/g, "\\times");
   s = s.replace(/→|->/g, "\\rightarrow ");
   s = s.replace(/⇌/g, "\\rightleftharpoons ");
-  // Fix disconnected subscripts: Cl}2 -> Cl}_2 or O}2 -> O}_2
   s = s.replace(/\}([0-9]+)/g, "}_$1");
-  // Fix dangling multipliers
   s = s.replace(/\s*\*\s*([0-9]+)/g, "_$1");
   s = s.replace(/\s*\*\s*/g, " \\cdot ");
   return s;
@@ -50,7 +47,6 @@ function renderKaTeX(tex: string, displayMode: boolean): string {
   }
 }
 
-// Convert any markdown or extracted text into rendered HTML with KaTeX
 function renderFullContent(content: string): string {
   if (!content) return "<p class=\"text-stone-400 italic\">No content to preview.</p>";
 
@@ -120,16 +116,19 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         : undefined,
   });
 
-  // Sync state between BlockNote and Preview on mount
+  // Sync state between BlockNote and Preview synchronously
   useEffect(() => {
     if (editor) {
-      editor.blocksToMarkdownLossy(editor.document).then((md) => {
+      try {
+        const md = editor.blocksToMarkdownLossy(editor.document);
         if (md && md.trim() !== "") {
           setMarkdownContent(md);
         } else if (initialMarkdown) {
           setMarkdownContent(initialMarkdown);
         }
-      });
+      } catch {
+        if (initialMarkdown) setMarkdownContent(initialMarkdown);
+      }
     }
   }, [editor, initialMarkdown]);
 
@@ -139,7 +138,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       setMarkdownContent(md);
       const blocks = await editor.tryParseMarkdownToBlocks(md);
       editor.replaceBlocks(editor.document, blocks);
-      const lossy = await editor.blocksToMarkdownLossy(blocks);
+      const lossy = editor.blocksToMarkdownLossy(blocks);
       onChangeDoc(JSON.stringify(blocks), lossy);
     },
   }));
@@ -156,7 +155,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           const blocks = await editor.tryParseMarkdownToBlocks(initialMarkdown);
           if (blocks && blocks.length > 0) {
             editor.replaceBlocks(editor.document, blocks);
-            const lossy = await editor.blocksToMarkdownLossy(blocks);
+            const lossy = editor.blocksToMarkdownLossy(blocks);
             setMarkdownContent(lossy);
             onChangeDoc(JSON.stringify(blocks), lossy);
           }
@@ -169,21 +168,28 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   // Keep state updated whenever blocks change
   useEffect(() => {
-    const emitChanges = async () => {
-      const md = await editor.blocksToMarkdownLossy(editor.document);
-      const json = JSON.stringify(editor.document);
-      setMarkdownContent(md);
-      onChangeDoc(json, md);
+    const emitChanges = () => {
+      try {
+        const md = editor.blocksToMarkdownLossy(editor.document);
+        const json = JSON.stringify(editor.document);
+        setMarkdownContent(md);
+        onChangeDoc(json, md);
+      } catch (err) {
+        console.error("Change sync error:", err);
+      }
     };
 
     editor.onEditorContentChange(emitChanges);
   }, [editor, onChangeDoc]);
 
-  // Switch modes and guarantee sync
-  const handleToggleMode = async (newMode: "edit" | "preview") => {
+  const handleToggleMode = (newMode: "edit" | "preview") => {
     if (newMode === "preview") {
-      const md = await editor.blocksToMarkdownLossy(editor.document);
-      setMarkdownContent(md);
+      try {
+        const md = editor.blocksToMarkdownLossy(editor.document);
+        setMarkdownContent(md);
+      } catch (err) {
+        console.error("Toggle error:", err);
+      }
     }
     setMode(newMode);
   };
