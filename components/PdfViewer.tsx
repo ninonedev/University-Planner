@@ -8,6 +8,31 @@ import { getAllBooksFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStora
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
 export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; noteId?: string }) {
+  const getSavedNoteState = (id?: string) => {
+    if (!id || typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem("note_pdf_state_" + id);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return {
+        bookId: String(parsed.bookId || ""),
+        pageNum: Math.max(1, Number(parsed.pageNum) || 1)
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const saveNoteState = (id?: string, bId?: string, page?: number) => {
+    if (!id || !bId || !page || typeof window === "undefined") return;
+    try {
+      localStorage.setItem(
+        "note_pdf_state_" + id,
+        JSON.stringify({ bookId: bId, pageNum: page })
+      );
+    } catch {}
+  };
+
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeTaskRef = useRef<any>(null);
@@ -42,24 +67,11 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         setStoredBooks(validPdfBooks);
 
         if (validPdfBooks.length > 0) {
-          let savedBookId: string | null = null;
-          let savedPage = 1;
-          if (noteId) {
-            try {
-              const raw = localStorage.getItem("note_pdf_state_" + noteId);
-              if (raw) {
-                const parsed = JSON.parse(raw);
-                savedBookId = parsed.bookId;
-                savedPage = Number(parsed.pageNum) || 1;
-              }
-            } catch {}
-          }
-
-          if (savedBookId) {
-            const matchedBook = validPdfBooks.find((b) => b.id === savedBookId);
+          const saved = getSavedNoteState(noteId);
+          if (saved && saved.bookId) {
+            const matchedBook = validPdfBooks.find((b) => b.id === saved.bookId);
             if (matchedBook) {
-              isRestoringRef.current = true;
-              selectBook(matchedBook, savedPage);
+              selectBook(matchedBook, saved.pageNum);
             }
           }
         }
@@ -67,7 +79,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         console.error("Failed to load stored course books:", err);
       }
     })();
-  }, []);
+  }, [noteId]);
 
   const selectBook = async (book: StoredBook, targetPage?: number) => {
     if (noteId && !targetPage) {
@@ -109,11 +121,13 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
 
       setPdfDoc(doc);
       setTotalPages(doc.numPages);
-      const pageToOpen = targetPage && targetPage >= 1 && targetPage <= doc.numPages ? targetPage : 1;
+      const pageToOpen = (typeof targetPage === "number" && targetPage >= 1 && targetPage <= doc.numPages)
+        ? targetPage
+        : 1;
       currentPageRef.current = pageToOpen;
-      setPageNum(pageToOpen);
+      setPageNumState(pageToOpen);
       setInputPage(String(pageToOpen));
-      setTimeout(() => { isRestoringRef.current = false; }, 100);
+      saveNoteState(noteId, book.id, pageToOpen);
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to parse PDF");
       setPdfDoc(null);
@@ -283,10 +297,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
     return () => {
       if (noteId && activeBookRef.current && !isRestoringRef.current) {
         try {
-          localStorage.setItem(
-            "note_pdf_state_" + noteId,
-            JSON.stringify({ bookId: activeBookRef.current.id, pageNum: currentPageRef.current })
-          );
+          saveNoteState(noteId, activeBookRef.current.id, currentPageRef.current);
         } catch {}
       }
     };
