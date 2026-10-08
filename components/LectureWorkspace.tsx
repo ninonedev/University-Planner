@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, ReactNode } from "react";
+import { useState, useRef, ReactNode, useEffect } from "react";
 import { BookOpen, BookMinus, Minimize2 } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
