@@ -20,7 +20,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
   const [scale, setScale] = useState<number>(1.0);
   const [autoFit, setAutoFit] = useState<boolean>(true);
 
-  // Store locked presentation dimensions so every page scales uniformly
   const standardPageDimRef = useRef<{ width: number; height: number } | null>(null);
 
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
@@ -76,8 +75,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
       }
 
       const doc = await docTask.promise;
-      
-      // Cache page 1 dimensions to lock the global slide scale
       const firstPage = await doc.getPage(1);
       const vp = firstPage.getViewport({ scale: 1.0 });
       standardPageDimRef.current = { width: vp.width, height: vp.height };
@@ -111,7 +108,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     }
   };
 
-  // Safe Offscreen Canvas Renderer with uniform page scaling
   const renderPage = useCallback(
     async (doc: any, num: number) => {
       if (!doc || !canvasRef.current || !containerRef.current) return;
@@ -125,10 +121,9 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
       try {
         const page = await doc.getPage(num);
-        
+
         let targetScale = scale;
         if (autoFit && containerRef.current) {
-          // Use the locked standard width from page 1 to prevent jumping
           const baseWidth = standardPageDimRef.current?.width || page.getViewport({ scale: 1.0 }).width;
           const containerWidth = containerRef.current.clientWidth - 28;
           targetScale = Math.max(0.6, containerWidth / baseWidth);
@@ -180,27 +175,25 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     };
   }, [pdfDoc, pageNum, renderPage]);
 
-  // Debounce the resize event during divider dragging
+  // Use ResizeObserver directly on containerRef for instant, accurate dimensions
   useEffect(() => {
-    const handleResize = () => {
+    if (!containerRef.current) return;
+
+    const ro = new ResizeObserver(() => {
       if (!autoFit || !pdfDoc) return;
       if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
 
       resizeDebounceRef.current = setTimeout(() => {
         renderPage(pdfDoc, pageNum);
-      }, 50);
-    };
+      }, 30);
+    });
 
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
-    };
+    ro.observe(containerRef.current);
+    return () => ro.disconnect();
   }, [autoFit, pdfDoc, pageNum, renderPage]);
 
   return (
     <div className="flex flex-col h-full w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm">
-      {/* Top Toolbar */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
         <div className="relative">
           <button
@@ -235,7 +228,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
           )}
         </div>
 
-        {/* Jump-To Page Controls */}
         {pdfDoc && (
           <div className="flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300">
             <button
@@ -311,7 +303,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
-      {/* PDF Viewport - stable overflow gutter prevents layout jumping */}
       <div 
         ref={containerRef} 
         className="flex-1 overflow-y-scroll overflow-x-hidden p-3 flex justify-center items-start bg-stone-100/40 dark:bg-black/40"

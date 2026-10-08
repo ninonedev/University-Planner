@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, useRef, ReactNode } from "react";
-import { BookOpen, BookMinus, FileText, Minimize2 } from "lucide-react";
+import { BookOpen, BookMinus, Minimize2 } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
 export default function LectureWorkspace({ children }: { children: ReactNode }) {
-  // layoutMode: "split" | "book-only" | "notes-only"
   const [layoutMode, setLayoutMode] = useState<"split" | "book-only" | "notes-only">("split");
   const [leftWidthPercent, setLeftWidthPercent] = useState(52);
   const isDraggingRef = useRef(false);
@@ -29,31 +28,19 @@ export default function LectureWorkspace({ children }: { children: ReactNode }) 
       document.body.style.userSelect = "auto";
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
-      // Trigger a resize event so PDF recalculates fit-to-width
-      window.dispatchEvent(new Event("resize"));
     };
 
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
   };
 
-  const setMode = (mode: "split" | "book-only" | "notes-only") => {
-    setLayoutMode(mode);
-    setTimeout(() => {
-      window.dispatchEvent(new Event("resize"));
-    }, 50);
-  };
-
   return (
     <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-1.5">
-      {/* Top action bar with quick view switches */}
       <div className="flex items-center justify-end px-1 gap-1.5">
         <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl border border-[var(--border-color)]">
-          {/* Presentation only */}
           <button
             type="button"
-            onClick={() => setMode(layoutMode === "book-only" ? "split" : "book-only")}
-            title="Focus Slides (Hide Notes)"
+            onClick={() => setLayoutMode(layoutMode === "book-only" ? "split" : "book-only")}
             className={
               "flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition " +
               (layoutMode === "book-only"
@@ -65,11 +52,10 @@ export default function LectureWorkspace({ children }: { children: ReactNode }) 
             <span>{layoutMode === "book-only" ? "Exit Fullscreen Slides" : "Hide Notes"}</span>
           </button>
 
-          {/* Split View */}
           {layoutMode !== "split" && (
             <button
               type="button"
-              onClick={() => setMode("split")}
+              onClick={() => setLayoutMode("split")}
               className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg text-stone-600 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition"
             >
               <Minimize2 className="w-3.5 h-3.5 text-amber-500" />
@@ -77,11 +63,9 @@ export default function LectureWorkspace({ children }: { children: ReactNode }) 
             </button>
           )}
 
-          {/* Notes only */}
           <button
             type="button"
-            onClick={() => setMode(layoutMode === "notes-only" ? "split" : "notes-only")}
-            title="Focus Notes (Hide Textbook)"
+            onClick={() => setLayoutMode(layoutMode === "notes-only" ? "split" : "notes-only")}
             className={
               "flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition " +
               (layoutMode === "notes-only"
@@ -95,19 +79,16 @@ export default function LectureWorkspace({ children }: { children: ReactNode }) 
         </div>
       </div>
 
-      {/* Dynamic Workspace Layout */}
       <div className="flex flex-1 w-full overflow-hidden gap-2">
-        {/* Textbook / Slides Viewport */}
         {layoutMode !== "notes-only" && (
           <div
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
-            className="h-full flex flex-col transition-all duration-150"
+            className="h-full flex flex-col"
           >
-            <PdfViewer onClose={() => setMode("notes-only")} />
+            <PdfViewer onClose={() => setLayoutMode("notes-only")} />
           </div>
         )}
 
-        {/* Resizable handle only visible during split mode */}
         {layoutMode === "split" && (
           <div
             onMouseDown={startDragging}
@@ -117,7 +98,6 @@ export default function LectureWorkspace({ children }: { children: ReactNode }) 
           </div>
         )}
 
-        {/* Notes Viewport */}
         {layoutMode !== "book-only" && (
           <div className="flex-1 h-full overflow-y-auto">
             {children}
