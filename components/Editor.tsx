@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, forwardRef, useRef, useState, useCallback } from "react";
+import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "react";
 import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
@@ -16,6 +16,18 @@ interface EditorProps {
   initialContentJson?: string;
   initialMarkdown?: string;
   onChangeDoc: (json: string, markdown: string) => void;
+}
+
+// Cleans messy clipboard duplicates from PDF/slide text
+function cleanTextSnippet(raw: string): string {
+  let text = raw;
+  // Clean double paste glitches
+  text = text.replace(/NaCl\\text\{NaCl\}/g, "NaCl");
+  text = text.replace(/2Mg\(s\)\+O2\(g\)→2MgO\(s\)2\\text/g, "2\\text");
+  text = text.replace(/andandand/g, " and ");
+  text = text.replace(/\|rightarrow/g, "\\rightarrow");
+  text = text.replace(/Solid \(sss\)/g, "Solid (s)");
+  return text;
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
@@ -54,119 +66,88 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   useImperativeHandle(ref, () => ({
     async loadMarkdown(md: string) {
       if (!md) return;
-      const blocks = await editor.tryParseMarkdownToBlocks(md);
+      const blocks = await editor.tryParseMarkdownToBlocks(cleanTextSnippet(md));
       editor.replaceBlocks(editor.document, blocks);
       const markdown = await editor.blocksToMarkdownLossy(blocks);
       onChangeDoc(JSON.stringify(blocks), markdown);
     },
   }));
 
-  // Render all math expressions ($...$ and $$...$$) in the DOM
-  const renderMathInDOM = useCallback(() => {
+  // Non-destructive KaTeX Renderer that attaches outside ProseMirror text runs
+  useEffect(() => {
     if (!containerRef.current) return;
 
-    // Scan text blocks inside the editor
-    const textNodes: Text[] = [];
-    const walker = document.createTreeWalker(
-      containerRef.current,
-      NodeFilter.SHOW_TEXT,
-      {
-        acceptNode: (node) => {
-          const parent = node.parentElement;
-          if (
-            parent?.closest(".katex") ||
-            parent?.closest("code") ||
-            parent?.closest(".bn-editor-slash-menu") ||
-            parent?.getAttribute("contenteditable") === "false"
-          ) {
-            return NodeFilter.FILTER_REJECT;
+    const renderEquations = () => {
+      const editorEl = containerRef.current?.querySelector(".bn-editor");
+      if (!editorEl) return;
+
+      // Find all paragraph & block elements inside BlockNote
+      const blocks = editorEl.querySelectorAll("[data-content-type]");
+      blocks.forEach((block) => {
+        const textContent = block.textContent || "";
+        
+        // Detect formulas like $...$ or $$...$$ or \text{...}
+        const hasMath = /(\$[^$]+\$|\\\w+\{)/.test(textContent);
+        
+        const existingBadge = block.querySelector(".katex-preview-badge");
+
+        if (hasMath) {
+          // Extract the first math match to preview
+          const match = textContent.match(/\$([^$]+)\$/) || textContent.match(/(\\[a-zA-Z]+(\{[^}]*\})+)/);
+          const formula = match ? match[1] || match[0] : "";
+
+          if (formula && formula.length > 2) {
+            let badge = existingBadge as HTMLDivElement | null;
+            if (!badge) {
+              badge = document.createElement("div");
+              badge.className = "katex-preview-badge inline-flex items-center gap-1 my-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 text-xs font-mono select-none cursor-default";
+              badge.contentEditable = "false";
+              block.appendChild(badge);
+            }
+
+            try {
+              katex.render(formula.replace(/\\rightarrow/g, "\\rightarrow "), badge, {
+                throwOnError: false,
+                displayMode: false,
+              });
+            } catch {
+              // Ignore invalid parse attempts
+            }
           }
-          if (node.nodeValue && /\$.+?\$/.test(node.nodeValue)) {
-            return NodeFilter.FILTER_ACCEPT;
-          }
-          return NodeFilter.FILTER_REJECT;
-        },
-      }
-    );
-
-    let currNode = walker.nextNode();
-    while (currNode) {
-      textNodes.push(currNode as Text);
-      currNode = walker.nextNode();
-    }
-
-    for (const textNode of textNodes) {
-      const parent = textNode.parentNode;
-      if (!parent || !textNode.nodeValue) continue;
-
-      const raw = textNode.nodeValue;
-      const regex = /(\$\$[\s\S]+?\$\$|\$.+?\$)/g;
-      const parts = raw.split(regex);
-      if (parts.length <= 1) continue;
-
-      const fragment = document.createDocumentFragment();
-
-      for (const part of parts) {
-        if (!part) continue;
-
-        if (part.startsWith("$$") && part.endsWith("$$") && part.length > 4) {
-          const math = part.slice(2, -2).trim();
-          const span = document.createElement("span");
-          span.contentEditable = "false";
-          span.className = "inline-block my-1 px-1";
-          try {
-            katex.render(math, span, { displayMode: true, throwOnError: false });
-            fragment.appendChild(span);
-          } catch {
-            fragment.appendChild(document.createTextNode(part));
-          }
-        } else if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
-          const math = part.slice(1, -1).trim();
-          const span = document.createElement("span");
-          span.contentEditable = "false";
-          span.className = "inline-block px-0.5";
-          try {
-            katex.render(math, span, { displayMode: false, throwOnError: false });
-            fragment.appendChild(span);
-          } catch {
-            fragment.appendChild(document.createTextNode(part));
-          }
-        } else {
-          fragment.appendChild(document.createTextNode(part));
+        } else if (existingBadge) {
+          existingBadge.remove();
         }
-      }
+      });
+    };
 
-      parent.replaceChild(fragment, textNode);
-    }
+    const interval = setInterval(renderEquations, 500);
+    return () => clearInterval(interval);
   }, []);
 
-  // Intercept Markdown paste to convert into native blocks then trigger math render
+  // Handle Paste
   useEffect(() => {
     if (!editor) return;
     const dom = editor.domElement;
     if (!dom) return;
 
     const handlePaste = async (e: ClipboardEvent) => {
-      const text = e.clipboardData?.getData("text/plain") || "";
-      if (!text) return;
+      const rawText = e.clipboardData?.getData("text/plain") || "";
+      if (!rawText) return;
 
-      // Check if text has Markdown structure or math symbols
-      const hasMathOrMarkdown = /(\$|#|\*\*|- |\d+\. )/.test(text) && text.length > 80;
-      if (hasMathOrMarkdown) {
+      if (rawText.length > 100 || rawText.includes("$") || rawText.includes("\\text")) {
         e.preventDefault();
         e.stopPropagation();
 
+        const cleaned = cleanTextSnippet(rawText);
         try {
-          const blocks = await editor.tryParseMarkdownToBlocks(text);
+          const blocks = await editor.tryParseMarkdownToBlocks(cleaned);
           if (blocks && blocks.length > 0) {
             const currentBlock = editor.getTextCursorPosition().block;
             editor.insertBlocks(blocks, currentBlock, "after");
-            setTimeout(renderMathInDOM, 60);
           }
         } catch {
-          // If markdown parse fails, fallback to standard insertion
           editor.insertBlocks(
-            [{ type: "paragraph", content: text }],
+            [{ type: "paragraph", content: cleaned }],
             editor.getTextCursorPosition().block,
             "after"
           );
@@ -176,9 +157,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     dom.addEventListener("paste", handlePaste, true);
     return () => dom.removeEventListener("paste", handlePaste, true);
-  }, [editor, renderMathInDOM]);
+  }, [editor]);
 
-  // Initial Markdown Loader
+  // Initial Content Sync
   useEffect(() => {
     if (isLoadedRef.current) return;
     isLoadedRef.current = true;
@@ -187,31 +168,29 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     if (!hasJson && initialMarkdown && initialMarkdown.trim() !== "") {
       (async () => {
         try {
-          const blocks = await editor.tryParseMarkdownToBlocks(initialMarkdown);
+          const blocks = await editor.tryParseMarkdownToBlocks(cleanTextSnippet(initialMarkdown));
           if (blocks && blocks.length > 0) {
             editor.replaceBlocks(editor.document, blocks);
             const markdown = await editor.blocksToMarkdownLossy(blocks);
             onChangeDoc(JSON.stringify(blocks), markdown);
-            setTimeout(renderMathInDOM, 100);
           }
         } catch (err) {
-          console.error("Failed to parse initial markdown:", err);
+          console.error("Markdown parse error:", err);
         }
       })();
     }
-  }, [editor, initialContentJson, initialMarkdown, onChangeDoc, renderMathInDOM]);
+  }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
-  // Save changes and update math display
+  // Document change handler
   useEffect(() => {
     const emitChanges = async () => {
       const markdown = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
       onChangeDoc(json, markdown);
-      requestAnimationFrame(renderMathInDOM);
     };
 
     editor.onEditorContentChange(emitChanges);
-  }, [editor, onChangeDoc, renderMathInDOM]);
+  }, [editor, onChangeDoc]);
 
   return (
     <div
