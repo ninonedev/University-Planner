@@ -167,6 +167,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 ) {
   const isLoadedRef = useRef(false);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
+  const lastActiveBlockRef = useRef<any>(null);
   const [mode, setMode] = useState<"edit" | "preview">("preview");
   const [markdownContent, setMarkdownContent] = useState<string>(initialMarkdown || "");
 
@@ -279,13 +280,20 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
       if (mode === "edit" && editor) {
         try {
-          const currentBlock = editor.getTextCursorPosition()?.block;
-          if (currentBlock) {
-            editor.insertBlocks(
-              [{ type: "paragraph", content: [{ type: "text", text: tag, styles: {} }] }],
-              currentBlock,
-              "after"
-            );
+          // 1. Try current cursor, fall back to last active block, only then use bottom block
+          const activeBlock =
+            editor.getTextCursorPosition()?.block ||
+            lastActiveBlockRef.current ||
+            editor.document[editor.document.length - 1];
+
+          if (activeBlock) {
+            // Insert inline into current block if it has text content
+            const content = Array.isArray(activeBlock.content) ? [...activeBlock.content] : [];
+            editor.updateBlock(activeBlock, {
+              content: [...content, { type: "text", text: tag, styles: {} }],
+            });
+            // Keep active block tracking intact
+            lastActiveBlockRef.current = activeBlock;
           } else {
             editor.insertBlocks(
               [{ type: "paragraph", content: [{ type: "text", text: tag, styles: {} }] }],
@@ -293,24 +301,39 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
               "after"
             );
           }
+
           const md = editor.blocksToMarkdownLossy(editor.document);
           const json = JSON.stringify(editor.document);
           setMarkdownContent(md);
           onChangeDoc(json, md);
-        } catch {
-          setMarkdownContent((prev) => prev + "\n" + tag);
+        } catch (err) {
+          console.error("Error inserting slide pin:", err);
         }
       } else {
         setMarkdownContent((prev) => {
-          const updated = prev + "\n" + tag;
+          const updated = prev + tag;
           onChangeDoc("[]", updated);
           return updated;
         });
       }
     };
 
+    // Track active block as the user clicks/types in editor
+    const trackCursor = () => {
+      if (editor) {
+        const pos = editor.getTextCursorPosition();
+        if (pos?.block) {
+          lastActiveBlockRef.current = pos.block;
+        }
+      }
+    };
+
+    window.addEventListener("selectionchange", trackCursor);
     window.addEventListener("insert-slide-pin", handleInsertPin);
-    return () => window.removeEventListener("insert-slide-pin", handleInsertPin);
+    return () => {
+      window.removeEventListener("selectionchange", trackCursor);
+      window.removeEventListener("insert-slide-pin", handleInsertPin);
+    };
   }, [editor, mode, onChangeDoc]);
 
   const renderedHtml = useMemo(() => {
