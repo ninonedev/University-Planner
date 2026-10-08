@@ -5,7 +5,6 @@ import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
 import "katex/dist/katex.min.css";
-import renderMathInElement from "katex/dist/contrib/auto-render";
 import { useCreateBlockNote } from "@blocknote/react";
 
 export interface EditorHandle {

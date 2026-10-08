@@ -370,7 +370,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     if (activeBookId === id) {
       if (activePdfUrl) {
         URL.revokeObjectURL(activePdfUrl);
-        setActivePdfUrl(null);
+        
       }
       setActiveBookId(null);
     }
@@ -391,7 +391,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     if (activeBookId === id) {
       if (activePdfUrl) {
         URL.revokeObjectURL(activePdfUrl);
-        setActivePdfUrl(null);
+        
       }
       setActiveBookId(null);
     }
