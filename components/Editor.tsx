@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, forwardRef, useRef, useState, useMemo } from "react";
 import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
@@ -18,16 +18,50 @@ interface EditorProps {
   onChangeDoc: (json: string, markdown: string) => void;
 }
 
-// Cleans messy clipboard duplicates from PDF/slide text
-function cleanTextSnippet(raw: string): string {
+function sanitizeLatexMarkdown(raw: string): string {
   let text = raw;
-  // Clean double paste glitches
+  text = text.replace(/\|text\{/g, "\\text{");
+  text = text.replace(/\|rightarrow/g, "\\rightarrow");
   text = text.replace(/NaCl\\text\{NaCl\}/g, "NaCl");
   text = text.replace(/2Mg\(s\)\+O2\(g\)→2MgO\(s\)2\\text/g, "2\\text");
   text = text.replace(/andandand/g, " and ");
-  text = text.replace(/\|rightarrow/g, "\\rightarrow");
   text = text.replace(/Solid \(sss\)/g, "Solid (s)");
   return text;
+}
+
+function renderMarkdownWithMath(md: string): string {
+  const sanitized = sanitizeLatexMarkdown(md);
+
+  let processed = sanitized.replace(/\$\$([\s\S]+?)\$\$/g, function(_, eq) {
+    try {
+      const rendered = katex.renderToString(eq.trim(), { displayMode: true, throwOnError: false });
+      return "<div class="my-4 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">" + rendered + "</div>";
+    } catch (e) {
+      return "<code>$$" + eq + "$$</code>";
+    }
+  });
+
+  processed = processed.replace(/\$([^$\n]+?)\$/g, function(_, eq) {
+    try {
+      return katex.renderToString(eq.trim(), { displayMode: false, throwOnError: false });
+    } catch (e) {
+      return "<code>$" + eq + "$</code>";
+    }
+  });
+
+  processed = processed.replace(/^### (.*$)/gim, "<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>");
+  processed = processed.replace(/^## (.*$)/gim, "<h2 class="text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]">$1</h2>");
+  processed = processed.replace(/^# (.*$)/gim, "<h1 class="text-2xl font-extrabold mt-8 mb-4">$1</h1>");
+
+  processed = processed.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  processed = processed.replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+  processed = processed.replace(/^\s*[-*]\s+(.*$)/gim, "<li class="ml-4 list-disc">$1</li>");
+  processed = processed.replace(/^\s*(\d+)\.\s+(.*$)/gim, "<li class="ml-4 list-decimal">$1</li>");
+  processed = processed.replace(/\n\n/g, "<div class="h-3"></div>");
+  processed = processed.replace(/\n/g, "<br/>");
+
+  return processed;
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
@@ -35,8 +69,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   ref
 ) {
   const isLoadedRef = useRef(false);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
+  const [mode, setMode] = useState<"edit" | "preview">("preview");
+  const [currentMarkdown, setCurrentMarkdown] = useState(initialMarkdown || "");
 
   useEffect(() => {
     const updateTheme = () => {
@@ -66,100 +101,15 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   useImperativeHandle(ref, () => ({
     async loadMarkdown(md: string) {
       if (!md) return;
-      const blocks = await editor.tryParseMarkdownToBlocks(cleanTextSnippet(md));
+      const clean = sanitizeLatexMarkdown(md);
+      setCurrentMarkdown(clean);
+      const blocks = await editor.tryParseMarkdownToBlocks(clean);
       editor.replaceBlocks(editor.document, blocks);
       const markdown = await editor.blocksToMarkdownLossy(blocks);
       onChangeDoc(JSON.stringify(blocks), markdown);
     },
   }));
 
-  // Non-destructive KaTeX Renderer that attaches outside ProseMirror text runs
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const renderEquations = () => {
-      const editorEl = containerRef.current?.querySelector(".bn-editor");
-      if (!editorEl) return;
-
-      // Find all paragraph & block elements inside BlockNote
-      const blocks = editorEl.querySelectorAll("[data-content-type]");
-      blocks.forEach((block) => {
-        const textContent = block.textContent || "";
-        
-        // Detect formulas like $...$ or $$...$$ or \text{...}
-        const hasMath = /(\$[^$]+\$|\\\w+\{)/.test(textContent);
-        
-        const existingBadge = block.querySelector(".katex-preview-badge");
-
-        if (hasMath) {
-          // Extract the first math match to preview
-          const match = textContent.match(/\$([^$]+)\$/) || textContent.match(/(\\[a-zA-Z]+(\{[^}]*\})+)/);
-          const formula = match ? match[1] || match[0] : "";
-
-          if (formula && formula.length > 2) {
-            let badge = existingBadge as HTMLDivElement | null;
-            if (!badge) {
-              badge = document.createElement("div");
-              badge.className = "katex-preview-badge inline-flex items-center gap-1 my-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 text-xs font-mono select-none cursor-default";
-              badge.contentEditable = "false";
-              block.appendChild(badge);
-            }
-
-            try {
-              katex.render(formula.replace(/\\rightarrow/g, "\\rightarrow "), badge, {
-                throwOnError: false,
-                displayMode: false,
-              });
-            } catch {
-              // Ignore invalid parse attempts
-            }
-          }
-        } else if (existingBadge) {
-          existingBadge.remove();
-        }
-      });
-    };
-
-    const interval = setInterval(renderEquations, 500);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Handle Paste
-  useEffect(() => {
-    if (!editor) return;
-    const dom = editor.domElement;
-    if (!dom) return;
-
-    const handlePaste = async (e: ClipboardEvent) => {
-      const rawText = e.clipboardData?.getData("text/plain") || "";
-      if (!rawText) return;
-
-      if (rawText.length > 100 || rawText.includes("$") || rawText.includes("\\text")) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const cleaned = cleanTextSnippet(rawText);
-        try {
-          const blocks = await editor.tryParseMarkdownToBlocks(cleaned);
-          if (blocks && blocks.length > 0) {
-            const currentBlock = editor.getTextCursorPosition().block;
-            editor.insertBlocks(blocks, currentBlock, "after");
-          }
-        } catch {
-          editor.insertBlocks(
-            [{ type: "paragraph", content: cleaned }],
-            editor.getTextCursorPosition().block,
-            "after"
-          );
-        }
-      }
-    };
-
-    dom.addEventListener("paste", handlePaste, true);
-    return () => dom.removeEventListener("paste", handlePaste, true);
-  }, [editor]);
-
-  // Initial Content Sync
   useEffect(() => {
     if (isLoadedRef.current) return;
     isLoadedRef.current = true;
@@ -168,7 +118,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     if (!hasJson && initialMarkdown && initialMarkdown.trim() !== "") {
       (async () => {
         try {
-          const blocks = await editor.tryParseMarkdownToBlocks(cleanTextSnippet(initialMarkdown));
+          const clean = sanitizeLatexMarkdown(initialMarkdown);
+          setCurrentMarkdown(clean);
+          const blocks = await editor.tryParseMarkdownToBlocks(clean);
           if (blocks && blocks.length > 0) {
             editor.replaceBlocks(editor.document, blocks);
             const markdown = await editor.blocksToMarkdownLossy(blocks);
@@ -181,23 +133,63 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     }
   }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
-  // Document change handler
   useEffect(() => {
     const emitChanges = async () => {
       const markdown = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
+      setCurrentMarkdown(markdown);
       onChangeDoc(json, markdown);
     };
 
     editor.onEditorContentChange(emitChanges);
   }, [editor, onChangeDoc]);
 
+  const renderedPreviewHtml = useMemo(() => {
+    return renderMarkdownWithMath(currentMarkdown);
+  }, [currentMarkdown]);
+
   return (
-    <div
-      ref={containerRef}
-      className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200"
-    >
-      <BlockNoteView editor={editor} theme={editorTheme} />
+    <div className="w-full flex flex-col gap-2">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xs">
+        <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-lg">
+          <button
+            type="button"
+            onClick={() => setMode("edit")}
+            className={"px-3 py-1 rounded-md text-xs font-semibold transition-all " + (
+              mode === "edit"
+                ? "bg-amber-500 text-white shadow-xs"
+                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+            )}
+          >
+            ✏️ Edit Notes
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("preview")}
+            className={"px-3 py-1 rounded-md text-xs font-semibold transition-all " + (
+              mode === "preview"
+                ? "bg-amber-500 text-white shadow-xs"
+                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+            )}
+          >
+            📐 Render Formulas
+          </button>
+        </div>
+        <span className="text-xs text-stone-400">
+          {mode === "preview" ? "Viewing rendered formulas (KaTeX)" : "Editing markdown blocks"}
+        </span>
+      </div>
+
+      <div className="w-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm transition-colors duration-200">
+        {mode === "edit" ? (
+          <BlockNoteView editor={editor} theme={editorTheme} />
+        ) : (
+          <div
+            className="prose dark:prose-invert max-w-none leading-relaxed text-[var(--text-main)] select-text"
+            dangerouslySetInnerHTML={{ __html: renderedPreviewHtml }}
+          />
+        )}
+      </div>
     </div>
   );
 });
