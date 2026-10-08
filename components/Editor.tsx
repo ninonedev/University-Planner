@@ -90,7 +90,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         // Fallback
       }
     } else if (previewRef.current) {
-      previewRef.current.innerHTML = "<span class="text-stone-400 text-xs italic">Preview appears here...</span>";
+      previewRef.current.textContent = "Preview appears here...";
+      previewRef.current.className = "text-stone-400 text-xs italic text-center";
     }
   }, [formulaInput, showFormulaBar]);
 
