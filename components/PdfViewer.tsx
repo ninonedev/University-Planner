@@ -14,21 +14,26 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
   const [totalPages, setTotalPages] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.1);
 
-  // Stored Course Books state
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
   const [activeBook, setActiveBook] = useState<StoredBook | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Load available course books from DB on mount
+  // 1. Fetch available course books from IndexedDB
   useEffect(() => {
     (async () => {
       try {
         const books = await getAllBooksFromDB();
-        setStoredBooks(books || []);
-        // Automatically open the first book if available
-        if (books && books.length > 0) {
-          selectBook(books[0]);
+        // Filter out trashed books and non-PDFs
+        const validPdfBooks = (books || []).filter(
+          (b) => !b.trashed && (b.fileType === "pdf" || !b.fileType || b.name.toLowerCase().endsWith(".pdf"))
+        );
+        setStoredBooks(validPdfBooks);
+
+        // Auto-select the first book if one exists
+        if (validPdfBooks.length > 0) {
+          selectBook(validPdfBooks[0]);
         }
       } catch (err) {
         console.error("Failed to load stored course books:", err);
@@ -36,25 +41,61 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     })();
   }, []);
 
+  // 2. Load the chosen book data using its Blob or URL
   const selectBook = async (book: StoredBook) => {
     setActiveBook(book);
     setDropdownOpen(false);
     setLoading(true);
+    setErrorMessage(null);
+
     try {
-      const data = await restoreBookFromDB(book.id);
-      if (data) {
-        const doc = await pdfjsLib.getDocument({ data }).promise;
-        setPdfDoc(doc);
-        setTotalPages(doc.numPages);
-        setPageNum(1);
+      console.log("[PdfViewer] Loading book:", book.name, "ID:", book.id);
+
+      // Fetch the full stored book from DB (in case getAllBooks stripped large blobs)
+      const fullBookRecord: any = await restoreBookFromDB(book.id);
+      const target = fullBookRecord || book;
+
+      let docTask: any = null;
+
+      // Case A: Book has a stored Blob
+      if (target.blob instanceof Blob) {
+        const buffer = await target.blob.arrayBuffer();
+        docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
       }
-    } catch (err) {
-      console.error("Error loading selected book:", err);
+      // Case B: target itself is a Blob
+      else if (target instanceof Blob) {
+        const buffer = await target.arrayBuffer();
+        docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+      }
+      // Case C: Book has an array buffer or Uint8Array
+      else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
+        docTask = pdfjsLib.getDocument({ data: target.blob });
+      }
+      // Case D: Book has a URL (Blob URL, file:// URL, or http)
+      else if (target.url && typeof target.url === "string") {
+        docTask = pdfjsLib.getDocument(target.url);
+      }
+      // Case E: target itself is a URL string
+      else if (typeof target === "string") {
+        docTask = pdfjsLib.getDocument(target);
+      } else {
+        throw new Error("No readable PDF Blob or URL found for this book.");
+      }
+
+      const doc = await docTask.promise;
+      setPdfDoc(doc);
+      setTotalPages(doc.numPages);
+      setPageNum(1);
+    } catch (err: any) {
+      console.error("[PdfViewer] Error loading PDF:", err);
+      setErrorMessage(err?.message || "Failed to parse PDF data");
+      setPdfDoc(null);
     } finally {
       setLoading(false);
     }
   };
 
+  // 3. Render page on canvas
   const renderPage = useCallback(
     async (doc: any, num: number, currentScale: number) => {
       if (!doc || !canvasRef.current) return;
@@ -64,8 +105,10 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
         const canvas = canvasRef.current;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
+
         canvas.height = viewport.height;
         canvas.width = viewport.width;
+
         await page.render({ canvasContext: ctx, viewport }).promise;
       } catch (err) {
         console.error("Failed to render PDF page:", err);
@@ -80,31 +123,31 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex flex-col h-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm">
-      {/* Top Bar with Book Selector Dropdown */}
+      {/* Top Header Bar */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
         
-        {/* Dropdown Menu */}
+        {/* Book Selector Dropdown */}
         <div className="relative">
           <button
             type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs max-w-[230px]"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs max-w-[240px]"
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">
-              {activeBook ? (activeBook.title || activeBook.name) : "Select Course Book"}
+              {activeBook ? activeBook.name : "Select Course Book"}
             </span>
             <ChevronDown className="w-3.5 h-3.5 shrink-0 ml-1" />
           </button>
 
           {dropdownOpen && (
-            <div className="absolute top-full left-0 mt-1 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl py-1 z-50 max-h-60 overflow-y-auto">
-              <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-[var(--border-color)]">
-                Stored Course Books
+            <div className="absolute top-full left-0 mt-1 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl py-1 z-50 max-h-64 overflow-y-auto">
+              <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-[var(--border-color)]">
+                Course Books & Slides
               </div>
               {storedBooks.length === 0 ? (
-                <div className="px-3 py-2 text-xs text-stone-400">
-                  No books stored yet. Add them in the Course Books tab!
+                <div className="px-3 py-3 text-xs text-stone-400 text-center">
+                  No PDF books found. Add one in Course Books!
                 </div>
               ) : (
                 storedBooks.map((b) => (
@@ -117,10 +160,10 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
                       (activeBook?.id === b.id ? "font-bold text-amber-500 bg-amber-500/5" : "text-[var(--text-main)]")
                     }
                   >
-                    <span className="truncate">{b.title || b.name}</span>
-                    {b.courseName && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 text-stone-400 shrink-0 ml-2">
-                        {b.courseName}
+                    <span className="truncate mr-2">{b.name}</span>
+                    {b.folderId && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 text-stone-400 shrink-0">
+                        {b.folderId}
                       </span>
                     )}
                   </button>
@@ -130,23 +173,23 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
           )}
         </div>
 
-        {/* Page navigation controls */}
+        {/* Page & Zoom Navigation */}
         {pdfDoc && (
           <div className="flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300">
             <button
               onClick={() => setPageNum((p) => Math.max(1, p - 1))}
               disabled={pageNum <= 1}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30"
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="font-mono">
+            <span className="font-mono text-xs">
               {pageNum} / {totalPages}
             </span>
             <button
               onClick={() => setPageNum((p) => Math.min(totalPages, p + 1))}
               disabled={pageNum >= totalPages}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30"
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -155,13 +198,13 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
             <button
               onClick={() => setScale((s) => Math.max(0.6, s - 0.15))}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
             <button
               onClick={() => setScale((s) => Math.min(2.5, s + 0.15))}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -182,7 +225,12 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
       <div className="flex-1 overflow-auto p-4 flex justify-center items-start bg-stone-100/50 dark:bg-black/30">
         {loading ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">
-            Loading course book...
+            Loading book...
+          </div>
+        ) : errorMessage ? (
+          <div className="flex flex-col items-center justify-center h-full text-red-500 text-xs text-center px-4 gap-1">
+            <p className="font-semibold">Unable to load this book file:</p>
+            <p className="text-stone-400 font-mono text-[10px]">{errorMessage}</p>
           </div>
         ) : pdfDoc ? (
           <canvas ref={canvasRef} className="shadow-md rounded-md bg-white" />
