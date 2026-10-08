@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, forwardRef, useRef, useState, useMemo } from "react";
 import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
 import "katex/dist/katex.min.css";
 import katex from "katex";
-import renderMathInElement from "katex/contrib/auto-render";
 import { useCreateBlockNote } from "@blocknote/react";
 
 export type EditorHandle = {
@@ -19,70 +18,72 @@ export type EditorProps = {
   onChangeDoc: (json: string, markdown: string) => void;
 };
 
-// Comprehensive normalizer for OCR/AI hallucinated chemistry syntax
-function normalizeChemistryMarkdown(raw: string): string {
-  let text = raw;
-
-  // 1. Strip stray trailing slashes from line endings
-  text = text.replace(/\\(?=[\r\n]|$)/g, "");
-
-  // 2. Fix pipe characters hallucinated instead of backslashes
-  text = text.replace(/\|text\{/g, "\\text{");
-  text = text.replace(/\|rightarrow/g, "\\rightarrow");
-  text = text.replace(/\|cdot/g, "\\cdot");
-  text = text.replace(/\|times/g, "\\times");
-
-  // 3. Fix OCR double-paste garbage
-  text = text.replace(/NaCl\\text\{NaCl\}/g, "NaCl");
-  text = text.replace(/2Mg\(s\)\+O2\(g\)→2MgO\(s\)2\\text/g, "2\\text");
-  text = text.replace(/andandand/g, " and ");
-  text = text.replace(/Solid \(sss\)/g, "Solid (s)");
-  text = text.replace(/\^2\{\}/g, "^2");
-  text = text.replace(/\{\}/g, "");
-
-  // 4. Wrap naked parenthesized reactions missing delimiters: e.g. (2Na + Cl * 2 → 2NaCl)
-  text = text.replace(/\(([0-9A-Za-z\\_{}()\s+*=-]+(?:→|->|\\rightarrow)[0-9A-Za-z\\_{}()\s+*=-]+)\)/g, (match, inner) => {
-    if (inner.includes("$")) return match;
-    let eq = inner.trim()
-      .replace(/→|->/g, "\\rightarrow ")
-      .replace(/\s*\*\s*([0-9]+)/g, "_$1")
-      .replace(/\s*\*\s*/g, " \\cdot ");
-    return "($" + eq + "$)";
-  });
-
-  // 5. Wrap naked un-delimited chemical arrows in text: e.g. 2\text{O}(s) \rightarrow ...
-  text = text.replace(/(^|\s)([0-9A-Za-z\\_{}()]+(?:\\rightarrow|→)[0-9A-Za-z\\_{}()\s+*=-]+)/g, (match, space, eq) => {
-    if (eq.includes("$")) return match;
-    let cleaned = eq.trim().replace(/→/g, "\\rightarrow ");
-    return space + "$" + cleaned + "$";
-  });
-
-  return text;
+function formatMathString(raw: string): string {
+  let s = raw;
+  // Replace OCR pipes
+  s = s.replace(/\|text/g, "\\text");
+  s = s.replace(/\|rightarrow/g, "\\rightarrow");
+  s = s.replace(/\|cdot/g, "\\cdot");
+  s = s.replace(/\|times/g, "\\times");
+  s = s.replace(/→|->/g, "\\rightarrow ");
+  s = s.replace(/⇌/g, "\\rightleftharpoons ");
+  // Fix disconnected subscripts: Cl}2 -> Cl}_2 or O}2 -> O}_2
+  s = s.replace(/\}([0-9]+)/g, "}_$1");
+  // Fix dangling multipliers
+  s = s.replace(/\s*\*\s*([0-9]+)/g, "_$1");
+  s = s.replace(/\s*\*\s*/g, " \\cdot ");
+  return s;
 }
 
-// Basic markdown formatting without destroying math tags
-function formatBasicMarkdown(md: string): string {
-  let html = md;
+function renderKaTeX(tex: string, displayMode: boolean): string {
+  const clean = formatMathString(tex);
+  try {
+    return katex.renderToString(clean, {
+      displayMode,
+      throwOnError: false,
+      strict: false,
+      trust: true,
+      macros: { "\\text": "\\mathrm" }
+    });
+  } catch {
+    return "<code>" + tex + "</code>";
+  }
+}
 
-  // Escape HTML entities safely
-  html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Convert any markdown or extracted text into rendered HTML with KaTeX
+function renderFullContent(content: string): string {
+  if (!content) return "<p class=\"text-stone-400 italic\">No content to preview.</p>";
 
-  // Headers
-  html = html.replace(/^### (.*$)/gim, "<h3 class=\"text-lg font-bold mt-4 mb-2\">$1</h3>");
-  html = html.replace(/^## (.*$)/gim, "<h2 class=\"text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]\">$1</h2>");
-  html = html.replace(/^# (.*$)/gim, "<h1 class=\"text-2xl font-extrabold mt-8 mb-4\">$1</h1>");
+  let text = content;
 
-  // Bold & Italic
-  html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
+  // 1. Convert Display Math: $$ ... $$
+  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => {
+    return "<div class=\"my-3 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]\">" + renderKaTeX(eq.trim(), true) + "</div>";
+  });
 
-  // Lists & Breaks
-  html = html.replace(/^\s*[-*]\s+(.*$)/gim, "<li class=\"ml-4 list-disc\">$1</li>");
-  html = html.replace(/^\s*(\d+)\.\s+(.*$)/gim, "<li class=\"ml-4 list-decimal\">$1</li>");
-  html = html.replace(/\n\n/g, "<div class=\"h-3\"></div>");
-  html = html.replace(/\n/g, "<br/>");
+  // 2. Convert Inline Math: $ ... $
+  text = text.replace(/\$([^$\n]+?)\$/g, (_, eq) => {
+    return renderKaTeX(eq.trim(), false);
+  });
 
-  return html;
+  // 3. Convert parenthesized reactions without dollars: (2Na + Cl2 -> 2NaCl)
+  text = text.replace(/\(([0-9A-Za-z\\_{}()\s+*=-]+(?:\\rightarrow|→|->)[0-9A-Za-z\\_{}()\s+*=-]+)\)/g, (match, inner) => {
+    if (inner.includes("<span class=\"katex\"")) return match;
+    return "(" + renderKaTeX(inner.trim(), false) + ")";
+  });
+
+  // 4. Markdown headers & styling
+  text = text.replace(/^### (.*$)/gim, "<h3 class=\"text-lg font-bold mt-4 mb-2\">$1</h3>");
+  text = text.replace(/^## (.*$)/gim, "<h2 class=\"text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]\">$1</h2>");
+  text = text.replace(/^# (.*$)/gim, "<h1 class=\"text-2xl font-extrabold mt-8 mb-4\">$1</h1>");
+  text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
+  text = text.replace(/^\s*[-*]\s+(.*$)/gim, "<li class=\"ml-4 list-disc\">$1</li>");
+  text = text.replace(/^\s*(\d+)\.\s+(.*$)/gim, "<li class=\"ml-4 list-decimal\">$1</li>");
+  text = text.replace(/\n\n/g, "<div class=\"h-3\"></div>");
+  text = text.replace(/\n/g, "<br/>");
+
+  return text;
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
@@ -90,12 +91,10 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   ref
 ) {
   const isLoadedRef = useRef(false);
-  const previewContainerRef = useRef<HTMLDivElement>(null);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
   const [mode, setMode] = useState<"edit" | "preview">("preview");
-  const [currentMarkdown, setCurrentMarkdown] = useState(initialMarkdown || "");
+  const [markdownContent, setMarkdownContent] = useState<string>(initialMarkdown || "");
 
-  // Auto theme sync
   useEffect(() => {
     const updateTheme = () => {
       const activeTheme = document.documentElement.getAttribute("data-theme");
@@ -121,14 +120,27 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         : undefined,
   });
 
+  // Sync state between BlockNote and Preview on mount
+  useEffect(() => {
+    if (editor) {
+      editor.blocksToMarkdownLossy(editor.document).then((md) => {
+        if (md && md.trim() !== "") {
+          setMarkdownContent(md);
+        } else if (initialMarkdown) {
+          setMarkdownContent(initialMarkdown);
+        }
+      });
+    }
+  }, [editor, initialMarkdown]);
+
   useImperativeHandle(ref, () => ({
     async loadMarkdown(md: string) {
       if (!md) return;
-      setCurrentMarkdown(md);
+      setMarkdownContent(md);
       const blocks = await editor.tryParseMarkdownToBlocks(md);
       editor.replaceBlocks(editor.document, blocks);
-      const markdown = await editor.blocksToMarkdownLossy(blocks);
-      onChangeDoc(JSON.stringify(blocks), markdown);
+      const lossy = await editor.blocksToMarkdownLossy(blocks);
+      onChangeDoc(JSON.stringify(blocks), lossy);
     },
   }));
 
@@ -137,60 +149,48 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     if (isLoadedRef.current) return;
     isLoadedRef.current = true;
 
-    if (initialMarkdown && initialMarkdown.trim() !== "") {
-      setCurrentMarkdown(initialMarkdown);
+    const hasJson = initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]";
+    if (!hasJson && initialMarkdown && initialMarkdown.trim() !== "") {
       (async () => {
         try {
           const blocks = await editor.tryParseMarkdownToBlocks(initialMarkdown);
           if (blocks && blocks.length > 0) {
             editor.replaceBlocks(editor.document, blocks);
-            const markdown = await editor.blocksToMarkdownLossy(blocks);
-            onChangeDoc(JSON.stringify(blocks), markdown);
+            const lossy = await editor.blocksToMarkdownLossy(blocks);
+            setMarkdownContent(lossy);
+            onChangeDoc(JSON.stringify(blocks), lossy);
           }
         } catch (err) {
-          console.error("Markdown parse error:", err);
+          console.error("Markdown load error:", err);
         }
       })();
     }
-  }, [editor, initialMarkdown, onChangeDoc]);
+  }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
-  // Sync edits back to parent
+  // Keep state updated whenever blocks change
   useEffect(() => {
     const emitChanges = async () => {
-      const markdown = await editor.blocksToMarkdownLossy(editor.document);
+      const md = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
-      setCurrentMarkdown(markdown);
-      onChangeDoc(json, markdown);
+      setMarkdownContent(md);
+      onChangeDoc(json, md);
     };
 
     editor.onEditorContentChange(emitChanges);
   }, [editor, onChangeDoc]);
 
-  // Use KaTeX official auto-render engine to render math in preview
-  useEffect(() => {
-    if (mode === "preview" && previewContainerRef.current) {
-      try {
-        renderMathInElement(previewContainerRef.current, {
-          delimiters: [
-            { left: "$$", right: "$$", display: true },
-            { left: "$", right: "$", display: false },
-            { left: "\\(", right: "\\)", display: false },
-            { left: "\\[", right: "\\]", display: true },
-          ],
-          throwOnError: false,
-          strict: false,
-          trust: true,
-          macros: {
-            "\\text": "\\mathrm",
-          },
-        });
-      } catch (err) {
-        console.error("KaTeX Auto-render failed:", err);
-      }
+  // Switch modes and guarantee sync
+  const handleToggleMode = async (newMode: "edit" | "preview") => {
+    if (newMode === "preview") {
+      const md = await editor.blocksToMarkdownLossy(editor.document);
+      setMarkdownContent(md);
     }
-  }, [mode, currentMarkdown]);
+    setMode(newMode);
+  };
 
-  const sanitizedHtml = formatBasicMarkdown(normalizeChemistryMarkdown(currentMarkdown));
+  const renderedHtml = useMemo(() => {
+    return renderFullContent(markdownContent);
+  }, [markdownContent]);
 
   return (
     <div className="w-full flex flex-col gap-2">
@@ -198,7 +198,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-lg">
           <button
             type="button"
-            onClick={() => setMode("edit")}
+            onClick={() => handleToggleMode("edit")}
             className={
               "px-3 py-1 rounded-md text-xs font-semibold transition-all " +
               (mode === "edit"
@@ -210,7 +210,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           </button>
           <button
             type="button"
-            onClick={() => setMode("preview")}
+            onClick={() => handleToggleMode("preview")}
             className={
               "px-3 py-1 rounded-md text-xs font-semibold transition-all " +
               (mode === "preview"
@@ -222,7 +222,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           </button>
         </div>
         <span className="text-xs text-stone-400">
-          {mode === "preview" ? "Viewing rendered formulas (KaTeX auto-render)" : "Editing markdown blocks"}
+          {mode === "preview" ? "Viewing rendered formulas (KaTeX)" : "Editing markdown blocks"}
         </span>
       </div>
 
@@ -231,9 +231,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           <BlockNoteView editor={editor} theme={editorTheme} />
         ) : (
           <div
-            ref={previewContainerRef}
             className="prose dark:prose-invert max-w-none leading-relaxed text-[var(--text-main)] select-text"
-            dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
+            dangerouslySetInnerHTML={{ __html: renderedHtml }}
           />
         )}
       </div>
