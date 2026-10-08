@@ -4,8 +4,8 @@ import { useState, useRef, ReactNode, useEffect } from "react";
 import { BookOpen, BookMinus, Minimize2 } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
-export default function LectureWorkspace({ children }: { children: ReactNode }) {
-  const [layoutMode, setLayoutMode] = useState<"split" | "book-only" | "notes-only">("split");
+export default function LectureWorkspace({ children, noteId }: { children: ReactNode; noteId?: string }) {
+  const [layoutMode, setLayoutMode] = useState<"split" | "book-only" | "notes-only">("notes-only");
   const [leftWidthPercent, setLeftWidthPercent] = useState(52);
   const isDraggingRef = useRef(false);
 
@@ -85,7 +85,7 @@ export default function LectureWorkspace({ children }: { children: ReactNode }) 
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
             className="h-full flex flex-col"
           >
-            <PdfViewer onClose={() => setLayoutMode("notes-only")} />
+            <PdfViewer noteId={noteId} onClose={() => setLayoutMode("notes-only")} />
           </div>
         )}
 

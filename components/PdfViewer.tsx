@@ -7,7 +7,7 @@ import { getAllBooksFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStora
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
-export default function PdfViewer({ onClose }: { onClose?: () => void }) {
+export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; noteId?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeTaskRef = useRef<any>(null);
@@ -39,7 +39,24 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
         setStoredBooks(validPdfBooks);
 
         if (validPdfBooks.length > 0) {
-          selectBook(validPdfBooks[0]);
+          let savedBookId: string | null = null;
+          let savedPage = 1;
+          if (noteId) {
+            try {
+              const raw = localStorage.getItem("note_pdf_state_" + noteId);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                savedBookId = parsed.bookId;
+                savedPage = parsed.pageNum || 1;
+              }
+            } catch {}
+          }
+
+          const matchedBook = savedBookId
+            ? validPdfBooks.find((b) => b.id === savedBookId) || validPdfBooks[0]
+            : validPdfBooks[0];
+
+          selectBook(matchedBook, savedPage);
         }
       } catch (err) {
         console.error("Failed to load stored course books:", err);
@@ -47,7 +64,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     })();
   }, []);
 
-  const selectBook = async (book: StoredBook) => {
+  const selectBook = async (book: StoredBook, targetPage?: number) => {
     setActiveBook(book);
     setDropdownOpen(false);
     setLoading(true);
@@ -82,7 +99,9 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
       setPdfDoc(doc);
       setTotalPages(doc.numPages);
-      setPageNum(1);
+      const pageToOpen = targetPage && targetPage >= 1 && targetPage <= doc.numPages ? targetPage : 1;
+      setPageNum(pageToOpen);
+      setInputPage(String(pageToOpen));
       setInputPage("1");
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to parse PDF");
