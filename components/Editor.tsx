@@ -18,68 +18,142 @@ export type EditorProps = {
   onChangeDoc: (json: string, markdown: string) => void;
 };
 
-function formatMathString(raw: string): string {
-  let s = raw;
+// Clean OCR duplicates and balance math expressions
+function sanitizeMathExpression(raw: string): string {
+  let s = raw.trim();
+
+  // 1. Remove rogue unmatched closing brackets/braces like (C)} =
+  s = s.replace(/\)\}/g, ")");
+  s = s.replace(/^\}+/, "");
+  s = s.replace(/\}+$/, "");
+
+  // 2. Fix pipe characters
   s = s.replace(/\|text/g, "\\text");
   s = s.replace(/\|rightarrow/g, "\\rightarrow");
   s = s.replace(/\|cdot/g, "\\cdot");
   s = s.replace(/\|times/g, "\\times");
+
+  // 3. Fix arrows and operators
   s = s.replace(/→|->/g, "\\rightarrow ");
   s = s.replace(/⇌/g, "\\rightleftharpoons ");
+  s = s.replace(/·/g, "\\cdot ");
+  s = s.replace(/×\\times×|x\\timesx|×/g, "\\times ");
+
+  // 4. Fix disconnected subscripts/exponents (e.g. Cl}2 -> Cl}_2)
   s = s.replace(/\}([0-9]+)/g, "}_$1");
   s = s.replace(/\s*\*\s*([0-9]+)/g, "_$1");
   s = s.replace(/\s*\*\s*/g, " \\cdot ");
+
+  // 5. Clean triplicated OCR unit labels e.g. (kg\text{kg}kg) -> (kg)
+  s = s.replace(/\([a-zA-Z]+\\text\{[a-zA-Z]+\}[a-zA-Z]+\)/g, (match) => {
+    const unitMatch = match.match(/\\text\{([a-zA-Z]+)\}/);
+    return unitMatch ? "(" + unitMatch[1] + ")" : match;
+  });
+
   return s;
 }
 
-function renderKaTeX(tex: string, displayMode: boolean): string {
-  const clean = formatMathString(tex);
+function safeKatexRender(tex: string, displayMode: boolean): string {
+  const clean = sanitizeMathExpression(tex);
   try {
     return katex.renderToString(clean, {
       displayMode,
       throwOnError: false,
       strict: false,
       trust: true,
-      macros: { "\\text": "\\mathrm" }
+      macros: {
+        "\\text": "\\mathrm",
+      },
     });
   } catch {
     return "<code>" + tex + "</code>";
   }
 }
 
-function renderFullContent(content: string): string {
+function preProcessMarkdown(raw: string): string {
+  let s = raw;
+
+  // 1. Strip trailing backslashes at the end of lines
+  s = s.replace(/\\(?=[\r\n]|$)/g, "");
+
+  // 2. Fix triplicated variable names like Mass (mmm), Length (lll), Time (ttt)
+  s = s.replace(/\(([a-zA-Z])\1\1\)/g, "($1)");
+  s = s.replace(/\(lvl_vlv\)/g, "(I_v)");
+
+  // 3. Clean duplicate units: (m3\text{m}^3m3) or (kg\text{kg}kg)
+  s = s.replace(/\([a-zA-Z0-9]+\\text\{[a-zA-Z0-9]+\}\^?([0-9]*)[a-zA-Z0-9]*\)/g, "(\\text{$1})");
+
+  return s;
+}
+
+function compileFullDocument(content: string): string {
   if (!content) return "<p class=\"text-stone-400 italic\">No content to preview.</p>";
 
-  let text = content;
+  const processed = preProcessMarkdown(content);
+  const lines = processed.split(/\r?\n/);
+  const output: string[] = [];
 
-  // 1. Convert Display Math: $$ ... $$
-  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => {
-    return "<div class=\"my-3 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]\">" + renderKaTeX(eq.trim(), true) + "</div>";
-  });
+  for (let line of lines) {
+    let l = line.trim();
 
-  // 2. Convert Inline Math: $ ... $
-  text = text.replace(/\$([^$\n]+?)\$/g, (_, eq) => {
-    return renderKaTeX(eq.trim(), false);
-  });
+    if (!l) {
+      output.push("<div class=\"h-2\"></div>");
+      continue;
+    }
 
-  // 3. Convert parenthesized reactions without dollars: (2Na + Cl2 -> 2NaCl)
-  text = text.replace(/\(([0-9A-Za-z\\_{}()\s+*=-]+(?:\\rightarrow|→|->)[0-9A-Za-z\\_{}()\s+*=-]+)\)/g, (match, inner) => {
-    if (inner.includes("<span class=\"katex\"")) return match;
-    return "(" + renderKaTeX(inner.trim(), false) + ")";
-  });
+    // Headers
+    if (l.startsWith("### ")) {
+      output.push("<h3 class=\"text-lg font-bold mt-4 mb-2\">" + l.slice(4) + "</h3>");
+      continue;
+    }
+    if (l.startsWith("## ")) {
+      output.push("<h2 class=\"text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]\">" + l.slice(3) + "</h2>");
+      continue;
+    }
+    if (l.startsWith("# ")) {
+      output.push("<h1 class=\"text-2xl font-extrabold mt-8 mb-4\">" + l.slice(2) + "</h1>");
+      continue;
+    }
 
-  // 4. Markdown headers & styling
-  text = text.replace(/^### (.*$)/gim, "<h3 class=\"text-lg font-bold mt-4 mb-2\">$1</h3>");
-  text = text.replace(/^## (.*$)/gim, "<h2 class=\"text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]\">$1</h2>");
-  text = text.replace(/^# (.*$)/gim, "<h1 class=\"text-2xl font-extrabold mt-8 mb-4\">$1</h1>");
-  text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-  text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
-  text = text.replace(/^\s*[-*]\s+(.*$)/gim, "<li class=\"ml-4 list-disc\">$1</li>");
-  text = text.replace(/^\s*(\d+)\.\s+(.*$)/gim, "<li class=\"ml-4 list-decimal\">$1</li>");
-  text = text.replace(/\n\n/g, "<div class=\"h-3\"></div>");
-  text = text.replace(/\n/g, "<br/>");
+    // Numbered or bullet lists
+    let prefix = "";
+    if (/^\d+\.\s/.test(l)) {
+      const match = l.match(/^(\d+\.\s+)(.*)/);
+      if (match) {
+        prefix = "<span class=\"font-semibold text-amber-500 mr-2\">" + match[1] + "</span>";
+        l = match[2];
+      }
+    } else if (/^[-*]\s/.test(l)) {
+      prefix = "<span class=\"text-amber-500 mr-2\">•</span>";
+      l = l.replace(/^[-*]\s+/, "");
+    }
 
-  return text;
+    // Display equation lines: $$ ... $$
+    if (l.startsWith("$$") && l.endsWith("$$")) {
+      const eq = l.slice(2, -2);
+      output.push("<div class=\"my-3 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]\">" + safeKatexRender(eq, true) + "</div>");
+      continue;
+    }
+
+    // Line containing LaTeX equations:
+    // If the line has 	ext{, ightarrow, cdot, 	imes, or has $...$, process segments
+    l = l.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => safeKatexRender(eq, true));
+    l = l.replace(/\$([^$\n]+?)\$/g, (_, eq) => safeKatexRender(eq, false));
+
+    // Handle naked inline equations like: 	ext{Newton (N)} = 	ext{kg}cdot	ext{m}...
+    l = l.replace(/(\\text\{[^}]+\}[^\n<]+?(?:\\rightarrow|\\cdot|=|\\times|→)[^\n<]+)/g, (match) => {
+      if (match.includes("<span class=\"katex\"")) return match;
+      return safeKatexRender(match, false);
+    });
+
+    // Formatting
+    l = l.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    l = l.replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+    output.push("<p class=\"my-1 leading-relaxed\">" + prefix + l + "</p>");
+  }
+
+  return output.join("\n");
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
@@ -116,7 +190,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         : undefined,
   });
 
-  // Sync state between BlockNote and Preview synchronously
   useEffect(() => {
     if (editor) {
       try {
@@ -143,7 +216,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     },
   }));
 
-  // Initial Content Load
   useEffect(() => {
     if (isLoadedRef.current) return;
     isLoadedRef.current = true;
@@ -166,7 +238,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     }
   }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
-  // Keep state updated whenever blocks change
   useEffect(() => {
     const emitChanges = () => {
       try {
@@ -195,7 +266,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   };
 
   const renderedHtml = useMemo(() => {
-    return renderFullContent(markdownContent);
+    return compileFullDocument(markdownContent);
   }, [markdownContent]);
 
   return (
