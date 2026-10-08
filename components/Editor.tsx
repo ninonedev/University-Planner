@@ -28,7 +28,6 @@ interface EditorProps {
   onChangeDoc: (json: string, markdown: string) => void;
 }
 
-// Custom Math Block rendered via KaTeX
 export const MathBlock = createReactBlockSpec(
   {
     type: "math",
@@ -169,7 +168,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     },
   }));
 
-  // Intercept paste at the editor DOM view level
   useEffect(() => {
     if (!editor) return;
 
