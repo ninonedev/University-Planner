@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as pdfjsLib from "pdfjs-dist";
-import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, BookOpen, ChevronDown, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, BookOpen, ChevronDown, Maximize2, Bookmark, Check, X } from "lucide-react";
 import { getAllBooksFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStorage";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
@@ -19,6 +19,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
   const [totalPages, setTotalPages] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.0);
   const [autoFit, setAutoFit] = useState<boolean>(true);
+  const [copiedRef, setCopiedRef] = useState<boolean>(false);
 
   const standardPageDimRef = useRef<{ width: number; height: number } | null>(null);
 
@@ -91,11 +92,67 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     }
   };
 
-  const jumpToPage = (newPage: number) => {
-    if (!totalPages) return;
-    const bounded = Math.max(1, Math.min(totalPages, newPage));
-    setPageNum(bounded);
-    setInputPage(String(bounded));
+  const jumpToPage = useCallback((newPage: number) => {
+    setTotalPages((total) => {
+      if (!total) return total;
+      const bounded = Math.max(1, Math.min(total, newPage));
+      setPageNum(bounded);
+      setInputPage(String(bounded));
+      return total;
+    });
+  }, []);
+
+  // Listen for custom jump events dispatched from notes
+  useEffect(() => {
+    const handleJumpEvent = (e: any) => {
+      if (e.detail && typeof e.detail.page === "number") {
+        jumpToPage(e.detail.page);
+      }
+    };
+    window.addEventListener("jump-to-slide", handleJumpEvent);
+    return () => window.removeEventListener("jump-to-slide", handleJumpEvent);
+  }, [jumpToPage]);
+
+  // Arrow Key navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement;
+      const isInputFocused =
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          activeEl.getAttribute("contenteditable") === "true");
+
+      // Use Option+Arrow if typing in notes, or plain Arrow if focus is outside the note editor
+      const isNext = e.key === "ArrowRight" && (!isInputFocused || e.altKey);
+      const isPrev = e.key === "ArrowLeft" && (!isInputFocused || e.altKey);
+
+      if (isNext) {
+        e.preventDefault();
+        setPageNum((prev) => {
+          const next = Math.min(totalPages || prev, prev + 1);
+          setInputPage(String(next));
+          return next;
+        });
+      } else if (isPrev) {
+        e.preventDefault();
+        setPageNum((prev) => {
+          const next = Math.max(1, prev - 1);
+          setInputPage(String(next));
+          return next;
+        });
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [totalPages]);
+
+  const handleCopySlideTag = async () => {
+    const tag = `[Slide ${pageNum}]`;
+    await navigator.clipboard.writeText(tag);
+    setCopiedRef(true);
+    setTimeout(() => setCopiedRef(false), 1500);
   };
 
   const handleInputSubmit = (e: React.FormEvent) => {
@@ -175,7 +232,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     };
   }, [pdfDoc, pageNum, renderPage]);
 
-  // Use ResizeObserver directly on containerRef for instant, accurate dimensions
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -194,6 +250,7 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex flex-col h-full w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm">
+      {/* Top Toolbar */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
         <div className="relative">
           <button
@@ -228,13 +285,14 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
           )}
         </div>
 
+        {/* Page navigation + Pin reference */}
         {pdfDoc && (
           <div className="flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300">
             <button
               onClick={() => jumpToPage(pageNum - 1)}
               disabled={pageNum <= 1}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
-              title="Previous Page"
+              title="Previous Slide (Alt + ←)"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -255,9 +313,20 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
               onClick={() => jumpToPage(pageNum + 1)}
               disabled={pageNum >= totalPages}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
-              title="Next Page"
+              title="Next Slide (Alt + →)"
             >
               <ChevronRight className="w-4 h-4" />
+            </button>
+
+            {/* Quick Slide Pin/Copy Reference Button */}
+            <button
+              type="button"
+              onClick={handleCopySlideTag}
+              className="flex items-center gap-1 px-2 py-0.5 ml-1 text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-md transition"
+              title="Copy [Slide X] reference tag into your notes"
+            >
+              {copiedRef ? <Check className="w-3 h-3 text-emerald-500" /> : <Bookmark className="w-3 h-3" />}
+              <span>{copiedRef ? "Copied!" : "Pin"}</span>
             </button>
 
             <div className="h-3.5 w-px bg-[var(--border-color)] mx-1" />
