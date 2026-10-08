@@ -4,25 +4,21 @@ import { useState, useRef, ReactNode } from "react";
 import { BookOpen, BookMinus } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
-interface LectureWorkspaceProps {
-  children: ReactNode; // Note Editor
-}
-
-export default function LectureWorkspace({ children }: LectureWorkspaceProps) {
+export default function LectureWorkspace({ children }: { children: ReactNode }) {
   const [showBook, setShowBook] = useState(true);
-  const [leftWidthPercent, setLeftWidthPercent] = useState(48); // default 48% book, 52% notes
+  const [leftWidthPercent, setLeftWidthPercent] = useState(52); // Balanced default
   const isDraggingRef = useRef(false);
 
-  const startDragging = (e: React.MouseEvent) => {
+  const startDragging = () => {
     isDraggingRef.current = true;
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
 
     const onMouseMove = (moveEvent: MouseEvent) => {
       if (!isDraggingRef.current) return;
-      const newWidthPercent = (moveEvent.clientX / window.innerWidth) * 100;
-      if (newWidthPercent > 20 && newWidthPercent < 75) {
-        setLeftWidthPercent(newWidthPercent);
+      const newWidth = (moveEvent.clientX / window.innerWidth) * 100;
+      if (newWidth > 15 && newWidth < 85) {
+        setLeftWidthPercent(newWidth);
       }
     };
 
@@ -39,12 +35,13 @@ export default function LectureWorkspace({ children }: LectureWorkspaceProps) {
   };
 
   return (
-    <div className="flex flex-col w-full h-[calc(100vh-60px)] gap-2">
-      {/* Mode header toggle */}
-      <div className="flex justify-end px-2">
+    <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-1.5">
+      {/* Top action bar */}
+      <div className="flex justify-end px-1">
         <button
+          type="button"
           onClick={() => setShowBook(!showBook)}
-          className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-amber-500 transition-colors shadow-xs"
+          className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-amber-500 transition shadow-xs"
         >
           {showBook ? (
             <>
@@ -60,25 +57,25 @@ export default function LectureWorkspace({ children }: LectureWorkspaceProps) {
         </button>
       </div>
 
-      {/* Split layout */}
-      <div className="flex flex-1 w-full overflow-hidden gap-1">
+      {/* Edge-to-edge dual viewport */}
+      <div className="flex flex-1 w-full overflow-hidden gap-2">
         {showBook && (
           <>
-            <div style={{ width: `${leftWidthPercent}%` }} className="h-full">
+            <div style={{ width: `${leftWidthPercent}%` }} className="h-full flex flex-col min-w-[280px]">
               <PdfViewer onClose={() => setShowBook(false)} />
             </div>
 
-            {/* Draggable divider */}
+            {/* Draggable divider handle */}
             <div
               onMouseDown={startDragging}
-              className="w-1.5 hover:w-2 hover:bg-amber-500/50 cursor-col-resize flex items-center justify-center transition-all bg-transparent group rounded-full"
+              className="w-2 hover:w-2.5 cursor-col-resize flex items-center justify-center transition-all bg-black/5 dark:bg-white/5 hover:bg-amber-500/40 rounded-full my-4"
             >
-              <div className="w-1 h-6 bg-stone-400/40 rounded-full group-hover:bg-amber-500" />
+              <div className="w-0.5 h-10 bg-stone-400/50 rounded-full" />
             </div>
           </>
         )}
 
-        {/* Note Editor Pane */}
+        {/* Note editor viewport */}
         <div className="flex-1 h-full overflow-y-auto">
           {children}
         </div>
