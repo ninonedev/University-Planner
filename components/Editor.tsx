@@ -18,75 +18,113 @@ export type EditorProps = {
   onChangeDoc: (json: string, markdown: string) => void;
 };
 
-function sanitizeMathExpression(raw: string): string {
+// 1. Clean math expression before passing to KaTeX
+function cleanFormula(raw: string): string {
   let s = raw.trim();
-  s = s.replace(/\)\}/g, ")");
-  s = s.replace(/^\}+/, "");
-  s = s.replace(/\}+$/, "");
+
+  // Strip broken HTML artifacts if already leaked
+  s = s.replace(/style="color:[^"]*"/g, "");
+  s = s.replace(/[<>"]/g, "");
+
+  // Fix OCR pipe characters
   s = s.replace(/\|text/g, "\\text");
   s = s.replace(/\|rightarrow/g, "\\rightarrow");
   s = s.replace(/\|cdot/g, "\\cdot");
   s = s.replace(/\|times/g, "\\times");
+
+  // Fix arrows & operations
   s = s.replace(/→|->/g, "\\rightarrow ");
   s = s.replace(/⇌/g, "\\rightleftharpoons ");
   s = s.replace(/·/g, "\\cdot ");
-  s = s.replace(/×\\times×|x\\timesx|×/g, "\\times ");
+  s = s.replace(/×/g, "\\times ");
+
+  // Fix common broken exponents/subscripts
   s = s.replace(/\}([0-9]+)/g, "}_$1");
   s = s.replace(/\s*\*\s*([0-9]+)/g, "_$1");
   s = s.replace(/\s*\*\s*/g, " \\cdot ");
-  s = s.replace(/\([a-zA-Z]+\\text\{[a-zA-Z]+\}[a-zA-Z]+\)/g, (match) => {
-    const unitMatch = match.match(/\\text\{([a-zA-Z]+)\}/);
-    return unitMatch ? "(" + unitMatch[1] + ")" : match;
-  });
+
+  // Balance unmatched closing braces
+  const openBraces = (s.match(/\{/g) || []).length;
+  const closeBraces = (s.match(/\}/g) || []).length;
+  if (closeBraces > openBraces) {
+    for (let i = 0; i < closeBraces - openBraces; i++) {
+      s = s.replace(/\}(?=[^\}]*$)/, "");
+    }
+  } else if (openBraces > closeBraces) {
+    s += "}".repeat(openBraces - closeBraces);
+  }
+
   return s;
 }
 
-function safeKatexRender(tex: string, displayMode: boolean): string {
-  const clean = sanitizeMathExpression(tex);
+function renderKaTeXSafe(tex: string, displayMode: boolean): string {
+  const cleaned = cleanFormula(tex);
   try {
-    return katex.renderToString(clean, {
+    return katex.renderToString(cleaned, {
       displayMode,
       throwOnError: false,
       strict: false,
       trust: true,
-      macros: { "\\text": "\\mathrm" },
+      macros: {
+        "\\text": "\\mathrm",
+      },
     });
   } catch {
     return "<code>" + tex + "</code>";
   }
 }
 
-function preProcessMarkdown(raw: string): string {
-  let s = raw;
-  s = s.replace(/\\(?=[\r\n]|$)/g, "");
-  s = s.replace(/\(([a-zA-Z])\1\1\)/g, "($1)");
-  s = s.replace(/\(lvl_vlv\)/g, "(I_v)");
-  s = s.replace(/\([a-zA-Z0-9]+\\text\{[a-zA-Z0-9]+\}\^?([0-9]*)[a-zA-Z0-9]*\)/g, "(\\text{$1})");
-  return s;
-}
+// 2. Token-based document compiler: isolates math BEFORE formatting text
+function compileDocumentSafely(content: string): string {
+  if (!content) return "<p class=\"text-stone-400 italic\">No content to preview.</p>";
 
-function compileFullDocument(content: string): string {
-  if (!content) return '<p class="text-stone-400 italic">No content to preview.</p>';
-  const processed = preProcessMarkdown(content);
-  const lines = processed.split(/\r?\n/);
-  const output: string[] = [];
+  const mathTokens: string[] = [];
 
-  for (let line of lines) {
-    let l = line.trim();
+  // Helper to store rendered formula and return unique placeholder
+  const storeToken = (rawMath: string, isBlock: boolean) => {
+    const rendered = renderKaTeXSafe(rawMath, isBlock);
+    const id = "___MATH_TOKEN_" + mathTokens.length + "___";
+    if (isBlock) {
+      mathTokens.push("<div class=\"my-3 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]\">" + rendered + "</div>");
+    } else {
+      mathTokens.push(rendered);
+    }
+    return id;
+  };
+
+  let text = content;
+
+  // Clean trailing line backslashes
+  text = text.replace(/\\(?=[\r\n]|$)/g, "");
+
+  // Extract display math: $$ ... $$
+  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => storeToken(eq, true));
+
+  // Extract inline math: $ ... $
+  text = text.replace(/\$([^$\n]+?)\$/g, (_, eq) => storeToken(eq, false));
+
+  // Process text line by line
+  const lines = text.split(/\r?\n/);
+  const processedLines: string[] = [];
+
+  for (let rawLine of lines) {
+    let l = rawLine.trim();
+
     if (!l) {
-      output.push('<div class="h-2"></div>');
+      processedLines.push("<div class=\"h-2\"></div>");
       continue;
     }
+
     if (l.startsWith("### ")) {
-      output.push('<h3 class="text-lg font-bold mt-4 mb-2">' + l.slice(4) + '</h3>');
+      processedLines.push("<h3 class=\"text-lg font-bold mt-4 mb-2\">" + l.slice(4) + "</h3>");
       continue;
     }
     if (l.startsWith("## ")) {
-      output.push('<h2 class="text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]">' + l.slice(3) + '</h2>');
+      processedLines.push("<h2 class=\"text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]\">" + l.slice(3) + "</h2>");
       continue;
     }
     if (l.startsWith("# ")) {
-      output.push('<h1 class="text-2xl font-extrabold mt-8 mb-4">' + l.slice(2) + '</h1>');
+      processedLines.push("<h1 class=\"text-2xl font-extrabold mt-8 mb-4\">" + l.slice(2) + "</h1>");
       continue;
     }
 
@@ -94,32 +132,30 @@ function compileFullDocument(content: string): string {
     if (/^\d+\.\s/.test(l)) {
       const match = l.match(/^(\d+\.\s+)(.*)/);
       if (match) {
-        prefix = '<span class="font-semibold text-amber-500 mr-2">' + match[1] + '</span>';
+        prefix = "<span class=\"font-semibold text-amber-500 mr-2\">" + match[1] + "</span>";
         l = match[2];
       }
     } else if (/^[-*]\s/.test(l)) {
-      prefix = '<span class="text-amber-500 mr-2">•</span>';
+      prefix = "<span class=\"text-amber-500 mr-2\">•</span>";
       l = l.replace(/^[-*]\s+/, "");
     }
 
-    if (l.startsWith("$$") && l.endsWith("$$")) {
-      const eq = l.slice(2, -2);
-      output.push('<div class="my-3 p-3 overflow-x-auto text-center rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">' + safeKatexRender(eq, true) + '</div>');
-      continue;
-    }
+    // Markdown styling
+    l = l.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    l = l.replace(/\*(.*?)\*/g, "<em>$1</em>");
 
-    l = l.replace(/\$\$([\s\S]+?)\$\$/g, (_, eq) => safeKatexRender(eq, true));
-    l = l.replace(/\$([^$\n]+?)\$/g, (_, eq) => safeKatexRender(eq, false));
-    l = l.replace(/(\\text\{[^}]+\}[^\n<]+?(?:\\rightarrow|\\cdot|=|\\times|→)[^\n<]+)/g, (match) => {
-      if (match.includes('<span class="katex"')) return match;
-      return safeKatexRender(match, false);
-    });
-    l = l.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    l = l.replace(/\*(.*?)\*/g, '<em>$1</em>');
-
-    output.push('<p class="my-1 leading-relaxed">' + prefix + l + '</p>');
+    processedLines.push("<p class=\"my-1 leading-relaxed\">" + prefix + l + "</p>");
   }
-  return output.join("\n");
+
+  let finalHtml = processedLines.join("\n");
+
+  // Re-inject rendered math tokens into clean placeholders
+  for (let i = 0; i < mathTokens.length; i++) {
+    const id = "___MATH_TOKEN_" + i + "___";
+    finalHtml = finalHtml.replaceAll(id, mathTokens[i]);
+  }
+
+  return finalHtml;
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
@@ -137,6 +173,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       setEditorTheme(activeTheme === "creme" || activeTheme === "white" ? "light" : "dark");
     };
     updateTheme();
+
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === "attributes" && mutation.attributeName === "data-theme") {
@@ -184,6 +221,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   useEffect(() => {
     if (isLoadedRef.current) return;
     isLoadedRef.current = true;
+
     const hasJson = initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]";
     if (!hasJson && initialMarkdown && initialMarkdown.trim() !== "") {
       (async () => {
@@ -213,6 +251,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         console.error("Change sync error:", err);
       }
     };
+
     editor.onEditorContentChange(emitChanges);
   }, [editor, onChangeDoc]);
 
@@ -229,7 +268,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   };
 
   const renderedHtml = useMemo(() => {
-    return compileFullDocument(markdownContent);
+    return compileDocumentSafely(markdownContent);
   }, [markdownContent]);
 
   return (
@@ -265,6 +304,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           {mode === "preview" ? "Viewing rendered formulas (KaTeX)" : "Editing markdown blocks"}
         </span>
       </div>
+
       <div className="w-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm transition-colors duration-200">
         {mode === "edit" ? (
           <BlockNoteView editor={editor} theme={editorTheme} />
