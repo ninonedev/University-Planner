@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, forwardRef, useRef, useState, useCallback } from "react";
 import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
 import "katex/dist/katex.min.css";
 import katex from "katex";
-import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
-import { createReactBlockSpec, useCreateBlockNote } from "@blocknote/react";
+import { useCreateBlockNote } from "@blocknote/react";
 
 export interface EditorHandle {
   loadMarkdown: (md: string) => Promise<void>;
@@ -18,91 +17,6 @@ interface EditorProps {
   initialMarkdown?: string;
   onChangeDoc: (json: string, markdown: string) => void;
 }
-
-export const MathBlock = createReactBlockSpec(
-  {
-    type: "math",
-    propSchema: {
-      latex: {
-        default: "\\Delta x \\cdot \\Delta(mv) \\ge \\frac{h}{4\\pi}",
-      },
-    },
-    content: "none",
-  },
-  {
-    render: (props) => {
-      const [isEditing, setIsEditing] = useState(false);
-      const [latexValue, setLatexValue] = useState(props.block.props.latex || "");
-      const mathRef = useRef<HTMLDivElement>(null);
-
-      useEffect(() => {
-        setLatexValue(props.block.props.latex || "");
-      }, [props.block.props.latex]);
-
-      useEffect(() => {
-        if (!isEditing && mathRef.current) {
-          try {
-            katex.render(props.block.props.latex || "", mathRef.current, {
-              throwOnError: false,
-              displayMode: true,
-            });
-          } catch (e) {
-            console.error("KaTeX rendering error:", e);
-          }
-        }
-      }, [props.block.props.latex, isEditing]);
-
-      return (
-        <div className="my-3 p-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] select-none shadow-sm">
-          {isEditing ? (
-            <div className="flex flex-col gap-2">
-              <input
-                type="text"
-                className="w-full p-2 text-sm font-mono rounded-lg bg-black/5 dark:bg-white/10 border border-[var(--border-color)] text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                value={latexValue}
-                onChange={(e) => setLatexValue(e.target.value)}
-                onBlur={() => {
-                  props.editor.updateBlock(props.block, {
-                    type: "math",
-                    props: { latex: latexValue },
-                  });
-                  setIsEditing(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    props.editor.updateBlock(props.block, {
-                      type: "math",
-                      props: { latex: latexValue },
-                    });
-                    setIsEditing(false);
-                  }
-                }}
-                autoFocus
-                placeholder="LaTeX formula..."
-              />
-              <span className="text-xs text-stone-400">Press Enter or click outside to save</span>
-            </div>
-          ) : (
-            <div
-              className="cursor-pointer overflow-x-auto py-2 text-center hover:opacity-85 transition-opacity"
-              onClick={() => setIsEditing(true)}
-              title="Click to edit formula"
-            >
-              <div ref={mathRef} />
-            </div>
-          )}
-        </div>
-      );
-    },
-  }
-);
-
-const schema = BlockNoteSchema.create({
-  blockSpecs: {
-    ...defaultBlockSpecs,
-    math: MathBlock,
-  },
-});
 
 function cleanLatexSnippet(text: string): string {
   let cleaned = text.trim();
@@ -119,6 +33,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   ref
 ) {
   const isLoadedRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
 
   useEffect(() => {
@@ -141,8 +56,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     return () => observer.disconnect();
   }, []);
 
+  // Standard editor instance with default schema - 100% stable across all versions
   const editor = useCreateBlockNote({
-    schema,
     initialContent:
       initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]"
         ? JSON.parse(initialContentJson)
@@ -159,7 +74,31 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     },
   }));
 
-  // Intercept paste at the editor DOM element
+  // Render KaTeX for any math/latex code blocks or inline formulas inside the editor
+  const renderAllMath = useCallback(() => {
+    if (!containerRef.current) return;
+    const codeElements = containerRef.current.querySelectorAll("pre code, [data-content-type='codeBlock']");
+    codeElements.forEach((el) => {
+      const text = el.textContent || "";
+      const isLatex = /(\\(text|times|frac|cdot|rightarrow|Delta|partial|sum|sqrt|alpha|beta|theta|ge|le|pm|int|nabla)|\^\{|_\{)/.test(text);
+      if (isLatex && !el.getAttribute("data-katex-rendered")) {
+        try {
+          const wrapper = document.createElement("div");
+          wrapper.className = "katex-rendered-block my-2 p-3 bg-black/5 dark:bg-white/5 rounded-lg overflow-x-auto text-center";
+          katex.render(cleanLatexSnippet(text), wrapper, {
+            throwOnError: false,
+            displayMode: true,
+          });
+          el.setAttribute("data-katex-rendered", "true");
+          el.parentElement?.insertBefore(wrapper, el.nextSibling);
+        } catch {
+          // Fallback gracefully
+        }
+      }
+    });
+  }, []);
+
+  // Intercept paste: if raw LaTeX is pasted, turn it into a dedicated block
   useEffect(() => {
     if (!editor) return;
 
@@ -179,27 +118,19 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         const cleaned = cleanLatexSnippet(text);
         const currentBlock = editor.getTextCursorPosition().block;
 
-        const isCurrentEmpty =
-          !currentBlock.content ||
-          (Array.isArray(currentBlock.content) && currentBlock.content.length === 0);
+        editor.insertBlocks(
+          [
+            {
+              type: "codeBlock",
+              props: { language: "latex" },
+              content: [{ type: "text", text: cleaned, styles: {} }],
+            },
+          ],
+          currentBlock,
+          "after"
+        );
 
-        if (isCurrentEmpty) {
-          editor.updateBlock(currentBlock, {
-            type: "math",
-            props: { latex: cleaned },
-          });
-        } else {
-          editor.insertBlocks(
-            [
-              {
-                type: "math",
-                props: { latex: cleaned },
-              },
-            ],
-            currentBlock,
-            "after"
-          );
-        }
+        setTimeout(renderAllMath, 50);
       }
     };
 
@@ -207,7 +138,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     return () => {
       domElement.removeEventListener("paste", handlePaste, true);
     };
-  }, [editor]);
+  }, [editor, renderAllMath]);
 
   useEffect(() => {
     if (isLoadedRef.current) return;
@@ -235,13 +166,17 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       const markdown = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
       onChangeDoc(json, markdown);
+      requestAnimationFrame(renderAllMath);
     };
 
     editor.onEditorContentChange(emitChanges);
-  }, [editor, onChangeDoc]);
+  }, [editor, onChangeDoc, renderAllMath]);
 
   return (
-    <div className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200">
+    <div
+      ref={containerRef}
+      className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200"
+    >
       <BlockNoteView editor={editor} theme={editorTheme} />
     </div>
   );
