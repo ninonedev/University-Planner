@@ -23,6 +23,8 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
 
   const standardPageDimRef = useRef<{ width: number; height: number } | null>(null);
   const isRestoringRef = useRef(false);
+  const currentPageRef = useRef<number>(1);
+  const activeBookRef = useRef<StoredBook | null>(null);
 
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
   const [activeBook, setActiveBook] = useState<StoredBook | null>(null);
@@ -73,7 +75,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         localStorage.setItem("note_pdf_state_" + noteId, JSON.stringify({ bookId: book.id, pageNum: 1 }));
       } catch {}
     }
-    setActiveBook(book);
+    setActiveBook(book); activeBookRef.current = book;
     setDropdownOpen(false);
     setLoading(true);
     setErrorMessage(null);
@@ -108,10 +110,10 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
       setPdfDoc(doc);
       setTotalPages(doc.numPages);
       const pageToOpen = targetPage && targetPage >= 1 && targetPage <= doc.numPages ? targetPage : 1;
+      currentPageRef.current = pageToOpen;
       setPageNum(pageToOpen);
       setInputPage(String(pageToOpen));
       setTimeout(() => { isRestoringRef.current = false; }, 100);
-      setInputPage("1");
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to parse PDF");
       setPdfDoc(null);
@@ -274,6 +276,21 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
     ro.observe(containerRef.current);
     return () => ro.disconnect();
   }, [autoFit, pdfDoc, pageNum, renderPage]);
+
+  
+  // Flush state on unmount or note switch
+  useEffect(() => {
+    return () => {
+      if (noteId && activeBookRef.current && !isRestoringRef.current) {
+        try {
+          localStorage.setItem(
+            "note_pdf_state_" + noteId,
+            JSON.stringify({ bookId: activeBookRef.current.id, pageNum: currentPageRef.current })
+          );
+        } catch {}
+      }
+    };
+  }, [noteId]);
 
   return (
     <div className="flex flex-col h-full w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm">
