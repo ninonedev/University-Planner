@@ -1,4 +1,6 @@
 "use client";
+
+import LectureWorkspace from "@/components/LectureWorkspace";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import TimetableView from "@/components/TimetableView";
 import { CourseBooksView } from "@/components/CourseBooksView";
@@ -3088,13 +3090,15 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 <div className="flex-1 mt-1">
                   {loaded && activePage && (
-                    <BlockNoteEditor
+                    <LectureWorkspace>
+<BlockNoteEditor
                       ref={editorRef}
                       key={activePage.id}
                       initialContentJson={activePage.jsonContent || undefined}
                       initialMarkdown={activePage.markdown || undefined}
                       onChangeDoc={handleDocChange}
                     />
+</LectureWorkspace>
                   )}
                 </div>
               </div>
