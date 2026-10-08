@@ -378,7 +378,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
                 : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200")
             }
           >
-            ✏️ Edit Notes
+            Lecture Mode
           </button>
           <button
             type="button"
@@ -390,11 +390,11 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
                 : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200")
             }
           >
-            📐 Render Formulas
+            Study Mode
           </button>
         </div>
         <span className="text-xs text-stone-400">
-          {mode === "preview" ? "Viewing rendered formulas (KaTeX)" : "Editing markdown blocks"}
+          {mode === "preview" ? "Study Mode: Rendered formulas & clean reading" : "Lecture Mode: Fast note-taking & Markdown editing"}
         </span>
       </div>
 
