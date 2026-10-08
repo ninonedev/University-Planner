@@ -39,7 +39,17 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
   const resizeDebounceRef = useRef<any>(null);
 
   const [pdfDoc, setPdfDoc] = useState<any>(null);
-  const [pageNum, setPageNum] = useState<number>(1);
+  const [pageNum, setPageNumState] = useState<number>(1);
+  const setPageNum = (val: number | ((prev: number) => number)) => {
+    setPageNumState((prev) => {
+      const next = typeof val === "function" ? val(prev) : val;
+      currentPageRef.current = next;
+      if (noteId && activeBookRef.current) {
+        saveNoteState(noteId, activeBookRef.current.id, next);
+      }
+      return next;
+    });
+  };
   const [inputPage, setInputPage] = useState<string>("1");
   const [totalPages, setTotalPages] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.0);
