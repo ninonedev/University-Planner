@@ -6,17 +6,8 @@ import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
 import "katex/dist/katex.min.css";
 import katex from "katex";
-import { 
-  BlockNoteSchema, 
-  defaultBlockSpecs,
-  filterSuggestionItems
-} from "@blocknote/core";
-import { 
-  createReactBlockSpec, 
-  useCreateBlockNote,
-  getDefaultReactSlashMenuItems,
-  SuggestionMenuController
-} from "@blocknote/react";
+import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
+import { createReactBlockSpec, useCreateBlockNote } from "@blocknote/react";
 
 export interface EditorHandle {
   loadMarkdown: (md: string) => Promise<void>;
@@ -168,6 +159,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     },
   }));
 
+  // Intercept paste at the editor DOM element
   useEffect(() => {
     if (!editor) return;
 
@@ -248,37 +240,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     editor.onEditorContentChange(emitChanges);
   }, [editor, onChangeDoc]);
 
-  const insertMathItem = {
-    title: "Math Formula",
-    onItemClick: () => {
-      const currentBlock = editor.getTextCursorPosition().block;
-      editor.insertBlocks(
-        [
-          {
-            type: "math",
-            props: { latex: "\\Delta x \\cdot \\Delta(mv) \\ge \\frac{h}{4\\pi}" },
-          },
-        ],
-        currentBlock,
-        "after"
-      );
-    },
-    aliases: ["math", "latex", "formula", "equation"],
-    group: "Advanced",
-    subtext: "Render LaTeX mathematical equations",
-  };
-
   return (
     <div className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200">
-      <BlockNoteView editor="{editor}" slashMenu="{false}" theme="{editorTheme}">
-        <SuggestionMenuController getItems="{async" triggerCharacter="/">
-            filterSuggestionItems(
-              [...getDefaultReactSlashMenuItems(editor), insertMathItem],
-              query
-            )
-          }
-        />
-      </BlockNoteView>
+      <BlockNoteView editor={editor} theme={editorTheme} />
     </div>
   );
 });
