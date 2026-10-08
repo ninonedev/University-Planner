@@ -9,6 +9,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLi
 
 export default function PdfViewer({ onClose }: { onClose?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const renderTaskRef = useRef<any>(null); // Track active render task
+
   const [pdfDoc, setPdfDoc] = useState<any>(null);
   const [pageNum, setPageNum] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(0);
@@ -20,18 +22,15 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // 1. Fetch available course books from IndexedDB
   useEffect(() => {
     (async () => {
       try {
         const books = await getAllBooksFromDB();
-        // Filter out trashed books and non-PDFs
         const validPdfBooks = (books || []).filter(
           (b) => !b.trashed && (b.fileType === "pdf" || !b.fileType || b.name.toLowerCase().endsWith(".pdf"))
         );
         setStoredBooks(validPdfBooks);
 
-        // Auto-select the first book if one exists
         if (validPdfBooks.length > 0) {
           selectBook(validPdfBooks[0]);
         }
@@ -41,7 +40,6 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     })();
   }, []);
 
-  // 2. Load the chosen book data using its Blob or URL
   const selectBook = async (book: StoredBook) => {
     setActiveBook(book);
     setDropdownOpen(false);
@@ -49,34 +47,22 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     setErrorMessage(null);
 
     try {
-      console.log("[PdfViewer] Loading book:", book.name, "ID:", book.id);
-
-      // Fetch the full stored book from DB (in case getAllBooks stripped large blobs)
       const fullBookRecord: any = await restoreBookFromDB(book.id);
       const target = fullBookRecord || book;
 
       let docTask: any = null;
 
-      // Case A: Book has a stored Blob
       if (target.blob instanceof Blob) {
         const buffer = await target.blob.arrayBuffer();
         docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-      }
-      // Case B: target itself is a Blob
-      else if (target instanceof Blob) {
+      } else if (target instanceof Blob) {
         const buffer = await target.arrayBuffer();
         docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-      }
-      // Case C: Book has an array buffer or Uint8Array
-      else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
+      } else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
         docTask = pdfjsLib.getDocument({ data: target.blob });
-      }
-      // Case D: Book has a URL (Blob URL, file:// URL, or http)
-      else if (target.url && typeof target.url === "string") {
+      } else if (target.url && typeof target.url === "string") {
         docTask = pdfjsLib.getDocument(target.url);
-      }
-      // Case E: target itself is a URL string
-      else if (typeof target === "string") {
+      } else if (typeof target === "string") {
         docTask = pdfjsLib.getDocument(target);
       } else {
         throw new Error("No readable PDF Blob or URL found for this book.");
@@ -95,30 +81,58 @@ export default function PdfViewer({ onClose }: { onClose?: () => void }) {
     }
   };
 
-  // 3. Render page on canvas
   const renderPage = useCallback(
     async (doc: any, num: number, currentScale: number) => {
       if (!doc || !canvasRef.current) return;
+
+      // 1. Cancel ongoing render task before starting a new one
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // ignore cancellation warnings
+        }
+        renderTaskRef.current = null;
+      }
+
       try {
         const page = await doc.getPage(num);
         const viewport = page.getViewport({ scale: currentScale });
         const canvas = canvasRef.current;
+        if (!canvas) return;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
         canvas.height = viewport.height;
         canvas.width = viewport.width;
 
-        await page.render({ canvasContext: ctx, viewport }).promise;
-      } catch (err) {
-        console.error("Failed to render PDF page:", err);
+        const task = page.render({ canvasContext: ctx, viewport });
+        renderTaskRef.current = task;
+
+        await task.promise;
+      } catch (err: any) {
+        // PDF.js throws a RenderingCancelledException when task.cancel() is executed - ignore it safely
+        if (err?.name !== "RenderingCancelledException") {
+          console.error("Failed to render PDF page:", err);
+        }
+      } finally {
+        renderTaskRef.current = null;
       }
     },
     []
   );
 
   useEffect(() => {
-    if (pdfDoc) renderPage(pdfDoc, pageNum, scale);
+    if (pdfDoc) {
+      renderPage(pdfDoc, pageNum, scale);
+    }
+    return () => {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+      }
+    };
   }, [pdfDoc, pageNum, scale, renderPage]);
 
   return (
