@@ -155,7 +155,10 @@ function compileDocumentSafely(content: string): string {
     finalHtml = finalHtml.replaceAll(id, mathTokens[i]);
   }
 
-  return finalHtml;
+  finalHtml = finalHtml.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
+      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500 hover:text-white transition cursor-pointer select-none mx-1\">📌 Slide " + p + "</button>";
+    });
+    return finalHtml;
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
