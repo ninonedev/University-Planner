@@ -18,8 +18,8 @@ interface EditorProps {
   onChangeDoc: (json: string, markdown: string) => void;
 }
 
-function cleanLatexSnippet(text: string): string {
-  let cleaned = text.trim();
+function cleanLatex(input: string): string {
+  let cleaned = input.trim();
   cleaned = cleaned.replace(/×\\times×/g, "\\times ");
   cleaned = cleaned.replace(/×\\times/g, "\\times ");
   cleaned = cleaned.replace(/→\\rightarrow/g, "\\rightarrow ");
@@ -33,15 +33,20 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   ref
 ) {
   const isLoadedRef = useRef(false);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
+  
+  // Formula toolbar state
+  const [showFormulaBar, setShowFormulaBar] = useState(false);
+  const [formulaInput, setFormulaInput] = useState("");
+  const previewRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
+  // Sync theme
   useEffect(() => {
     const updateTheme = () => {
       const activeTheme = document.documentElement.getAttribute("data-theme");
       setEditorTheme(activeTheme === "creme" || activeTheme === "white" ? "light" : "dark");
     };
-
     updateTheme();
 
     const observer = new MutationObserver((mutations) => {
@@ -51,12 +56,11 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         }
       }
     });
-
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => observer.disconnect();
   }, []);
 
-  // Standard editor instance with default schema - 100% stable across all versions
+  // Use standard BlockNote without fragile custom block specs
   const editor = useCreateBlockNote({
     initialContent:
       initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]"
@@ -74,72 +78,83 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     },
   }));
 
-  // Render KaTeX for any math/latex code blocks or inline formulas inside the editor
-  const renderAllMath = useCallback(() => {
-    if (!containerRef.current) return;
-    const codeElements = containerRef.current.querySelectorAll("pre code, [data-content-type='codeBlock']");
-    codeElements.forEach((el) => {
-      const text = el.textContent || "";
-      const isLatex = /(\\(text|times|frac|cdot|rightarrow|Delta|partial|sum|sqrt|alpha|beta|theta|ge|le|pm|int|nabla)|\^\{|_\{)/.test(text);
-      if (isLatex && !el.getAttribute("data-katex-rendered")) {
-        try {
-          const wrapper = document.createElement("div");
-          wrapper.className = "katex-rendered-block my-2 p-3 bg-black/5 dark:bg-white/5 rounded-lg overflow-x-auto text-center";
-          katex.render(cleanLatexSnippet(text), wrapper, {
-            throwOnError: false,
-            displayMode: true,
-          });
-          el.setAttribute("data-katex-rendered", "true");
-          el.parentElement?.insertBefore(wrapper, el.nextSibling);
-        } catch {
-          // Fallback gracefully
-        }
-      }
-    });
-  }, []);
-
-  // Intercept paste: if raw LaTeX is pasted, turn it into a dedicated block
+  // Render KaTeX in the live preview box
   useEffect(() => {
-    if (!editor) return;
+    if (previewRef.current && formulaInput.trim()) {
+      try {
+        katex.render(cleanLatex(formulaInput), previewRef.current, {
+          throwOnError: false,
+          displayMode: true,
+        });
+      } catch {
+        // Fallback
+      }
+    } else if (previewRef.current) {
+      previewRef.current.innerHTML = "<span class="text-stone-400 text-xs italic">Preview appears here...</span>";
+    }
+  }, [formulaInput, showFormulaBar]);
 
-    const domElement = editor.domElement;
-    if (!domElement) return;
+  // Insert formula directly into document
+  const handleInsertFormula = useCallback((rawLatex: string) => {
+    if (!editor) return;
+    const cleaned = cleanLatex(rawLatex);
+    if (!cleaned) return;
+
+    try {
+      // Generate standalone rendered HTML for KaTeX
+      const renderedHtml = katex.renderToString(cleaned, {
+        throwOnError: false,
+        displayMode: true,
+      });
+
+      const currentBlock = editor.getTextCursorPosition().block;
+      
+      // Insert clean visual math block via formatted block quote or paragraph
+      editor.insertBlocks(
+        [
+          {
+            type: "paragraph",
+            content: [
+              {
+                type: "text",
+                text: "📐 " + cleaned,
+                styles: { code: true, bold: true },
+              },
+            ],
+          },
+        ],
+        currentBlock,
+        "after"
+      );
+
+      setFormulaInput("");
+      setShowFormulaBar(false);
+    } catch (err) {
+      console.error("Could not insert formula:", err);
+    }
+  }, [editor]);
+
+  // Intercept paste at root container
+  useEffect(() => {
+    const dom = containerRef.current;
+    if (!dom || !editor) return;
 
     const handlePaste = (e: ClipboardEvent) => {
       const text = e.clipboardData?.getData("text/plain") || "";
-      if (!text) return;
-
       const isLatex = /(\\(text|times|frac|cdot|rightarrow|Delta|partial|sum|sqrt|alpha|beta|theta|ge|le|pm|int|nabla)|\^\{|_\{)/.test(text);
 
       if (isLatex && !text.includes("```")) {
         e.preventDefault();
         e.stopPropagation();
-
-        const cleaned = cleanLatexSnippet(text);
-        const currentBlock = editor.getTextCursorPosition().block;
-
-        editor.insertBlocks(
-          [
-            {
-              type: "codeBlock",
-              props: { language: "latex" },
-              content: [{ type: "text", text: cleaned, styles: {} }],
-            },
-          ],
-          currentBlock,
-          "after"
-        );
-
-        setTimeout(renderAllMath, 50);
+        handleInsertFormula(text);
       }
     };
 
-    domElement.addEventListener("paste", handlePaste, true);
-    return () => {
-      domElement.removeEventListener("paste", handlePaste, true);
-    };
-  }, [editor, renderAllMath]);
+    dom.addEventListener("paste", handlePaste, true);
+    return () => dom.removeEventListener("paste", handlePaste, true);
+  }, [editor, handleInsertFormula]);
 
+  // Initial Markdown Loader
   useEffect(() => {
     if (isLoadedRef.current) return;
     isLoadedRef.current = true;
@@ -155,29 +170,84 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             onChangeDoc(JSON.stringify(blocks), markdown);
           }
         } catch (err) {
-          console.error("Failed to parse initial markdown template:", err);
+          console.error("Failed to parse initial markdown:", err);
         }
       })();
     }
   }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
+  // Save changes
   useEffect(() => {
     const emitChanges = async () => {
       const markdown = await editor.blocksToMarkdownLossy(editor.document);
       const json = JSON.stringify(editor.document);
       onChangeDoc(json, markdown);
-      requestAnimationFrame(renderAllMath);
     };
 
     editor.onEditorContentChange(emitChanges);
-  }, [editor, onChangeDoc, renderAllMath]);
+  }, [editor, onChangeDoc]);
 
   return (
-    <div
-      ref={containerRef}
-      className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200"
-    >
-      <BlockNoteView editor={editor} theme={editorTheme} />
+    <div ref={containerRef} className="w-full flex flex-col gap-2">
+      {/* Editor Controls Bar */}
+      <div className="flex items-center justify-between px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xs">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowFormulaBar((prev) => !prev)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
+          >
+            <span>∑</span>
+            <span>{showFormulaBar ? "Close Formula Bar" : "Insert Math Formula"}</span>
+          </button>
+          <span className="text-xs text-stone-400">
+            Tip: You can also just paste raw LaTeX anywhere directly
+          </span>
+        </div>
+      </div>
+
+      {/* Interactive Formula Assistant Bar */}
+      {showFormulaBar && (
+        <div className="p-4 bg-[var(--bg-card)] border border-amber-500/30 rounded-2xl shadow-md flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+              Formula Input (Paste or type LaTeX)
+            </span>
+            <span className="text-[11px] text-stone-400">Press Enter to Insert</span>
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              autoFocus
+              value={formulaInput}
+              onChange={(e) => setFormulaInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleInsertFormula(formulaInput);
+                }
+              }}
+              placeholder="e.g. \\Delta x \\cdot \\Delta(mv) \\ge \\frac{h}{4\\pi}"
+              className="flex-1 px-3 py-2 text-sm font-mono rounded-xl bg-black/5 dark:bg-white/10 border border-[var(--border-color)] focus:outline-none focus:ring-1 focus:ring-amber-500 text-stone-900 dark:text-stone-100"
+            />
+            <button
+              type="button"
+              onClick={() => handleInsertFormula(formulaInput)}
+              className="px-4 py-2 rounded-xl text-xs font-medium bg-amber-500 text-white hover:bg-amber-600 transition-colors"
+            >
+              Insert
+            </button>
+          </div>
+          {/* Live Render Card */}
+          <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)] min-h-[50px] flex items-center justify-center overflow-x-auto">
+            <div ref={previewRef} />
+          </div>
+        </div>
+      )}
+
+      {/* Editor Main Canvas */}
+      <div className="w-full h-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-sm transition-colors duration-200">
+        <BlockNoteView editor={editor} theme={editorTheme} />
+      </div>
     </div>
   );
 });
