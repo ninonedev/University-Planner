@@ -1,105 +1,153 @@
 "use client";
 
-import { useState, useRef, ReactNode, useEffect } from "react";
-import { BookOpen, BookMinus, Minimize2 } from "lucide-react";
+import { useState, useRef, ReactNode, useEffect, useCallback } from "react";
+import { BookOpen, Columns, FileText } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
+type LayoutMode = "notes-only" | "split" | "book-only";
+
 export default function LectureWorkspace({ children, noteId }: { children: ReactNode; noteId?: string }) {
-  const [layoutMode, setLayoutMode] = useState<"split" | "book-only" | "notes-only">("notes-only");
-  const [leftWidthPercent, setLeftWidthPercent] = useState(52);
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>("notes-only");
+  const [leftWidthPercent, setLeftWidthPercent] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lecture_split_width");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 20 && parsed <= 80) return parsed;
+      }
+    }
+    return 50;
+  });
+
+  const containerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
 
-  const startDragging = () => {
+  const startDragging = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
     isDraggingRef.current = true;
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
 
     const onMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      const newWidth = (moveEvent.clientX / window.innerWidth) * 100;
-      if (newWidth > 15 && newWidth < 85) {
-        setLeftWidthPercent(newWidth);
-      }
+      if (!isDraggingRef.current || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const relativeX = moveEvent.clientX - rect.left;
+      const percentage = (relativeX / rect.width) * 100;
+
+      // Constrain split between 20% and 80%
+      const clamped = Math.min(Math.max(percentage, 20), 80);
+      setLeftWidthPercent(clamped);
     };
 
     const onMouseUp = () => {
+      if (!isDraggingRef.current) return;
       isDraggingRef.current = false;
       document.body.style.cursor = "default";
       document.body.style.userSelect = "auto";
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
+
+      setLeftWidthPercent((curr) => {
+        try {
+          localStorage.setItem("lecture_split_width", curr.toFixed(1));
+        } catch {}
+        return curr;
+      });
     };
 
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
+  }, []);
+
+  const resetSplitRatio = () => {
+    setLeftWidthPercent(50);
+    try {
+      localStorage.setItem("lecture_split_width", "50");
+    } catch {}
   };
 
   return (
-    <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-1.5">
-      <div className="flex items-center justify-end px-1 gap-1.5">
-        <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl border border-[var(--border-color)]">
+    <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-2 select-none">
+      {/* Top Segmented Workspace Mode Switcher */}
+      <div className="flex items-center justify-between px-1">
+        <span className="text-xs font-medium text-stone-400">
+          {layoutMode === "notes-only" && "Notes View"}
+          {layoutMode === "split" && "Split View"}
+          {layoutMode === "book-only" && "Textbook Fullscreen"}
+        </span>
+
+        <div className="flex items-center bg-black/5 dark:bg-white/5 p-0.5 rounded-lg border border-[var(--border-color)]">
           <button
             type="button"
-            onClick={() => setLayoutMode(layoutMode === "book-only" ? "split" : "book-only")}
-            className={
-              "flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition " +
-              (layoutMode === "book-only"
+            onClick={() => setLayoutMode("notes-only")}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+              layoutMode === "notes-only"
                 ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white")
-            }
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+            }`}
+            title="Focus on Notes"
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{layoutMode === "book-only" ? "Exit Fullscreen Slides" : "Hide Notes"}</span>
+            <FileText className="w-3.5 h-3.5" />
+            <span>Notes</span>
           </button>
 
-          {layoutMode !== "split" && (
-            <button
-              type="button"
-              onClick={() => setLayoutMode("split")}
-              className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg text-stone-600 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition"
-            >
-              <Minimize2 className="w-3.5 h-3.5 text-amber-500" />
-              <span>Split View</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setLayoutMode("split")}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+              layoutMode === "split"
+                ? "bg-amber-500 text-white shadow-xs"
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+            }`}
+            title="Split Notes and Textbook"
+          >
+            <Columns className="w-3.5 h-3.5" />
+            <span>Split</span>
+          </button>
 
           <button
             type="button"
-            onClick={() => setLayoutMode(layoutMode === "notes-only" ? "split" : "notes-only")}
-            className={
-              "flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition " +
-              (layoutMode === "notes-only"
+            onClick={() => setLayoutMode("book-only")}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+              layoutMode === "book-only"
                 ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white")
-            }
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+            }`}
+            title="Focus on Textbook Slides"
           >
-            <BookMinus className="w-3.5 h-3.5 text-amber-500" />
-            <span>{layoutMode === "notes-only" ? "Show Textbook" : "Hide Textbook"}</span>
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Slides</span>
           </button>
         </div>
       </div>
 
-      <div className="flex flex-1 w-full overflow-hidden gap-2">
+      {/* Main Workspace Body */}
+      <div ref={containerRef} className="flex flex-1 w-full overflow-hidden select-text">
+        {/* Textbook Side */}
         {layoutMode !== "notes-only" && (
           <div
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
-            className="h-full flex flex-col"
+            className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-[var(--border-color)] bg-stone-50 dark:bg-stone-900/60"
           >
             <PdfViewer noteId={noteId} onClose={() => setLayoutMode("notes-only")} />
           </div>
         )}
 
+        {/* Resizer Handle */}
         {layoutMode === "split" && (
           <div
             onMouseDown={startDragging}
-            className="w-2 hover:w-2.5 cursor-col-resize flex items-center justify-center transition-all bg-black/5 dark:bg-white/5 hover:bg-amber-500/40 rounded-full my-4"
+            onDoubleClick={resetSplitRatio}
+            title="Drag to resize, double click to reset 50/50"
+            className="group relative flex items-center justify-center w-3 cursor-col-resize z-10 mx-0.5 hover:bg-amber-500/10 active:bg-amber-500/20 rounded-md transition"
           >
-            <div className="w-0.5 h-10 bg-stone-400/50 rounded-full" />
+            <div className="w-1 h-10 rounded-full bg-stone-300 dark:bg-stone-700 group-hover:bg-amber-500 group-hover:h-16 group-active:bg-amber-500 transition-all duration-150" />
           </div>
         )}
 
+        {/* Notes Side */}
         {layoutMode !== "book-only" && (
-          <div className="flex-1 h-full overflow-y-auto">
+          <div className="flex-1 h-full min-w-[280px] overflow-y-auto rounded-xl border border-[var(--border-color)] bg-[var(--background-card)]">
             {children}
           </div>
         )}
