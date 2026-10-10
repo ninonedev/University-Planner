@@ -441,7 +441,7 @@ export default function TimetableView({
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 overflow-x-auto shadow-inner">
         <div className="min-w-[980px]">
           {/* Day Headers */}
-          <div className={`grid ${showWeekends ? "grid-cols-[64px_repeat(7,1fr)]" : "grid-cols-[64px_repeat(5,1fr)]"} gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5`}>
+          <div className="grid gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5" style={{ gridTemplateColumns: showWeekends ? "64px repeat(7, minmax(0, 1fr))" : "64px repeat(5, minmax(0, 1fr))" }}>
             <div className="text-[10px] font-mono text-[#666] flex items-center justify-center">TIME</div>
             {weekDays.map((dayDate, i) => {
               const dStr = formatDateStr(dayDate);
@@ -467,8 +467,11 @@ export default function TimetableView({
 
           {/* Time scale & Columns */}
           <div
-            className={`grid ${showWeekends ? "grid-cols-[64px_repeat(7,1fr)]" : "grid-cols-[64px_repeat(5,1fr)]"} gap-2.5 relative`}
-            style={{ height: `${(GRID_END_HOUR - GRID_START_HOUR) * PIXELS_PER_HOUR}px` }}
+            className="grid gap-2.5 relative"
+            style={{
+              gridTemplateColumns: showWeekends ? "64px repeat(7, minmax(0, 1fr))" : "64px repeat(5, minmax(0, 1fr))",
+              height: `${(GRID_END_HOUR - GRID_START_HOUR) * PIXELS_PER_HOUR}px`
+            }}
           >
             <div className="relative border-r border-[#27272A] pr-2 select-none">
               {hoursList.map((timeLabel, idx) => (
