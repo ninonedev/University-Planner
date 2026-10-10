@@ -51,7 +51,30 @@ function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-const COLOR_SWATCHES = [
+
+  const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
+    setTrashedSessions((prev) => {
+      const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
+      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+      return nextTrash;
+    });
+    setScheduleClasses((prev) => {
+      const nextClasses = [...prev, sessionToRestore];
+      localStorage.setItem("uni_planner_classes", JSON.stringify(nextClasses));
+      if (typeof syncExamsFromCalendar === "function") syncExamsFromCalendar(nextClasses);
+      return nextClasses;
+    });
+  };
+
+  const handlePermanentDeleteSession = (sessionToDelete: ParsedClassSession) => {
+    setTrashedSessions((prev) => {
+      const nextTrash = prev.filter((s) => s !== sessionToDelete && s.id !== sessionToDelete.id);
+      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+      return nextTrash;
+    });
+  };
+
+  const COLOR_SWATCHES = [
   { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-indigo-400", border: "border-indigo-500/50" },
   { name: "violet", label: "Violet", bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500/50" },
   { name: "rose", label: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/50" },
@@ -3114,19 +3137,28 @@ Active Content: ${activePage?.markdown || "None"}`;
               const targetStart = typeof target === "object" ? target.startTime : "";
 
               setScheduleClasses((prev) => {
+                let deletedItem: ParsedClassSession | null = null;
                 const updated = prev.filter((c) => {
-                  if (targetId && c.id && c.id === targetId) return false;
-                  if (targetName && targetDate && targetStart) {
-                    const cName = (c.title || c.course || "").trim().toLowerCase();
-                    if (cName === targetName && c.dateStr === targetDate && c.startTime === targetStart) {
-                      return false;
-                    }
-                  }
-                  if (typeof target === "string" && (c.id === target || (c.course + "_" + c.dateStr + "_" + c.startTime) === target)) {
+                  const cName = (c.title || c.course || "").trim().toLowerCase();
+                  const match = (targetId && c.id && c.id === targetId) ||
+                    (targetName && targetDate && targetStart && cName === targetName && c.dateStr === targetDate && c.startTime === targetStart) ||
+                    (typeof target === "string" && (c.id === target || (c.course + "_" + c.dateStr + "_" + c.startTime) === target));
+
+                  if (match) {
+                    deletedItem = c;
                     return false;
                   }
                   return true;
                 });
+
+                if (deletedItem) {
+                  setTrashedSessions((oldTrash) => {
+                    const next = [deletedItem, ...oldTrash];
+                    localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(next));
+                    return next;
+                  });
+                }
+
                 localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
                 if (typeof syncExamsFromCalendar === "function") {
                   syncExamsFromCalendar(updated);
@@ -3921,7 +3953,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
               ) : (
                 <>
-                  {trashedFolders.length > 0 && (
+                  {trashedFolders.length > 0 &&
+
+                  (
                     <div className="space-y-1.5">
                       <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Folders</span>
                       {trashedFolders.map((folder) => {
@@ -3947,6 +3981,40 @@ Active Content: ${activePage?.markdown || "None"}`;
                               </button>
                               <button
                                 onClick={() => handlePermanentDeleteFolder(folder.id)}
+                                className="p-1.5 hover:text-red-400 text-[var(--text-muted)] cursor-pointer"
+                                title="Delete Permanently"
+                              >
+                                <Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {trashedSessions.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Timetable Sessions</span>
+                      {trashedSessions.map((session, sIdx) => {
+                        const sTitle = session.title || session.course || "Untitled Session";
+                        return (
+                          <div key={session.id || sIdx} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
+                            <div className="flex flex-col truncate pr-2">
+                              <span className="truncate text-[var(--text-main)] font-semibold">{sTitle}</span>
+                              <span className="text-[10px] text-[#777] font-mono">{session.dateStr} • {session.startTime} - {session.endTime}</span>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => handleRestoreSession(session)}
+                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
+                                title="Restore Session"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                onClick={() => handlePermanentDeleteSession(session)}
                                 className="p-1.5 hover:text-red-400 text-[var(--text-muted)] cursor-pointer"
                                 title="Delete Permanently"
                               >
