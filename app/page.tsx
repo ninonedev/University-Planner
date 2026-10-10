@@ -1925,14 +1925,14 @@ Active Content: ${activePage?.markdown || "None"}`;
 
   const activeTabMeta = useMemo(() => {
     switch (activeTab) {
-      case "planner": return { label: "Academic Planner", icon: Calendar, color: "text-emerald-400" };
-      case "notes": return { label: "Lecture Notes", icon: FileText, color: "text-indigo-400" };
-      case "grades": return { label: "Exam Readiness Cockpit", icon: GraduationCap, color: "text-amber-400" };
-      case "analytics": return { label: "Study Analytics", icon: BarChart2, color: "text-cyan-400" };
-      case "todos": return { label: "Daily To-Do List", icon: ListTodo, color: "text-teal-400" };
-      case "timetable": return { label: "Weekly Timetable", icon: Calendar, color: "text-sky-400" };
-      case "coursebooks": return { label: "Course Books", icon: FileText, color: "text-purple-400" };
-      default: return { label: "Academic Planner", icon: Calendar, color: "text-emerald-400" };
+      case "planner": return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
+      case "notes": return { label: "Notes", icon: FileText, color: "text-indigo-400" };
+      case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-amber-400" };
+      case "analytics": return { label: "Analytics", icon: BarChart2, color: "text-cyan-400" };
+      case "todos": return { label: "Tasks", icon: ListTodo, color: "text-teal-400" };
+      case "timetable": return { label: "Timetable", icon: Calendar, color: "text-sky-400" };
+      case "coursebooks": return { label: "Library", icon: FileText, color: "text-purple-400" };
+      default: return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
     }
   }, [activeTab]);
 
@@ -1975,7 +1975,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex items-center justify-between px-2 text-[#9B9B9B]">
               <div className="flex items-center gap-2 font-semibold text-sm text-[var(--text-main)]">
                 <BookOpen className="w-4 h-4 text-indigo-400" />
-                <span>ACADEMIC WORKSPACE</span>
+                <span>Uni Planner</span>
               </div>
               <button
                 onClick={() => setIsLeftSidebarOpen(false)}
@@ -2009,7 +2009,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               >
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-emerald-400" />
-                  <span>Academic Planner</span>
+                  <span>Planner</span>
                 </div>
                 <span className="text-[10px] font-mono text-[#666]">⌘1</span>
               </button>
@@ -2026,7 +2026,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 >
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-indigo-400" />
-                    <span>Lecture Notes</span>
+                    <span>Notes</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-mono text-[#666]">⌘2</span>
@@ -2248,7 +2248,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               >
                 <div className="flex items-center gap-2">
                   <BarChart2 className="w-4 h-4 text-cyan-400" />
-                  <span>Study Analytics</span>
+                  <span>Analytics</span>
                 </div>
                 <span className="text-[10px] font-mono text-[#666]">⌘4</span>
               </button>
@@ -2292,7 +2292,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 }`}
               >
                 <span>📚</span>
-                <span>Course Books</span>
+                <span>Library</span>
               </button>
             </div>
 
@@ -4670,7 +4670,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 1</span></div>
                 <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 2</span></div>
                 <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 3</span></div>
-                <div className="flex justify-between"><span>Study Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 4</span></div>
+                <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 4</span></div>
                 <div className="flex justify-between"><span>Daily To-Dos</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 5</span></div>
               </div>
               <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
