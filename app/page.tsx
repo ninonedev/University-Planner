@@ -12,20 +12,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { GoogleGenAI, Type } from "@google/genai";
 import JSZip from "jszip";
-import { 
-  Calendar, CheckSquare, Sparkles, BookOpen, 
-  Send, LayoutGrid, Clock, Plus, Trash2, MoreVertical, FileText, X,
-  FilePlus, Trash, RotateCcw, Columns3, ListFilter,
-  ChevronLeft, ChevronRight, CalendarDays, Download,
-  Filter, HelpCircle, Lightbulb, ListChecks, Search,
-  Play, Pause, RotateCw, GraduationCap, FileUp, GripVertical, Bot, User,
-  PanelLeftClose, PanelLeft, PanelRightClose, PanelRight, Keyboard, Undo2,
-  CheckCircle2, FileSpreadsheet, FlaskConical, Bookmark, AlertCircle,
-  Flame, Bell, Hourglass, Loader2, HardDrive, UploadCloud, File, Settings, ChevronUp,
-  CheckCheck, Terminal, ArrowRight, Command, BarChart2,
-  Wifi, WifiOff, Archive, Paperclip, Layers, Check, Award, Link2, ExternalLink,
-  Folder, FolderPlus, FolderOpen, Palette, ChevronDown, Edit2, ListTodo, Star
-} from "lucide-react";
+import { Calendar, CheckSquare, Sparkles, BookOpen, Send, LayoutGrid, Clock, Plus, Trash2, MoreVertical, FileText, X, FilePlus, Trash, RotateCcw, Columns3, ListFilter, ChevronLeft, ChevronRight, CalendarDays, Download, Filter, HelpCircle, Lightbulb, ListChecks, Search, Play, Pause, RotateCw, GraduationCap, FileUp, GripVertical, Bot, User, PanelLeftClose, PanelLeft, PanelRightClose, PanelRight, Keyboard, Undo2, CheckCircle2, FileSpreadsheet, FlaskConical, Bookmark, AlertCircle, Flame, Bell, Hourglass, Loader2, HardDrive, UploadCloud, File, Settings, ChevronUp, CheckCheck, Terminal, ArrowRight, Command, BarChart2, Wifi, WifiOff, Archive, Paperclip, Layers, Check, Award, Link2, ExternalLink, Folder, FolderPlus, FolderOpen, Palette, ChevronDown, Edit2, ListTodo, Star, BookMarked } from "lucide-react";
 import type { EditorHandle } from "@/components/Editor";
 import { 
   initFilesystem, 
@@ -2279,7 +2266,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "timetable" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <span></span>
+                <CalendarDays className="w-4 h-4 text-sky-400" />
                 <span>Timetable</span>
               </button>
               <button
@@ -2291,7 +2278,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "coursebooks" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <span></span>
+                <BookMarked className="w-4 h-4 text-purple-400" />
                 <span>Library</span>
               </button>
             </div>
