@@ -140,7 +140,8 @@ export default function TimetableView({
   const [currentWeekMonday, setCurrentWeekMonday] = useState<Date>(() => getMonday(initialDate));
 
   const weekDays = useMemo(() => {
-    return Array.from({ length: 5 }, (_, i) => {
+    const daysCount = showWeekends ? 7 : 5;
+    return Array.from({ length: daysCount }, (_, i) => {
       const d = new Date(currentWeekMonday);
       d.setDate(currentWeekMonday.getDate() + i);
       return d;
@@ -303,6 +304,17 @@ export default function TimetableView({
           >
             Current Week
           </button>
+          <button
+            onClick={() => setShowWeekends((prev) => !prev)}
+            className={`px-2.5 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer ${
+              showWeekends
+                ? "bg-blue-600/20 border-blue-500/40 text-blue-400"
+                : "bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-muted)]"
+            }`}
+            title="Toggle Saturday & Sunday"
+          >
+            {showWeekends ? "7 Days" : "5 Days"}
+          </button>
 
           
           {/* Primary Action: Add Session */}
@@ -428,7 +440,7 @@ export default function TimetableView({
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 overflow-x-auto shadow-inner">
         <div className="min-w-[980px]">
           {/* Day Headers */}
-          <div className="grid grid-cols-[64px_repeat(5,1fr)] gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5">
+          <div className={`grid ${showWeekends ? "grid-cols-[64px_repeat(7,1fr)]" : "grid-cols-[64px_repeat(5,1fr)]"} gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5`}>
             <div className="text-[10px] font-mono text-[#666] flex items-center justify-center">TIME</div>
             {weekDays.map((dayDate, i) => {
               const dStr = formatDateStr(dayDate);
@@ -454,7 +466,7 @@ export default function TimetableView({
 
           {/* Time scale & Columns */}
           <div
-            className="grid grid-cols-[64px_repeat(5,1fr)] gap-2.5 relative"
+            className={`grid ${showWeekends ? "grid-cols-[64px_repeat(7,1fr)]" : "grid-cols-[64px_repeat(5,1fr)]"} gap-2.5 relative`}
             style={{ height: `${(GRID_END_HOUR - GRID_START_HOUR) * PIXELS_PER_HOUR}px` }}
           >
             <div className="relative border-r border-[#27272A] pr-2 select-none">
@@ -718,6 +730,22 @@ export default function TimetableView({
                   <BookOpen className="w-4 h-4 text-[var(--text-main)]" />
                   <span>Open Course Books & PDFs</span>
                 </button>
+
+                {onDeleteSession && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (confirm("Delete this session from your timetable?")) {
+                        onDeleteSession(selectedClass.id);
+                        setSelectedClass(null);
+                      }
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-semibold transition cursor-pointer mt-2"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Session</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => {
