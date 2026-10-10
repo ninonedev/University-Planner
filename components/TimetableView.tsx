@@ -770,12 +770,10 @@ export default function TimetableView({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (window.confirm("Are you sure you want to delete this session?")) {
-                        onDeleteSession(selectedClass.id || (selectedClass.course + "_" + selectedClass.dateStr + "_" + selectedClass.startTime));
-                        setSelectedClass(null);
-                      }
+                      onDeleteSession(selectedClass);
+                      setSelectedClass(null);
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-red-500/20 bg-red-500/5 hover:bg-red-500/15 text-red-400 text-xs font-semibold transition cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition cursor-pointer active:scale-95"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Session</span>
