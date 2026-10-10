@@ -2262,24 +2262,30 @@ Active Content: ${activePage?.markdown || "None"}`;
               </button>
               <button
                 onClick={() => setActiveTab("timetable")}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === "timetable" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <CalendarDays className="w-4 h-4 text-sky-400" />
-                <span>Timetable</span>
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="w-4 h-4 text-sky-400" />
+                  <span>Timetable</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#666]">⌘6</span>
               </button>
               <button
                 onClick={() => {
                   setSelectedBookSubject(undefined);
                   setActiveTab("coursebooks");
                 }}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === "coursebooks" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <BookMarked className="w-4 h-4 text-purple-400" />
-                <span>Library</span>
+                <div className="flex items-center gap-2">
+                  <BookMarked className="w-4 h-4 text-purple-400" />
+                  <span>Library</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#666]">⌘7</span>
               </button>
             </div>
 
