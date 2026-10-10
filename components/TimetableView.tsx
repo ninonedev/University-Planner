@@ -23,7 +23,7 @@ interface TimetableViewProps {
   onDeleteSession?: (sessionId: string) => void;
 }
 
-const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const GRID_START_HOUR = 8;
 const GRID_END_HOUR = 20;
 const PIXELS_PER_HOUR = 112;
@@ -62,7 +62,24 @@ export default function TimetableView({
   const [selectedClass, setSelectedClass] = useState<ParsedClassSession | null>(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [showWeekends, setShowWeekends] = useState(false);
+  const [showWeekends, setShowWeekends] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_planner_show_weekends");
+      if (saved !== null) return saved === "true";
+    }
+    const todayDay = new Date().getDay();
+    return todayDay === 0 || todayDay === 6;
+  });
+
+  const toggleWeekends = () => {
+    setShowWeekends((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("uni_planner_show_weekends", String(next));
+      }
+      return next;
+    });
+  };
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
     course: "",
@@ -306,7 +323,7 @@ export default function TimetableView({
             Current Week
           </button>
           <button
-            onClick={() => setShowWeekends((prev) => !prev)}
+            onClick={toggleWeekends}
             className={`px-2.5 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer ${
               showWeekends
                 ? "bg-blue-600/20 border-blue-500/40 text-blue-400"
