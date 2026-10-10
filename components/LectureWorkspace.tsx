@@ -20,7 +20,49 @@ export default function LectureWorkspace({ children, noteId }: { children: React
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const notesContainerRef = useRef<HTMLDivElement>(null);
+  const notesScrollTopRef = useRef<number>(0);
   const isDraggingRef = useRef(false);
+
+  // Reset scroll position only when switching to a different lecture note
+  useEffect(() => {
+    notesScrollTopRef.current = 0;
+    if (notesContainerRef.current) {
+      notesContainerRef.current.scrollTop = 0;
+    }
+  }, [noteId]);
+
+  // Restore scroll position when returning from Slides/Presentation mode
+  useEffect(() => {
+    if (layoutMode !== "book-only" && notesContainerRef.current) {
+      const savedScroll = notesScrollTopRef.current;
+      notesContainerRef.current.scrollTop = savedScroll;
+
+      const raf = requestAnimationFrame(() => {
+        if (notesContainerRef.current) {
+          notesContainerRef.current.scrollTop = savedScroll;
+        }
+      });
+
+      const timer = setTimeout(() => {
+        if (notesContainerRef.current) {
+          notesContainerRef.current.scrollTop = savedScroll;
+        }
+      }, 50);
+
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
+    }
+  }, [layoutMode]);
+
+  const handleModeChange = (newMode: LayoutMode) => {
+    if (notesContainerRef.current && layoutMode !== "book-only") {
+      notesScrollTopRef.current = notesContainerRef.current.scrollTop;
+    }
+    setLayoutMode(newMode);
+  };
 
   const startDragging = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -34,7 +76,6 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       const relativeX = moveEvent.clientX - rect.left;
       const percentage = (relativeX / rect.width) * 100;
 
-      // Constrain split between 20% and 80%
       const clamped = Math.min(Math.max(percentage, 20), 80);
       setLeftWidthPercent(clamped);
     };
@@ -79,7 +120,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
         <div className="flex items-center bg-black/5 dark:bg-white/5 p-0.5 rounded-lg border border-[var(--border-color)]">
           <button
             type="button"
-            onClick={() => setLayoutMode("notes-only")}
+            onClick={() => handleModeChange("notes-only")}
             className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
               layoutMode === "notes-only"
                 ? "bg-amber-500 text-white shadow-xs"
@@ -93,7 +134,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
 
           <button
             type="button"
-            onClick={() => setLayoutMode("split")}
+            onClick={() => handleModeChange("split")}
             className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
               layoutMode === "split"
                 ? "bg-amber-500 text-white shadow-xs"
@@ -107,7 +148,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
 
           <button
             type="button"
-            onClick={() => setLayoutMode("book-only")}
+            onClick={() => handleModeChange("book-only")}
             className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
               layoutMode === "book-only"
                 ? "bg-amber-500 text-white shadow-xs"
@@ -129,7 +170,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
             className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-[var(--border-color)] bg-stone-50 dark:bg-stone-900/60"
           >
-            <PdfViewer noteId={noteId} onClose={() => setLayoutMode("notes-only")} />
+            <PdfViewer noteId={noteId} onClose={() => handleModeChange("notes-only")} />
           </div>
         )}
 
@@ -146,11 +187,18 @@ export default function LectureWorkspace({ children, noteId }: { children: React
         )}
 
         {/* Notes Side */}
-        {layoutMode !== "book-only" && (
-          <div className="flex-1 h-full min-w-[280px] overflow-y-auto rounded-xl border border-[var(--border-color)] bg-[var(--background-card)]">
-            {children}
-          </div>
-        )}
+        <div
+          ref={notesContainerRef}
+          onScroll={(e) => {
+            notesScrollTopRef.current = e.currentTarget.scrollTop;
+          }}
+          style={{
+            display: layoutMode === "book-only" ? "none" : undefined,
+          }}
+          className="flex-1 h-full min-w-[280px] overflow-y-auto rounded-xl border border-[var(--border-color)] bg-[var(--background-card)]"
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
