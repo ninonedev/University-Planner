@@ -3107,11 +3107,32 @@ Active Content: ${activePage?.markdown || "None"}`;
               localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
               syncExamsFromCalendar(updated);
             }}
-            onDeleteSession={(sessionId) => {
-              const updated = scheduleClasses.filter((c) => c.id !== sessionId);
-              setScheduleClasses(updated);
-              localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
-              syncExamsFromCalendar(updated);
+            onDeleteSession={(target) => {
+              const targetId = typeof target === "string" ? target : target.id;
+              const targetCourse = typeof target === "object" ? (target.title || target.course) : null;
+              const targetDate = typeof target === "object" ? target.dateStr : null;
+              const targetStart = typeof target === "object" ? target.startTime : null;
+
+              setScheduleClasses((prev) => {
+                const updated = prev.filter((c) => {
+                  if (targetId && c.id && c.id === targetId) return false;
+                  if (targetCourse && targetDate && targetStart) {
+                    const cCourse = c.title || c.course;
+                    if (cCourse === targetCourse && c.dateStr === targetDate && c.startTime === targetStart) {
+                      return false;
+                    }
+                  }
+                  if (typeof target === "string" && (c.id === target || (c.course + "_" + c.dateStr + "_" + c.startTime) === target)) {
+                    return false;
+                  }
+                  return true;
+                });
+                localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
+                if (typeof syncExamsFromCalendar === "function") {
+                  syncExamsFromCalendar(updated);
+                }
+                return updated;
+              });
             }}
               onOpenSyncModal={() => setIsSyncModalOpen(true)}
               onOpenLectureNote={handleOpenLectureNote}

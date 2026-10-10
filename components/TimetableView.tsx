@@ -20,7 +20,7 @@ interface TimetableViewProps {
   onCourseColorChange?: (courseTitle: string, colorKey: string) => void;
 
   onAddSession?: (session: ParsedClassSession) => void;
-  onDeleteSession?: (sessionId: string) => void;
+  onDeleteSession?: (target: string | ParsedClassSession) => void;
 }
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -752,22 +752,6 @@ export default function TimetableView({
                   <span>Open Course Books & PDFs</span>
                 </button>
 
-                {onDeleteSession && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (confirm("Delete this session from your timetable?")) {
-                        onDeleteSession(selectedClass.id);
-                        setSelectedClass(null);
-                      }
-                    }}
-                    className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-semibold transition cursor-pointer mt-2"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete Session</span>
-                  </button>
-                )}
-
                 <button
                   onClick={() => {
                     if (onOpenLectureNote) {
@@ -780,6 +764,23 @@ export default function TimetableView({
                   <FileText className="w-4 h-4" />
                   <span>Open / Take Lecture Notes for this Class</span>
                 </button>
+
+                {onDeleteSession && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm("Are you sure you want to delete this session?")) {
+                        onDeleteSession(selectedClass.id || (selectedClass.course + "_" + selectedClass.dateStr + "_" + selectedClass.startTime));
+                        setSelectedClass(null);
+                      }
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-red-500/20 bg-red-500/5 hover:bg-red-500/15 text-red-400 text-xs font-semibold transition cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Session</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => setSelectedClass(null)}
