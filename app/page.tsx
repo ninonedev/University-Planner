@@ -386,7 +386,7 @@ export default function UniPlanner() {
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
-  // Daily To-Do State
+  // Tasks State
   const [quickTodos, setQuickTodos] = useState<QuickTodoItem[]>([]);
   const [newTodoInput, setNewTodoInput] = useState("");
   const [todoFilter, setTodoFilter] = useState<"all" | "active" | "completed">("all");
@@ -790,7 +790,7 @@ export default function UniPlanner() {
     return () => { if (interval) clearInterval(interval); };
   }, [timerRunning, timerMode, timerCourse]);
 
-  // DAILY TO-DO ACTIONS
+  // Tasks ACTIONS
   const handleAddQuickTodo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTodoInput.trim()) return;
@@ -1866,7 +1866,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     },
     {
       id: "cmd-view-todos",
-      title: "View Daily To-Dos",
+      title: "View Tasks",
       category: "Tasks",
       icon: ListTodo,
       action: () => setActiveTab("todos")
@@ -2253,7 +2253,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <span className="text-[10px] font-mono text-[#666]">⌘4</span>
               </button>
 
-              {/* Added: Daily To-Dos in Workspace Navigation */}
+              {/* Added: Tasks in Workspace Navigation */}
               <button
                 onClick={() => setActiveTab("todos")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
@@ -2262,7 +2262,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               >
                 <div className="flex items-center gap-2">
                   <ListTodo className="w-4 h-4 text-teal-400" />
-                  <span>Daily To-Dos</span>
+                  <span>Tasks</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {incompleteTodosCount > 0 && (
@@ -2279,7 +2279,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "timetable" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <span>📅</span>
+                <span></span>
                 <span>Timetable</span>
               </button>
               <button
@@ -2291,7 +2291,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "coursebooks" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <span>📚</span>
+                <span></span>
                 <span>Library</span>
               </button>
             </div>
@@ -3534,12 +3534,12 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
             )}
 
-            {/* TAB 5: DAILY TO-DOS PRIMARY DASHBOARD */}
+            {/* TAB 5: TasksS PRIMARY DASHBOARD */}
             {activeTab === "todos" && (
               <div className="space-y-6 w-full">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-4">
                   <div>
-                    <h1 className="text-2xl font-bold text-[var(--text-main)]">Daily To-Do List</h1>
+                    <h1 className="text-2xl font-bold text-[var(--text-main)]">Tasks List</h1>
                     <p className="text-xs text-[#888]">Quick action items, errands, and micro-tasks for your day.</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -4671,7 +4671,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 2</span></div>
                 <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 3</span></div>
                 <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 4</span></div>
-                <div className="flex justify-between"><span>Daily To-Dos</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 5</span></div>
+                <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 5</span></div>
               </div>
               <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-[var(--text-main)] block mb-1">Tools & Palette</span>
