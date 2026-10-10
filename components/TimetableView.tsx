@@ -62,6 +62,7 @@ export default function TimetableView({
   const [selectedClass, setSelectedClass] = useState<ParsedClassSession | null>(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [showWeekends, setShowWeekends] = useState(false);
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
     course: "",
