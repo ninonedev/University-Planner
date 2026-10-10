@@ -435,6 +435,17 @@ export default function UniPlanner() {
   const [trashedFolders, setTrashedFolders] = useState<NoteFolder[]>([]);
   const [trashedExams, setTrashedExams] = useState<ExamReadinessCourse[]>([]);
   const [trashedBooks, setTrashedBooks] = useState<StoredBook[]>([]);
+  const [trashedSessions, setTrashedSessions] = useState<ParsedClassSession[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("uni_planner_trashed_sessions");
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  });
   const [activePageId, setActivePageId] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
   const [isNotesDropdownOpen, setIsNotesDropdownOpen] = useState(true);
@@ -3131,34 +3142,38 @@ Active Content: ${activePage?.markdown || "None"}`;
               syncExamsFromCalendar(updated);
             }}
             onDeleteSession={(target: any) => {
+              if (!target) return;
+
+              // 1. Directly add to trashedSessions and persist
+              const sessionToTrash = typeof target === "object" ? target : scheduleClasses.find(c => c.id === target);
+              if (sessionToTrash) {
+                setTrashedSessions((prevTrash) => {
+                  const updatedTrash = [sessionToTrash, ...prevTrash];
+                  localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(updatedTrash));
+                  return updatedTrash;
+                });
+              }
+
+              // 2. Remove from active timetable classes
               const targetId = typeof target === "string" ? target : target?.id;
               const targetName = typeof target === "object" ? ((target.title || target.course || "").trim().toLowerCase()) : "";
               const targetDate = typeof target === "object" ? target.dateStr : "";
               const targetStart = typeof target === "object" ? target.startTime : "";
 
               setScheduleClasses((prev) => {
-                let deletedItem: ParsedClassSession | null = null;
                 const updated = prev.filter((c) => {
-                  const cName = (c.title || c.course || "").trim().toLowerCase();
-                  const match = (targetId && c.id && c.id === targetId) ||
-                    (targetName && targetDate && targetStart && cName === targetName && c.dateStr === targetDate && c.startTime === targetStart) ||
-                    (typeof target === "string" && (c.id === target || (c.course + "_" + c.dateStr + "_" + c.startTime) === target));
-
-                  if (match) {
-                    deletedItem = c;
+                  if (targetId && c.id && c.id === targetId) return false;
+                  if (targetName && targetDate && targetStart) {
+                    const cName = (c.title || c.course || "").trim().toLowerCase();
+                    if (cName === targetName && c.dateStr === targetDate && c.startTime === targetStart) {
+                      return false;
+                    }
+                  }
+                  if (typeof target === "string" && (c.id === target || (c.course + "_" + c.dateStr + "_" + c.startTime) === target)) {
                     return false;
                   }
                   return true;
                 });
-
-                if (deletedItem) {
-                  setTrashedSessions((oldTrash) => {
-                    const next = [deletedItem, ...oldTrash];
-                    localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(next));
-                    return next;
-                  });
-                }
-
                 localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
                 if (typeof syncExamsFromCalendar === "function") {
                   syncExamsFromCalendar(updated);
