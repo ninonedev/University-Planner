@@ -3100,7 +3100,19 @@ Active Content: ${activePage?.markdown || "None"}`;
         {activeTab === "timetable" && (
           <div className="flex-1 h-full overflow-hidden">
             <TimetableView
-              classes={scheduleClasses}
+            classes={scheduleClasses}
+            onAddSession={(newSession) => {
+              const updated = [...scheduleClasses, newSession];
+              setScheduleClasses(updated);
+              localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
+              syncExamsFromCalendar(updated);
+            }}
+            onDeleteSession={(sessionId) => {
+              const updated = scheduleClasses.filter((c) => c.id !== sessionId);
+              setScheduleClasses(updated);
+              localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
+              syncExamsFromCalendar(updated);
+            }}
               onOpenSyncModal={() => setIsSyncModalOpen(true)}
               onOpenLectureNote={handleOpenLectureNote}
               onOpenBooks={handleOpenBooks}

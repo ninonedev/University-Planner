@@ -1,8 +1,9 @@
 "use client";
 
+import { downloadICSFile } from "@/lib/icsExporter";
 import { useState, useMemo, useEffect } from "react";
 import { BookOpen, Clock, MapPin, Globe, ChevronLeft, ChevronRight, 
-  X, User, Calendar as CalendarIcon, ArrowRight, FileText, Sparkles, Radio } from "lucide-react";
+  X, User, Calendar as CalendarIcon, ArrowRight, FileText, Sparkles, Radio , Plus, Download, Trash2 } from "lucide-react";
 import { ParsedClassSession } from "@/lib/icsParser";
 import { 
   COURSE_PALETTES, 
@@ -17,6 +18,9 @@ interface TimetableViewProps {
   onOpenLectureNote?: (session: ParsedClassSession, colorThemeName: string) => void;
   onOpenBooks?: (subjectName: string) => void;
   onCourseColorChange?: (courseTitle: string, colorKey: string) => void;
+
+  onAddSession?: (session: ParsedClassSession) => void;
+  onDeleteSession?: (sessionId: string) => void;
 }
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -54,8 +58,58 @@ export default function TimetableView({
   onOpenLectureNote,
   onOpenBooks,
   onCourseColorChange 
-}: TimetableViewProps) {
+, onAddSession, onDeleteSession}: TimetableViewProps) {
   const [selectedClass, setSelectedClass] = useState<ParsedClassSession | null>(null);
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [newSessionForm, setNewSessionForm] = useState({
+    course: "",
+    courseType: "LECTURE",
+    instructor: "",
+    dateStr: formatDateStr(new Date()),
+    startTime: "09:00",
+    endTime: "10:30",
+    room: "",
+  });
+
+  const handleSaveNewSession = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSessionForm.course || !newSessionForm.dateStr) return;
+
+    const [sH, sM] = newSessionForm.startTime.split(":").map(Number);
+    const [eH, eM] = newSessionForm.endTime.split(":").map(Number);
+    const d = new Date(newSessionForm.dateStr);
+    const dayOfWeek = (d.getDay() + 6) % 7;
+
+    const createdSession: ParsedClassSession = {
+      id: "custom-" + Date.now(),
+      course: newSessionForm.course,
+      courseType: newSessionForm.courseType,
+      courseCodeId: newSessionForm.course.substring(0, 6).toUpperCase(),
+      title: newSessionForm.course,
+      instructor: newSessionForm.instructor || "Self",
+      dayOfWeek,
+      dateStr: newSessionForm.dateStr,
+      startTime: newSessionForm.startTime,
+      endTime: newSessionForm.endTime,
+      startMinutes: sH * 60 + sM,
+      endMinutes: eH * 60 + eM,
+      room: newSessionForm.room || "Room TBA",
+    };
+
+    onAddSession?.(createdSession);
+    setIsAddModalOpen(false);
+    setNewSessionForm({
+      course: "",
+      courseType: "LECTURE",
+      instructor: "",
+      dateStr: formatDateStr(new Date()),
+      startTime: "09:00",
+      endTime: "10:30",
+      room: "",
+    });
+  };
+
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -255,6 +309,24 @@ export default function TimetableView({
           >
             <Globe className="w-3.5 h-3.5" />
             <span>Sync .ics</span>
+          </button>
+
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white transition cursor-pointer shadow-md ml-1"
+            title="Add custom class or study session"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Session</span>
+          </button>
+
+          <button
+            onClick={() => downloadICSFile(classes, "university-timetable.ics")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer shadow-sm ml-1"
+            title="Export full timetable to .ics file"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export .ics</span>
           </button>
         </div>
       </div>
@@ -640,6 +712,127 @@ export default function TimetableView({
           </div>
         );
       })()}
+    
+      {/* Create Session Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-color)]">
+              <h3 className="text-base font-semibold text-[var(--text-main)]">Add Class Session</h3>
+              <button
+                type="button"
+                onClick={() => setIsAddModalOpen(false)}
+                className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 rounded-lg transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveNewSession} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block text-[var(--text-muted)] mb-1 font-medium">Course Title</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Software Architecture"
+                  value={newSessionForm.course}
+                  onChange={(e) => setNewSessionForm({ ...newSessionForm, course: e.target.value })}
+                  className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[var(--text-muted)] mb-1 font-medium">Session Type</label>
+                  <select
+                    value={newSessionForm.courseType}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, courseType: e.target.value })}
+                    className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none"
+                  >
+                    <option value="LECTURE">Lecture</option>
+                    <option value="EXERCISE / CLASS">Exercise / Tutorial</option>
+                    <option value="LAB / PRACTICAL">Lab / Practical</option>
+                    <option value="STUDY BLOCK">Study Block</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[var(--text-muted)] mb-1 font-medium">Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={newSessionForm.dateStr}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, dateStr: e.target.value })}
+                    className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[var(--text-muted)] mb-1 font-medium">Start Time</label>
+                  <input
+                    type="time"
+                    required
+                    value={newSessionForm.startTime}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, startTime: e.target.value })}
+                    className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[var(--text-muted)] mb-1 font-medium">End Time</label>
+                  <input
+                    type="time"
+                    required
+                    value={newSessionForm.endTime}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, endTime: e.target.value })}
+                    className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[var(--text-muted)] mb-1 font-medium">Room / Location</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. HS 3 / Online"
+                    value={newSessionForm.room}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, room: e.target.value })}
+                    className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[var(--text-muted)] mb-1 font-medium">Instructor</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Prof. Miller"
+                    value={newSessionForm.instructor}
+                    onChange={(e) => setNewSessionForm({ ...newSessionForm, instructor: e.target.value })}
+                    className="w-full px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-main)] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-color)]">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 font-semibold text-white shadow transition cursor-pointer"
+                >
+                  Save Session
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
