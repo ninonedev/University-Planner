@@ -1,0 +1,67 @@
+import { ParsedClassSession } from "./icsParser";
+
+function pad(n: number): string {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+
+function formatICSDate(dateStr: string, timeStr: string): string {
+  // dateStr: YYYY-MM-DD, timeStr: HH:mm
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const [hour, minute] = timeStr.split(":").map(Number);
+  const d = new Date(year, month - 1, day, hour, minute);
+
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+}
+
+export function generateICSContent(sessions: ParsedClassSession[]): string {
+  const now = new Date();
+  const dtstamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+
+  const events = sessions.map((s) => {
+    const dtstart = formatICSDate(s.dateStr, s.startTime);
+    const dtend = formatICSDate(s.dateStr, s.endTime);
+    const summary = s.course ? `${s.course} (${s.courseType || "Class"})` : s.title;
+    const location = s.room ? s.room.replace(/,/g, "\\,") : "";
+    const description = [
+      s.title !== s.course ? s.title : "",
+      s.instructor ? `Instructor: ${s.instructor}` : "",
+      s.description || ""
+    ].filter(Boolean).join("\\n");
+
+    return [
+      "BEGIN:VEVENT",
+      `UID:${s.id || Math.random().toString(36).substring(2)}@uniplanner.app`,
+      `DTSTAMP:${dtstamp}`,
+      `DTSTART:${dtstart}`,
+      `DTEND:${dtend}`,
+      `SUMMARY:${summary.replace(/,/g, "\\,")}`,
+      location ? `LOCATION:${location}` : "",
+      description ? `DESCRIPTION:${description}` : "",
+      "STATUS:CONFIRMED",
+      "END:VEVENT"
+    ].filter(Boolean).join("\r\n");
+  }).join("\r\n");
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Uni Planner//Academic Timetable//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    events,
+    "END:VCALENDAR"
+  ].join("\r\n");
+}
+
+export function downloadICSFile(sessions: ParsedClassSession[], filename = "timetable.ics") {
+  const icsData = generateICSContent(sessions);
+  const blob = new Blob([icsData], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
