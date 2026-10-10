@@ -2,7 +2,7 @@
 
 import { downloadICSFile } from "@/lib/icsExporter";
 import { useState, useMemo, useEffect } from "react";
-import { BookOpen, Clock, MapPin, Globe, ChevronLeft, ChevronRight, 
+import { BookOpen, Clock, MapPin, Globe, ChevronLeft, ChevronRight, ChevronDown, 
   X, User, Calendar as CalendarIcon, ArrowRight, FileText, Sparkles, Radio , Plus, Download, Trash2 } from "lucide-react";
 import { ParsedClassSession } from "@/lib/icsParser";
 import { 
@@ -62,6 +62,7 @@ export default function TimetableView({
   const [selectedClass, setSelectedClass] = useState<ParsedClassSession | null>(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [newSessionForm, setNewSessionForm] = useState({
     course: "",
     courseType: "LECTURE",
@@ -303,31 +304,61 @@ export default function TimetableView({
             Current Week
           </button>
 
-          <button
-            onClick={onOpenSyncModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition cursor-pointer shadow-md ml-1"
-          >
-            <Globe className="w-3.5 h-3.5" />
-            <span>Sync .ics</span>
-          </button>
-
+          
+          {/* Primary Action: Add Session */}
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white transition cursor-pointer shadow-md ml-1"
-            title="Add custom class or study session"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white transition cursor-pointer shadow-sm active:scale-95"
+            title="Add custom class or study block"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Session</span>
           </button>
 
-          <button
-            onClick={() => downloadICSFile(classes, "university-timetable.ics")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer shadow-sm ml-1"
-            title="Export full timetable to .ics file"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export .ics</span>
-          </button>
+          {/* Calendar Sync / Export Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setIsCalendarMenuOpen(!isCalendarMenuOpen)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer shadow-sm"
+              title="Calendar sync & export options"
+            >
+              <CalendarIcon className="w-3.5 h-3.5 text-blue-400" />
+              <span>Calendar</span>
+              <ChevronDown className="w-3 h-3 text-[var(--text-muted)]" />
+            </button>
+
+            {isCalendarMenuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-20"
+                  onClick={() => setIsCalendarMenuOpen(false)}
+                />
+                <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-xl p-1 z-30 flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+                  <button
+                    onClick={() => {
+                      setIsCalendarMenuOpen(false);
+                      onOpenSyncModal();
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] text-left transition"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Sync via URL / Moodle</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsCalendarMenuOpen(false);
+                      downloadICSFile(classes, "university-timetable.ics");
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] text-left transition"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Export to .ics file</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
