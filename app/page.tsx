@@ -1974,6 +1974,17 @@ Active Content: ${activePage?.markdown || "None"}`;
   };
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("uni_planner_trashed_sessions");
+      if (saved) {
+        setTrashedSessions(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.error("Failed to load trashed sessions:", e);
+    }
+  }, [isTrashOpen]);
+
+  useEffect(() => {
     loadTrashedBooks();
     const handleBooksUpdate = () => loadTrashedBooks();
     window.addEventListener("uni_planner_books_updated", handleBooksUpdate);
