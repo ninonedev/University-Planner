@@ -155,7 +155,7 @@ export default function TimetableView({
     return new Date();
   }, [classes]);
 
-  const [currentWeekMonday, setCurrentWeekMonday] = useState<Date>(() => getMonday(initialDate));
+  const [currentWeekMonday, setCurrentWeekMonday] = useState<Date>(() => getMonday(new Date()));
 
   const weekDays = useMemo(() => {
     const daysCount = showWeekends ? 7 : 5;
