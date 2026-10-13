@@ -401,11 +401,12 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
 
   const renderedHtml = useMemo(() => {
     if (mode !== "preview") return "";
-    let html = compileDocumentSafely(markdownContent);
+    const sourceText = markdownContent || initialMarkdown || "";
+    let html = compileDocumentSafely(sourceText);
     return html.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
       return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-amber-500/20 text-amber-500 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">📌 Slide " + p + "</button>";
     });
-  }, [markdownContent]);
+  }, [mode, markdownContent, initialMarkdown]);
 
   
   const handlePreviewContainerClick = (e: React.MouseEvent) => {
