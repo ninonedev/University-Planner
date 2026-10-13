@@ -41,7 +41,9 @@ interface SinglePaneProps {
 
 function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: SinglePaneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRefA = useRef<HTMLCanvasElement>(null);
+  const canvasRefB = useRef<HTMLCanvasElement>(null);
+  const activeCanvasRef = useRef<"A" | "B">("A");
   const activeTaskRef = useRef<any>(null);
   const resizeDebounceRef = useRef<any>(null);
 
@@ -427,10 +429,18 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         ) : errorMessage ? (
           <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorMessage}</div>
         ) : pdfDoc ? (
-          <canvas 
-            ref={canvasRef} 
-            className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
-          />
+          <div className="relative shrink-0 flex items-center justify-center">
+            <canvas 
+              ref={canvasRefA} 
+              className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
+              style={{ display: "block" }}
+            />
+            <canvas 
+              ref={canvasRefB} 
+              className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
+              style={{ display: "none" }}
+            />
+          </div>
         ) : (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
         )}
