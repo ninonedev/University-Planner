@@ -409,19 +409,20 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   }, [mode, markdownContent, initialMarkdown]);
 
   
-    const handleEditorContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+      const handleEditorContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!editor) return;
 
-    // If the click is already inside an editable block text node, let ProseMirror handle it naturally
     const target = e.target as HTMLElement;
-    if (target.closest(".bn-inline-content") || target.closest("[contenteditable='true'] > p")) {
+
+    // 1. If clicking inside any block's content or text, do not intervene: let native browser/ProseMirror cursor take over
+    if (target.closest(".bn-block-content") || target.closest(".bn-inline-content") || target.closest("[contenteditable='true']")) {
       return;
     }
 
-    // If clicking on an empty line row, between blocks, or below notes:
-    const blockElement = target.closest("[data-node-type='blockContainer'], [data-id]");
-    if (blockElement) {
-      const blockId = blockElement.getAttribute("data-id");
+    // 2. If clicking on a block row's gutter/empty side area, focus that specific block
+    const blockRow = target.closest("[data-node-type='blockContainer'], [data-id]");
+    if (blockRow) {
+      const blockId = blockRow.getAttribute("data-id");
       if (blockId) {
         try {
           const targetBlock = editor.getBlock(blockId);
@@ -434,31 +435,34 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
       }
     }
 
-    // Otherwise, user clicked into the empty space below: focus or append new line
-    editor.focus();
-    const doc = editor.document;
-    if (!doc || doc.length === 0) return;
-    const lastBlock = doc[doc.length - 1];
-    const isEmpty =
-      !lastBlock.content ||
-      (Array.isArray(lastBlock.content) &&
-        (lastBlock.content.length === 0 ||
-          (lastBlock.content.length === 1 &&
-            typeof (lastBlock.content[0] as any).text === "string" &&
-            (lastBlock.content[0] as any).text.trim() === "")));
+    // 3. Only if clicking in the blank space completely below the entire document:
+    const editorEl = (e.currentTarget.querySelector(".bn-editor") || e.currentTarget) as HTMLElement;
+    const rect = editorEl.getBoundingClientRect();
 
-    if (isEmpty) {
-      editor.setTextCursorPosition(lastBlock, "end");
-    } else {
-      editor.insertBlocks(
-        [{ type: "paragraph", content: [] }],
-        lastBlock,
-        "after"
-      );
-      const updatedDoc = editor.document;
-      const newLast = updatedDoc[updatedDoc.length - 1];
-      if (newLast) {
-        editor.setTextCursorPosition(newLast, "end");
+    // If the click is vertically below all blocks, append or jump to the very bottom
+    if (e.clientY >= rect.bottom - 40 || target === e.currentTarget) {
+      const doc = editor.document;
+      if (!doc || doc.length === 0) return;
+      
+      const lastBlock = doc[doc.length - 1];
+      const isEmpty =
+        !lastBlock.content ||
+        (Array.isArray(lastBlock.content) &&
+          (lastBlock.content.length === 0 ||
+            (lastBlock.content.length === 1 &&
+              typeof (lastBlock.content[0] as any).text === "string" &&
+              (lastBlock.content[0] as any).text.trim() === "")));
+
+      editor.focus();
+      if (isEmpty) {
+        editor.setTextCursorPosition(lastBlock, "end");
+      } else {
+        editor.insertBlocks([{ type: "paragraph", content: [] }], lastBlock, "after");
+        const newDoc = editor.document;
+        const newLast = newDoc[newDoc.length - 1];
+        if (newLast) {
+          editor.setTextCursorPosition(newLast, "end");
+        }
       }
     }
   };
