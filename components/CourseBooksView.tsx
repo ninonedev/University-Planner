@@ -784,7 +784,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   {/* Zoom Controls */}
                   <div className="flex items-center gap-1 bg-[var(--bg-surface)] px-2 py-1 rounded-lg border border-[var(--border-color)] text-[var(--text-main)] mr-2">
                     <button
-                      onClick={() => setPdfZoom((prev) => Math.max(50, prev - 15))}
+                      onClick={() => setPdfZoom((prev) => Math.max(100, prev - 15))}
                       className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
                       title="Zoom Out (-)"
                     >
@@ -828,11 +828,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </div>
 
               <div
-                className="flex-1 w-full h-full bg-[var(--bg-card)] overflow-auto flex justify-center items-start p-6"
+                className={`flex-1 w-full h-full bg-[var(--bg-card)] overflow-auto flex justify-center items-start ${isFullScreen ? "p-2 pt-1" : "p-6"}`}
                 onWheel={(e) => {
                   if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
-                    setPdfZoom((prev) => (e.deltaY < 0 ? Math.min(220, prev + 10) : Math.max(70, prev - 10)));
+                    setPdfZoom((prev) => (e.deltaY < 0 ? Math.min(220, prev + 10) : Math.max(100, prev - 10)));
                   }
                 }}
               >
