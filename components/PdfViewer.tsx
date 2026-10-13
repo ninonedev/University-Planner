@@ -143,7 +143,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         if (!canvas) return;
 
         // Cap DPR to 1.5 to dramatically reduce fill-rate and GPU memory bandwidth on Retina
-        const dpr = 1;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         canvas.width = Math.floor(viewport.width * dpr);
         canvas.height = Math.floor(viewport.height * dpr);
         canvas.style.width = `${Math.floor(viewport.width)}px`;

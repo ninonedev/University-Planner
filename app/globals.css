@@ -134,3 +134,9 @@ body {
   -webkit-overflow-scrolling: touch;
   transform: translateZ(0);
 }
+
+/* Reduce compositor draw passes on off-screen content */
+.overflow-y-auto,
+.overflow-auto {
+  overscroll-behavior: contain;
+}

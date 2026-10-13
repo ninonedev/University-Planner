@@ -239,7 +239,6 @@ const TEMPLATES = {
 };
 
 export default function UniPlanner() {
-  console.log("[UniPlanner ROOT RENDER]");
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedSessions((prev) => {
       const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
@@ -1981,7 +1980,7 @@ Active Content: ${activePage?.markdown || "None"}`;
   const totalTrashCount = safeTrashedCount;
 
   return (
-    <div className="flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] font-sans antialiased overflow-hidden transition-colors duration-200">
+    <div className="flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
       {/* Collapsible Left Sidebar */}
       {isLeftSidebarOpen && (
         <aside className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)] flex flex-col justify-between p-4 select-none shrink-0 transition-all duration-200 relative">
