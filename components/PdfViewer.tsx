@@ -71,18 +71,24 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         if (!target) throw new Error("Document not found");
 
         let docTask: any = null;
+        const fontConfig = {
+          cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/cmaps/`,
+          cMapPacked: true,
+          standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/standard_fonts/`,
+        };
+
         if (target.blob instanceof Blob) {
           const buffer = await target.blob.arrayBuffer();
-          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer), ...fontConfig });
         } else if (target instanceof Blob) {
           const buffer = await target.arrayBuffer();
-          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer), ...fontConfig });
         } else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
-          docTask = pdfjsLib.getDocument({ data: target.blob });
+          docTask = pdfjsLib.getDocument({ data: target.blob, ...fontConfig });
         } else if (target.url && typeof target.url === "string") {
-          docTask = pdfjsLib.getDocument(target.url);
+          docTask = pdfjsLib.getDocument({ url: target.url, ...fontConfig });
         } else if (typeof target === "string") {
-          docTask = pdfjsLib.getDocument({ url: target });
+          docTask = pdfjsLib.getDocument({ url: target, ...fontConfig });
         } else {
           throw new Error("No readable PDF source found.");
         }
@@ -135,12 +141,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         if (tabState.autoFit) {
           const padX = 24;
           const padY = 48;
-          const availableWidth = Math.max(container.clientWidth - padX, 150);
-          const availableHeight = Math.max(container.clientHeight - padY, 150);
+          const cW = container.clientWidth || window.innerWidth;
+          const cH = container.clientHeight || (window.innerHeight - 150);
+          const availableWidth = Math.max(cW - padX, 300);
+          const availableHeight = Math.max(cH - padY, 300);
           const scaleX = availableWidth / defaultViewport.width;
           const scaleY = availableHeight / defaultViewport.height;
-          // Contain within viewport so the entire slide fits without vertical scrolling
           targetScale = Math.min(scaleX, scaleY);
+          if (isNaN(targetScale) || targetScale <= 0.1) targetScale = 1.0;
         }
 
         const viewport = page.getViewport({ scale: targetScale });
