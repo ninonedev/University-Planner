@@ -143,7 +143,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         if (!canvas) return;
 
         // Cap DPR to 1.5 to dramatically reduce fill-rate and GPU memory bandwidth on Retina
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = 1;
         canvas.width = Math.floor(viewport.width * dpr);
         canvas.height = Math.floor(viewport.height * dpr);
         canvas.style.width = `${Math.floor(viewport.width)}px`;
@@ -329,7 +329,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950 [contain:strict] [transform:translate3d(0,0,0)] [-webkit-overflow-scrolling:touch]"
+        className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
       >
         {loading ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading document...</div>
@@ -338,7 +338,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         ) : pdfDoc ? (
           <canvas 
             ref={canvasRef} 
-            className="rounded-md bg-white border border-zinc-200 dark:border-zinc-800 [transform:translate3d(0,0,0)] [backface-visibility:hidden]" 
+            className="block bg-white border border-zinc-200 dark:border-zinc-800" 
           />
         ) : (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
