@@ -195,9 +195,15 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           style={{
             display: layoutMode === "book-only" ? "none" : undefined,
           }}
-          className="flex-1 h-full min-h-0 min-w-[280px] overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] flex flex-col"
+          className={`flex-1 h-full min-h-0 min-w-[280px] overflow-y-auto flex flex-col ${
+            layoutMode === "split"
+              ? "rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]"
+              : "border-none bg-transparent items-center"
+          }`}
         >
-          {children}
+          <div className={layoutMode === "notes-only" ? "w-full max-w-4xl py-6 px-4 sm:px-8" : "w-full h-full flex flex-col"}>
+            {children}
+          </div>
         </div>
       </div>
     </div>
