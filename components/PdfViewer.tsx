@@ -77,19 +77,34 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
           standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/standard_fonts/`,
         };
 
+        let rawBytes: Uint8Array | null = null;
+
         if (target.blob instanceof Blob) {
           const buffer = await target.blob.arrayBuffer();
-          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer), ...fontConfig });
+          rawBytes = new Uint8Array(buffer.slice(0));
         } else if (target instanceof Blob) {
           const buffer = await target.arrayBuffer();
-          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer), ...fontConfig });
-        } else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
-          docTask = pdfjsLib.getDocument({ data: target.blob, ...fontConfig });
+          rawBytes = new Uint8Array(buffer.slice(0));
+        } else if (target.blob instanceof Uint8Array) {
+          rawBytes = new Uint8Array(target.blob.slice().buffer);
+        } else if (target.blob instanceof ArrayBuffer) {
+          rawBytes = new Uint8Array(target.blob.slice(0));
         } else if (target.url && typeof target.url === "string") {
-          docTask = pdfjsLib.getDocument({ url: target.url, ...fontConfig });
+          docTask = pdfjsLib.getDocument({ url: target.url, ...fontConfig, isEvalSupported: false });
         } else if (typeof target === "string") {
-          docTask = pdfjsLib.getDocument({ url: target, ...fontConfig });
-        } else {
+          docTask = pdfjsLib.getDocument({ url: target, ...fontConfig, isEvalSupported: false });
+        }
+
+        if (rawBytes) {
+          docTask = pdfjsLib.getDocument({
+            data: rawBytes,
+            ...fontConfig,
+            isEvalSupported: false,
+            useSystemFonts: true,
+          });
+        }
+
+        if (!docTask) {
           throw new Error("No readable PDF source found.");
         }
 
