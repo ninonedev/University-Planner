@@ -162,7 +162,10 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
 
       if (activeTaskRef.current) {
         try {
-          activeTaskRef.current.cancel();
+          const oldTask = activeTaskRef.current;
+          activeTaskRef.current = null;
+          oldTask.cancel();
+          await oldTask.promise.catch(() => {});
         } catch {}
       }
 
@@ -211,6 +214,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         await task.promise;
         lastRenderSignatureRef.current = signature;
       } catch (err: any) {
+        lastRenderSignatureRef.current = "";
         if (err?.name !== "RenderingCancelledException") {
           console.error("PDF render error:", err);
         }
