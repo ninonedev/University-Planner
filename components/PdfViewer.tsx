@@ -170,7 +170,9 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       }
 
       try {
-        const page = await doc.getPage(pageNumber);
+        console.log("[PDF_DEBUG] Requesting page:", pageNumber, "total:", doc.numPages);
+      const page = await doc.getPage(pageNumber);
+      console.log("[PDF_DEBUG] Got page:", pageNumber, "viewBox:", page.view);
         if (!containerRef.current || !canvasRef.current) return;
 
         const defaultViewport = page.getViewport({ scale: 1.0 });
