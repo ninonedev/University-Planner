@@ -151,12 +151,12 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   const renderPage = useCallback(
     async (doc: any, pageNumber: number) => {
       if (!doc || !canvasRef.current || !containerRef.current) return;
-      
+
       const container = containerRef.current;
       const cW = Math.round(container.clientWidth);
       const cH = Math.round(container.clientHeight);
-      if (cW < 50 || cH < 50) return; // Wait until container layout is resolved
-      
+      if (cW < 50 || cH < 50) return;
+
       const signature = `${tabState.bookId}_${pageNumber}_${tabState.scale}_${tabState.autoFit}_${cW}_${cH}`;
       if (lastRenderSignatureRef.current === signature) return;
 
@@ -179,10 +179,8 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         if (tabState.autoFit) {
           const padX = 24;
           const padY = 48;
-          const cW = container.clientWidth || window.innerWidth;
-          const cH = container.clientHeight || (window.innerHeight - 150);
-          const availableWidth = Math.max(cW - padX, 300);
-          const availableHeight = Math.max(cH - padY, 300);
+          const availableWidth = Math.max(cW - padX, 200);
+          const availableHeight = Math.max(cH - padY, 200);
           const scaleX = availableWidth / defaultViewport.width;
           const scaleY = availableHeight / defaultViewport.height;
           targetScale = Math.min(scaleX, scaleY);
@@ -190,21 +188,19 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         }
 
         const viewport = page.getViewport({ scale: targetScale });
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        // Cap DPR to 1.5 to dramatically reduce fill-rate and GPU memory bandwidth on Retina
         const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-        canvas.width = Math.floor(viewport.width * dpr);
-        canvas.height = Math.floor(viewport.height * dpr);
-        canvas.style.width = `${Math.floor(viewport.width)}px`;
-        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        const renderW = Math.floor(viewport.width * dpr);
+        const renderH = Math.floor(viewport.height * dpr);
 
-        const ctx = canvas.getContext("2d", { alpha: false });
-        if (!ctx) return;
+        // Render to offscreen canvas to avoid clearing on-screen canvas before render completes
+        const offscreen = document.createElement("canvas");
+        offscreen.width = renderW;
+        offscreen.height = renderH;
+        const offCtx = offscreen.getContext("2d", { alpha: false });
+        if (!offCtx) return;
 
         const renderContext = {
-          canvasContext: ctx,
+          canvasContext: offCtx,
           viewport: viewport,
           transform: [dpr, 0, 0, dpr, 0, 0],
         };
@@ -212,11 +208,25 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         const task = page.render(renderContext);
         activeTaskRef.current = task;
         await task.promise;
+
+        const onScreen = canvasRef.current;
+        if (!onScreen) return;
+
+        // Atomically transfer rendered bitmap
+        onScreen.width = renderW;
+        onScreen.height = renderH;
+        onScreen.style.width = `${Math.floor(viewport.width)}px`;
+        onScreen.style.height = `${Math.floor(viewport.height)}px`;
+        const onCtx = onScreen.getContext("2d", { alpha: false });
+        if (onCtx) {
+          onCtx.drawImage(offscreen, 0, 0);
+        }
+
         lastRenderSignatureRef.current = signature;
       } catch (err: any) {
-        lastRenderSignatureRef.current = "";
         if (err?.name !== "RenderingCancelledException") {
           console.error("PDF render error:", err);
+          lastRenderSignatureRef.current = "";
         }
       } finally {
         activeTaskRef.current = null;
@@ -225,61 +235,40 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
     [tabState.bookId, tabState.scale, tabState.autoFit]
   );
 
+  // Single unified render & resize listener
   useEffect(() => {
     if (!pdfDoc || !containerRef.current) return;
 
-    let rafId: number;
-    let timeoutId: any;
+    let debounceTimer: any = null;
+    let prevWidth = Math.round(containerRef.current.clientWidth);
+    let prevHeight = Math.round(containerRef.current.clientHeight);
 
-    const triggerRender = () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(timeoutId);
-      rafId = requestAnimationFrame(() => {
-        if (pdfDoc) {
-          renderPage(pdfDoc, tabState.pageNum);
-        }
-      });
-    };
+    // Initial draw
+    renderPage(pdfDoc, tabState.pageNum);
 
-    // Initial render
-    triggerRender();
-    // Safety check in case container layout settles after initial tick
-    timeoutId = setTimeout(triggerRender, 50);
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const newWidth = Math.round(entry.contentRect.width);
+      const newHeight = Math.round(entry.contentRect.height);
 
-    // Watch for split pane resizes and window changes
-    const observer = new ResizeObserver(() => {
-      triggerRender();
+      if (Math.abs(newWidth - prevWidth) < 10 && Math.abs(newHeight - prevHeight) < 10) return;
+      prevWidth = newWidth;
+      prevHeight = newHeight;
+
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (pdfDoc) renderPage(pdfDoc, tabState.pageNum);
+      }, 100);
     });
 
-    observer.observe(containerRef.current);
+    ro.observe(containerRef.current);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(timeoutId);
-      observer.disconnect();
+      clearTimeout(debounceTimer);
+      ro.disconnect();
     };
   }, [pdfDoc, tabState.pageNum, renderPage]);
-
-  // Handle Container Resize
-  useEffect(() => {
-    if (!containerRef.current) return;
-    let prevWidth = 0;
-    const ro = new ResizeObserver((entries) => {
-      if (!tabState.autoFit || !pdfDoc) return;
-      const entry = entries[0];
-      const newWidth = entry ? Math.round(entry.contentRect.width) : 0;
-      // Ignore micro-jitter under 8px
-      if (Math.abs(newWidth - prevWidth) < 8) return;
-      prevWidth = newWidth;
-
-      if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
-      resizeDebounceRef.current = setTimeout(() => {
-        renderPage(pdfDoc, tabState.pageNum);
-      }, 120);
-    });
-    ro.observe(containerRef.current);
-    return () => ro.disconnect();
-  }, [tabState.autoFit, pdfDoc, tabState.pageNum, renderPage]);
 
   const jumpToPage = (newPage: number) => {
     const bounded = Math.max(1, Math.min(totalPages || 1, newPage));
