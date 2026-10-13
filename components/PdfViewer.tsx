@@ -134,7 +134,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
 
         if (tabState.autoFit) {
           const padX = 24;
-          const padY = 24;
+          const padY = 48;
           const availableWidth = Math.max(container.clientWidth - padX, 150);
           const availableHeight = Math.max(container.clientHeight - padY, 150);
           const scaleX = availableWidth / defaultViewport.width;
@@ -334,7 +334,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-auto p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-auto p-3 pb-6 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
         style={{ scrollbarGutter: "stable" }}
       >
         {loading ? (
@@ -344,7 +344,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         ) : pdfDoc ? (
           <canvas 
             ref={canvasRef} 
-            className="block bg-white border border-zinc-200 dark:border-zinc-800" 
+            className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
           />
         ) : (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
