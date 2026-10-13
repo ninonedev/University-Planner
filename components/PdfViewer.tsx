@@ -37,9 +37,11 @@ interface SinglePaneProps {
   onUpdateTab: (updated: Partial<TabState>) => void;
   onSelectBook: (book: StoredBook) => void;
   noteId?: string;
+  isActive?: boolean;
+  onFocusPane?: () => void;
 }
 
-function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: SinglePaneProps) {
+function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isActive = true, onFocusPane }: SinglePaneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRefA = useRef<HTMLCanvasElement>(null);
   const canvasRefB = useRef<HTMLCanvasElement>(null);
@@ -281,11 +283,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   };
 
   // Keyboard navigation and zoom controls
-  const latestStateRef = useRef({ tabState, totalPages, onUpdateTab });
-  latestStateRef.current = { tabState, totalPages, onUpdateTab };
+  const latestStateRef = useRef({ tabState, totalPages, onUpdateTab, isActive });
+  latestStateRef.current = { tabState, totalPages, onUpdateTab, isActive };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const { tabState: curTab, totalPages: maxPages, onUpdateTab: updateFn, isActive: paneActive } = latestStateRef.current;
+      if (!paneActive) return;
+
       const activeEl = document.activeElement as HTMLElement | null;
       if (
         activeEl &&
@@ -297,8 +302,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         return;
       }
 
-      const { tabState: curTab, totalPages: maxPages, onUpdateTab: updateFn } = latestStateRef.current;
-
+      
       // Page Navigation: Arrow Right / Down -> Next, Arrow Left / Up -> Prev
       if (e.key === "ArrowRight" || e.key === "ArrowDown") {
         e.preventDefault();
@@ -346,7 +350,12 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   }, []);
 
   return (
-    <div className="flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
+    <div
+      onClickCapture={onFocusPane}
+      className={`flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border rounded-xl overflow-hidden shadow-xs transition-colors duration-150 ${
+        isActive ? "border-amber-500/50 ring-1 ring-amber-500/20" : "border-[var(--border-color)] opacity-95"
+      }`}
+    >
       {/* Pane Toolbar */}
       <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
         <div className="relative">
@@ -486,6 +495,13 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   );
 }
 
+function generateTabId(): string {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return "tab-" + crypto.randomUUID();
+  }
+  return "tab-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
+}
+
 export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; noteId?: string }) {
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
   const [tabs, setTabs] = useState<TabState[]>(() => {
@@ -494,7 +510,18 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         const saved = localStorage.getItem("note_pdf_tabs_" + noteId);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const seenIds = new Set<string>();
+            return parsed.map((t: TabState) => {
+              if (!t.id || seenIds.has(t.id)) {
+                const uniqueId = generateTabId();
+                seenIds.add(uniqueId);
+                return { ...t, id: uniqueId };
+              }
+              seenIds.add(t.id);
+              return t;
+            });
+          }
         }
       } catch {}
     }
@@ -573,7 +600,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
   };
 
   const handleAddTab = () => {
-    const newId = "tab-" + Date.now();
+    const newId = generateTabId();
     const newTab: TabState = {
       id: newId,
       bookId: "",
@@ -628,7 +655,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
       if (other) {
         setSecondaryTabId(other.id);
       } else {
-        const newId = "tab-" + Date.now();
+        const newId = generateTabId();
         const newTab: TabState = {
           id: newId,
           bookId: "",
@@ -755,11 +782,13 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               onUpdateTab={(upd) => updateTab(activeTab.id, upd)}
               onSelectBook={(book) => handleSelectBook(activeTab.id, book)}
               noteId={noteId}
+              isActive={activeTabId === activeTab.id}
+              onFocusPane={() => setActiveTabId(activeTab.id)}
             />
           </div>
         )}
 
-        {secondaryTab && (
+        {secondaryTab && secondaryTab.id !== activeTab?.id && (
           <div key={secondaryTab.id} className="flex-1 min-h-0 min-w-0 h-full">
             <SinglePdfPane
               key={secondaryTab.id}
@@ -768,6 +797,8 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               onUpdateTab={(upd) => updateTab(secondaryTab.id, upd)}
               onSelectBook={(book) => handleSelectBook(secondaryTab.id, book)}
               noteId={noteId}
+              isActive={activeTabId === secondaryTab.id}
+              onFocusPane={() => setActiveTabId(secondaryTab.id)}
             />
           </div>
         )}
