@@ -253,18 +253,27 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
   useEffect(() => {
+    let debounceTimer: any = null;
     const emitChanges = () => {
-      try {
-        const md = editor.blocksToMarkdownLossy(editor.document);
-        const json = JSON.stringify(editor.document);
-        setMarkdownContent(md);
-        onChangeDoc(json, md);
-      } catch (err) {
-        console.error("Change sync error:", err);
-      }
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        try {
+          const json = JSON.stringify(editor.document);
+          const md = editor.blocksToMarkdownLossy(editor.document);
+          if (mode === "preview") {
+            setMarkdownContent(md);
+          }
+          onChangeDoc(json, md);
+        } catch (err) {
+          console.error("Change sync error:", err);
+        }
+      }, 350);
     };
 
     editor.onEditorContentChange(emitChanges);
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+    };
   }, [editor, onChangeDoc]);
 
   const handleToggleMode = (newMode: "edit" | "preview") => {
@@ -336,15 +345,16 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
       }
     };
 
-    window.addEventListener("selectionchange", trackCursor);
+    // removed selectionchange loop
     window.addEventListener("insert-slide-pin", handleInsertPin);
     return () => {
-      window.removeEventListener("selectionchange", trackCursor);
+      // removed selectionchange loop
       window.removeEventListener("insert-slide-pin", handleInsertPin);
     };
   }, [editor, mode, onChangeDoc]);
 
   const renderedHtml = useMemo(() => {
+    if (mode !== "preview") return "";
     let html = compileDocumentSafely(markdownContent);
     return html.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
       return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-amber-500/20 text-amber-500 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">📌 Slide " + p + "</button>";
