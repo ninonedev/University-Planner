@@ -108,7 +108,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
   };
 
   return (
-    <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-2 select-none [contain:layout_style]">
+    <div className="flex flex-col w-full h-full min-h-0 px-0 gap-2 select-none">
       {/* Top Segmented Workspace Mode Switcher */}
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-medium text-stone-400">
@@ -163,7 +163,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       </div>
 
       {/* Main Workspace Body */}
-      <div ref={containerRef} className="flex flex-1 w-full overflow-hidden select-text">
+      <div ref={containerRef} className="flex flex-1 min-h-0 w-full overflow-hidden select-text gap-1">
         {/* Textbook Side */}
         {layoutMode !== "notes-only" && (
           <div
@@ -195,7 +195,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           style={{
             display: layoutMode === "book-only" ? "none" : undefined,
           }}
-          className="flex-1 h-full min-w-[280px] overflow-y-auto rounded-xl border border-[var(--border-color)] bg-[var(--background-card)]"
+          className="flex-1 h-full min-h-0 min-w-[280px] overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] flex flex-col"
         >
           {children}
         </div>
