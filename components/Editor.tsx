@@ -410,26 +410,55 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
 
   
     const handleEditorContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Only trigger if clicking empty space outside existing text blocks
-    if (e.target === e.currentTarget && editor) {
-      editor.focus();
-      const lastBlock = editor.document[editor.document.length - 1];
-      if (lastBlock) {
-        // If last block already empty, move cursor there; otherwise create a new line
-        const isEmpty = !lastBlock.content || (Array.isArray(lastBlock.content) && lastBlock.content.length === 0);
-        if (isEmpty) {
-          editor.setTextCursorPosition(lastBlock, "end");
-        } else {
-          editor.insertBlocks(
-            [{ type: "paragraph", content: [] }],
-            lastBlock,
-            "after"
-          );
-          const newLast = editor.document[editor.document.length - 1];
-          if (newLast) {
-            editor.setTextCursorPosition(newLast, "end");
+    if (!editor) return;
+
+    // If the click is already inside an editable block text node, let ProseMirror handle it naturally
+    const target = e.target as HTMLElement;
+    if (target.closest(".bn-inline-content") || target.closest("[contenteditable='true'] > p")) {
+      return;
+    }
+
+    // If clicking on an empty line row, between blocks, or below notes:
+    const blockElement = target.closest("[data-node-type='blockContainer'], [data-id]");
+    if (blockElement) {
+      const blockId = blockElement.getAttribute("data-id");
+      if (blockId) {
+        try {
+          const targetBlock = editor.getBlock(blockId);
+          if (targetBlock) {
+            editor.focus();
+            editor.setTextCursorPosition(targetBlock, "end");
+            return;
           }
-        }
+        } catch {}
+      }
+    }
+
+    // Otherwise, user clicked into the empty space below: focus or append new line
+    editor.focus();
+    const doc = editor.document;
+    if (!doc || doc.length === 0) return;
+    const lastBlock = doc[doc.length - 1];
+    const isEmpty =
+      !lastBlock.content ||
+      (Array.isArray(lastBlock.content) &&
+        (lastBlock.content.length === 0 ||
+          (lastBlock.content.length === 1 &&
+            typeof (lastBlock.content[0] as any).text === "string" &&
+            (lastBlock.content[0] as any).text.trim() === "")));
+
+    if (isEmpty) {
+      editor.setTextCursorPosition(lastBlock, "end");
+    } else {
+      editor.insertBlocks(
+        [{ type: "paragraph", content: [] }],
+        lastBlock,
+        "after"
+      );
+      const updatedDoc = editor.document;
+      const newLast = updatedDoc[updatedDoc.length - 1];
+      if (newLast) {
+        editor.setTextCursorPosition(newLast, "end");
       }
     }
   };
