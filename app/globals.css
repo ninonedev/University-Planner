@@ -60,23 +60,6 @@ body {
   --badge-bg: #E5E7EB;
 }
 
-/* Force BlockNote root container to adopt theme variables */
-[data-theme="creme"] .bn-container,
-[data-theme="creme"] .bn-editor {
-  background-color: var(--bg-card) !important;
-  color: var(--text-main) !important;
-  border-radius: 1rem;
-}
-
-[data-theme="white"] .bn-container,
-[data-theme="white"] .bn-editor {
-  background-color: var(--bg-card) !important;
-  color: var(--text-main) !important;
-  border-radius: 1rem;
-}
-
-
-
 /* Theme typography overrides */
 [data-theme="creme"],
 [data-theme="white"] {
@@ -97,12 +80,6 @@ body {
 [data-theme="white"] input::placeholder,
 [data-theme="white"] textarea::placeholder {
   color: var(--text-muted) !important;
-}
-
-/* Ensure BlockNote text elements render crisp dark text in light modes */
-[data-theme="creme"] .bn-editor *,
-[data-theme="white"] .bn-editor * {
-  color: var(--text-main);
 }
 
 /* WebKit GPU accelerated scrolling optimizations */
@@ -157,21 +134,48 @@ body {
 }
 
 
-/* BlockNote layout widening overrides */
-.bn-container,
-.bn-editor,
-.bn-block-outer,
-.bn-inline-content {
-  max-width: 100% !important;
+/* Notion-Style Document Layout */
+.bn-container {
+  background: transparent !important;
   width: 100% !important;
 }
 
+/* Give enough left space for the + and :: drag handles */
 .bn-editor {
-  padding-left: 1.5rem !important;
-  padding-right: 1.5rem !important;
+  padding-left: 44px !important;
+  padding-right: 16px !important;
+  width: 100% !important;
 }
 
-.bn-container .bn-block-content {
-  max-width: 100% !important;
-  width: 100% !important;
+/* Proportionate Notion-like headings so titles don't wrap aggressively */
+.bn-editor h1, 
+.bn-editor [data-content-type="heading"][data-level="1"] {
+  font-size: 1.875rem !important; /* 30px instead of ~48px */
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.5rem !important;
+  letter-spacing: -0.02em !important;
+}
+
+.bn-editor h2,
+.bn-editor [data-content-type="heading"][data-level="2"] {
+  font-size: 1.4rem !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.4rem !important;
+}
+
+.bn-editor h3,
+.bn-editor [data-content-type="heading"][data-level="3"] {
+  font-size: 1.15rem !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+}
+
+.bn-editor p,
+.bn-editor [data-content-type="paragraph"] {
+  font-size: 0.95rem !important;
+  line-height: 1.6 !important;
 }

@@ -456,7 +456,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
         </span>
       </div>
 
-      <div className="w-full min-h-[500px] rounded-2xl px-6 py-6 sm:px-10 transition-colors duration-200 border border-white/5 bg-stone-900/20">
+      <div className="w-full min-h-[500px] py-4 transition-colors duration-200">
         {mode === "edit" ? (
           <div className="w-full min-h-[300px]"><BlockNoteView editor={editor} theme={editorTheme} /></div>
         ) : (
