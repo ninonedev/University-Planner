@@ -79,11 +79,21 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       try {
         const book = await getBookByIdFromDB(tabState.bookId);
         if (isCancelled) return;
-        if (!book || !book.fileData) {
-          throw new Error("Book file data not found");
+        if (!book) {
+          throw new Error("Book not found in database");
         }
 
-        const loadingTask = pdfjsLib.getDocument({ data: book.fileData });
+        let loadingTask: any;
+        if (book.blob) {
+          const arrayBuffer = await book.blob.arrayBuffer();
+          if (isCancelled) return;
+          loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
+        } else if (book.url) {
+          loadingTask = pdfjsLib.getDocument({ url: book.url });
+        } else {
+          throw new Error("Book contains neither blob nor url data");
+        }
+
         const doc = await loadingTask.promise;
         if (isCancelled) return;
 
