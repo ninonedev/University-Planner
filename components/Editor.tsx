@@ -276,31 +276,60 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
     };
   }, [editor, onChangeDoc]);
 
+  const extractMarkdown = async (): Promise<string> => {
+    if (!editor) return markdownContent || "";
+    try {
+      const res = editor.blocksToMarkdownLossy(editor.document);
+      const md = typeof res?.then === "function" ? await res : res;
+      if (md && typeof md === "string" && md.trim() !== "") return md;
+    } catch {}
+
+    // Direct block AST traversal fallback
+    try {
+      const extractText = (content: any): string => {
+        if (!content) return "";
+        if (typeof content === "string") return content;
+        if (Array.isArray(content)) {
+          return content.map((item: any) => {
+            if (typeof item === "string") return item;
+            if (item?.type === "link") return extractText(item.content);
+            return item?.text || "";
+          }).join("");
+        }
+        return "";
+      };
+
+      const lines: string[] = [];
+      const traverse = (blocks: any[]) => {
+        for (const b of blocks || []) {
+          const txt = extractText(b.content);
+          if (b.type === "heading") {
+            const level = b.props?.level || 1;
+            lines.push("#".repeat(level) + " " + txt);
+          } else if (b.type === "bulletListItem") {
+            lines.push("* " + txt);
+          } else if (b.type === "numberedListItem") {
+            lines.push("1. " + txt);
+          } else if (txt.trim()) {
+            lines.push(txt);
+          }
+          if (b.children && b.children.length > 0) {
+            traverse(b.children);
+          }
+        }
+      };
+      traverse(editor.document);
+      const combined = lines.join("\n\n");
+      if (combined.trim()) return combined;
+    } catch {}
+
+    return markdownContent || "";
+  };
+
   const handleToggleMode = async (newMode: "edit" | "preview") => {
-    if (newMode === "preview" && editor) {
-      try {
-        let md = "";
-        if (typeof editor.blocksToMarkdownLossy === "function") {
-          md = editor.blocksToMarkdownLossy(editor.document);
-        }
-        if (!md || md.trim() === "") {
-          // Fallback: build markdown from raw block contents
-          md = (editor.document || [])
-            .map((b: any) => {
-              if (Array.isArray(b.content)) {
-                return b.content.map((c: any) => c.text || "").join("");
-              }
-              return "";
-            })
-            .filter(Boolean)
-            .join("\n\n");
-        }
-        if (md && md.trim() !== "") {
-          setMarkdownContent(md);
-        }
-      } catch (err) {
-        console.error("Toggle error:", err);
-      }
+    if (newMode === "preview") {
+      const md = await extractMarkdown();
+      setMarkdownContent(md);
     }
     setMode(newMode);
   };
@@ -426,7 +455,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
         </span>
       </div>
 
-      <div className="w-full min-h-[500px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm transition-colors duration-200">
+      <div className="w-full min-h-[500px] rounded-2xl p-4 sm:p-6 transition-colors duration-200">
         {mode === "edit" ? (
           <BlockNoteView editor={editor} theme={editorTheme} />
         ) : (
