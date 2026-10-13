@@ -3,8 +3,6 @@
 import PomodoroTimer from "@/components/PomodoroTimer";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
-import TimetableView from "@/components/TimetableView";
-import { CourseBooksView } from "@/components/CourseBooksView";
 import MoodleSyncModal from "@/components/MoodleSyncModal";
 import { ParsedClassSession, ParsedUniversitySchedule } from "@/lib/icsParser";
 
@@ -243,6 +241,8 @@ const TodosView = dynamic(() => import("@/components/views/TodosView"), { ssr: f
 const GradesView = dynamic(() => import("@/components/views/GradesView"), { ssr: false });
 const NotesView = dynamic(() => import("@/components/views/NotesView"), { ssr: false });
 const PlannerView = dynamic(() => import("@/components/views/PlannerView"), { ssr: false });
+const TimetableView = dynamic(() => import("@/components/TimetableView"), { ssr: false });
+const CourseBooksView = dynamic(() => import("@/components/CourseBooksView").then(m => m.CourseBooksView), { ssr: false });
 
 export default function UniPlanner() {
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
