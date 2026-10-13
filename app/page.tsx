@@ -3837,7 +3837,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         {/* Floating Top-Right Notification Banner */}
         {activeBanner && (
           <div className="absolute top-6 right-6 z-50 animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-card)] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm backdrop-blur-md">
+            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-card)] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm ">
               <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 shrink-0 mt-0.5"><Bell className="w-4 h-4" /></div>
               <div className="flex-1 pr-2">
                 <div className="flex items-center justify-between">
@@ -3854,7 +3854,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* DEDICATED IN-APP FOLDER MODAL */}
       {isFolderModalOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleSaveFolderModal}
             className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"
@@ -3932,7 +3932,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* QUICK COLOR PICKER POPUP */}
       {colorPickerTarget && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div ref={colorPickerRef} className="bg-[var(--bg-card)] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 text-xs font-semibold text-[var(--text-main)]">
               <span>Choose Color Badge</span>
@@ -3956,7 +3956,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
 {/* TRASH MANAGEMENT MODAL */}
       {isTrashOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
           <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
@@ -4233,7 +4233,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             {/* MODAL: Link Course Folder to Exam */}
       {linkingExam && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
           <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
@@ -4331,7 +4331,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* MODAL: Link Notes to Task Selector */}
       {linkingTask && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col text-[var(--text-main)]">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
@@ -4385,7 +4385,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Flashcard Spaced Repetition Modal */}
       {activeReviewDeck && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
           <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
@@ -4456,7 +4456,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Grounded Diagnostic Exam Mock Quiz Modal */}
       {diagnosticExam && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
           <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-5 shadow-2xl flex flex-col max-h-[85vh]">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3 shrink-0">
               <div className="flex items-center gap-2">
@@ -4573,7 +4573,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Global Command Palette (Cmd+K) */}
       {isSearchOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-24 z-50 p-4">
+        <div className="fixed inset-0 bg-black/75 flex items-start justify-center pt-24 z-50 p-4">
           <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-xl w-full p-4 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-3">
               <Terminal className="w-4 h-4 text-indigo-400 shrink-0" />
@@ -4636,7 +4636,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* PDF Modal */}
       {isPdfModalOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><UploadCloud className="w-4 h-4 text-purple-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import PDF Slide Deck</h3></div>
@@ -4669,7 +4669,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Upcoming Exams Drawer */}
       {isCountdownDrawerOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3 shrink-0">
               <div className="flex items-center gap-2">
@@ -4810,7 +4810,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Syllabus Modal */}
       {isSyllabusOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
           <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import Syllabus</h3></div>
@@ -4829,7 +4829,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Shortcuts Directory (Cmd+/) */}
       {isShortcutsOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><Keyboard className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Keyboard Shortcuts</h3></div>
