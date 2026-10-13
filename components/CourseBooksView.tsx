@@ -837,7 +837,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 }}
               >
                 <div
-                  className="transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] will-change-transform flex justify-center"
+                  className="flex justify-center [transform:translateZ(0)]"
                   style={{
                     transform: `scale(${pdfZoom / 100})`,
                     transformOrigin: "top center",
@@ -851,7 +851,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     src={activePdfUrl}
                     key={activeBook.id}
                     style={{ colorScheme: "dark", backgroundColor: "#121215" }}
-                    className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] shadow-2xl"
+                    className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] [transform:translateZ(0)]"
                     title={activeBook.name}
                   />
                 </div>

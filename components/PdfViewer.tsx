@@ -329,7 +329,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950 [contain:strict] [will-change:scroll-position]"
+        className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950 [contain:strict] [transform:translate3d(0,0,0)] [-webkit-overflow-scrolling:touch]"
       >
         {loading ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading document...</div>
@@ -338,7 +338,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         ) : pdfDoc ? (
           <canvas 
             ref={canvasRef} 
-            className="rounded-md bg-white border border-black/10 dark:border-white/10 [transform:translateZ(0)] [backface-visibility:hidden] [will-change:transform]" 
+            className="rounded-md bg-white border border-zinc-200 dark:border-zinc-800 [transform:translate3d(0,0,0)] [backface-visibility:hidden]" 
           />
         ) : (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>

@@ -108,7 +108,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
   };
 
   return (
-    <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-2 select-none">
+    <div className="flex flex-col w-full h-[calc(100vh-50px)] px-1 gap-2 select-none [contain:layout_style]">
       {/* Top Segmented Workspace Mode Switcher */}
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-medium text-stone-400">
