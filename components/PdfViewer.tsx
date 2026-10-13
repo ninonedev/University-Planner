@@ -58,21 +58,21 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   const [copiedRef, setCopiedRef] = useState(false);
 
   // Load PDF when bookId changes
+  const activeBookIdRef = useRef<string>("");
   useEffect(() => {
-    lastRenderSignatureRef.current = "";
-    if (canvasRef.current) {
-      const ctx = canvasRef.current.getContext("2d");
-      if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    if (activeBookIdRef.current !== tabState.bookId) {
+      activeBookIdRef.current = tabState.bookId;
+      lastRenderSignatureRef.current = "";
+      if (canvasRef.current) {
+        const ctx = canvasRef.current.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      }
     }
 
     if (!tabState.bookId) {
       setPdfDoc(null);
       return;
     }
-
-    // Always reset page to 1 on document load
-    onUpdateTab({ pageNum: 1 });
-    setInputPage("1");
 
     let isCancelled = false;
     (async () => {
@@ -144,7 +144,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       isCancelled = true;
       lastRenderSignatureRef.current = "";
     };
-  }, [tabState.bookId, storedBooks]);
+  }, [tabState.bookId]);
 
   const lastRenderSignatureRef = useRef<string>("");
 
