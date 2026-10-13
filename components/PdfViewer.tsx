@@ -79,7 +79,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       setLoading(true);
       setErrorMessage(null);
       try {
-        const fullBookRecord: any = await getBookByIdFromDB, restoreBookFromDB(tabState.bookId);
+        const fullBookRecord: any = await getBookByIdFromDB(tabState.bookId);
         if (isCancelled) return;
         const target = fullBookRecord || storedBooks.find((b) => b.id === tabState.bookId);
         if (!target) throw new Error("Document not found");
