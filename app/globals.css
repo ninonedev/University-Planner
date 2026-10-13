@@ -133,93 +133,61 @@ body {
   contain-intrinsic-size: auto 60px;
 }
 
-
-/* Give enough left space for the + and :: drag handles */
-.bn-editor {
-  padding-left: 44px !important;
-  padding-right: 16px !important;
-  width: 100% !important;
-}
-
-/* Proportionate Notion-like headings so titles don't wrap aggressively */
-.bn-editor h1, 
-.bn-editor [data-content-type="heading"][data-level="1"] {
-  font-size: 1.875rem !important; /* 30px instead of ~48px */
-  line-height: 1.25 !important;
-  font-weight: 700 !important;
-  margin-top: 1.5rem !important;
-  margin-bottom: 0.5rem !important;
-  letter-spacing: -0.02em !important;
-}
-
-.bn-editor h2,
-.bn-editor [data-content-type="heading"][data-level="2"] {
-  font-size: 1.4rem !important;
-  line-height: 1.3 !important;
-  font-weight: 600 !important;
-  margin-top: 1.25rem !important;
-  margin-bottom: 0.4rem !important;
-}
-
-.bn-editor h3,
-.bn-editor [data-content-type="heading"][data-level="3"] {
-  font-size: 1.15rem !important;
-  line-height: 1.35 !important;
-  font-weight: 600 !important;
-}
-
-.bn-editor p,
-.bn-editor [data-content-type="paragraph"] {
-  font-size: 0.95rem !important;
-  line-height: 1.6 !important;
-}
-
-
-/* Spacious Document Layout & Typography */
-.bn-container {
+/* Make Lecture Mode match Study Mode completely */
+.bn-container,
+.bn-container[data-color-scheme] {
   background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   width: 100% !important;
+  padding: 0 !important;
 }
 
 .bn-editor {
-  padding-left: 52px !important;
-  padding-right: 24px !important;
+  background: transparent !important;
+  padding-left: 2rem !important;
+  padding-right: 1rem !important;
   width: 100% !important;
+  color: inherit !important;
 }
 
-.bn-editor h1, 
+.bn-editor h1,
 .bn-editor [data-content-type="heading"][data-level="1"] {
-  font-size: 2.25rem !important; /* ~36px */
-  line-height: 1.25 !important;
+  font-size: 1.5rem !important;
+  line-height: 1.35 !important;
   font-weight: 700 !important;
-  margin-top: 2rem !important;
+  color: inherit !important;
+  margin-top: 1.5rem !important;
   margin-bottom: 0.75rem !important;
-  letter-spacing: -0.02em !important;
+  letter-spacing: -0.015em !important;
 }
 
 .bn-editor h2,
 .bn-editor [data-content-type="heading"][data-level="2"] {
-  font-size: 1.65rem !important;
-  line-height: 1.3 !important;
-  font-weight: 600 !important;
-  margin-top: 1.75rem !important;
+  font-size: 1.25rem !important;
+  line-height: 1.4 !important;
+  font-weight: 700 !important;
+  color: inherit !important;
+  margin-top: 1.25rem !important;
   margin-bottom: 0.5rem !important;
 }
 
 .bn-editor h3,
 .bn-editor [data-content-type="heading"][data-level="3"] {
-  font-size: 1.35rem !important;
-  line-height: 1.35 !important;
+  font-size: 1.1rem !important;
+  line-height: 1.45 !important;
   font-weight: 600 !important;
-  margin-top: 1.25rem !important;
+  color: inherit !important;
+  margin-top: 1rem !important;
+  margin-bottom: 0.35rem !important;
 }
 
-/* Larger, more legible body text in editor and study mode */
 .bn-editor p,
 .bn-editor [data-content-type="paragraph"],
 .bn-editor li,
 .bn-editor [data-content-type="bulletListItem"],
 .bn-editor [data-content-type="numberedListItem"] {
-  font-size: 1.125rem !important; /* 18px text */
-  line-height: 1.75 !important;
+  font-size: 1rem !important;
+  line-height: 1.65 !important;
+  color: inherit !important;
 }

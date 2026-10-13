@@ -456,13 +456,13 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
         </span>
       </div>
 
-      <div className="w-full min-h-[500px] py-4 transition-colors duration-200">
+      <div className="w-full min-h-[500px] py-4 bg-transparent border-0 shadow-none">
         {mode === "edit" ? (
           <div className="w-full min-h-[300px]"><BlockNoteView editor={editor} theme={editorTheme} /></div>
         ) : (
           <div
             onClick={handlePreviewContainerClick}
-            className="w-full text-[1.125rem] leading-[1.75] text-stone-900 dark:text-stone-100 select-text cursor-default space-y-3"
+            className="w-full text-base leading-relaxed text-stone-900 dark:text-stone-100 select-text cursor-default space-y-3 px-2 sm:px-4"
             dangerouslySetInnerHTML={{ __html: renderedHtml || "<p class='text-stone-400 italic'>No notes recorded yet.</p>" }}
           />
         )}
