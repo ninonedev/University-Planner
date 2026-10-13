@@ -627,7 +627,7 @@ export default function TimetableView({
 
         return (
           <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md text-[var(--text-main)] w-full p-6 shadow-2xl space-y-4 overflow-visible h-auto max-h-none">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md text-[var(--text-main)] w-full p-5 shadow-2xl space-y-3.5">
               <div className="flex items-center justify-between border-b border-[#2D2D32] pb-3">
                 <span className="text-xs font-bold tracking-widest text-[#AAA] uppercase">
                   COURSE DATE INFORMATION

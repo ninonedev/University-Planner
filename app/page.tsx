@@ -2456,7 +2456,11 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Main Content Area */}
       <main className="flex-1 flex overflow-hidden relative">
-        <section className="flex-1 flex flex-col overflow-y-auto p-4 md:p-6 lg:p-8 border-r border-[var(--border-color)] bg-[var(--bg-app)]">
+        <section className={`flex-1 flex flex-col border-r border-[var(--border-color)] bg-[var(--bg-app)] ${
+          activeTab === "timetable"
+            ? "overflow-hidden p-4 pb-2"
+            : "overflow-y-auto p-4 md:p-6 lg:p-8"
+        }`}>
           
           {/* Top Bar Header */}
           <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[var(--border-color)]/80">
