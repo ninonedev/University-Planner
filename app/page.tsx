@@ -2592,7 +2592,11 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
 
           {/* Centered Main Workspace Body */}
-          <div className="w-full max-w-5xl mx-auto flex-1 flex flex-col">
+          <div className={`w-full flex-1 flex flex-col ${
+            activeTab === "timetable" || activeTab === "coursebooks"
+              ? "max-w-none px-4"
+              : "max-w-5xl mx-auto"
+          }`}>
 
             {/* TAB 1: ACADEMIC PLANNER */}
             {activeTab === "planner" && (

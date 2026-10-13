@@ -842,7 +842,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     transform: `scale(${pdfZoom / 100})`,
                     transformOrigin: "top center",
                     width: "100%",
-                    maxWidth: "960px",
+                    maxWidth: isFullScreen ? "100%" : "960px",
                     height: "100%",
                     minHeight: "88vh"
                   }}
