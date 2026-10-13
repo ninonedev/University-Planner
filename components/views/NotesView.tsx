@@ -95,8 +95,8 @@ export default function NotesView({
   handleDocChange,
 }: NotesViewProps) {
   return (
-    <div className="flex flex-col h-full w-full space-y-4 [contain:layout_paint]">
-      <header className="flex flex-wrap justify-between items-center gap-2">
+    <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3">
+      <header className="flex flex-wrap justify-between items-center gap-2 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-mono text-[#888]">DOCUMENT</span>
 
@@ -183,7 +183,7 @@ export default function NotesView({
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-[var(--border-color)]">
+      <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[var(--border-color)] shrink-0">
         <button
           onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
           className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
@@ -207,7 +207,7 @@ export default function NotesView({
         </button>
       </div>
 
-      <div className="flex-1 mt-1">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1">
         {loaded && activePage && (
           <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
             <BlockNoteEditor

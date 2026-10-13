@@ -2295,7 +2295,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               <button
                 onClick={() => setActiveTab("timetable")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  activeTab === "timetable" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
+                  (activeTab === "notes" || activeTab === "timetable") ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -2457,7 +2457,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       {/* Main Content Area */}
       <main className="flex-1 flex overflow-hidden relative">
         <section className={`flex-1 flex flex-col border-r border-[var(--border-color)] bg-[var(--bg-app)] ${
-          activeTab === "timetable"
+          (activeTab === "notes" || activeTab === "timetable")
             ? "overflow-hidden p-4 pb-2"
             : "overflow-y-auto p-4 md:p-6 lg:p-8"
         }`}>
@@ -2597,7 +2597,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
           {/* Centered Main Workspace Body */}
           <div className={`w-full flex-1 flex flex-col ${
-            activeTab === "timetable" || activeTab === "coursebooks"
+            (activeTab === "notes" || activeTab === "timetable") || activeTab === "coursebooks"
               ? "max-w-none px-4"
               : "max-w-5xl mx-auto"
           }`}>
@@ -2666,7 +2666,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               />
             )}
 
-            {activeTab === "timetable" && (
+            {(activeTab === "notes" || activeTab === "timetable") && (
           <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
             classes={scheduleClasses}
