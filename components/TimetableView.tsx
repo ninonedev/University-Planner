@@ -454,11 +454,11 @@ export default function TimetableView({
         </div>
       )}
 
-      {/* Grid */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 overflow-x-auto shadow-inner">
-        <div className="min-w-[980px]">
-          {/* Day Headers */}
-          <div className="grid gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5" style={{ gridTemplateColumns: showWeekends ? "64px repeat(7, minmax(0, 1fr))" : "64px repeat(5, minmax(0, 1fr))" }}>
+      {/* Grid: Sticky Headers + Independently Scrollable Day-Grid */}
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 shadow-inner flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div className="min-w-[980px] flex flex-col flex-1 min-h-0">
+          {/* Pinned Day Headers (never scroll out of view) */}
+          <div className="grid gap-2.5 border-b border-[#2C2C30] pb-2.5 mb-2.5 shrink-0 pr-2" style={{ gridTemplateColumns: showWeekends ? "64px repeat(7, minmax(0, 1fr))" : "64px repeat(5, minmax(0, 1fr))" }}>
             <div className="text-[10px] font-mono text-[#666] flex items-center justify-center">TIME</div>
             {weekDays.map((dayDate, i) => {
               const dStr = formatDateStr(dayDate);
@@ -482,9 +482,10 @@ export default function TimetableView({
             })}
           </div>
 
-          {/* Time scale & Columns */}
-          <div
-            className="grid gap-2.5 relative"
+          {/* Time scale & Columns: The ONLY scrollable region */}
+          <div className="flex-1 overflow-y-auto min-h-0 pr-1">
+            <div
+              className="grid gap-2.5 relative"
             style={{
               gridTemplateColumns: showWeekends ? "64px repeat(7, minmax(0, 1fr))" : "64px repeat(5, minmax(0, 1fr))",
               height: `${(GRID_END_HOUR - GRID_START_HOUR) * PIXELS_PER_HOUR}px`
@@ -616,6 +617,7 @@ export default function TimetableView({
             })}
           </div>
         </div>
+        </div>
       </div>
 
       {/* Pop-up Course Detail Modal */}
@@ -625,7 +627,7 @@ export default function TimetableView({
 
         return (
           <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md text-[var(--text-main)] w-full p-6 shadow-2xl space-y-5">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md text-[var(--text-main)] w-full p-6 shadow-2xl space-y-4 overflow-visible h-auto max-h-none">
               <div className="flex items-center justify-between border-b border-[#2D2D32] pb-3">
                 <span className="text-xs font-bold tracking-widest text-[#AAA] uppercase">
                   COURSE DATE INFORMATION
