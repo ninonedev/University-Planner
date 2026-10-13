@@ -61,6 +61,22 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
+  // Listen for slide jumps from pins in the notes
+  useEffect(() => {
+    const handleSlideJump = (e: any) => {
+      const targetPage = e?.detail?.page;
+      if (typeof targetPage === "number" && targetPage >= 1) {
+        const clampedPage = totalPages > 1 ? Math.min(Math.max(1, targetPage), totalPages) : targetPage;
+        onUpdateTab({ pageNum: clampedPage });
+      }
+    };
+
+    window.addEventListener("jump-to-slide", handleSlideJump);
+    return () => {
+      window.removeEventListener("jump-to-slide", handleSlideJump);
+    };
+  }, [totalPages, onUpdateTab]);
+
     // Load PDF when bookId changes
   const activeBookIdRef = useRef<string>("");
   useEffect(() => {
