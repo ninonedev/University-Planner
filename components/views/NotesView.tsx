@@ -208,8 +208,9 @@ export default function NotesView({
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-        {loaded && activePage && (
-          <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
+        <div className="max-w-5xl mx-auto w-full px-6 pb-16">
+          {loaded && activePage && (
+            <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
             <BlockNoteEditor
               ref={editorRef}
               key={activePage.id}
@@ -217,8 +218,9 @@ export default function NotesView({
               initialMarkdown={activePage.markdown || undefined}
               onChangeDoc={handleDocChange}
             />
-          </LectureWorkspace>
-        )}
+            </LectureWorkspace>
+          )}
+        </div>
       </div>
     </div>
   );
