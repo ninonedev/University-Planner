@@ -432,13 +432,13 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
           <div className="relative shrink-0 flex items-center justify-center">
             <canvas 
               ref={canvasRefA} 
-              className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
-              style={{ display: "block" }}
+              className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
+              style={{ zIndex: 2, opacity: 1 }}
             />
             <canvas 
               ref={canvasRefB} 
-              className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
-              style={{ display: "none" }}
+              className="absolute inset-0 block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
+              style={{ zIndex: 1, opacity: 0 }}
             />
             {loading && (
               <div className="absolute inset-0 bg-stone-900/10 dark:bg-black/20 backdrop-blur-[1px] flex items-center justify-center rounded-xl pointer-events-none transition-opacity duration-150">
