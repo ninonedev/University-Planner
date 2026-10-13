@@ -276,11 +276,28 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
     };
   }, [editor, onChangeDoc]);
 
-  const handleToggleMode = (newMode: "edit" | "preview") => {
-    if (newMode === "preview") {
+  const handleToggleMode = async (newMode: "edit" | "preview") => {
+    if (newMode === "preview" && editor) {
       try {
-        const md = editor.blocksToMarkdownLossy(editor.document);
-        setMarkdownContent(md);
+        let md = "";
+        if (typeof editor.blocksToMarkdownLossy === "function") {
+          md = editor.blocksToMarkdownLossy(editor.document);
+        }
+        if (!md || md.trim() === "") {
+          // Fallback: build markdown from raw block contents
+          md = (editor.document || [])
+            .map((b: any) => {
+              if (Array.isArray(b.content)) {
+                return b.content.map((c: any) => c.text || "").join("");
+              }
+              return "";
+            })
+            .filter(Boolean)
+            .join("\n\n");
+        }
+        if (md && md.trim() !== "") {
+          setMarkdownContent(md);
+        }
       } catch (err) {
         console.error("Toggle error:", err);
       }
@@ -415,8 +432,8 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
         ) : (
           <div
             onClick={handlePreviewContainerClick}
-            className="prose dark:prose-invert max-w-none leading-relaxed text-[var(--text-main)] select-text cursor-default"
-            dangerouslySetInnerHTML={{ __html: renderedHtml }}
+            className="w-full max-w-none leading-relaxed text-stone-900 dark:text-stone-100 select-text cursor-default space-y-2"
+            dangerouslySetInnerHTML={{ __html: renderedHtml || "<p class='text-stone-400 italic'>No notes recorded yet.</p>" }}
           />
         )}
       </div>
