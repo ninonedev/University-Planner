@@ -457,7 +457,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
 
       <div className="w-full min-h-[500px] rounded-2xl p-4 sm:p-6 transition-colors duration-200">
         {mode === "edit" ? (
-          <BlockNoteView editor={editor} theme={editorTheme} />
+          <div className="w-full min-h-[300px]"><BlockNoteView editor={editor} theme={editorTheme} /></div>
         ) : (
           <div
             onClick={handlePreviewContainerClick}

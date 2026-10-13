@@ -50,7 +50,22 @@ export default function LectureWorkspace({ children, noteId }: { children: React
         }
       }, 50);
 
-      return () => {
+      useEffect(() => {
+    const triggerRelayout = () => {
+      if (notesContainerRef.current) {
+        notesContainerRef.current.dispatchEvent(new Event("scroll"));
+      }
+      window.dispatchEvent(new Event("resize"));
+    };
+    const rafId = requestAnimationFrame(triggerRelayout);
+    const timer = setTimeout(triggerRelayout, 60);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
+  }, [layoutMode]);
+
+  return () => {
         cancelAnimationFrame(raf);
         clearTimeout(timer);
       };
