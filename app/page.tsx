@@ -1,5 +1,6 @@
 "use client";
 
+import PomodoroTimer from "@/components/PomodoroTimer";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import TimetableView from "@/components/TimetableView";
@@ -2346,46 +2347,13 @@ Active Content: ${activePage?.markdown || "None"}`;
             </div>
 
             {/* Pomodoro Focus */}
-            <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl space-y-2 shadow-sm">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[var(--text-main)]">
-                  {timerMode === "focus" ? "🎯 Focus Session" : "☕ Short Break"}
-                </span>
-                <span className="font-mono text-indigo-400 text-sm font-bold">{formatTimer()}</span>
-              </div>
-
-              <div className="flex items-center gap-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] px-2 py-1 rounded text-[11px] text-[var(--text-main)]">
-                <span className="text-[#777] font-mono">Course:</span>
-                <select
-                  value={timerCourse}
-                  onChange={(e) => setTimerCourse(e.target.value)}
-                  className="bg-transparent text-[var(--text-main)] outline-none cursor-pointer text-xs w-full font-semibold"
-                >
-                  {distinctCoursesOnly.map((c) => (
-                    <option key={c} value={c} className="bg-[var(--bg-card)] text-[var(--text-main)]">{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center justify-between gap-1 pt-1">
-                <button
-                  onClick={() => setTimerRunning(!timerRunning)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-1 rounded bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[11px] text-[var(--text-main)] transition font-medium cursor-pointer"
-                >
-                  {timerRunning ? <Pause className="w-3 h-3 text-amber-400" /> : <Play className="w-3 h-3 text-emerald-400" />}
-                  <span>{timerRunning ? "Pause" : "Start"}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setTimerRunning(false);
-                    setTimerSeconds(timerMode === "focus" ? 25 * 60 : 5 * 60);
-                  }}
-                  className="p-1.5 rounded bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-                >
-                  <RotateCw className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
+            <PomodoroTimer
+              courses={distinctCoursesOnly}
+              initialCourse={timerCourse || distinctCoursesOnly[0] || "General"}
+              onSessionComplete={(newSession) => setStudySessions((prev) => [...prev, newSession])}
+              onNotify={(title, msg, type) => triggerInAppNotification(title, msg, type)}
+              toLocalDateString={toLocalDateString}
+            />
           </div>
 
           {/* Unified Footer */}
