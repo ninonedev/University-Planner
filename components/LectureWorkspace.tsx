@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, ReactNode, useEffect, useCallback } , useEffect } from "react";
+import { useState, useEffect, useEffect, useRef, ReactNode, useEffect, useCallback } , useEffect } , useEffect } from "react";
 import { BookOpen, Columns, FileText } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
@@ -37,6 +37,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       clearTimeout(timer);
     };
   }, [layoutMode]);
+
 
   const isDraggingRef = useRef(false);
 
