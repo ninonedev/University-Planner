@@ -727,7 +727,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             /* PDF In-App Reader */
             <div
               className={`flex flex-col h-full bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] overflow-hidden ${
-                isFullScreen ? "fixed inset-4 z-50 shadow-2xl" : ""
+                isFullScreen ? "fixed inset-0 z-[100] rounded-none shadow-none border-0" : ""
               }`}
             >
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-color)] bg-[var(--bg-card)]">
