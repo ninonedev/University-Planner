@@ -140,3 +140,18 @@ body {
 .overflow-auto {
   overscroll-behavior: contain;
 }
+
+/* Hard containment to prevent WebKit multi-pass repaints */
+.overflow-y-auto,
+.overflow-auto {
+  contain: layout paint;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Skip layout calculation for offscreen child cards and rows */
+.overflow-y-auto > *,
+.overflow-auto > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}

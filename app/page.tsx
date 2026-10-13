@@ -1983,7 +1983,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     <div className="flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
       {/* Collapsible Left Sidebar */}
       {isLeftSidebarOpen && (
-        <aside className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)] flex flex-col justify-between p-4 select-none shrink-0 transition-all duration-200 relative">
+        <aside className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)] flex flex-col justify-between p-4 select-none shrink-0 relative [contain:strict]">
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2 text-[#9B9B9B]">
               <div className="flex items-center gap-2 font-semibold text-sm text-[var(--text-main)]">
