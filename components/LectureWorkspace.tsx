@@ -111,11 +111,13 @@ export default function LectureWorkspace({ children, noteId }: { children: React
     <div className="flex flex-col w-full h-full min-h-0 px-0 gap-2 select-none">
       {/* Top Segmented Workspace Mode Switcher */}
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-medium text-stone-400">
-          {layoutMode === "notes-only" && "Notes View"}
-          {layoutMode === "split" && "Split View"}
-          {layoutMode === "book-only" && "Textbook Fullscreen"}
-        </span>
+        <div className="flex items-center">
+          <span className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/50 shadow-xs tracking-wide">
+            {layoutMode === "notes-only" && "Notes View"}
+            {layoutMode === "split" && "Split View"}
+            {layoutMode === "book-only" && "Textbook Fullscreen"}
+          </span>
+        </div>
 
         <div className="flex items-center bg-black/5 dark:bg-white/5 p-0.5 rounded-lg border border-[var(--border-color)]">
           <button
