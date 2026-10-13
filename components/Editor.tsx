@@ -462,7 +462,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
         ) : (
           <div
             onClick={handlePreviewContainerClick}
-            className="w-full leading-relaxed text-stone-900 dark:text-stone-100 select-text cursor-default space-y-2"
+            className="w-full text-[1.125rem] leading-[1.75] text-stone-900 dark:text-stone-100 select-text cursor-default space-y-3"
             dangerouslySetInnerHTML={{ __html: renderedHtml || "<p class='text-stone-400 italic'>No notes recorded yet.</p>" }}
           />
         )}
