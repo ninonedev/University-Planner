@@ -77,6 +77,7 @@ function renderKaTeXSafe(tex: string, displayMode: boolean): string {
 
 // 2. Token-based document compiler: isolates math BEFORE formatting text
 function compileDocumentSafely(content: string): string {
+  console.log("[COMPILE_DEBUG] input length:", content?.length, "preview:", content?.slice(0, 50));
   if (!content) return "<p class=\"text-stone-400 italic\">No content to preview.</p>";
 
   const mathTokens: string[] = [];
@@ -403,6 +404,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   }, [editor, mode, onChangeDoc]);
 
   const renderedHtml = useMemo(() => {
+    console.log("[MEMO_DEBUG] mode:", mode, "markdownContent length:", markdownContent?.length);
     if (mode !== "preview") return "";
     let html = compileDocumentSafely(markdownContent);
     return html.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
