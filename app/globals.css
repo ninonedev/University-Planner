@@ -194,13 +194,7 @@ body {
   color: inherit !important;
 }
 
-/* Full-height click-to-type support */
-.bn-container,
-.bn-editor,
-.bn-editor .ProseMirror {
-  min-height: 550px !important;
-  cursor: text !important;
-}
+
 
 .bn-block-outer {
   cursor: text !important;

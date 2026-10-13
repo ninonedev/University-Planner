@@ -409,64 +409,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   }, [mode, markdownContent, initialMarkdown]);
 
   
-      const handleEditorContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!editor) return;
-
-    const target = e.target as HTMLElement;
-
-    // 1. If clicking inside any block's content or text, do not intervene: let native browser/ProseMirror cursor take over
-    if (target.closest(".bn-block-content") || target.closest(".bn-inline-content") || target.closest("[contenteditable='true']")) {
-      return;
-    }
-
-    // 2. If clicking on a block row's gutter/empty side area, focus that specific block
-    const blockRow = target.closest("[data-node-type='blockContainer'], [data-id]");
-    if (blockRow) {
-      const blockId = blockRow.getAttribute("data-id");
-      if (blockId) {
-        try {
-          const targetBlock = editor.getBlock(blockId);
-          if (targetBlock) {
-            editor.focus();
-            editor.setTextCursorPosition(targetBlock, "end");
-            return;
-          }
-        } catch {}
-      }
-    }
-
-    // 3. Only if clicking in the blank space completely below the entire document:
-    const editorEl = (e.currentTarget.querySelector(".bn-editor") || e.currentTarget) as HTMLElement;
-    const rect = editorEl.getBoundingClientRect();
-
-    // If the click is vertically below all blocks, append or jump to the very bottom
-    if (e.clientY >= rect.bottom - 40 || target === e.currentTarget) {
-      const doc = editor.document;
-      if (!doc || doc.length === 0) return;
       
-      const lastBlock = doc[doc.length - 1];
-      const isEmpty =
-        !lastBlock.content ||
-        (Array.isArray(lastBlock.content) &&
-          (lastBlock.content.length === 0 ||
-            (lastBlock.content.length === 1 &&
-              typeof (lastBlock.content[0] as any).text === "string" &&
-              (lastBlock.content[0] as any).text.trim() === "")));
-
-      editor.focus();
-      if (isEmpty) {
-        editor.setTextCursorPosition(lastBlock, "end");
-      } else {
-        editor.insertBlocks([{ type: "paragraph", content: [] }], lastBlock, "after");
-        const newDoc = editor.document;
-        const newLast = newDoc[newDoc.length - 1];
-        if (newLast) {
-          editor.setTextCursorPosition(newLast, "end");
-        }
-      }
-    }
-  };
-
   const handlePreviewContainerClick = (e: React.MouseEvent) => {
     const btn = (e.target as HTMLElement).closest("[data-slide-jump]");
     if (btn) {
@@ -516,7 +459,16 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
 
       <div className="w-full min-h-[500px] py-4 bg-transparent border-0 shadow-none">
         {mode === "edit" ? (
-          <div onClick={handleEditorContainerClick} className="w-full min-h-[500px] cursor-text pb-64"><BlockNoteView editor={editor} theme={editorTheme} /></div>
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget && editor) {
+                editor.focus();
+              }
+            }}
+            className="w-full min-h-[500px]"
+          >
+            <BlockNoteView editor={editor} theme={editorTheme} />
+          </div>
         ) : (
           <div
             onClick={handlePreviewContainerClick}
