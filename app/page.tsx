@@ -4088,30 +4088,47 @@ Active Content: ${activePage?.markdown || "None"}`;
                   )}
 
                   {trashedPages.filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId)).length > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Individual Notes</span>
-                      {trashedPages
-                        .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
-                        .map((page) => (
-                          <div key={page.id} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
-                            <span className="truncate text-[var(--text-main)]">{page.title || "Untitled"}</span>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                onClick={() => handleRestorePage(page)}
-                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
-                              >
-                                <RotateCcw className="w-3 h-3" />
-                                <span>Restore</span>
-                              </button>
-                              <button
-                                onClick={() => handlePermanentDelete(page.id)}
-                                className="p-1.5 hover:text-red-400 text-[var(--text-muted)] cursor-pointer"
-                              >
-                                <Trash className="w-3.5 h-3.5" />
-                              </button>
+                    <div className="space-y-2 pt-2 border-t border-[#27272A]/70">
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-400">
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Notes</span>
+                        </div>
+                        <span className="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                          {trashedPages.filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId)).length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {trashedPages
+                          .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
+                          .map((page) => (
+                            <div key={page.id} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                              <div className="flex items-center gap-2.5 truncate pr-2">
+                                <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0">
+                                  <FileText className="w-3.5 h-3.5" />
+                                </div>
+                                <span className="truncate text-white font-medium">{page.title || "Untitled Page"}</span>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  onClick={() => handleRestorePage(page)}
+                                  className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1.5 cursor-pointer text-xs font-medium"
+                                  title="Restore Note"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Restore</span>
+                                </button>
+                                <button
+                                  onClick={() => handlePermanentDelete(page.id)}
+                                  className="p-1.5 text-[#71717A] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                                  title="Delete Permanently"
+                                >
+                                  <Trash className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
+                      </div>
                     </div>
                   )}
                                   {trashedBooks.length > 0 && (
