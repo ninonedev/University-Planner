@@ -147,6 +147,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   }, [tabState.bookId]);
 
   const lastRenderSignatureRef = useRef<string>("");
+  const renderingPageRef = useRef<number | null>(null);
 
   const renderPage = useCallback(
     async (doc: any, pageNumber: number) => {
@@ -158,7 +159,12 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       if (cW < 50 || cH < 50) return;
 
       const signature = `${tabState.bookId}_${pageNumber}_${tabState.scale}_${tabState.autoFit}_${cW}_${cH}`;
-      if (lastRenderSignatureRef.current === signature) return;
+      // Drop duplicate triggers for identical state or if this exact page is currently rendering
+      if (lastRenderSignatureRef.current === signature || renderingPageRef.current === pageNumber) {
+        return;
+      }
+
+      renderingPageRef.current = pageNumber;
 
       if (activeTaskRef.current) {
         try {
@@ -170,10 +176,11 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       }
 
       try {
-        console.log("[PDF_DEBUG] Requesting page:", pageNumber, "total:", doc.numPages);
-      const page = await doc.getPage(pageNumber);
-      console.log("[PDF_DEBUG] Got page:", pageNumber, "viewBox:", page.view);
-        if (!containerRef.current || !canvasRef.current) return;
+        const page = await doc.getPage(pageNumber);
+        if (!containerRef.current || !canvasRef.current) {
+          renderingPageRef.current = null;
+          return;
+        }
 
         const defaultViewport = page.getViewport({ scale: 1.0 });
         let targetScale = tabState.scale || 1.0;
@@ -194,12 +201,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         const renderW = Math.floor(viewport.width * dpr);
         const renderH = Math.floor(viewport.height * dpr);
 
-        // Render to offscreen canvas to avoid clearing on-screen canvas before render completes
         const offscreen = document.createElement("canvas");
         offscreen.width = renderW;
         offscreen.height = renderH;
         const offCtx = offscreen.getContext("2d", { alpha: false });
-        if (!offCtx) return;
+        if (!offCtx) {
+          renderingPageRef.current = null;
+          return;
+        }
 
         const renderContext = {
           canvasContext: offCtx,
@@ -212,13 +221,19 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         await task.promise;
 
         const onScreen = canvasRef.current;
-        if (!onScreen) return;
+        if (!onScreen) {
+          renderingPageRef.current = null;
+          return;
+        }
 
-        // Atomically transfer rendered bitmap
-        onScreen.width = renderW;
-        onScreen.height = renderH;
+        // Avoid wiping GPU buffer if dimensions are identical
+        if (onScreen.width !== renderW || onScreen.height !== renderH) {
+          onScreen.width = renderW;
+          onScreen.height = renderH;
+        }
         onScreen.style.width = `${Math.floor(viewport.width)}px`;
         onScreen.style.height = `${Math.floor(viewport.height)}px`;
+
         const onCtx = onScreen.getContext("2d", { alpha: false });
         if (onCtx) {
           onCtx.drawImage(offscreen, 0, 0);
@@ -232,42 +247,46 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         }
       } finally {
         activeTaskRef.current = null;
+        renderingPageRef.current = null;
       }
     },
     [tabState.bookId, tabState.scale, tabState.autoFit]
   );
 
-  // Single unified render & resize listener
+  // Dedicated effect for page turns
   useEffect(() => {
-    if (!pdfDoc || !containerRef.current) return;
-
-    let debounceTimer: any = null;
-    let prevWidth = Math.round(containerRef.current.clientWidth);
-    let prevHeight = Math.round(containerRef.current.clientHeight);
-
-    // Initial draw
+    if (!pdfDoc) return;
     renderPage(pdfDoc, tabState.pageNum);
+  }, [pdfDoc, tabState.pageNum, renderPage]);
+
+  // Dedicated effect for container resize only
+  useEffect(() => {
+    if (!containerRef.current || !pdfDoc) return;
+
+    let resizeTimer: any = null;
+    let prevW = Math.round(containerRef.current.clientWidth);
+    let prevH = Math.round(containerRef.current.clientHeight);
 
     const ro = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const newWidth = Math.round(entry.contentRect.width);
-      const newHeight = Math.round(entry.contentRect.height);
+      const curW = Math.round(entry.contentRect.width);
+      const curH = Math.round(entry.contentRect.height);
 
-      if (Math.abs(newWidth - prevWidth) < 10 && Math.abs(newHeight - prevHeight) < 10) return;
-      prevWidth = newWidth;
-      prevHeight = newHeight;
+      if (Math.abs(curW - prevW) < 12 && Math.abs(curH - prevH) < 12) return;
+      prevW = curW;
+      prevH = curH;
 
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        lastRenderSignatureRef.current = "";
         if (pdfDoc) renderPage(pdfDoc, tabState.pageNum);
-      }, 100);
+      }, 150);
     });
 
     ro.observe(containerRef.current);
-
     return () => {
-      clearTimeout(debounceTimer);
+      clearTimeout(resizeTimer);
       ro.disconnect();
     };
   }, [pdfDoc, tabState.pageNum, renderPage]);
