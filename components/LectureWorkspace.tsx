@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, ReactNode, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef, ReactNode, useEffect, useCallback } , useEffect } from "react";
 import { BookOpen, Columns, FileText } from "lucide-react";
 import PdfViewer from "./PdfViewer";
 
@@ -22,6 +22,22 @@ export default function LectureWorkspace({ children, noteId }: { children: React
   const containerRef = useRef<HTMLDivElement>(null);
   const notesContainerRef = useRef<HTMLDivElement>(null);
   const notesScrollTopRef = useRef<number>(0);
+
+  useEffect(() => {
+    const triggerRelayout = () => {
+      if (notesContainerRef.current) {
+        notesContainerRef.current.dispatchEvent(new Event("scroll"));
+      }
+      window.dispatchEvent(new Event("resize"));
+    };
+    const rafId = requestAnimationFrame(triggerRelayout);
+    const timer = setTimeout(triggerRelayout, 60);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
+  }, [layoutMode]);
+
   const isDraggingRef = useRef(false);
 
   // Reset scroll position only when switching to a different lecture note
@@ -49,21 +65,6 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           notesContainerRef.current.scrollTop = savedScroll;
         }
       }, 50);
-
-      useEffect(() => {
-    const triggerRelayout = () => {
-      if (notesContainerRef.current) {
-        notesContainerRef.current.dispatchEvent(new Event("scroll"));
-      }
-      window.dispatchEvent(new Event("resize"));
-    };
-    const rafId = requestAnimationFrame(triggerRelayout);
-    const timer = setTimeout(triggerRelayout, 60);
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(timer);
-    };
-  }, [layoutMode]);
 
   return () => {
         cancelAnimationFrame(raf);
