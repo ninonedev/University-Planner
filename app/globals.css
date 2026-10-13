@@ -159,7 +159,8 @@ body {
   line-height: 1.35 !important;
   font-weight: 700 !important;
   color: inherit !important;
-  margin-top: 1.5rem !important;
+  margin-top: 0.25rem !important;
+  padding-top: 0.75rem !important;
   margin-bottom: 0.75rem !important;
   letter-spacing: -0.015em !important;
 }
@@ -170,7 +171,8 @@ body {
   line-height: 1.4 !important;
   font-weight: 700 !important;
   color: inherit !important;
-  margin-top: 1.25rem !important;
+  margin-top: 0.25rem !important;
+  padding-top: 0.75rem !important;
   margin-bottom: 0.5rem !important;
 }
 
@@ -180,7 +182,8 @@ body {
   line-height: 1.45 !important;
   font-weight: 600 !important;
   color: inherit !important;
-  margin-top: 1rem !important;
+  margin-top: 0.25rem !important;
+  padding-top: 0.75rem !important;
   margin-bottom: 0.35rem !important;
 }
 
@@ -198,4 +201,14 @@ body {
 
 .bn-block-outer {
   cursor: text !important;
+}
+
+/* Make empty lines and gaps easily clickable */
+.bn-block-content {
+  min-height: 1.5rem !important;
+}
+
+.bn-editor p:empty::before,
+.bn-editor [data-content-type="paragraph"]:empty::before {
+  content: "\200B"; /* Zero-width space to give empty lines physical presence */
 }
