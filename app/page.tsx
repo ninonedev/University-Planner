@@ -958,6 +958,15 @@ export default function UniPlanner() {
   };
 
   const handleEmptyAllTrash = async () => {
+    // 1. Immediately wipe trashed sessions
+    setTrashedSessions([]);
+    try {
+      localStorage.removeItem("uni_planner_trashed_sessions");
+      localStorage.setItem("uni_planner_trashed_sessions", "[]");
+    } catch (e) {
+      console.error(e);
+    }
+
     console.log("[Trash] Executing purge...");
 
     try {
@@ -1010,6 +1019,7 @@ export default function UniPlanner() {
       setTrashedFolders([]);
       setTrashedExams([]);
     }
+  
   };
 
   const handleChangeColor = (targetId: string, type: "folder" | "page", colorName: string) => {
@@ -1995,7 +2005,8 @@ Active Content: ${activePage?.markdown || "None"}`;
     (trashedPages?.length || 0) +
     (trashedFolders?.length || 0) +
     (trashedExams?.length || 0) +
-    (trashedBooks?.length || 0);
+    (trashedBooks?.length || 0) +
+    (trashedSessions?.length || 0);
   const totalTrashCount = safeTrashedCount;
 
   return (
