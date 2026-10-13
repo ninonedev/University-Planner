@@ -311,6 +311,63 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
     setTimeout(() => setCopiedRef(false), 1500);
   };
 
+  // Keyboard navigation and zoom controls
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if user is typing inside an input, textarea, or rich text editor
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable ||
+          target.closest('[contenteditable="true"]'))
+      ) {
+        return;
+      }
+
+      // Page Navigation: Arrow Left / Up -> Prev, Arrow Right / Down -> Next
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        jumpToPage(tabState.pageNum + 1);
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        jumpToPage(tabState.pageNum - 1);
+        return;
+      }
+
+      // Zoom In: "+" or "="
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        const curScale = tabState.scale || 1.0;
+        const nextScale = Math.min(3.0, Number((curScale + 0.15).toFixed(2)));
+        onUpdateTab({ scale: nextScale, autoFit: false });
+        return;
+      }
+
+      // Zoom Out: "-"
+      if (e.key === "-") {
+        e.preventDefault();
+        const curScale = tabState.scale || 1.0;
+        const nextScale = Math.max(0.4, Number((curScale - 0.15).toFixed(2)));
+        onUpdateTab({ scale: nextScale, autoFit: false });
+        return;
+      }
+
+      // Reset to 100%: "0"
+      if (e.key === "0") {
+        e.preventDefault();
+        onUpdateTab({ scale: 1.0, autoFit: true });
+        return;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [tabState.pageNum, tabState.scale, totalPages, onUpdateTab]);
+
   return (
     <div className="flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
       {/* Pane Toolbar */}
