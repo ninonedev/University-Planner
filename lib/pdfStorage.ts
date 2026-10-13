@@ -1,3 +1,14 @@
+export async function getBookByIdFromDB(id: string): Promise<StoredBook | null> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
 export interface StoredBook {
   id: string;
   name: string;

@@ -18,7 +18,7 @@ import {
   Rows,
   SplitSquareVertical
 } from "lucide-react";
-import { getAllBooksFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStorage";
+import { getAllBooksFromDB, getBookByIdFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStorage";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
@@ -79,7 +79,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       setLoading(true);
       setErrorMessage(null);
       try {
-        const fullBookRecord: any = await restoreBookFromDB(tabState.bookId);
+        const fullBookRecord: any = await getBookByIdFromDB, restoreBookFromDB(tabState.bookId);
         if (isCancelled) return;
         const target = fullBookRecord || storedBooks.find((b) => b.id === tabState.bookId);
         if (!target) throw new Error("Document not found");
@@ -92,17 +92,17 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         };
 
         let rawBytes: Uint8Array | null = null;
+        const sourceData = target.blob || target.data || target;
 
-        if (target.blob instanceof Blob) {
-          const buffer = await target.blob.arrayBuffer();
+        if (sourceData instanceof Blob) {
+          const buffer = await sourceData.arrayBuffer();
           rawBytes = new Uint8Array(buffer.slice(0));
-        } else if (target instanceof Blob) {
-          const buffer = await target.arrayBuffer();
-          rawBytes = new Uint8Array(buffer.slice(0));
-        } else if (target.blob instanceof Uint8Array) {
-          rawBytes = new Uint8Array(target.blob.slice().buffer);
-        } else if (target.blob instanceof ArrayBuffer) {
-          rawBytes = new Uint8Array(target.blob.slice(0));
+        } else if (sourceData instanceof ArrayBuffer) {
+          rawBytes = new Uint8Array(sourceData.slice(0));
+        } else if (sourceData instanceof Uint8Array) {
+          rawBytes = new Uint8Array(sourceData.buffer.slice(sourceData.byteOffset, sourceData.byteOffset + sourceData.byteLength));
+        } else if (sourceData && typeof sourceData === "object" && sourceData.buffer instanceof ArrayBuffer) {
+          rawBytes = new Uint8Array(sourceData.buffer.slice(0));
         } else if (target.url && typeof target.url === "string") {
           docTask = pdfjsLib.getDocument({ url: target.url, ...fontConfig, isEvalSupported: false });
         } else if (typeof target === "string") {
