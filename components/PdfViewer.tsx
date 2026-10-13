@@ -59,16 +59,12 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
-  // Load PDF when bookId changes
+    // Load PDF when bookId changes
   const activeBookIdRef = useRef<string>("");
   useEffect(() => {
     if (activeBookIdRef.current !== tabState.bookId) {
       activeBookIdRef.current = tabState.bookId;
       lastRenderSignatureRef.current = "";
-      if (canvasRefA.current || canvasRefB.current) {
-        const ctx = canvasRefA.current.getContext("2d");
-        if (ctx) ctx.clearRect(0, 0, canvasRefA.current.width, canvasRefA.current.height);
-      }
     }
 
     if (!tabState.bookId) {
@@ -81,64 +77,27 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       setLoading(true);
       setErrorMessage(null);
       try {
-        const fullBookRecord: any = await getBookByIdFromDB(tabState.bookId);
+        const book = await getBookByIdFromDB(tabState.bookId);
         if (isCancelled) return;
-        const target = fullBookRecord || storedBooks.find((b) => b.id === tabState.bookId);
-        if (!target) throw new Error("Document not found");
-
-        let docTask: any = null;
-        const fontConfig = {
-          cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/cmaps/`,
-          cMapPacked: true,
-          standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/standard_fonts/`,
-        };
-
-        let rawBytes: Uint8Array | null = null;
-        const sourceData = target.blob || target.data || target;
-
-        if (sourceData instanceof Blob) {
-          const buffer = await sourceData.arrayBuffer();
-          rawBytes = new Uint8Array(buffer.slice(0));
-        } else if (sourceData instanceof ArrayBuffer) {
-          rawBytes = new Uint8Array(sourceData.slice(0));
-        } else if (sourceData instanceof Uint8Array) {
-          rawBytes = new Uint8Array(sourceData.buffer.slice(sourceData.byteOffset, sourceData.byteOffset + sourceData.byteLength));
-        } else if (sourceData && typeof sourceData === "object" && sourceData.buffer instanceof ArrayBuffer) {
-          rawBytes = new Uint8Array(sourceData.buffer.slice(0));
-        } else if (target.url && typeof target.url === "string") {
-          docTask = pdfjsLib.getDocument({ url: target.url, ...fontConfig, isEvalSupported: false });
-        } else if (typeof target === "string") {
-          docTask = pdfjsLib.getDocument({ url: target, ...fontConfig, isEvalSupported: false });
+        if (!book || !book.fileData) {
+          throw new Error("Book file data not found");
         }
 
-        if (rawBytes) {
-          docTask = pdfjsLib.getDocument({
-            data: rawBytes,
-            ...fontConfig,
-            isEvalSupported: false,
-            useSystemFonts: true,
-          });
-        }
-
-        if (!docTask) {
-          throw new Error("No readable PDF source found.");
-        }
-
-        const doc = await docTask.promise;
+        const loadingTask = pdfjsLib.getDocument({ data: book.fileData });
+        const doc = await loadingTask.promise;
         if (isCancelled) return;
+
         setPdfDoc(doc);
         setTotalPages(doc.numPages);
-        const safePage = Math.min(Math.max(1, tabState.pageNum || 1), doc.numPages);
-        if (safePage !== tabState.pageNum) {
-          onUpdateTab({ pageNum: safePage });
-        }
       } catch (err: any) {
         if (!isCancelled) {
-          setErrorMessage(err?.message || "Failed to parse PDF");
-          setPdfDoc(null);
+          console.error("Failed to load PDF doc:", err);
+          setErrorMessage(err?.message || "Failed to load document");
         }
       } finally {
-        if (!isCancelled) setLoading(false);
+        if (!isCancelled) {
+          setLoading(false);
+        }
       }
     })();
 
@@ -312,8 +271,6 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   };
 
   // Keyboard navigation and zoom controls
-  const latestStateRef = useRef({ tabState, totalPages, onUpdateTab });
-  latestStateRef.current = { tabState, totalPages, onUpdateTab };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -364,19 +321,10 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         return;
       }
 
-      // Reset Zoom to 100% Autofit: "0"
-      if (e.key === "0") {
-        e.preventDefault();
-        updateFn({ scale: 1.0, autoFit: true });
-        return;
-      }
-    };
+          }
+    })();
 
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
-    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, []);
-
-  return () => {
+    return () => {
       isCancelled = true;
       lastRenderSignatureRef.current = "";
     };
@@ -601,6 +549,72 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [tabState.pageNum, tabState.scale, totalPages, onUpdateTab]);
+
+  // Keyboard navigation and zoom controls
+    // Keyboard navigation and zoom controls
+  const latestStateRef = useRef({ tabState, totalPages, onUpdateTab });
+  latestStateRef.current = { tabState, totalPages, onUpdateTab };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          activeEl.isContentEditable ||
+          activeEl.closest("[contenteditable=\"true\"]"))
+      ) {
+        return;
+      }
+
+      const { tabState: curTab, totalPages: maxPages, onUpdateTab: updateFn } = latestStateRef.current;
+
+      // Page Navigation: Arrow Right / Down -> Next, Arrow Left / Up -> Prev
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = Math.min(maxPages || 1, (curTab.pageNum || 1) + 1);
+        updateFn({ pageNum: next });
+        setInputPage(String(next));
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev = Math.max(1, (curTab.pageNum || 1) - 1);
+        updateFn({ pageNum: prev });
+        setInputPage(String(prev));
+        return;
+      }
+
+      // Zoom In: "+" or "="
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        const curScale = curTab.scale || 1.0;
+        const nextScale = Math.min(3.0, Number((curScale + 0.15).toFixed(2)));
+        updateFn({ scale: nextScale, autoFit: false });
+        return;
+      }
+
+      // Zoom Out: "-" or "_"
+      if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        const curScale = curTab.scale || 1.0;
+        const nextScale = Math.max(0.4, Number((curScale - 0.15).toFixed(2)));
+        updateFn({ scale: nextScale, autoFit: false });
+        return;
+      }
+
+      // Reset Zoom to 100% Autofit: "0"
+      if (e.key === "0") {
+        e.preventDefault();
+        updateFn({ scale: 1.0, autoFit: true });
+        return;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
+  }, []);
 
   return (
     <div className="flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
