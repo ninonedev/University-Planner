@@ -779,37 +779,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return () => clearTimeout(timer);
   }, [tasks, plannerLayout, pages, folders, quickTodos, trashedPages, trashedFolders, trashedExams, examReadiness, courseGrades, studySessions, decks, loaded]);
 
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (timerRunning) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => {
-          if (prev <= 1) {
-            setTimerRunning(false);
-            const nextMode = timerMode === "focus" ? "break" : "focus";
-            setTimerMode(nextMode);
-
-            if (nextMode === "break") {
-              const newSession: StudySessionLog = {
-                id: "sess-" + Date.now(),
-                course: timerCourse,
-                durationMinutes: 25,
-                date: toLocalDateString(new Date())
-              };
-              setStudySessions((prev) => [...prev, newSession]);
-              triggerInAppNotification("Focus Block Complete!", `Logged 25m for ${timerCourse}. Take a 5-minute break!`, "timer");
-            } else {
-              triggerInAppNotification("Break Finished", "Ready to study? Time for your next focus session.", "timer");
-            }
-
-            return nextMode === "focus" ? 25 * 60 : 5 * 60;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => { if (interval) clearInterval(interval); };
-  }, [timerRunning, timerMode, timerCourse]);
+  // Isolated into PomodoroTimer component
 
   // Tasks ACTIONS
   const handleAddQuickTodo = (e: React.FormEvent) => {

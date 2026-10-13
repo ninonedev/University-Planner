@@ -329,7 +329,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-scroll overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100/50 dark:bg-black/40"
+        className="flex-1 overflow-y-scroll overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100/50 dark:bg-black/40 [contain:content] transform-gpu"
       >
         {loading ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading document...</div>
