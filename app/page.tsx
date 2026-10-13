@@ -53,28 +53,6 @@ function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 
-  const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
-    setTrashedSessions((prev) => {
-      const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
-      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
-      return nextTrash;
-    });
-    setScheduleClasses((prev) => {
-      const nextClasses = [...prev, sessionToRestore];
-      localStorage.setItem("uni_planner_classes", JSON.stringify(nextClasses));
-      if (typeof syncExamsFromCalendar === "function") syncExamsFromCalendar(nextClasses);
-      return nextClasses;
-    });
-  };
-
-  const handlePermanentDeleteSession = (sessionToDelete: ParsedClassSession) => {
-    setTrashedSessions((prev) => {
-      const nextTrash = prev.filter((s) => s !== sessionToDelete && s.id !== sessionToDelete.id);
-      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
-      return nextTrash;
-    });
-  };
-
   const COLOR_SWATCHES = [
   { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-indigo-400", border: "border-indigo-500/50" },
   { name: "violet", label: "Violet", bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500/50" },
@@ -261,6 +239,27 @@ const TEMPLATES = {
 };
 
 export default function UniPlanner() {
+const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
+    setTrashedSessions((prev) => {
+      const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
+      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+      return nextTrash;
+    });
+    setScheduleClasses((prev) => {
+      const nextClasses = [...prev, sessionToRestore];
+      localStorage.setItem("uni_planner_classes", JSON.stringify(nextClasses));
+      if (typeof syncExamsFromCalendar === "function") syncExamsFromCalendar(nextClasses);
+      return nextClasses;
+    });
+  };
+
+  const handlePermanentDeleteSession = (sessionToDelete: ParsedClassSession) => {
+    setTrashedSessions((prev) => {
+      const nextTrash = prev.filter((s) => s !== sessionToDelete && s.id !== sessionToDelete.id);
+      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+      return nextTrash;
+    });
+  };
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks">("planner");
 

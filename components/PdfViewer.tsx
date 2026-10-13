@@ -82,7 +82,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         } else if (target.url && typeof target.url === "string") {
           docTask = pdfjsLib.getDocument(target.url);
         } else if (typeof target === "string") {
-          docTask = pdfjsLib.getDocument(target);
+          docTask = pdfjsLib.getDocument({ url: target });
         } else {
           throw new Error("No readable PDF source found.");
         }

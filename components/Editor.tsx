@@ -13,6 +13,7 @@ export type EditorHandle = {
 };
 
 export type EditorProps = {
+  defaultMode?: "edit" | "preview";
   initialContentJson?: string;
   initialMarkdown?: string;
   onChangeDoc: (json: string, markdown: string) => void;
