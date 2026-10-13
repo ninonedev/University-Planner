@@ -2521,7 +2521,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   onClick={() => setIsCountdownDrawerOpen(true)}
                   className={`hidden md:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer shadow-sm group ${
                     nearestExam.daysRemaining <= 1
-                      ? "bg-rose-950/70 border-rose-700/80 text-rose-200 animate-pulse"
+                      ? "bg-rose-950/70 border-rose-700/80 text-rose-200 "
                       : nearestExam.daysRemaining <= 5
                       ? "bg-amber-950/60 border-amber-700/70 text-amber-200"
                       : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-indigo-500/70"
@@ -2546,7 +2546,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 >
                   <Bell className="w-4 h-4 text-amber-400" />
                   {unreadAlertsCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center animate-pulse">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center ">
                       {unreadAlertsCount}
                     </span>
                   )}
