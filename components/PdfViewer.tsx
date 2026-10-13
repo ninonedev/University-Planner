@@ -518,7 +518,8 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{tab.bookName || "Select Book"}</span>
-                <button
+                {(Boolean(tab.bookId) || tabs.length > 1) && (
+                  <button
                     type="button"
                     onClick={(e) => handleCloseTab(e, tab.id)}
                     className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-rose-400 hover:bg-rose-500/10 rounded transition ml-0.5 shrink-0"
@@ -526,6 +527,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
                   >
                     <X className="w-3 h-3" />
                   </button>
+                )}
               </div>
             );
           })}
