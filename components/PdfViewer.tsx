@@ -220,7 +220,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
+    <div className="flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
       {/* Pane Toolbar */}
       <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
         <div className="relative">
@@ -329,7 +329,8 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-auto p-2.5 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
+        style={{ scrollbarGutter: "stable" }}
       >
         {loading ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading document...</div>
@@ -604,7 +605,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
 
       {/* Pane Content Layout */}
       <div
-        className={`flex-1 overflow-hidden p-1 gap-1 flex ${
+        className={`flex-1 min-h-0 overflow-hidden p-1 gap-1 flex ${
           secondaryTab ? (splitOrientation === "columns" ? "flex-row" : "flex-col") : "flex-col"
         }`}
       >
