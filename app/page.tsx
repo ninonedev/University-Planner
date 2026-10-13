@@ -2667,7 +2667,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             )}
 
             {activeTab === "timetable" && (
-          <div className="flex-1 h-[calc(100vh-140px)] overflow-hidden flex flex-col">
+          <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
             classes={scheduleClasses}
             onAddSession={(newSession) => {
