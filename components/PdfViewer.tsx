@@ -539,6 +539,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
 
   const [activeTabId, setActiveTabId] = useState<string>(() => tabs[0]?.id || "tab-1");
   const [secondaryTabId, setSecondaryTabId] = useState<string | null>(null);
+  const [focusedPane, setFocusedPane] = useState<"primary" | "secondary">("primary");
   const [splitOrientation, setSplitOrientation] = useState<"columns" | "rows">("columns");
 
   // Save tabs state on update
@@ -654,6 +655,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
       const other = tabs.find((t) => t.id !== activeTabId);
       if (other) {
         setSecondaryTabId(other.id);
+        setFocusedPane("secondary");
       } else {
         const newId = generateTabId();
         const newTab: TabState = {
@@ -782,8 +784,8 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               onUpdateTab={(upd) => updateTab(activeTab.id, upd)}
               onSelectBook={(book) => handleSelectBook(activeTab.id, book)}
               noteId={noteId}
-              isActive={activeTabId === activeTab.id}
-              onFocusPane={() => setActiveTabId(activeTab.id)}
+              isActive={!secondaryTabId || focusedPane === "primary"}
+              onFocusPane={() => setFocusedPane("primary")}
             />
           </div>
         )}
@@ -797,8 +799,8 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               onUpdateTab={(upd) => updateTab(secondaryTab.id, upd)}
               onSelectBook={(book) => handleSelectBook(secondaryTab.id, book)}
               noteId={noteId}
-              isActive={activeTabId === secondaryTab.id}
-              onFocusPane={() => setActiveTabId(secondaryTab.id)}
+              isActive={focusedPane === "secondary"}
+              onFocusPane={() => setFocusedPane("secondary")}
             />
           </div>
         )}
