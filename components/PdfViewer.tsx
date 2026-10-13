@@ -429,7 +429,26 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
 
   const handleCloseTab = (e: React.MouseEvent, tabIdToClose: string) => {
     e.stopPropagation();
-    if (tabs.length === 1) return; // Keep at least one tab
+    if (tabs.length === 1) {
+      // If closing the only tab, clear its document and reset to empty
+      setTabs([{
+        id: "tab-1",
+        bookId: "",
+        bookName: "Select Document",
+        pageNum: 1,
+        scale: 1.0,
+        autoFit: true,
+      }]);
+      setActiveTabId("tab-1");
+      if (secondaryTabId) setSecondaryTabId(null);
+      if (noteId && typeof window !== "undefined") {
+        try {
+          localStorage.removeItem("note_pdf_state_" + noteId);
+          localStorage.removeItem("note_pdf_tabs_" + noteId);
+        } catch {}
+      }
+      return;
+    }
     const nextTabs = tabs.filter((t) => t.id !== tabIdToClose);
     setTabs(nextTabs);
     if (activeTabId === tabIdToClose) {
@@ -499,15 +518,14 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{tab.bookName || "Select Book"}</span>
-                {tabs.length > 1 && (
-                  <button
+                <button
                     type="button"
                     onClick={(e) => handleCloseTab(e, tab.id)}
-                    className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-rose-400 transition ml-0.5"
+                    className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-rose-400 hover:bg-rose-500/10 rounded transition ml-0.5 shrink-0"
+                    title="Close document tab"
                   >
                     <X className="w-3 h-3" />
                   </button>
-                )}
               </div>
             );
           })}
