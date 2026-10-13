@@ -3990,77 +3990,100 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
               ) : (
                 <>
-                  {trashedFolders.length > 0 &&
+                  {trashedFolders.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                          <Folder className="w-3.5 h-3.5" />
+                          <span>Folders</span>
+                        </div>
+                        <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                          {trashedFolders.length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {trashedFolders.map((folder) => {
+                          const noteCount = trashedPages.filter((p) => p.folderId === folder.id).length;
+                          const swatch = getSwatch(folder.color);
 
-                  (
-                    <div className="space-y-1.5">
-                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Folders</span>
-                      {trashedFolders.map((folder) => {
-                        const noteCount = trashedPages.filter((p) => p.folderId === folder.id).length;
-                        const swatch = getSwatch(folder.color);
-
-                        return (
-                          <div key={folder.id} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
-                            <div className="flex items-center gap-2 truncate">
-                              <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
-                              <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                              <span className="truncate text-[var(--text-main)] font-semibold">{folder.name}</span>
-                              <span className="text-[10px] text-[#666] font-mono">({noteCount} notes)</span>
+                          return (
+                            <div key={folder.id} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                              <div className="flex items-center gap-2.5 truncate">
+                                <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
+                                <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                <span className="truncate text-white font-medium">{folder.name}</span>
+                                <span className="text-[10px] text-[#71717A] font-mono">({noteCount} {noteCount === 1 ? "note" : "notes"})</span>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  onClick={() => handleRestoreFolder(folder)}
+                                  className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1.5 cursor-pointer text-xs font-medium"
+                                  title="Restore Folder"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Restore</span>
+                                </button>
+                                <button
+                                  onClick={() => handlePermanentDeleteFolder(folder.id)}
+                                  className="p-1.5 text-[#71717A] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                                  title="Delete Permanently"
+                                >
+                                  <Trash className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                onClick={() => handleRestoreFolder(folder)}
-                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
-                                title="Restore Folder & Notes"
-                              >
-                                <RotateCcw className="w-3 h-3" />
-                                <span>Restore</span>
-                              </button>
-                              <button
-                                onClick={() => handlePermanentDeleteFolder(folder.id)}
-                                className="p-1.5 hover:text-red-400 text-[var(--text-muted)] cursor-pointer"
-                                title="Delete Permanently"
-                              >
-                                <Trash className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
 
                   {trashedSessions.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Timetable Sessions</span>
-                      {trashedSessions.map((session, sIdx) => {
-                        const sTitle = session.title || session.course || "Untitled Session";
-                        return (
-                          <div key={session.id || sIdx} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
-                            <div className="flex flex-col truncate pr-2">
-                              <span className="truncate text-[var(--text-main)] font-semibold">{sTitle}</span>
-                              <span className="text-[10px] text-[#777] font-mono">{session.dateStr} • {session.startTime} - {session.endTime}</span>
+                    <div className="space-y-2 pt-2 border-t border-[#27272A]/70">
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>Timetable Sessions</span>
+                        </div>
+                        <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                          {trashedSessions.length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {trashedSessions.map((session, sIdx) => {
+                          const sTitle = session.title || session.course || "Untitled Session";
+                          return (
+                            <div key={session.id || sIdx} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                              <div className="flex items-center gap-2.5 truncate pr-2">
+                                <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
+                                  <Calendar className="w-3.5 h-3.5" />
+                                </div>
+                                <div className="flex flex-col truncate">
+                                  <span className="truncate text-white font-medium">{sTitle}</span>
+                                  <span className="text-[10px] text-[#71717A] font-mono">{session.dateStr} • {session.startTime} - {session.endTime}</span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  onClick={() => handleRestoreSession(session)}
+                                  className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1.5 cursor-pointer text-xs font-medium"
+                                  title="Restore Session"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Restore</span>
+                                </button>
+                                <button
+                                  onClick={() => handlePermanentDeleteSession(session)}
+                                  className="p-1.5 text-[#71717A] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                                  title="Delete Permanently"
+                                >
+                                  <Trash className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                onClick={() => handleRestoreSession(session)}
-                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1 cursor-pointer text-xs font-medium"
-                                title="Restore Session"
-                              >
-                                <RotateCcw className="w-3 h-3" />
-                                <span>Restore</span>
-                              </button>
-                              <button
-                                onClick={() => handlePermanentDeleteSession(session)}
-                                className="p-1.5 hover:text-red-400 text-[var(--text-muted)] cursor-pointer"
-                                title="Delete Permanently"
-                              >
-                                <Trash className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
 
