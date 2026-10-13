@@ -207,20 +207,20 @@ export default function NotesView({
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-        <div className="max-w-5xl mx-auto w-full px-6 pb-16">
-          {loaded && activePage && (
-            <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
-            <BlockNoteEditor
-              ref={editorRef}
-              key={activePage.id}
-              initialContentJson={activePage.jsonContent || undefined}
-              initialMarkdown={activePage.markdown || undefined}
-              onChangeDoc={handleDocChange}
-            />
-            </LectureWorkspace>
-          )}
-        </div>
+            <div className="flex-1 min-h-0 overflow-hidden flex flex-col w-full">
+        {loaded && activePage && (
+          <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
+            <div className="max-w-4xl mx-auto w-full px-6 py-6 pb-20">
+              <BlockNoteEditor
+                ref={editorRef}
+                key={activePage.id}
+                initialContentJson={activePage.jsonContent || undefined}
+                initialMarkdown={activePage.markdown || undefined}
+                onChangeDoc={handleDocChange}
+              />
+            </div>
+          </LectureWorkspace>
+        )}
       </div>
     </div>
   );
