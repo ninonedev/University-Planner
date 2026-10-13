@@ -271,6 +271,8 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   };
 
   // Keyboard navigation and zoom controls
+  const latestStateRef = useRef({ tabState, totalPages, onUpdateTab });
+  latestStateRef.current = { tabState, totalPages, onUpdateTab };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -280,10 +282,58 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         (activeEl.tagName === "INPUT" ||
           activeEl.tagName === "TEXTAREA" ||
           activeEl.isContentEditable ||
-          activeEl.closest("[contenteditable=\"true\"]"))
+          Boolean(activeEl.closest('[contenteditable="true"]')))
       ) {
         return;
       }
+
+      const { tabState: curTab, totalPages: maxPages, onUpdateTab: updateFn } = latestStateRef.current;
+
+      // Page Navigation: Arrow Right / Down -> Next, Arrow Left / Up -> Prev
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = Math.min(maxPages || 1, (curTab.pageNum || 1) + 1);
+        updateFn({ pageNum: next });
+        setInputPage(String(next));
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev = Math.max(1, (curTab.pageNum || 1) - 1);
+        updateFn({ pageNum: prev });
+        setInputPage(String(prev));
+        return;
+      }
+
+      // Zoom In: "+" or "="
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        const curScale = curTab.scale || 1.0;
+        const nextScale = Math.min(3.0, Number((curScale + 0.15).toFixed(2)));
+        updateFn({ scale: nextScale, autoFit: false });
+        return;
+      }
+
+      // Zoom Out: "-" or "_"
+      if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        const curScale = curTab.scale || 1.0;
+        const nextScale = Math.max(0.4, Number((curScale - 0.15).toFixed(2)));
+        updateFn({ scale: nextScale, autoFit: false });
+        return;
+      }
+
+      // Reset Zoom to 100%: "0"
+      if (e.key === "0") {
+        e.preventDefault();
+        updateFn({ scale: 1.0, autoFit: true });
+        return;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
+  }, []);
 
   return (
     <div className="flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
