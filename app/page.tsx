@@ -239,6 +239,7 @@ const TEMPLATES = {
 };
 
 export default function UniPlanner() {
+  console.log("[UniPlanner ROOT RENDER]");
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedSessions((prev) => {
       const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
