@@ -483,7 +483,7 @@ export default function TimetableView({
           </div>
 
           {/* Time scale & Columns: The ONLY scrollable region */}
-          <div className="flex-1 overflow-y-auto min-h-0 pr-1">
+          <div className="overflow-y-auto pr-1" style={{ height: "calc(100vh - 270px)", maxHeight: "calc(100vh - 270px)" }}>
             <div
               className="grid gap-2.5 relative"
             style={{
