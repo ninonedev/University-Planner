@@ -292,10 +292,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
   };
 
   const handlePinSlide = () => {
-    const text = `[Slide ${tabState.pageNum}]`;
-    navigator.clipboard?.writeText(text);
+    // Dispatch pin event directly to editor at active cursor position
+    window.dispatchEvent(
+      new CustomEvent("insert-slide-pin", {
+        detail: { page: tabState.pageNum },
+      })
+    );
     setCopiedRef(true);
-    setTimeout(() => setCopiedRef(false), 1500);
+    setTimeout(() => setCopiedRef(false), 1200);
   };
 
   // Keyboard navigation and zoom controls
@@ -444,10 +448,10 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
               type="button"
               onClick={handlePinSlide}
               className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded transition"
-              title="Copy Page Reference"
+              title="Insert Slide Pin into Editor"
             >
               {copiedRef ? <Check className="w-3 h-3 text-emerald-500" /> : <Bookmark className="w-3 h-3" />}
-              <span>{copiedRef ? "Copied" : "Pin"}</span>
+              <span>{copiedRef ? "Pinned!" : "Pin"}</span>
             </button>
 
             <div className="h-3 w-px bg-[var(--border-color)] mx-0.5" />
