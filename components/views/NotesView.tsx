@@ -211,7 +211,7 @@ export default function NotesView({
         {loaded && activePage && (
           <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
             <div className="w-full h-full overflow-y-auto px-4 py-6 pb-28">
-              <div className="max-w-4xl mx-auto w-full">
+              <div className="max-w-none w-full mx-auto w-full">
                 <BlockNoteEditor
                   ref={editorRef}
                   key={activePage.id}
