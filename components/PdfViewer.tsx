@@ -424,11 +424,11 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         className="flex-1 min-h-0 overflow-y-auto overflow-x-auto p-3 pb-6 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
         style={{ scrollbarGutter: "stable" }}
       >
-        {loading ? (
-          <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading document...</div>
-        ) : errorMessage ? (
+        {errorMessage ? (
           <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorMessage}</div>
-        ) : pdfDoc ? (
+        ) : !tabState.bookId ? (
+          <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
+        ) : (
           <div className="relative shrink-0 flex items-center justify-center">
             <canvas 
               ref={canvasRefA} 
@@ -440,9 +440,12 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
               className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0" 
               style={{ display: "none" }}
             />
+            {loading && (
+              <div className="absolute inset-0 bg-stone-900/10 dark:bg-black/20 backdrop-blur-[1px] flex items-center justify-center rounded-xl pointer-events-none transition-opacity duration-150">
+                <span className="text-xs px-2.5 py-1 bg-white/90 dark:bg-zinc-800/90 rounded-md shadow border border-zinc-200 dark:border-zinc-700 font-medium">Loading...</span>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
         )}
       </div>
     </div>
