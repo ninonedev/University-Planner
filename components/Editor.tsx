@@ -108,24 +108,43 @@ function compileDocumentSafely(content: string): string {
   const lines = text.split(/\r?\n/);
   const processedLines: string[] = [];
 
-  for (let rawLine of lines) {
-    let l = rawLine.trim();
+  for (let i = 0; i < lines.length; i++) {
+    let l = lines[i].trim();
 
     if (!l) {
       processedLines.push("<div class=\"h-2\"></div>");
       continue;
     }
 
+    // Check for isolated '#' / '##' / '###' with title on next line
+    if (/^#{1,3}$/.test(l)) {
+      const level = l.length;
+      let nextLine = "";
+      while (i + 1 < lines.length && !nextLine) {
+        i++;
+        nextLine = lines[i].trim();
+      }
+      const title = nextLine || "";
+      if (level === 3) {
+        processedLines.push("<h3 class=\"text-lg font-bold mt-5 mb-2 text-amber-500\">" + title + "</h3>");
+      } else if (level === 2) {
+        processedLines.push("<h2 class=\"text-xl font-bold mt-7 mb-3 pb-1 border-b border-[var(--border-color)]\">" + title + "</h2>");
+      } else {
+        processedLines.push("<h1 class=\"text-2xl font-extrabold mt-8 mb-3 tracking-tight\">" + title + "</h1>");
+      }
+      continue;
+    }
+
     if (l.startsWith("### ")) {
-      processedLines.push("<h3 class=\"text-lg font-bold mt-4 mb-2\">" + l.slice(4) + "</h3>");
+      processedLines.push("<h3 class=\"text-lg font-bold mt-5 mb-2 text-amber-500\">" + l.slice(4) + "</h3>");
       continue;
     }
     if (l.startsWith("## ")) {
-      processedLines.push("<h2 class=\"text-xl font-bold mt-6 mb-3 pb-1 border-b border-[var(--border-color)]\">" + l.slice(3) + "</h2>");
+      processedLines.push("<h2 class=\"text-xl font-bold mt-7 mb-3 pb-1 border-b border-[var(--border-color)]\">" + l.slice(3) + "</h2>");
       continue;
     }
     if (l.startsWith("# ")) {
-      processedLines.push("<h1 class=\"text-2xl font-extrabold mt-8 mb-4\">" + l.slice(2) + "</h1>");
+      processedLines.push("<h1 class=\"text-2xl font-extrabold mt-8 mb-3 tracking-tight\">" + l.slice(2) + "</h1>");
       continue;
     }
 
