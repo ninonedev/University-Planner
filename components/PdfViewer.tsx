@@ -226,15 +226,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
           return;
         }
 
-        // Avoid wiping GPU buffer if dimensions are identical
+        // Prepare bitmap and update size atomically
+        const onCtx = onScreen.getContext("2d", { alpha: false });
         if (onScreen.width !== renderW || onScreen.height !== renderH) {
           onScreen.width = renderW;
           onScreen.height = renderH;
         }
         onScreen.style.width = `${Math.floor(viewport.width)}px`;
         onScreen.style.height = `${Math.floor(viewport.height)}px`;
-
-        const onCtx = onScreen.getContext("2d", { alpha: false });
         if (onCtx) {
           onCtx.drawImage(offscreen, 0, 0);
         }
