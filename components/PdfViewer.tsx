@@ -2,71 +2,369 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as pdfjsLib from "pdfjs-dist";
-import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, BookOpen, ChevronDown, Maximize2, Bookmark, Check, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut,
+  BookOpen,
+  ChevronDown,
+  Maximize2,
+  Bookmark,
+  Check,
+  X,
+  Plus,
+  Columns,
+  Rows,
+  SplitSquareVertical
+} from "lucide-react";
 import { getAllBooksFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStorage";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
-export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; noteId?: string }) {
-  const getSavedNoteState = (id?: string) => {
-    if (!id || typeof window === "undefined") return null;
-    try {
-      const raw = localStorage.getItem("note_pdf_state_" + id);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return {
-        bookId: String(parsed.bookId || ""),
-        pageNum: Math.max(1, Number(parsed.pageNum) || 1)
-      };
-    } catch {
-      return null;
-    }
-  };
+interface TabState {
+  id: string;
+  bookId: string;
+  bookName: string;
+  pageNum: number;
+  scale: number;
+  autoFit: boolean;
+}
 
-  const saveNoteState = (id?: string, bId?: string, page?: number) => {
-    if (!id || !bId || !page || typeof window === "undefined") return;
-    try {
-      localStorage.setItem(
-        "note_pdf_state_" + id,
-        JSON.stringify({ bookId: bId, pageNum: page })
-      );
-    } catch {}
-  };
+interface SinglePaneProps {
+  tabState: TabState;
+  storedBooks: StoredBook[];
+  onUpdateTab: (updated: Partial<TabState>) => void;
+  onSelectBook: (book: StoredBook) => void;
+  noteId?: string;
+}
 
+function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: SinglePaneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeTaskRef = useRef<any>(null);
   const resizeDebounceRef = useRef<any>(null);
 
   const [pdfDoc, setPdfDoc] = useState<any>(null);
-  const [pageNum, setPageNumState] = useState<number>(1);
-  const setPageNum = (val: number | ((prev: number) => number)) => {
-    setPageNumState((prev) => {
-      const next = typeof val === "function" ? val(prev) : val;
-      currentPageRef.current = next;
-      if (noteId && activeBookRef.current) {
-        saveNoteState(noteId, activeBookRef.current.id, next);
-      }
-      return next;
-    });
-  };
-  const [inputPage, setInputPage] = useState<string>("1");
-  const [totalPages, setTotalPages] = useState<number>(0);
-  const [scale, setScale] = useState<number>(1.0);
-  const [autoFit, setAutoFit] = useState<boolean>(true);
-  const [copiedRef, setCopiedRef] = useState<boolean>(false);
-
-  const standardPageDimRef = useRef<{ width: number; height: number } | null>(null);
-  const isRestoringRef = useRef(false);
-  const currentPageRef = useRef<number>(1);
-  const activeBookRef = useRef<StoredBook | null>(null);
-
-  const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
-  const [activeBook, setActiveBook] = useState<StoredBook | null>(null);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [inputPage, setInputPage] = useState<string>(String(tabState.pageNum || 1));
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [copiedRef, setCopiedRef] = useState(false);
 
+  // Load PDF when bookId changes
+  useEffect(() => {
+    if (!tabState.bookId) {
+      setPdfDoc(null);
+      return;
+    }
+
+    let isCancelled = false;
+    (async () => {
+      setLoading(true);
+      setErrorMessage(null);
+      try {
+        const fullBookRecord: any = await restoreBookFromDB(tabState.bookId);
+        if (isCancelled) return;
+        const target = fullBookRecord || storedBooks.find((b) => b.id === tabState.bookId);
+        if (!target) throw new Error("Document not found");
+
+        let docTask: any = null;
+        if (target.blob instanceof Blob) {
+          const buffer = await target.blob.arrayBuffer();
+          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+        } else if (target instanceof Blob) {
+          const buffer = await target.arrayBuffer();
+          docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+        } else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
+          docTask = pdfjsLib.getDocument({ data: target.blob });
+        } else if (target.url && typeof target.url === "string") {
+          docTask = pdfjsLib.getDocument(target.url);
+        } else if (typeof target === "string") {
+          docTask = pdfjsLib.getDocument(target);
+        } else {
+          throw new Error("No readable PDF source found.");
+        }
+
+        const doc = await docTask.promise;
+        if (isCancelled) return;
+        setPdfDoc(doc);
+        setTotalPages(doc.numPages);
+      } catch (err: any) {
+        if (!isCancelled) {
+          setErrorMessage(err?.message || "Failed to parse PDF");
+          setPdfDoc(null);
+        }
+      } finally {
+        if (!isCancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [tabState.bookId, storedBooks]);
+
+  const renderPage = useCallback(
+    async (doc: any, pageNumber: number) => {
+      if (!doc || !canvasRef.current || !containerRef.current) return;
+      if (activeTaskRef.current) {
+        try {
+          activeTaskRef.current.cancel();
+        } catch {}
+      }
+
+      try {
+        const page = await doc.getPage(pageNumber);
+        const container = containerRef.current;
+        if (!container) return;
+
+        const defaultViewport = page.getViewport({ scale: 1.0 });
+        let targetScale = tabState.scale || 1.0;
+
+        if (tabState.autoFit) {
+          const padding = 24;
+          const availableWidth = Math.max(container.clientWidth - padding, 150);
+          targetScale = availableWidth / defaultViewport.width;
+        }
+
+        const viewport = page.getViewport({ scale: targetScale });
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const renderContext = {
+          canvasContext: ctx,
+          viewport: viewport,
+          transform: [dpr, 0, 0, dpr, 0, 0],
+        };
+
+        const task = page.render(renderContext);
+        activeTaskRef.current = task;
+        await task.promise;
+      } catch (err: any) {
+        if (err?.name !== "RenderingCancelledException") {
+          console.error("PDF render error:", err);
+        }
+      } finally {
+        activeTaskRef.current = null;
+      }
+    },
+    [tabState.scale, tabState.autoFit]
+  );
+
+  useEffect(() => {
+    if (pdfDoc) {
+      renderPage(pdfDoc, tabState.pageNum);
+    }
+  }, [pdfDoc, tabState.pageNum, renderPage]);
+
+  // Handle Container Resize
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const ro = new ResizeObserver(() => {
+      if (!tabState.autoFit || !pdfDoc) return;
+      if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
+      resizeDebounceRef.current = setTimeout(() => {
+        renderPage(pdfDoc, tabState.pageNum);
+      }, 30);
+    });
+    ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, [tabState.autoFit, pdfDoc, tabState.pageNum, renderPage]);
+
+  const jumpToPage = (newPage: number) => {
+    const bounded = Math.max(1, Math.min(totalPages || 1, newPage));
+    onUpdateTab({ pageNum: bounded });
+    setInputPage(String(bounded));
+  };
+
+  const handleInputSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const val = parseInt(inputPage, 10);
+    if (!isNaN(val)) jumpToPage(val);
+  };
+
+  const handlePinSlide = () => {
+    const text = `[Slide ${tabState.pageNum}]`;
+    navigator.clipboard?.writeText(text);
+    setCopiedRef(true);
+    setTimeout(() => setCopiedRef(false), 1500);
+  };
+
+  return (
+    <div className="flex flex-col h-full w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xs">
+      {/* Pane Toolbar */}
+      <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs max-w-[200px]"
+          >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{tabState.bookName || "Select Document"}</span>
+            <ChevronDown className="w-3 h-3 shrink-0 ml-0.5" />
+          </button>
+
+          {dropdownOpen && (
+            <div className="absolute top-full left-0 mt-1 w-60 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl py-1 z-50 max-h-60 overflow-y-auto">
+              <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-[var(--border-color)]">
+                Course Documents & Sheets
+              </div>
+              {storedBooks.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectBook(b);
+                    setDropdownOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs hover:bg-amber-500/10 hover:text-amber-500 transition flex items-center justify-between ${
+                    tabState.bookId === b.id ? "font-bold text-amber-500 bg-amber-500/5" : "text-[var(--text-main)]"
+                  }`}
+                >
+                  <span className="truncate mr-2">{b.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {pdfDoc && (
+          <div className="flex items-center gap-1 text-xs text-stone-600 dark:text-stone-300">
+            <button
+              onClick={() => jumpToPage(tabState.pageNum - 1)}
+              disabled={tabState.pageNum <= 1}
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
+              title="Previous Page"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+
+            <form onSubmit={handleInputSubmit} className="flex items-center gap-1">
+              <input
+                type="text"
+                value={inputPage}
+                onChange={(e) => setInputPage(e.target.value)}
+                onBlur={handleInputSubmit}
+                className="w-10 text-center text-xs font-mono py-0.5 px-1 bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-md focus:outline-none focus:border-amber-500 text-[var(--text-main)]"
+              />
+              <span className="font-mono text-xs text-stone-400">/ {totalPages}</span>
+            </form>
+
+            <button
+              onClick={() => jumpToPage(tabState.pageNum + 1)}
+              disabled={tabState.pageNum >= totalPages}
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
+              title="Next Page"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePinSlide}
+              className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded transition"
+              title="Copy Page Reference"
+            >
+              {copiedRef ? <Check className="w-3 h-3 text-emerald-500" /> : <Bookmark className="w-3 h-3" />}
+              <span>{copiedRef ? "Copied" : "Pin"}</span>
+            </button>
+
+            <div className="h-3 w-px bg-[var(--border-color)] mx-0.5" />
+
+            <button
+              title="Fit to Width"
+              onClick={() => onUpdateTab({ autoFit: true })}
+              className={`p-1 rounded transition ${tabState.autoFit ? "bg-amber-500/20 text-amber-500" : "hover:bg-black/10 dark:hover:bg-white/10"}`}
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onUpdateTab({ autoFit: false, scale: Math.max(0.5, (tabState.scale || 1.0) - 0.15) })}
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+              title="Zoom Out"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onUpdateTab({ autoFit: false, scale: Math.min(3.0, (tabState.scale || 1.0) + 0.15) })}
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+              title="Zoom In"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Canvas Viewport */}
+      <div
+        ref={containerRef}
+        className="flex-1 overflow-y-scroll overflow-x-hidden p-2.5 flex justify-center items-start bg-stone-100/50 dark:bg-black/40"
+      >
+        {loading ? (
+          <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading document...</div>
+        ) : errorMessage ? (
+          <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorMessage}</div>
+        ) : pdfDoc ? (
+          <canvas ref={canvasRef} className="shadow-md rounded-md bg-white" />
+        ) : (
+          <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; noteId?: string }) {
+  const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
+  const [tabs, setTabs] = useState<TabState[]>(() => {
+    if (typeof window !== "undefined" && noteId) {
+      try {
+        const saved = localStorage.getItem("note_pdf_tabs_" + noteId);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+    }
+    return [
+      {
+        id: "tab-1",
+        bookId: "",
+        bookName: "",
+        pageNum: 1,
+        scale: 1.0,
+        autoFit: true,
+      },
+    ];
+  });
+
+  const [activeTabId, setActiveTabId] = useState<string>(() => tabs[0]?.id || "tab-1");
+  const [secondaryTabId, setSecondaryTabId] = useState<string | null>(null);
+  const [splitOrientation, setSplitOrientation] = useState<"columns" | "rows">("columns");
+
+  // Save tabs state on update
+  useEffect(() => {
+    if (noteId && typeof window !== "undefined") {
+      try {
+        localStorage.setItem("note_pdf_tabs_" + noteId, JSON.stringify(tabs));
+      } catch {}
+    }
+  }, [tabs, noteId]);
+
+  // Load books catalog
   useEffect(() => {
     (async () => {
       try {
@@ -76,14 +374,28 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         );
         setStoredBooks(validPdfBooks);
 
+        // Fallback migration from legacy single-book state if tabs have no book selected
         if (validPdfBooks.length > 0) {
-          const saved = getSavedNoteState(noteId);
-          if (saved && saved.bookId) {
-            const matchedBook = validPdfBooks.find((b) => b.id === saved.bookId);
-            if (matchedBook) {
-              selectBook(matchedBook, saved.pageNum);
+          setTabs((prev) => {
+            if (prev[0] && !prev[0].bookId && noteId) {
+              const legacy = localStorage.getItem("note_pdf_state_" + noteId);
+              if (legacy) {
+                const parsed = JSON.parse(legacy);
+                const matched = validPdfBooks.find((b) => b.id === parsed.bookId);
+                if (matched) {
+                  return [
+                    {
+                      ...prev[0],
+                      bookId: matched.id,
+                      bookName: matched.name,
+                      pageNum: Number(parsed.pageNum) || 1,
+                    },
+                  ];
+                }
+              }
             }
-          }
+            return prev;
+          });
         }
       } catch (err) {
         console.error("Failed to load stored course books:", err);
@@ -91,364 +403,192 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
     })();
   }, [noteId]);
 
-  const selectBook = async (book: StoredBook, targetPage?: number) => {
-    if (noteId && !targetPage) {
-      try {
-        localStorage.setItem("note_pdf_state_" + noteId, JSON.stringify({ bookId: book.id, pageNum: 1 }));
-      } catch {}
+  const updateTab = (tabId: string, updated: Partial<TabState>) => {
+    setTabs((prev) =>
+      prev.map((t) => (t.id === tabId ? { ...t, ...updated } : t))
+    );
+  };
+
+  const handleSelectBook = (tabId: string, book: StoredBook) => {
+    updateTab(tabId, { bookId: book.id, bookName: book.name, pageNum: 1 });
+  };
+
+  const handleAddTab = () => {
+    const newId = "tab-" + Date.now();
+    const newTab: TabState = {
+      id: newId,
+      bookId: "",
+      bookName: "New Document",
+      pageNum: 1,
+      scale: 1.0,
+      autoFit: true,
+    };
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(newId);
+  };
+
+  const handleCloseTab = (e: React.MouseEvent, tabIdToClose: string) => {
+    e.stopPropagation();
+    if (tabs.length === 1) return; // Keep at least one tab
+    const nextTabs = tabs.filter((t) => t.id !== tabIdToClose);
+    setTabs(nextTabs);
+    if (activeTabId === tabIdToClose) {
+      setActiveTabId(nextTabs[0]?.id || "");
     }
-    setActiveBook(book); activeBookRef.current = book;
-    setDropdownOpen(false);
-    setLoading(true);
-    setErrorMessage(null);
-    standardPageDimRef.current = null;
-
-    try {
-      const fullBookRecord: any = await restoreBookFromDB(book.id);
-      const target = fullBookRecord || book;
-      let docTask: any = null;
-
-      if (target.blob instanceof Blob) {
-        const buffer = await target.blob.arrayBuffer();
-        docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-      } else if (target instanceof Blob) {
-        const buffer = await target.arrayBuffer();
-        docTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-      } else if (target.blob instanceof Uint8Array || target.blob instanceof ArrayBuffer) {
-        docTask = pdfjsLib.getDocument({ data: target.blob });
-      } else if (target.url && typeof target.url === "string") {
-        docTask = pdfjsLib.getDocument(target.url);
-      } else if (typeof target === "string") {
-        docTask = pdfjsLib.getDocument(target);
-      } else {
-        throw new Error("No readable PDF Blob or URL found.");
-      }
-
-      const doc = await docTask.promise;
-      const firstPage = await doc.getPage(1);
-      const vp = firstPage.getViewport({ scale: 1.0 });
-      standardPageDimRef.current = { width: vp.width, height: vp.height };
-
-      setPdfDoc(doc);
-      setTotalPages(doc.numPages);
-      const pageToOpen = (typeof targetPage === "number" && targetPage >= 1 && targetPage <= doc.numPages)
-        ? targetPage
-        : 1;
-      currentPageRef.current = pageToOpen;
-      setPageNumState(pageToOpen);
-      setInputPage(String(pageToOpen));
-      saveNoteState(noteId, book.id, pageToOpen);
-    } catch (err: any) {
-      setErrorMessage(err?.message || "Failed to parse PDF");
-      setPdfDoc(null);
-    } finally {
-      setLoading(false);
+    if (secondaryTabId === tabIdToClose) {
+      setSecondaryTabId(null);
     }
   };
 
-  const jumpToPage = useCallback((newPage: number) => {
-    setTotalPages((total) => {
-      if (!total) return total;
-      const bounded = Math.max(1, Math.min(total, newPage));
-      setPageNum(bounded);
-      setInputPage(String(bounded));
-      return total;
-    });
-  }, []);
-
-  // Listen for custom jump events dispatched from notes
-  useEffect(() => {
-    const handleJumpEvent = (e: any) => {
-      if (e.detail && typeof e.detail.page === "number") {
-        jumpToPage(e.detail.page);
-      }
-    };
-    window.addEventListener("jump-to-slide", handleJumpEvent);
-    return () => window.removeEventListener("jump-to-slide", handleJumpEvent);
-  }, [jumpToPage]);
-
-  // Arrow Key navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const activeEl = document.activeElement;
-      const isInputFocused =
-        activeEl &&
-        (activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          activeEl.getAttribute("contenteditable") === "true");
-
-      // Use Option+Arrow if typing in notes, or plain Arrow if focus is outside the note editor
-      const isNext = e.key === "ArrowRight" && (!isInputFocused || e.altKey);
-      const isPrev = e.key === "ArrowLeft" && (!isInputFocused || e.altKey);
-
-      if (isNext) {
-        e.preventDefault();
-        setPageNum((prev) => {
-          const next = Math.min(totalPages || prev, prev + 1);
-          setInputPage(String(next));
-          return next;
-        });
-      } else if (isPrev) {
-        e.preventDefault();
-        setPageNum((prev) => {
-          const next = Math.max(1, prev - 1);
-          setInputPage(String(next));
-          return next;
-        });
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [totalPages]);
-
-  const handlePinSlide = () => {
-    window.dispatchEvent(new CustomEvent("insert-slide-pin", { detail: { page: pageNum } }));
-    setCopiedRef(true);
-    setTimeout(() => setCopiedRef(false), 1200);
-  };
-
-  const handleInputSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = parseInt(inputPage, 10);
-    if (!isNaN(parsed)) {
-      jumpToPage(parsed);
+  const toggleSplitView = () => {
+    if (secondaryTabId) {
+      // Turn off split
+      setSecondaryTabId(null);
     } else {
-      setInputPage(String(pageNum));
+      // Pick another tab or create one if only 1 exists
+      const other = tabs.find((t) => t.id !== activeTabId);
+      if (other) {
+        setSecondaryTabId(other.id);
+      } else {
+        const newId = "tab-" + Date.now();
+        const newTab: TabState = {
+          id: newId,
+          bookId: "",
+          bookName: "Exercise Sheet",
+          pageNum: 1,
+          scale: 1.0,
+          autoFit: true,
+        };
+        setTabs((prev) => [...prev, newTab]);
+        setSecondaryTabId(newId);
+      }
     }
   };
 
-  const renderPage = useCallback(
-    async (doc: any, num: number) => {
-      if (!doc || !canvasRef.current || !containerRef.current) return;
-
-      if (activeTaskRef.current) {
-        try {
-          activeTaskRef.current.cancel();
-        } catch {}
-        activeTaskRef.current = null;
-      }
-
-      try {
-        const page = await doc.getPage(num);
-
-        let targetScale = scale;
-        if (autoFit && containerRef.current) {
-          const baseWidth = standardPageDimRef.current?.width || page.getViewport({ scale: 1.0 }).width;
-          const containerWidth = containerRef.current.clientWidth - 28;
-          targetScale = Math.max(0.6, containerWidth / baseWidth);
-        }
-
-        const viewport = page.getViewport({ scale: targetScale });
-
-        const offscreenCanvas = document.createElement("canvas");
-        offscreenCanvas.height = viewport.height;
-        offscreenCanvas.width = viewport.width;
-        const offCtx = offscreenCanvas.getContext("2d");
-        if (!offCtx) return;
-
-        const renderTask = page.render({ canvasContext: offCtx, viewport });
-        activeTaskRef.current = renderTask;
-
-        await renderTask.promise;
-
-        const mainCanvas = canvasRef.current;
-        if (mainCanvas) {
-          mainCanvas.height = viewport.height;
-          mainCanvas.width = viewport.width;
-          const mainCtx = mainCanvas.getContext("2d");
-          if (mainCtx) {
-            mainCtx.drawImage(offscreenCanvas, 0, 0);
-          }
-        }
-      } catch (err: any) {
-        if (err?.name !== "RenderingCancelledException") {
-          console.error("PDF render error:", err);
-        }
-      } finally {
-        activeTaskRef.current = null;
-      }
-    },
-    [scale, autoFit]
-  );
-
-  useEffect(() => {
-    if (pdfDoc) {
-      renderPage(pdfDoc, pageNum);
-    }
-    return () => {
-      if (activeTaskRef.current) {
-        try {
-          activeTaskRef.current.cancel();
-        } catch {}
-      }
-    };
-  }, [pdfDoc, pageNum, renderPage]);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const ro = new ResizeObserver(() => {
-      if (!autoFit || !pdfDoc) return;
-      if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
-
-      resizeDebounceRef.current = setTimeout(() => {
-        renderPage(pdfDoc, pageNum);
-      }, 30);
-    });
-
-    ro.observe(containerRef.current);
-    return () => ro.disconnect();
-  }, [autoFit, pdfDoc, pageNum, renderPage]);
-
-  
-  // Flush state on unmount or note switch
-  useEffect(() => {
-    return () => {
-      if (noteId && activeBookRef.current && !isRestoringRef.current) {
-        try {
-          saveNoteState(noteId, activeBookRef.current.id, currentPageRef.current);
-        } catch {}
-      }
-    };
-  }, [noteId]);
+  const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
+  const secondaryTab = secondaryTabId ? tabs.find((t) => t.id === secondaryTabId) : null;
 
   return (
     <div className="flex flex-col h-full w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm">
-      {/* Top Toolbar */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
-        <div className="relative">
+      {/* Top Document Tab Bar */}
+      <div className="flex items-center justify-between px-2 pt-2 pb-1 border-b border-[var(--border-color)] bg-stone-100/70 dark:bg-black/30">
+        {/* Scrollable Tab Strip */}
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-[calc(100%-140px)] py-0.5">
+          {tabs.map((tab) => {
+            const isPrimary = tab.id === activeTabId;
+            const isSecondary = tab.id === secondaryTabId;
+            return (
+              <div
+                key={tab.id}
+                onClick={() => {
+                  if (secondaryTabId && !isPrimary) {
+                    // Clicking sets it as primary
+                    setActiveTabId(tab.id);
+                  } else {
+                    setActiveTabId(tab.id);
+                  }
+                }}
+                className={`group flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg cursor-pointer border transition max-w-[170px] select-none ${
+                  isPrimary
+                    ? "bg-amber-500/15 border-amber-500/40 text-amber-500 font-semibold"
+                    : isSecondary
+                    ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-400 font-medium"
+                    : "bg-black/5 dark:bg-white/5 border-transparent text-stone-500 hover:text-stone-300"
+                }`}
+                title={tab.bookName || "Untitled"}
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{tab.bookName || "Select Book"}</span>
+                {tabs.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleCloseTab(e, tab.id)}
+                    className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-rose-400 transition ml-0.5"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+
           <button
             type="button"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs max-w-[220px]"
+            onClick={handleAddTab}
+            className="p-1 text-stone-400 hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition"
+            title="Open Another Document Tab"
           >
-            <BookOpen className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{activeBook ? activeBook.name : "Select Course Book"}</span>
-            <ChevronDown className="w-3.5 h-3.5 shrink-0 ml-1" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
-
-          {dropdownOpen && (
-            <div className="absolute top-full left-0 mt-1 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl py-1 z-50 max-h-64 overflow-y-auto">
-              <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-[var(--border-color)]">
-                Course Books & Slides
-              </div>
-              {storedBooks.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => selectBook(b)}
-                  className={
-                    "w-full text-left px-3 py-2 text-xs hover:bg-amber-500/10 hover:text-amber-500 transition flex items-center justify-between " +
-                    (activeBook?.id === b.id ? "font-bold text-amber-500 bg-amber-500/5" : "text-[var(--text-main)]")
-                  }
-                >
-                  <span className="truncate mr-2">{b.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
-        {/* Page navigation + Pin reference */}
-        {pdfDoc && (
-          <div className="flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300">
-            <button
-              onClick={() => jumpToPage(pageNum - 1)}
-              disabled={pageNum <= 1}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
-              title="Previous Slide (Alt + ←)"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+        {/* Global Toolbar Controls: Dual Split Toggle + Orientation + Close */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleSplitView}
+            className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition ${
+              secondaryTabId
+                ? "bg-amber-500 text-white border-amber-600 shadow-xs"
+                : "text-stone-500 border-[var(--border-color)] hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5"
+            }`}
+            title="Toggle Dual Document Split (View 2 PDFs simultaneously)"
+          >
+            <SplitSquareVertical className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{secondaryTabId ? "Dual View" : "Split Docs"}</span>
+          </button>
 
-            <form onSubmit={handleInputSubmit} className="flex items-center gap-1">
-              <input
-                type="text"
-                value={inputPage}
-                onChange={(e) => setInputPage(e.target.value)}
-                onBlur={handleInputSubmit}
-                className="w-12 text-center text-xs font-mono py-0.5 px-1 bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-md focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition text-[var(--text-main)]"
-                title="Type page and press Enter"
-              />
-              <span className="font-mono text-xs text-stone-400">/ {totalPages}</span>
-            </form>
-
-            <button
-              onClick={() => jumpToPage(pageNum + 1)}
-              disabled={pageNum >= totalPages}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
-              title="Next Slide (Alt + →)"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            {/* Quick Slide Pin/Copy Reference Button */}
+          {secondaryTabId && (
             <button
               type="button"
-              onClick={handlePinSlide}
-              className="flex items-center gap-1 px-2 py-0.5 ml-1 text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded-md transition"
-              title="Copy [Slide X] reference tag into your notes"
+              onClick={() => setSplitOrientation((o) => (o === "columns" ? "rows" : "columns"))}
+              className="p-1 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5 transition"
+              title={splitOrientation === "columns" ? "Switch to Stacked (Top/Bottom)" : "Switch to Side-by-Side"}
             >
-              {copiedRef ? <Check className="w-3 h-3 text-emerald-500" /> : <Bookmark className="w-3 h-3" />}
-              <span>{copiedRef ? "Copied!" : "Pin"}</span>
+              {splitOrientation === "columns" ? <Columns className="w-3.5 h-3.5" /> : <Rows className="w-3.5 h-3.5" />}
             </button>
+          )}
 
-            <div className="h-3.5 w-px bg-[var(--border-color)] mx-1" />
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 ml-1"
+              title="Close PDF Panel"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
 
-            <button
-              title="Fit to Width"
-              onClick={() => {
-                setAutoFit(true);
-                if (pdfDoc) renderPage(pdfDoc, pageNum);
-              }}
-              className={"p-1 rounded transition " + (autoFit ? "bg-amber-500/20 text-amber-500" : "hover:bg-black/10 dark:hover:bg-white/10")}
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => {
-                setAutoFit(false);
-                setScale((s) => Math.max(0.6, s - 0.15));
-              }}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
-              title="Zoom Out"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => {
-                setAutoFit(false);
-                setScale((s) => Math.min(3.0, s + 0.15));
-              }}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
-              title="Zoom In"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
+      {/* Pane Content Layout */}
+      <div
+        className={`flex-1 overflow-hidden p-1 gap-1 flex ${
+          secondaryTab ? (splitOrientation === "columns" ? "flex-row" : "flex-col") : "flex-col"
+        }`}
+      >
+        {activeTab && (
+          <div className="flex-1 min-h-0 min-w-0 h-full">
+            <SinglePdfPane
+              tabState={activeTab}
+              storedBooks={storedBooks}
+              onUpdateTab={(upd) => updateTab(activeTab.id, upd)}
+              onSelectBook={(book) => handleSelectBook(activeTab.id, book)}
+              noteId={noteId}
+            />
           </div>
         )}
 
-        {onClose && (
-          <button onClick={onClose} className="p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      <div 
-        ref={containerRef} 
-        className="flex-1 overflow-y-scroll overflow-x-hidden p-3 flex justify-center items-start bg-stone-100/40 dark:bg-black/40"
-      >
-        {loading ? (
-          <div className="flex items-center justify-center h-full text-stone-400 text-xs">Loading presentation...</div>
-        ) : errorMessage ? (
-          <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorMessage}</div>
-        ) : pdfDoc ? (
-          <canvas ref={canvasRef} className="shadow-lg rounded-lg bg-white" />
-        ) : (
-          <div className="flex items-center justify-center h-full text-stone-400 text-xs">No presentation loaded.</div>
+        {secondaryTab && (
+          <div className="flex-1 min-h-0 min-w-0 h-full">
+            <SinglePdfPane
+              tabState={secondaryTab}
+              storedBooks={storedBooks}
+              onUpdateTab={(upd) => updateTab(secondaryTab.id, upd)}
+              onSelectBook={(book) => handleSelectBook(secondaryTab.id, book)}
+              noteId={noteId}
+            />
+          </div>
         )}
       </div>
     </div>
