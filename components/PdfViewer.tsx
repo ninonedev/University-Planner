@@ -65,9 +65,9 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
     if (activeBookIdRef.current !== tabState.bookId) {
       activeBookIdRef.current = tabState.bookId;
       lastRenderSignatureRef.current = "";
-      if (canvasRef.current) {
-        const ctx = canvasRef.current.getContext("2d");
-        if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      if (canvasRefA.current || canvasRefB.current) {
+        const ctx = canvasRefA.current.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvasRefA.current.width, canvasRefA.current.height);
       }
     }
 
@@ -153,7 +153,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
 
   const renderPage = useCallback(
     async (doc: any, pageNumber: number) => {
-      if (!doc || !canvasRef.current || !containerRef.current) return;
+      if (!doc || !canvasRefA.current || !containerRef.current) return;
 
       const container = containerRef.current;
       const cW = Math.round(container.clientWidth);
@@ -179,7 +179,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
 
       try {
         const page = await doc.getPage(pageNumber);
-        if (!containerRef.current || !canvasRef.current) {
+        if (!containerRef.current || !canvasRefA.current) {
           renderingPageRef.current = null;
           return;
         }
@@ -222,7 +222,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         activeTaskRef.current = task;
         await task.promise;
 
-        const onScreen = canvasRef.current;
+        const onScreen = canvasRefA.current;
         if (!onScreen) {
           renderingPageRef.current = null;
           return;
