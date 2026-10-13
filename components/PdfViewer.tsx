@@ -109,6 +109,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
 
     return () => {
       isCancelled = true;
+      lastRenderSignatureRef.current = "";
     };
   }, [tabState.bookId, storedBooks]);
 
@@ -119,10 +120,11 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
       if (!doc || !canvasRef.current || !containerRef.current) return;
       
       const container = containerRef.current;
-      const targetWidth = Math.round(container.clientWidth);
-      const signature = `${tabState.bookId}_${pageNumber}_${tabState.scale}_${tabState.autoFit}_${targetWidth}`;
+      const cW = Math.round(container.clientWidth);
+      const cH = Math.round(container.clientHeight);
+      if (cW < 50 || cH < 50) return; // Wait until container layout is resolved
       
-      // Skip redundant rendering if dimensions and state are identical
+      const signature = `${tabState.bookId}_${pageNumber}_${tabState.scale}_${tabState.autoFit}_${cW}_${cH}`;
       if (lastRenderSignatureRef.current === signature) return;
 
       if (activeTaskRef.current) {
@@ -187,9 +189,38 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   );
 
   useEffect(() => {
-    if (pdfDoc) {
-      renderPage(pdfDoc, tabState.pageNum);
-    }
+    if (!pdfDoc || !containerRef.current) return;
+
+    let rafId: number;
+    let timeoutId: any;
+
+    const triggerRender = () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timeoutId);
+      rafId = requestAnimationFrame(() => {
+        if (pdfDoc) {
+          renderPage(pdfDoc, tabState.pageNum);
+        }
+      });
+    };
+
+    // Initial render
+    triggerRender();
+    // Safety check in case container layout settles after initial tick
+    timeoutId = setTimeout(triggerRender, 50);
+
+    // Watch for split pane resizes and window changes
+    const observer = new ResizeObserver(() => {
+      triggerRender();
+    });
+
+    observer.observe(containerRef.current);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timeoutId);
+      observer.disconnect();
+    };
   }, [pdfDoc, tabState.pageNum, renderPage]);
 
   // Handle Container Resize
@@ -623,8 +654,9 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         }`}
       >
         {activeTab && (
-          <div className="flex-1 min-h-0 min-w-0 h-full">
+          <div key={activeTab.id} className="flex-1 min-h-0 min-w-0 h-full">
             <SinglePdfPane
+              key={activeTab.id}
               tabState={activeTab}
               storedBooks={storedBooks}
               onUpdateTab={(upd) => updateTab(activeTab.id, upd)}
@@ -635,8 +667,9 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         )}
 
         {secondaryTab && (
-          <div className="flex-1 min-h-0 min-w-0 h-full">
+          <div key={secondaryTab.id} className="flex-1 min-h-0 min-w-0 h-full">
             <SinglePdfPane
+              key={secondaryTab.id}
               tabState={secondaryTab}
               storedBooks={storedBooks}
               onUpdateTab={(upd) => updateTab(secondaryTab.id, upd)}
