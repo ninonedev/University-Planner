@@ -106,9 +106,19 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
     };
   }, [tabState.bookId, storedBooks]);
 
+  const lastRenderSignatureRef = useRef<string>("");
+
   const renderPage = useCallback(
     async (doc: any, pageNumber: number) => {
       if (!doc || !canvasRef.current || !containerRef.current) return;
+      
+      const container = containerRef.current;
+      const targetWidth = Math.round(container.clientWidth);
+      const signature = `${tabState.bookId}_${pageNumber}_${tabState.scale}_${tabState.autoFit}_${targetWidth}`;
+      
+      // Skip redundant rendering if dimensions and state are identical
+      if (lastRenderSignatureRef.current === signature) return;
+
       if (activeTaskRef.current) {
         try {
           activeTaskRef.current.cancel();
@@ -117,8 +127,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
 
       try {
         const page = await doc.getPage(pageNumber);
-        const container = containerRef.current;
-        if (!container) return;
+        if (!containerRef.current || !canvasRef.current) return;
 
         const defaultViewport = page.getViewport({ scale: 1.0 });
         let targetScale = tabState.scale || 1.0;
@@ -133,13 +142,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         const canvas = canvasRef.current;
         if (!canvas) return;
 
-        const dpr = window.devicePixelRatio || 1;
+        // Cap DPR to 1.5 to dramatically reduce fill-rate and GPU memory bandwidth on Retina
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.floor(viewport.width * dpr);
         canvas.height = Math.floor(viewport.height * dpr);
         canvas.style.width = `${Math.floor(viewport.width)}px`;
         canvas.style.height = `${Math.floor(viewport.height)}px`;
 
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { alpha: false });
         if (!ctx) return;
 
         const renderContext = {
@@ -151,6 +161,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         const task = page.render(renderContext);
         activeTaskRef.current = task;
         await task.promise;
+        lastRenderSignatureRef.current = signature;
       } catch (err: any) {
         if (err?.name !== "RenderingCancelledException") {
           console.error("PDF render error:", err);
@@ -159,7 +170,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         activeTaskRef.current = null;
       }
     },
-    [tabState.scale, tabState.autoFit]
+    [tabState.bookId, tabState.scale, tabState.autoFit]
   );
 
   useEffect(() => {
@@ -171,12 +182,19 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   // Handle Container Resize
   useEffect(() => {
     if (!containerRef.current) return;
-    const ro = new ResizeObserver(() => {
+    let prevWidth = 0;
+    const ro = new ResizeObserver((entries) => {
       if (!tabState.autoFit || !pdfDoc) return;
+      const entry = entries[0];
+      const newWidth = entry ? Math.round(entry.contentRect.width) : 0;
+      // Ignore micro-jitter under 8px
+      if (Math.abs(newWidth - prevWidth) < 8) return;
+      prevWidth = newWidth;
+
       if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
       resizeDebounceRef.current = setTimeout(() => {
         renderPage(pdfDoc, tabState.pageNum);
-      }, 30);
+      }, 120);
     });
     ro.observe(containerRef.current);
     return () => ro.disconnect();
