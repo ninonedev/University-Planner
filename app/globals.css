@@ -144,6 +144,8 @@ body {
 }
 
 .bn-editor {
+  min-height: 400px !important;
+  cursor: text !important;
   background: transparent !important;
   padding-left: 2rem !important;
   padding-right: 1rem !important;

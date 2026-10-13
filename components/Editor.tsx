@@ -409,6 +409,31 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   }, [mode, markdownContent, initialMarkdown]);
 
   
+    const handleEditorContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only trigger if clicking empty space outside existing text blocks
+    if (e.target === e.currentTarget && editor) {
+      editor.focus();
+      const lastBlock = editor.document[editor.document.length - 1];
+      if (lastBlock) {
+        // If last block already empty, move cursor there; otherwise create a new line
+        const isEmpty = !lastBlock.content || (Array.isArray(lastBlock.content) && lastBlock.content.length === 0);
+        if (isEmpty) {
+          editor.setTextCursorPosition(lastBlock, "end");
+        } else {
+          editor.insertBlocks(
+            [{ type: "paragraph", content: [] }],
+            lastBlock,
+            "after"
+          );
+          const newLast = editor.document[editor.document.length - 1];
+          if (newLast) {
+            editor.setTextCursorPosition(newLast, "end");
+          }
+        }
+      }
+    }
+  };
+
   const handlePreviewContainerClick = (e: React.MouseEvent) => {
     const btn = (e.target as HTMLElement).closest("[data-slide-jump]");
     if (btn) {
@@ -458,7 +483,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
 
       <div className="w-full min-h-[500px] py-4 bg-transparent border-0 shadow-none">
         {mode === "edit" ? (
-          <div className="w-full min-h-[300px]"><BlockNoteView editor={editor} theme={editorTheme} /></div>
+          <div onClick={handleEditorContainerClick} className="w-full min-h-[500px] cursor-text pb-64"><BlockNoteView editor={editor} theme={editorTheme} /></div>
         ) : (
           <div
             onClick={handlePreviewContainerClick}
