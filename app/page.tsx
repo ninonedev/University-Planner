@@ -241,6 +241,7 @@ const TEMPLATES = {
 const AnalyticsView = dynamic(() => import("@/components/views/AnalyticsView"), { ssr: false });
 const TodosView = dynamic(() => import("@/components/views/TodosView"), { ssr: false });
 const GradesView = dynamic(() => import("@/components/views/GradesView"), { ssr: false });
+const NotesView = dynamic(() => import("@/components/views/NotesView"), { ssr: false });
 
 export default function UniPlanner() {
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
@@ -2972,129 +2973,25 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             {/* TAB 2: NOTEBOOK PAGES */}
             {activeTab === "notes" && (
-              <div className="flex flex-col h-full w-full space-y-4">
-                <header className="flex flex-wrap justify-between items-center gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-mono text-[#888]">DOCUMENT</span>
-
-                    {/* Move to Folder Dropdown */}
-                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] shadow-sm">
-                      <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                      <span className="text-[11px] text-[#777]">Folder:</span>
-                      <select
-                        value={activePage?.folderId || ""}
-                        onChange={(e) => handleMovePageToFolder(activePage.id, e.target.value || undefined)}
-                        className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[130px] truncate"
-                      >
-                        <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">Root (No Folder)</option>
-                        {folders.map((f) => (
-                          <option key={f.id} value={f.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">{f.name}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Change Note Color Button */}
-                    <button
-                      onClick={() => setColorPickerTarget({ id: activePage.id, type: "page" })}
-                      className="flex items-center gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
-                      title="Change Note Color"
-                    >
-                      <Palette className="w-3.5 h-3.5 text-indigo-400" />
-                      <span className="text-[11px] text-[var(--text-main)]">Color</span>
-                      <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg} ml-0.5`} />
-                    </button>
-
-                    {/* Link Active Note to an Academic Task */}
-                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] shadow-sm">
-                      <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                      <span className="text-[11px] text-[#777]">Task:</span>
-                      <select
-                        value={activePage?.linkedTaskId || ""}
-                        onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
-                        className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[140px] truncate"
-                      >
-                        <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">None (Unlinked)</option>
-                        {tasks.map((t) => (
-                          <option key={t.id} value={t.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                            [{t.course}] {t.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={handleGenerateFlashcardsFromNote}
-                      disabled={generatingDeck}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer"
-                    >
-                      {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
-                      <span>Generate Flashcard Deck</span>
-                    </button>
-
-                    <button
-                      onClick={handleExportMarkdown}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
-                    >
-                      <Download className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>Export .md</span>
-                    </button>
-                  </div>
-                </header>
-
-                <div className="flex items-center gap-2 border-b border-transparent focus-within:border-[var(--border-color)] pb-1">
-                  <span className={`w-3 h-3 rounded-full ${getSwatch(activePage?.color).bg} shrink-0`} />
-                  <input
-                    type="text"
-                    value={activePage?.title || ""}
-                    onChange={(e) => handleUpdatePageTitle(e.target.value)}
-                    placeholder="Untitled Page"
-                    className="w-full bg-transparent text-2xl font-bold text-[var(--text-main)] outline-none"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 mb-2 pb-2 border-b border-[var(--border-color)]">
-                  <button
-                    onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
-                  >
-                    <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Key Takeaways</span>
-                  </button>
-                  <button
-                    onClick={() => handleSendChatMessage("Generate a 5-question active recall test with answers based strictly on this note.")}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Active Recall Quiz</span>
-                  </button>
-                  <button
-                    onClick={() => handleSendChatMessage("Explain the most complicated concept in this note using an everyday analogy (Feynman Technique).")}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
-                  >
-                    <Lightbulb className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Explain Like I'm 5</span>
-                  </button>
-                </div>
-
-                <div className="flex-1 mt-1">
-                  {loaded && activePage && (
-                    <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
-<BlockNoteEditor
-                      ref={editorRef}
-                      key={activePage.id}
-                      initialContentJson={activePage.jsonContent || undefined}
-                      initialMarkdown={activePage.markdown || undefined}
-                      onChangeDoc={handleDocChange}
-                    />
-</LectureWorkspace>
-                  )}
-                </div>
-              </div>
+              <NotesView
+                activePage={activePage}
+                folders={folders}
+                tasks={tasks}
+                handleMovePageToFolder={handleMovePageToFolder}
+                setColorPickerTarget={setColorPickerTarget}
+                handleAssignActiveNoteToTask={handleAssignActiveNoteToTask}
+                handleGenerateFlashcardsFromNote={handleGenerateFlashcardsFromNote}
+                generatingDeck={generatingDeck}
+                handleExportMarkdown={handleExportMarkdown}
+                handleUpdatePageTitle={handleUpdatePageTitle}
+                handleSendChatMessage={handleSendChatMessage}
+                loaded={loaded}
+                editorRef={editorRef}
+                handleDocChange={handleDocChange}
+              />
             )}
 
-        {activeTab === "timetable" && (
+            {activeTab === "timetable" && (
           <div className="flex-1 h-full overflow-hidden">
             <TimetableView
             classes={scheduleClasses}
