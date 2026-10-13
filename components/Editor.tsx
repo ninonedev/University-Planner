@@ -327,6 +327,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   };
 
   const handleToggleMode = async (newMode: "edit" | "preview") => {
+    console.log("[STUDY_DEBUG] Toggle to:", newMode);
+    console.log("[STUDY_DEBUG] editor?.document:", editor?.document);
+    console.log("[STUDY_DEBUG] markdownContent:", markdownContent);
     if (newMode === "preview") {
       const md = await extractMarkdown();
       setMarkdownContent(md);
