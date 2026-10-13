@@ -49,16 +49,30 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
   const [totalPages, setTotalPages] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>(String(tabState.pageNum || 1));
   const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    setInputPage(String(tabState.pageNum || 1));
+  }, [tabState.pageNum]);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
   // Load PDF when bookId changes
   useEffect(() => {
+    lastRenderSignatureRef.current = "";
+    if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    }
+
     if (!tabState.bookId) {
       setPdfDoc(null);
       return;
     }
+
+    // Always reset page to 1 on document load
+    onUpdateTab({ pageNum: 1 });
+    setInputPage("1");
 
     let isCancelled = false;
     (async () => {
@@ -112,6 +126,10 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         if (isCancelled) return;
         setPdfDoc(doc);
         setTotalPages(doc.numPages);
+        const safePage = Math.min(Math.max(1, tabState.pageNum || 1), doc.numPages);
+        if (safePage !== tabState.pageNum) {
+          onUpdateTab({ pageNum: safePage });
+        }
       } catch (err: any) {
         if (!isCancelled) {
           setErrorMessage(err?.message || "Failed to parse PDF");
