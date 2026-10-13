@@ -133,9 +133,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook }: Sin
         let targetScale = tabState.scale || 1.0;
 
         if (tabState.autoFit) {
-          const padding = 24;
-          const availableWidth = Math.max(container.clientWidth - padding, 150);
-          targetScale = availableWidth / defaultViewport.width;
+          const padX = 24;
+          const padY = 24;
+          const availableWidth = Math.max(container.clientWidth - padX, 150);
+          const availableHeight = Math.max(container.clientHeight - padY, 150);
+          const scaleX = availableWidth / defaultViewport.width;
+          const scaleY = availableHeight / defaultViewport.height;
+          // Contain within viewport so the entire slide fits without vertical scrolling
+          targetScale = Math.min(scaleX, scaleY);
         }
 
         const viewport = page.getViewport({ scale: targetScale });
