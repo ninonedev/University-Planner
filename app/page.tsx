@@ -2573,14 +2573,18 @@ Active Content: ${activePage?.markdown || "None"}`;
                           <div
                             key={notif.id}
                             className={`p-2.5 rounded-xl border text-xs space-y-1 transition ${
-                              notif.read ? "bg-[var(--bg-surface)]/60 border-[var(--border-color)] opacity-75 text-[var(--text-muted)]" : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)] font-medium"
+                              notif.read ? "bg-[var(--bg-surface)]/40 border-[var(--border-color)]/60 opacity-60 text-[var(--text-muted)]" : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)] font-medium"
                             }`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-[var(--text-main)]">{notif.title}</span>
+                              <span className={`font-semibold ${notif.read ? "line-through text-stone-500 dark:text-stone-400" : "text-[var(--text-main)]"}`}>
+                                {notif.title}
+                              </span>
                               <span className="text-[10px] text-[#777] font-mono">{notif.time}</span>
                             </div>
-                            <p className="text-[11px] text-[#AAA] leading-relaxed">{notif.body}</p>
+                            <p className={`text-[11px] leading-relaxed ${notif.read ? "line-through text-stone-500/80 dark:text-stone-400/80" : "text-[#AAA]"}`}>
+                              {notif.body}
+                            </p>
                           </div>
                         ))
                       )}
