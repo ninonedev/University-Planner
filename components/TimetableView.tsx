@@ -376,9 +376,21 @@ export default function TimetableView({
                   </button>
 
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       setIsCalendarMenuOpen(false);
-                      downloadICSFile(classes, "university-timetable.ics");
+                      const result = await downloadICSFile(classes, "university-timetable.ics");
+                      if (result.success) {
+                        // Dispatch notification event directly or trigger banner
+                        window.dispatchEvent(
+                          new CustomEvent("app-notification", {
+                            detail: {
+                              title: "Calendar Exported",
+                              body: `Saved "${result.filename}" to ${result.path || "Downloads folder"}`,
+                              type: "info",
+                            },
+                          })
+                        );
+                      }
                     }}
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] text-left transition"
                   >

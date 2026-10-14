@@ -53,15 +53,58 @@ export function generateICSContent(sessions: ParsedClassSession[]): string {
   ].join("\r\n");
 }
 
-export function downloadICSFile(sessions: ParsedClassSession[], filename = "timetable.ics") {
+export async function downloadICSFile(
+  sessions: ParsedClassSession[],
+  suggestedName = "university-timetable.ics"
+): Promise<{ success: boolean; filename: string; path?: string }> {
   const icsData = generateICSContent(sessions);
   const blob = new Blob([icsData], { type: "text/calendar;charset=utf-8" });
+
+  // 1. Try modern File System Access API (Native file save dialog: pick folder & name)
+  if (typeof window !== "undefined" && "showSaveFilePicker" in window) {
+    try {
+      const handle = await (window as any).showSaveFilePicker({
+        suggestedName,
+        types: [
+          {
+            description: "iCalendar File (.ics)",
+            accept: { "text/calendar": [".ics"] },
+          },
+        ],
+      });
+
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+
+      const chosenName = handle.name || suggestedName;
+      return { success: true, filename: chosenName, path: `Local Storage / ${chosenName}` };
+    } catch (err: any) {
+      // User cancelled save dialog
+      if (err.name === "AbortError") {
+        return { success: false, filename: suggestedName };
+      }
+    }
+  }
+
+  // 2. Fallback: Prompt user for filename
+  let chosenName = suggestedName;
+  if (typeof window !== "undefined") {
+    const input = window.prompt("Enter a name for your calendar export:", suggestedName);
+    if (input === null) return { success: false, filename: suggestedName };
+    if (input.trim()) {
+      chosenName = input.trim().endsWith(".ics") ? input.trim() : `${input.trim()}.ics`;
+    }
+  }
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.setAttribute("download", filename);
+  link.setAttribute("download", chosenName);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+
+  return { success: true, filename: chosenName, path: `Downloads / ${chosenName}` };
 }
