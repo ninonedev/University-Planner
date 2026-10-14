@@ -81,6 +81,9 @@ export default function TimetableView({
     });
   };
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportFileName, setExportFileName] = useState("university-timetable.ics");
+  const [exportLocation, setExportLocation] = useState("Downloads");
   const [newSessionForm, setNewSessionForm] = useState({
     course: "",
     courseType: "LECTURE",
@@ -376,68 +379,12 @@ export default function TimetableView({
                   </button>
 
                                     <button
-                    onClick={async () => {
+                    type="button"
+                    onClick={() => {
                       setIsCalendarMenuOpen(false);
-                      const icsData = generateICSContent(classes);
-                      const blob = new Blob([icsData], { type: "text/calendar;charset=utf-8" });
-                      let savedFileName = "university-timetable.ics";
-                      let savedLocation = "Downloads";
-
-                      if (typeof window !== "undefined" && "showSaveFilePicker" in window) {
-                        try {
-                          const handle = await (window as any).showSaveFilePicker({
-                            suggestedName: savedFileName,
-                            types: [{
-                              description: "iCalendar File (.ics)",
-                              accept: { "text/calendar": [".ics"] }
-                            }]
-                          });
-                          const writable = await handle.createWritable();
-                          await writable.write(blob);
-                          await writable.close();
-                          savedFileName = handle.name || savedFileName;
-                          savedLocation = "Selected Directory";
-                          window.dispatchEvent(
-                            new CustomEvent("app-notification", {
-                              detail: {
-                                title: "Export Complete",
-                                body: `Saved "${savedFileName}" to ${savedLocation}`,
-                                type: "info"
-                              }
-                            })
-                          );
-                          return;
-                        } catch (err: any) {
-                          if (err.name === "AbortError") return;
-                        }
-                      }
-
-                      const userInput = window.prompt("Enter a filename for your timetable export:", savedFileName);
-                      if (userInput === null) return;
-                      if (userInput.trim()) {
-                        savedFileName = userInput.trim().endsWith(".ics") ? userInput.trim() : `${userInput.trim()}.ics`;
-                      }
-
-                      const url = URL.createObjectURL(blob);
-                      const link = document.createElement("a");
-                      link.href = url;
-                      link.download = savedFileName;
-                      document.body.appendChild(link);
-                      link.click();
-                      document.body.removeChild(link);
-                      URL.revokeObjectURL(url);
-
-                      window.dispatchEvent(
-                        new CustomEvent("app-notification", {
-                          detail: {
-                            title: "Export Complete",
-                            body: `Saved "${savedFileName}" to ${savedLocation} / ${savedFileName}`,
-                            type: "info"
-                          }
-                        })
-                      );
+                      setIsExportModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] text-left transition"
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] text-left transition cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Export to .ics file</span>
@@ -971,6 +918,109 @@ export default function TimetableView({
         </div>
       )}
 
-    </div>
+    
+      {/* Interactive ICS Export Dialog */}
+      {isExportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-color)]">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+                  <Download className="w-4 h-4" />
+                </div>
+                <h3 className="font-semibold text-sm text-[var(--text-main)]">Export Timetable (.ics)</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsExportModalOpen(false)}
+                className="p-1 rounded-md text-stone-400 hover:text-stone-200 hover:bg-white/5 transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+                  File Name
+                </label>
+                <input
+                  type="text"
+                  value={exportFileName}
+                  onChange={(e) => setExportFileName(e.target.value)}
+                  placeholder="university-timetable.ics"
+                  className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+                  Destination Directory
+                </label>
+                <select
+                  value={exportLocation}
+                  onChange={(e) => setExportLocation(e.target.value)}
+                  className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-amber-500"
+                >
+                  <option value="Downloads">~/Downloads</option>
+                  <option value="Documents">~/Documents</option>
+                  <option value="Desktop">~/Desktop</option>
+                  <option value="Uni-Planner Calendar">~/Documents/Uni-Planner</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-color)]">
+              <button
+                type="button"
+                onClick={() => setIsExportModalOpen(false)}
+                className="px-3 py-1.5 text-xs font-medium text-stone-400 hover:text-stone-200 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  let finalName = exportFileName.trim() || "university-timetable.ics";
+                  if (!finalName.endsWith(".ics")) finalName += ".ics";
+
+                  // Generate file and trigger standard browser download
+                  const icsData = generateICSContent(classes);
+                  const blob = new Blob([icsData], { type: "text/calendar;charset=utf-8" });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.setAttribute("download", finalName);
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
+
+                  setIsExportModalOpen(false);
+
+                  // Dispatch in-app notification with the selected path & name
+                  window.dispatchEvent(
+                    new CustomEvent("app-notification", {
+                      detail: {
+                        title: "Calendar Exported",
+                        body: `Saved "${finalName}" to ~/${exportLocation}/${finalName}`,
+                        type: "info",
+                      },
+                    })
+                  );
+                }}
+                className="px-4 py-1.5 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-sm transition"
+              >
+                Export & Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+</div>
   );
 }
