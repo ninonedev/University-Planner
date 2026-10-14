@@ -592,6 +592,17 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const editorRef = useRef<EditorHandle>(null);
 
+    useEffect(() => {
+    const handleGenericNotification = (e: any) => {
+      const { title, body, type } = e.detail || {};
+      if (title && body) {
+        triggerInAppNotification(title, body, type || "info");
+      }
+    };
+    window.addEventListener("app-notification", handleGenericNotification);
+    return () => window.removeEventListener("app-notification", handleGenericNotification);
+  }, []);
+
   const triggerInAppNotification = (title: string, body: string, type: "timer" | "task" | "exam" | "info" = "info") => {
     playChime();
     const newAlert: InAppAlert = {
