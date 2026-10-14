@@ -2572,9 +2572,17 @@ Active Content: ${activePage?.markdown || "None"}`;
                         notifications.map((notif) => (
                           <div
                             key={notif.id}
-                            className={`p-2.5 rounded-xl border text-xs space-y-1 transition ${
-                              notif.read ? "bg-[var(--bg-surface)]/40 border-[var(--border-color)]/60 opacity-60 text-[var(--text-muted)]" : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)] font-medium"
+                            onClick={() => {
+                              setNotifications((prev) =>
+                                prev.map((n) => (n.id === notif.id ? { ...n, read: !n.read } : n))
+                              );
+                            }}
+                            className={`group relative p-2.5 rounded-xl border text-xs space-y-1 transition cursor-pointer select-none ${
+                              notif.read
+                                ? "bg-[var(--bg-surface)]/40 border-[var(--border-color)]/60 opacity-60 hover:opacity-85"
+                                : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)] hover:border-amber-500/40"
                             }`}
+                            title={notif.read ? "Click to mark unread" : "Click to mark read"}
                           >
                             <div className="flex items-center justify-between">
                               <span className={`font-semibold ${notif.read ? "line-through text-stone-500 dark:text-stone-400" : "text-[var(--text-main)]"}`}>
