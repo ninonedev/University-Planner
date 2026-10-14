@@ -625,13 +625,16 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (toolsMenuRef.current && !toolsMenuRef.current.contains(event.target as Node)) {
+      const path = event.composedPath ? event.composedPath() : [];
+      const target = event.target as Node;
+
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(target) && !path.includes(toolsMenuRef.current)) {
         setIsToolsMenuOpen(false);
       }
-      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(target) && !path.includes(notifDropdownRef.current)) {
         setIsNotificationCenterOpen(false);
       }
-      if (colorPickerRef.current && !colorPickerRef.current.contains(event.target as Node)) {
+      if (colorPickerRef.current && !colorPickerRef.current.contains(target) && !path.includes(colorPickerRef.current)) {
         setColorPickerTarget(null);
       }
     }
@@ -2517,6 +2520,9 @@ Active Content: ${activePage?.markdown || "None"}`;
               <div className="relative z-40" ref={notifDropdownRef}>
                 <button
                   type="button"
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsNotificationCenterOpen((prev) => !prev);
