@@ -49,29 +49,33 @@ export default function LectureWorkspace({ children, noteId }: { children: React
     }
   }, [noteId]);
 
-  // Restore scroll position when returning from Slides/Presentation mode
+  // Handle layout mode transitions smoothly without pushing into blank offset space
   useEffect(() => {
-    if (layoutMode !== "book-only" && notesContainerRef.current) {
-      const savedScroll = notesScrollTopRef.current;
-      notesContainerRef.current.scrollTop = savedScroll;
+    if (layoutMode === "book-only" || !notesContainerRef.current) return;
 
-      const raf = requestAnimationFrame(() => {
-        if (notesContainerRef.current) {
-          notesContainerRef.current.scrollTop = savedScroll;
-        }
-      });
+    const el = notesContainerRef.current;
 
-      const timer = setTimeout(() => {
-        if (notesContainerRef.current) {
-          notesContainerRef.current.scrollTop = savedScroll;
-        }
-      }, 50);
+    // Trigger an immediate layout recalc for ProseMirror/BlockNote
+    const pulseRelayout = () => {
+      if (!el) return;
+      // Clamp scroll position to new maximum scroll bounds
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      if (el.scrollTop > maxScroll) {
+        el.scrollTop = maxScroll;
+      }
+      // Nudge scroll slightly to force ProseMirror repaint if blank
+      el.dispatchEvent(new Event("scroll"));
+      window.dispatchEvent(new Event("resize"));
+    };
 
-  return () => {
-        cancelAnimationFrame(raf);
-        clearTimeout(timer);
-      };
-    }
+    pulseRelayout();
+    const raf = requestAnimationFrame(pulseRelayout);
+    const timer = setTimeout(pulseRelayout, 60);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   }, [layoutMode]);
 
   const handleModeChange = (newMode: LayoutMode) => {
