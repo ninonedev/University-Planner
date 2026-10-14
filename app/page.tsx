@@ -2463,7 +2463,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         }`}>
           
           {/* Top Bar Header */}
-          <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[var(--border-color)]/80">
+          <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[var(--border-color)]/80 relative z-30">
             <div className="flex items-center gap-2.5">
               {!isLeftSidebarOpen && (
                 <button
@@ -2514,9 +2514,13 @@ Active Content: ${activePage?.markdown || "None"}`;
               )}
 
               {/* Notification Center */}
-              <div className="relative" ref={notifDropdownRef}>
+              <div className="relative z-40" ref={notifDropdownRef}>
                 <button
-                  onClick={() => setIsNotificationCenterOpen((prev) => !prev)}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsNotificationCenterOpen((prev) => !prev);
+                  }}
                   className={`p-1.5 rounded-lg border transition cursor-pointer relative ${
                     isNotificationCenterOpen 
                       ? "bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]" 
@@ -2524,16 +2528,19 @@ Active Content: ${activePage?.markdown || "None"}`;
                   }`}
                   title="Notification Center"
                 >
-                  <Bell className="w-4 h-4 text-amber-400" />
+                  <Bell className="w-4 h-4 text-amber-400 pointer-events-none" />
                   {unreadAlertsCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center ">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center pointer-events-none">
                       {unreadAlertsCount}
                     </span>
                   )}
                 </button>
 
                 {isNotificationCenterOpen && (
-                  <div className="absolute right-0 top-10 w-80 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div 
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute right-0 top-11 w-80 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 backdrop-blur-md"
+                  >
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border-color)]">
                       <div className="flex items-center gap-2">
                         <Bell className="w-3.5 h-3.5 text-amber-400" />
