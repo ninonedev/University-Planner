@@ -638,8 +638,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setColorPickerTarget(null);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
   useEffect(() => {
@@ -2517,12 +2517,9 @@ Active Content: ${activePage?.markdown || "None"}`;
               )}
 
               {/* Notification Center */}
-              <div className="relative z-40" ref={notifDropdownRef}>
+              <div className="relative z-50" ref={notifDropdownRef}>
                 <button
                   type="button"
-                  onMouseDown={(e) => {
-                    e.stopPropagation();
-                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsNotificationCenterOpen((prev) => !prev);
@@ -2733,33 +2730,32 @@ Active Content: ${activePage?.markdown || "None"}`;
               onOpenLectureNote={handleOpenLectureNote}
               onOpenBooks={handleOpenBooks}
             />
-          </div>
-        )}
+            </div>
+          )}
 
-        {activeTab === "coursebooks" && (
-          <div className="flex-1 h-full overflow-hidden">
-            <CourseBooksView
-              courses={Array.from(
-                new Set(
-                  scheduleClasses
-                    .map((c) => {
-                      const candidate = (c.title || c.course || "").trim();
-                      // If title has a full description or courseCode, prioritize it cleanly
-                      return candidate;
-                    })
-                    .filter(Boolean)
-                )
-              )}
-              initialSubject={selectedBookSubject}
-            />
-          </div>
-        )}
+          {activeTab === "coursebooks" && (
+            <div className="flex-1 h-full overflow-hidden min-h-[500px]">
+              <CourseBooksView
+                courses={Array.from(
+                  new Set(
+                    scheduleClasses
+                      .map((c) => {
+                        const candidate = (c.title || c.course || "").trim();
+                        return candidate;
+                      })
+                      .filter(Boolean)
+                  )
+                )}
+                initialSubject={selectedBookSubject}
+              />
+            </div>
+          )}
 
-        <MoodleSyncModal
-          isOpen={isSyncModalOpen}
-          onClose={() => setIsSyncModalOpen(false)}
-          onImportSuccess={handleImportSchedule}
-        />
+          <MoodleSyncModal
+            isOpen={isSyncModalOpen}
+            onClose={() => setIsSyncModalOpen(false)}
+            onImportSuccess={handleImportSchedule}
+          />
 
             {/* TAB 3: EXAM READINESS COCKPIT */}
             {activeTab === "grades" && (
