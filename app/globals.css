@@ -212,3 +212,28 @@ body {
 .bn-editor [data-content-type="paragraph"]:empty::before {
   content: "\200B"; /* Zero-width space to give empty lines physical presence */
 }
+
+/* Larger heading sizes for Lecture Mode (BlockNote editor) */
+.bn-editor h1,
+.bn-editor [data-content-type="heading"][data-level="1"],
+.bn-editor [data-content-type="heading"][data-level="1"] * {
+  font-size: 2rem !important; /* text-3xl */
+  line-height: 2.25rem !important;
+  font-weight: 800 !important;
+}
+
+.bn-editor h2,
+.bn-editor [data-content-type="heading"][data-level="2"],
+.bn-editor [data-content-type="heading"][data-level="2"] * {
+  font-size: 1.625rem !important; /* ~text-2xl+ */
+  line-height: 2rem !important;
+  font-weight: 700 !important;
+}
+
+.bn-editor h3,
+.bn-editor [data-content-type="heading"][data-level="3"],
+.bn-editor [data-content-type="heading"][data-level="3"] * {
+  font-size: 1.35rem !important; /* ~text-xl+ */
+  line-height: 1.75rem !important;
+  font-weight: 700 !important;
+}
