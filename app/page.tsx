@@ -2459,14 +2459,10 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Main Content Area */}
       <main className="flex-1 flex overflow-hidden relative">
-        <section className={`flex-1 flex flex-col border-r border-[var(--border-color)] bg-[var(--bg-app)] ${
-          (activeTab === "notes" || activeTab === "timetable")
-            ? "overflow-hidden p-4 pb-2"
-            : "overflow-y-auto p-4 md:p-6 lg:p-8"
-        }`}>
+        <section className="flex-1 flex flex-col border-r border-[var(--border-color)] bg-[var(--bg-app)] overflow-hidden p-4 pb-2">
           
-          {/* Top Bar Header */}
-          <div className="w-full flex items-center justify-between gap-4 mb-6 pb-2 border-b border-[var(--border-color)]/80 relative z-30">
+          {/* Top Bar Header - Always stable & fixed on top across all tabs */}
+          <div className="w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0">
             <div className="flex items-center gap-2.5">
               {!isLeftSidebarOpen && (
                 <button
@@ -2606,10 +2602,10 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
 
           {/* Centered Main Workspace Body */}
-          <div className={`w-full flex-1 flex flex-col ${
-            (activeTab === "notes" || activeTab === "timetable") || activeTab === "coursebooks"
-              ? "max-w-none px-4"
-              : "max-w-5xl mx-auto"
+          <div className={`w-full flex-1 min-h-0 flex flex-col ${
+            (activeTab === "notes" || activeTab === "timetable")
+              ? "overflow-hidden max-w-none px-4"
+              : "overflow-y-auto max-w-5xl mx-auto px-2 md:px-4 py-2"
           }`}>
 
             {/* TAB 1: ACADEMIC PLANNER */}
