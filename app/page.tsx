@@ -1745,7 +1745,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     }
   };
 
-  const handleExportICS = () => {
+  const handleExportICS = async () => {
     if (tasks.length === 0) {
       triggerInAppNotification("Export Calendar", "No assignments to export.", "info");
       return;
@@ -1772,13 +1772,45 @@ Active Content: ${activePage?.markdown || "None"}`;
     ].join("\r\n");
 
     const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    let savedFileName = "University_Schedule.ics";
+    let savedLocation = "Downloads";
+
+    if (typeof window !== "undefined" && "showSaveFilePicker" in window) {
+      try {
+        const handle = await (window as any).showSaveFilePicker({
+          suggestedName: savedFileName,
+          types: [{
+            description: "iCalendar File (.ics)",
+            accept: { "text/calendar": [".ics"] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        savedFileName = handle.name || savedFileName;
+        savedLocation = "Selected Directory";
+        triggerInAppNotification("Export Complete", `Saved "${savedFileName}" to ${savedLocation}`, "info");
+        return;
+      } catch (err: any) {
+        if (err.name === "AbortError") return;
+      }
+    }
+
+    const userInput = window.prompt("Enter a filename for your timetable export:", savedFileName);
+    if (userInput === null) return;
+    if (userInput.trim()) {
+      savedFileName = userInput.trim().endsWith(".ics") ? userInput.trim() : `${userInput.trim()}.ics`;
+    }
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "University_Schedule.ics";
+    link.download = savedFileName;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    triggerInAppNotification("Export Complete", "Exported .ics calendar successfully.", "info");
+    triggerInAppNotification("Export Complete", `Saved "${savedFileName}" to ${savedLocation} / ${savedFileName}`, "info");
   };
 
   const handleExportMarkdown = () => {

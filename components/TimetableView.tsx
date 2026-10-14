@@ -1,6 +1,6 @@
 "use client";
 
-import { downloadICSFile } from "@/lib/icsExporter";
+import { downloadICSFile, generateICSContent } from "@/lib/icsExporter";
 import { useState, useMemo, useEffect } from "react";
 import { BookOpen, Clock, MapPin, Globe, ChevronLeft, ChevronRight, ChevronDown, 
   X, User, Calendar as CalendarIcon, ArrowRight, FileText, Sparkles, Radio , Plus, Download, Trash2 } from "lucide-react";
@@ -375,22 +375,67 @@ export default function TimetableView({
                     <span>Sync via URL / Moodle</span>
                   </button>
 
-                  <button
+                                    <button
                     onClick={async () => {
                       setIsCalendarMenuOpen(false);
-                      const result = await downloadICSFile(classes, "university-timetable.ics");
-                      if (result.success) {
-                        // Dispatch notification event directly or trigger banner
-                        window.dispatchEvent(
-                          new CustomEvent("app-notification", {
-                            detail: {
-                              title: "Calendar Exported",
-                              body: `Saved "${result.filename}" to ${result.path || "Downloads folder"}`,
-                              type: "info",
-                            },
-                          })
-                        );
+                      const icsData = generateICSContent(classes);
+                      const blob = new Blob([icsData], { type: "text/calendar;charset=utf-8" });
+                      let savedFileName = "university-timetable.ics";
+                      let savedLocation = "Downloads";
+
+                      if (typeof window !== "undefined" && "showSaveFilePicker" in window) {
+                        try {
+                          const handle = await (window as any).showSaveFilePicker({
+                            suggestedName: savedFileName,
+                            types: [{
+                              description: "iCalendar File (.ics)",
+                              accept: { "text/calendar": [".ics"] }
+                            }]
+                          });
+                          const writable = await handle.createWritable();
+                          await writable.write(blob);
+                          await writable.close();
+                          savedFileName = handle.name || savedFileName;
+                          savedLocation = "Selected Directory";
+                          window.dispatchEvent(
+                            new CustomEvent("app-notification", {
+                              detail: {
+                                title: "Export Complete",
+                                body: `Saved "${savedFileName}" to ${savedLocation}`,
+                                type: "info"
+                              }
+                            })
+                          );
+                          return;
+                        } catch (err: any) {
+                          if (err.name === "AbortError") return;
+                        }
                       }
+
+                      const userInput = window.prompt("Enter a filename for your timetable export:", savedFileName);
+                      if (userInput === null) return;
+                      if (userInput.trim()) {
+                        savedFileName = userInput.trim().endsWith(".ics") ? userInput.trim() : `${userInput.trim()}.ics`;
+                      }
+
+                      const url = URL.createObjectURL(blob);
+                      const link = document.createElement("a");
+                      link.href = url;
+                      link.download = savedFileName;
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                      URL.revokeObjectURL(url);
+
+                      window.dispatchEvent(
+                        new CustomEvent("app-notification", {
+                          detail: {
+                            title: "Export Complete",
+                            body: `Saved "${savedFileName}" to ${savedLocation} / ${savedFileName}`,
+                            type: "info"
+                          }
+                        })
+                      );
                     }}
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] text-left transition"
                   >
