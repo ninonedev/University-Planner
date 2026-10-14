@@ -2870,7 +2870,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
         {/* Floating Top-Right Notification Banner */}
         {activeBanner && (
-          <div className="absolute top-6 right-6 z-50 animate-in fade-in slide-in-from-top-3 duration-200">
+          <div className="absolute top-20 right-6 z-40 animate-in fade-in slide-in-from-top-3 duration-200">
             <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-card)] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm ">
               <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 shrink-0 mt-0.5"><Bell className="w-4 h-4" /></div>
               <div className="flex-1 pr-2">
