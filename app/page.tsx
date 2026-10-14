@@ -2727,7 +2727,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               />
             )}
 
-            {(activeTab === "notes" || activeTab === "timetable") && (
+            {activeTab === "timetable" && (
           <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
             classes={scheduleClasses}
