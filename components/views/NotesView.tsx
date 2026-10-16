@@ -192,8 +192,10 @@ export default function NotesView({
           <span>Key Takeaways</span>
         </button>
         <button
-          onClick={() => handleSendChatMessage("Generate a 5-question active recall test with answers based strictly on this note.")}
-          className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
+          type="button"
+          onClick={() => handleGenerateFlashcardsFromNote()}
+          disabled={generatingDeck}
+          className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm disabled:opacity-50"
         >
           <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
           <span>Active Recall Quiz</span>
