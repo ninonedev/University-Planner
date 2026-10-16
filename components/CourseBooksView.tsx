@@ -72,7 +72,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [pdfZoom, setPdfZoom] = useState<number>(100);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>("1");
-  const [totalPages, setTotalPages] = useState<number>(() => activeBook?.pageCount || 8);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(true);
 
   // New/Edit folder modal state
@@ -193,8 +193,16 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   );
 
   const activeBook = useMemo(() => {
+
+
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
+
+  useEffect(() => {
+    if (activeBook?.pageCount) {
+      setTotalPages(activeBook.pageCount);
+    }
+  }, [activeBook]);
 
   const [isRenamingTitle, setIsRenamingTitle] = useState(false);
   const [renameTitleValue, setRenameTitleValue] = useState("");
