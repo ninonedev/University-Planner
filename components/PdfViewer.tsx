@@ -283,6 +283,11 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     const bounded = Math.max(1, Math.min(totalPages || 1, newPage));
     onUpdateTab({ pageNum: bounded });
     setInputPage(String(bounded));
+    if (pdfDoc) {
+      lastRenderSignatureRef.current = "";
+      renderingPageRef.current = null;
+      renderPage(pdfDoc, bounded);
+    }
   };
 
   const handleInputSubmit = (e?: React.FormEvent) => {
