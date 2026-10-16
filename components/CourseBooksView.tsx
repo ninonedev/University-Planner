@@ -836,7 +836,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </div>
 
               <div
-                className={`flex-1 w-full h-full bg-[var(--bg-card)] overflow-auto flex justify-center items-start ${isFullScreen ? "p-2 pt-1" : "p-6"}`}
+                className={`flex-1 w-full h-full bg-[var(--bg-card)] overflow-x-hidden overflow-y-auto flex justify-center items-start ${isFullScreen ? "p-2 pt-1" : "p-2 sm:p-3"}`}
                 onWheel={(e) => {
                   if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
@@ -845,21 +845,21 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 }}
               >
                 <div
-                  className="flex justify-center [transform:translateZ(0)]"
+                  className="flex justify-center w-full max-w-full [transform:translateZ(0)] transition-transform duration-100"
                   style={{
                     transform: `scale(${pdfZoom / 100})`,
                     transformOrigin: "top center",
                     width: "100%",
-                    maxWidth: isFullScreen ? "100%" : "960px",
+                    maxWidth: "100%",
                     height: "100%",
                     minHeight: "88vh"
                   }}
                 >
                   <iframe
-                    src={activePdfUrl}
-                    key={activeBook.id}
+                    src={activePdfUrl && !activePdfUrl.includes("#") ? `${activePdfUrl}#view=FitH` : activePdfUrl}
+                    key={activeBook.id + (isFullScreen ? "_full" : "_min")}
                     style={{ colorScheme: "dark", backgroundColor: "#121215" }}
-                    className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] [transform:translateZ(0)]"
+                    className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] [transform:translateZ(0)] block"
                     title={activeBook.name}
                   />
                 </div>
