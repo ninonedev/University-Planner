@@ -2750,7 +2750,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 handleMovePageToFolder={handleMovePageToFolder}
                 setColorPickerTarget={setColorPickerTarget}
                 handleAssignActiveNoteToTask={handleAssignActiveNoteToTask}
-                handleGenerateFlashcardsFromNote={handleGenerateFlashcardsFromNote}
+                handleGenerateFlashcardsFromNote={() => setIsFlashcardConfigOpen(true)}
                 generatingDeck={generatingDeck}
                 handleExportMarkdown={handleExportMarkdown}
                 handleUpdatePageTitle={handleUpdatePageTitle}
