@@ -1,4 +1,6 @@
 "use client";
+import * as pdfjsLib from "pdfjs-dist";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
@@ -73,6 +75,33 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>("1");
   const [totalPages, setTotalPages] = useState<number>(1);
+
+  // Automatically extract real page count from PDF
+  useEffect(() => {
+    let cancelled = false;
+    if (!activePdfUrl) return;
+
+    const loadPageCount = async () => {
+      try {
+        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+        }
+        const loadingTask = pdfjsLib.getDocument(activePdfUrl);
+        const doc = await loadingTask.promise;
+        if (!cancelled && doc?.numPages) {
+          setTotalPages(doc.numPages);
+        }
+      } catch (err) {
+        console.warn("Could not retrieve PDF page count:", err);
+      }
+    };
+
+    loadPageCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePdfUrl]);
   const [isLoading, setIsLoading] = useState(true);
 
   // New/Edit folder modal state
