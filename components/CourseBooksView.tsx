@@ -857,7 +857,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 >
                   <iframe
                     src={activePdfUrl && !activePdfUrl.includes("#") ? `${activePdfUrl}#view=FitH` : activePdfUrl}
-                    key={activeBook.id + (isFullScreen ? "_full" : "_min")}
+                    key={activeBook.id}
                     style={{ colorScheme: "dark", backgroundColor: "#121215" }}
                     className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] [transform:translateZ(0)] block"
                     title={activeBook.name}
