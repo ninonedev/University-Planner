@@ -295,24 +295,53 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   // Automatically extract real page count from PDF
   useEffect(() => {
     let cancelled = false;
-    if (!activePdfUrl) return;
+    if (!activePdfUrl) {
+      setTotalPages(1);
+      return;
+    }
 
-    const loadPageCount = async () => {
+    const extractPageCount = async () => {
       try {
-        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+        // Fast direct binary scan of PDF /Type /Page objects
+        const res = await fetch(activePdfUrl);
+        const buffer = await res.arrayBuffer();
+        const text = new TextDecoder("latin1").decode(new Uint8Array(buffer));
+        
+        // Match /Count in /Pages dictionary or count /Type /Page instances
+        let pages = 0;
+        const countMatch = text.match(/\/Type\s*\/Pages[^>]*?\/Count\s+(\d+)/);
+        if (countMatch && countMatch[1]) {
+          pages = parseInt(countMatch[1], 10);
+        } else {
+          const pageMatches = text.match(/\/Type\s*\/Page(?![s\w])/g);
+          if (pageMatches) {
+            pages = pageMatches.length;
+          }
         }
-        const loadingTask = pdfjsLib.getDocument(activePdfUrl);
-        const doc = await loadingTask.promise;
-        if (!cancelled && doc?.numPages) {
-          setTotalPages(doc.numPages);
+
+        if (!cancelled && pages > 0) {
+          setTotalPages(pages);
+          return;
+        }
+
+        // Secondary fallback: PDF.js with disabled worker
+        if (typeof pdfjsLib !== "undefined" && pdfjsLib.getDocument) {
+          const loadingTask = pdfjsLib.getDocument({
+            data: new Uint8Array(buffer),
+            disableWorker: true,
+            isEvalSupported: false
+          });
+          const doc = await loadingTask.promise;
+          if (!cancelled && doc?.numPages) {
+            setTotalPages(doc.numPages);
+          }
         }
       } catch (err) {
         console.warn("Could not retrieve PDF page count:", err);
       }
     };
 
-    loadPageCount();
+    extractPageCount();
 
     return () => {
       cancelled = true;
@@ -327,7 +356,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     };
   }, [activePdfUrl]);
 
-  // Reader keyboard shortcuts: +, -, 0, f, Escape
+    // Reader keyboard shortcuts: +, -, 0, f, Escape
   useEffect(() => {
     if (!activeBookId) return;
 
