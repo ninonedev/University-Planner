@@ -1743,6 +1743,7 @@ ${extractedText}`;
   const handleSendChatMessage = async (customPrompt?: string) => {
     const textToSend = customPrompt || aiPrompt;
     if (!textToSend.trim()) return;
+    setIsRightSidebarOpen(true);
 
     const updatedHistory: ChatMessage[] = [
       ...chatMessages,
