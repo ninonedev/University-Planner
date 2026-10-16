@@ -316,6 +316,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         e.preventDefault();
         if (isFullScreen) {
           setIsFullScreen(false);
+          setPdfZoom(100);
         } else {
           setActiveBookId(null);
           setPdfZoom(100);
@@ -807,7 +808,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   </div>
 
                   <button
-                    onClick={() => setIsFullScreen(!isFullScreen)}
+                    onClick={() => {
+                      if (isFullScreen) {
+                        setIsFullScreen(false);
+                        setPdfZoom(100);
+                      } else {
+                        setIsFullScreen(true);
+                      }
+                    }}
                     className="p-1.5 rounded-md hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
                     title={isFullScreen ? "Exit Fullscreen" : "Fullscreen"}
                   >
