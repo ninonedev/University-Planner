@@ -70,6 +70,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [inputPage, setInputPage] = useState<string>("1");
+  const [totalPages, setTotalPages] = useState<number>(() => activeBook?.pageCount || 8);
   const [isLoading, setIsLoading] = useState(true);
 
   // New/Edit folder modal state
@@ -782,6 +785,68 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {/* Page Chooser Pill */}
+                  <div className="flex items-center gap-1 text-xs text-stone-400 select-none mr-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prev = Math.max(1, currentPage - 1);
+                        setCurrentPage(prev);
+                        setInputPage(String(prev));
+                      }}
+                      disabled={currentPage <= 1}
+                      className="p-1 text-stone-400 hover:text-stone-100 disabled:opacity-25 transition cursor-pointer"
+                      title="Previous Page"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const val = parseInt(inputPage, 10);
+                        if (!isNaN(val)) {
+                          const clamped = Math.max(1, Math.min(totalPages || 999, val));
+                          setCurrentPage(clamped);
+                          setInputPage(String(clamped));
+                        }
+                      }}
+                      className="flex items-center gap-1.5"
+                    >
+                      <div className="px-2.5 py-0.5 rounded-lg bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 flex items-center justify-center transition">
+                        <input
+                          type="text"
+                          value={inputPage}
+                          onChange={(e) => setInputPage(e.target.value)}
+                          onBlur={() => {
+                            const val = parseInt(inputPage, 10);
+                            if (!isNaN(val)) {
+                              const clamped = Math.max(1, Math.min(totalPages || 999, val));
+                              setCurrentPage(clamped);
+                              setInputPage(String(clamped));
+                            }
+                          }}
+                          className="w-5 text-center text-xs font-medium bg-transparent focus:outline-none text-stone-100 p-0 m-0"
+                        />
+                      </div>
+                      <span className="text-xs text-stone-400 font-normal">/ {totalPages || "?"}</span>
+                    </form>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = Math.min(totalPages || 999, currentPage + 1);
+                        setCurrentPage(next);
+                        setInputPage(String(next));
+                      }}
+                      disabled={currentPage >= (totalPages || 999)}
+                      className="p-1 text-stone-400 hover:text-stone-100 disabled:opacity-25 transition cursor-pointer"
+                      title="Next Page"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
                   {/* Zoom Controls */}
                   <div className="flex items-center gap-1 bg-[var(--bg-surface)] px-2 py-1 rounded-lg border border-[var(--border-color)] text-[var(--text-main)] mr-2">
                     <button
@@ -856,7 +921,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   }}
                 >
                   <iframe
-                    src={activePdfUrl && !activePdfUrl.includes("#") ? `${activePdfUrl}#view=FitH` : activePdfUrl}
+                    src={activePdfUrl ? `${activePdfUrl.split("#")[0]}#page=${currentPage}&view=FitH` : ""}
                     key={activeBook.id}
                     style={{ colorScheme: "dark", backgroundColor: "#121215" }}
                     className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] [transform:translateZ(0)] block"
