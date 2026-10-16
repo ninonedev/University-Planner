@@ -414,28 +414,35 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
         </div>
 
         {pdfDoc && (
-          <div className="flex items-center gap-1 text-xs text-stone-600 dark:text-stone-300">
+          <div className="flex items-center gap-1 text-xs text-stone-400 select-none">
+            {/* Forrige side knap */}
             <button
+              type="button"
               onClick={() => jumpToPage(tabState.pageNum - 1)}
               disabled={tabState.pageNum <= 1}
-              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
-              title="Previous Page"
+              className="p-1 text-stone-400 hover:text-stone-100 disabled:opacity-25 transition cursor-pointer"
+              title="Forrige side"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <form onSubmit={handleInputSubmit} className="flex items-center gap-1">
-              <input
-                type="text"
-                value={inputPage}
-                onChange={(e) => setInputPage(e.target.value)}
-                onBlur={handleInputSubmit}
-                className="w-10 text-center text-xs font-mono py-0.5 px-1 bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-md focus:outline-none focus:border-amber-500 text-[var(--text-main)]"
-              />
-              <span className="font-mono text-xs text-stone-400">/ {totalPages}</span>
+            {/* Pille-felt til sidetal */}
+            <form onSubmit={handleInputSubmit} className="flex items-center gap-1.5">
+              <div className="px-2.5 py-0.5 rounded-lg bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 flex items-center justify-center transition">
+                <input
+                  type="text"
+                  value={inputPage}
+                  onChange={(e) => setInputPage(e.target.value)}
+                  onBlur={handleInputSubmit}
+                  className="w-5 text-center text-xs font-medium bg-transparent focus:outline-none text-stone-100 p-0 m-0"
+                />
+              </div>
+              <span className="text-xs text-stone-400 font-normal">/ {totalPages}</span>
             </form>
 
+            {/* Næste side knap */}
             <button
+              type="button"
               onClick={() => jumpToPage(tabState.pageNum + 1)}
               disabled={tabState.pageNum >= totalPages}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 transition"
