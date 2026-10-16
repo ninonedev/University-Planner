@@ -645,7 +645,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (notifDropdownRef.current && !notifDropdownRef.current.contains(target) && !path.includes(notifDropdownRef.current)) {
         setIsNotificationCenterOpen(false);
       }
-      if (colorPickerRef.current && !colorPickerRef.current.contains(target) && !path.includes(colorPickerRef.current)) {
+      const isColorTrigger = (target as HTMLElement)?.closest?.("[data-color-picker-trigger]");
+      if (!isColorTrigger && colorPickerRef.current && !colorPickerRef.current.contains(target) && !path.includes(colorPickerRef.current)) {
         setColorPickerTarget(null);
       }
     }

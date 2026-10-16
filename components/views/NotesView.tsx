@@ -124,7 +124,7 @@ export default function NotesView({
           <button
             onClick={(e) => { e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
             className="flex items-center gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
-            title="Change Note Color"
+            title="Change Note Color" data-color-picker-trigger="true"
           >
             <Palette className="w-3.5 h-3.5 text-indigo-400" />
             <span className="text-[11px] text-[var(--text-main)]">Color</span>
