@@ -549,6 +549,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [reviewCardIndex, setReviewCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [generatingDeck, setGeneratingDeck] = useState(false);
+  const [isFlashcardConfigOpen, setIsFlashcardConfigOpen] = useState(false);
+  const [flashcardCount, setFlashcardCount] = useState<number>(10);
+  const [randomizeDeck, setRandomizeDeck] = useState<boolean>(true);
 
   const [diagnosticExam, setDiagnosticExam] = useState<(Task & { daysRemaining: number }) | null>(null);
   const [diagnosticQuestions, setDiagnosticQuestions] = useState<DiagnosticQuestion[]>([]);
@@ -1100,7 +1103,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     triggerInAppNotification("Updated Link", "Note connection updated.", "info");
   };
 
-  const handleGenerateFlashcardsFromNote = async () => {
+  const handleGenerateFlashcardsFromNote = async (count: number = flashcardCount, shouldRandomize: boolean = randomizeDeck) => {
+    setIsFlashcardConfigOpen(false);
     // 1. Fetch live markdown from editor instance first, then fallback to stored markdown/json
     let noteText = "";
     if (editorRef.current?.getMarkdown) {
@@ -1111,7 +1115,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     if (!noteText.trim()) {
       noteText = activePage?.markdown?.trim() || "";
     }
-    // If markdown is still blank, extract readable text from jsonContent
     if (!noteText.trim() && activePage?.jsonContent) {
       try {
         const blocks = JSON.parse(activePage.jsonContent);
@@ -1134,7 +1137,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
       });
 
-      const prompt = `Generate 8 high-yield active recall flashcards from these lecture notes. Return strict JSON.
+      const clampedCount = Math.min(Math.max(count || 10, 3), 30);
+      const prompt = `Generate exactly ${clampedCount} high-yield active recall flashcards from these lecture notes.
+${shouldRandomize ? "IMPORTANT: Randomize questions across the entire document (formulas, definitions, concepts, and edge cases) rather than just the beginning." : "Cover the key topics in chronological syllabus order."}
+Return strict JSON array with 'question' and 'answer' strings.
 Lecture content:
 ${noteText}`;
 
@@ -1163,11 +1169,16 @@ ${noteText}`;
         const rawCards = JSON.parse(response.text) as { question: string; answer: string }[];
         const todayStr = toLocalDateString(new Date());
 
+        let processedCards = rawCards;
+        if (shouldRandomize) {
+          processedCards = [...rawCards].sort(() => Math.random() - 0.5);
+        }
+
         const newDeck: FlashcardDeck = {
           id: "deck-" + Date.now(),
           course: (activePage?.title ? "REVIEW" : (pages[0]?.title ? "REVIEW" : "GENERAL")),
           title: `${(activePage?.title || pages.find(p => p.id === activePageId)?.title || "Lecture Note")} Deck`,
-          cards: rawCards.map((c, i) => ({
+          cards: processedCards.map((c, i) => ({
             id: `card-${Date.now()}-${i}`,
             question: c.question,
             answer: c.answer,
@@ -1966,7 +1977,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       title: "Generate Flashcard Deck from Note",
       category: "Study",
       icon: Layers,
-      action: () => handleGenerateFlashcardsFromNote()
+      action: () => setIsFlashcardConfigOpen(true)
     },
     {
       id: "cmd-import-pdf",
@@ -3482,6 +3493,102 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
         </div>
       )}
+
+            {/* FLASHCARD GENERATION OPTIONS MODAL */}
+      {isFlashcardConfigOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-color)]">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <h3 className="font-semibold text-sm text-[var(--text-main)]">Generate Flashcards</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFlashcardConfigOpen(false)}
+                className="p-1 rounded-md text-stone-400 hover:text-stone-200 transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1.5 uppercase tracking-wider">
+                  Number of Flashcards
+                </label>
+                <div className="grid grid-cols-4 gap-2 mb-2">
+                  {[5, 10, 15, 20].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setFlashcardCount(num)}
+                      className={`py-1.5 rounded-xl text-xs font-semibold border transition ${
+                        flashcardCount === num
+                          ? "bg-amber-500 text-stone-950 border-amber-500 shadow-sm"
+                          : "bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]"
+                      }`}
+                    >
+                      {num}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-[var(--text-muted)]">Custom:</span>
+                  <input
+                    type="number"
+                    min={3}
+                    max={30}
+                    value={flashcardCount}
+                    onChange={(e) => setFlashcardCount(parseInt(e.target.value, 10) || 5)}
+                    className="w-20 px-2 py-1 text-xs rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] text-center focus:outline-none focus:border-amber-500"
+                  />
+                  <span className="text-[10px] text-[var(--text-muted)]">(3 - 30 cards)</span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-[var(--border-color)]">
+                <label className="flex items-center justify-between cursor-pointer py-1">
+                  <span className="text-xs text-[var(--text-main)] font-medium">Randomize & Shuffle Focus</span>
+                  <input
+                    type="checkbox"
+                    checked={randomizeDeck}
+                    onChange={(e) => setRandomizeDeck(e.target.checked)}
+                    className="w-4 h-4 accent-amber-500 rounded cursor-pointer"
+                  />
+                </label>
+                <p className="text-[10px] text-[var(--text-muted)] leading-tight mt-0.5">
+                  Distributes cards across formulas, concepts, and definitions randomly instead of following the note top-to-bottom.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-color)]">
+              <button
+                type="button"
+                onClick={() => setIsFlashcardConfigOpen(false)}
+                className="px-3 py-1.5 text-xs font-medium text-stone-400 hover:text-stone-200 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={generatingDeck}
+                onClick={() => handleGenerateFlashcardsFromNote(flashcardCount, randomizeDeck)}
+                className="px-4 py-1.5 text-xs font-semibold rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-sm transition disabled:opacity-50"
+              >
+                {generatingDeck ? "Generating..." : "Generate Deck"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
       {/* Flashcard Spaced Repetition Modal */}
       {activeReviewDeck && (
