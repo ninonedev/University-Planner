@@ -210,8 +210,8 @@ export default function NotesView({
       <div className="w-full flex flex-col" style={{ height: "calc(100vh - 170px)", maxHeight: "calc(100vh - 170px)" }}>
         {loaded && activePage && (
           <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
-            <div className="w-full h-full px-2 sm:px-6 py-4 pb-32">
-              <div className="w-full max-w-5xl mx-auto">
+            <div className="w-full min-h-full px-2 sm:px-6 py-4 pb-40">
+              <div className="w-full max-w-4xl mx-auto">
                 <BlockNoteEditor
                   ref={editorRef}
                   key={activePage.id}
