@@ -1101,7 +1101,29 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleGenerateFlashcardsFromNote = async () => {
-    if (!activePage?.markdown?.trim()) {
+    // 1. Fetch live markdown from editor instance first, then fallback to stored markdown/json
+    let noteText = "";
+    if (editorRef.current?.getMarkdown) {
+      try {
+        noteText = await editorRef.current.getMarkdown();
+      } catch {}
+    }
+    if (!noteText.trim()) {
+      noteText = activePage?.markdown?.trim() || "";
+    }
+    // If markdown is still blank, extract readable text from jsonContent
+    if (!noteText.trim() && activePage?.jsonContent) {
+      try {
+        const blocks = JSON.parse(activePage.jsonContent);
+        if (Array.isArray(blocks)) {
+          noteText = blocks
+            .map((b: any) => (Array.isArray(b.content) ? b.content.map((c: any) => c.text || "").join(" ") : ""))
+            .join("\n");
+        }
+      } catch {}
+    }
+
+    if (!noteText.trim()) {
       triggerInAppNotification("Note Empty", "Add some lecture notes before generating flashcards.", "info");
       return;
     }
@@ -1114,7 +1136,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
       const prompt = `Generate 8 high-yield active recall flashcards from these lecture notes. Return strict JSON.
 Lecture content:
-${activePage.markdown}`;
+${noteText}`;
 
       const response = await callGeminiSafe((modelName) =>
         ai.models.generateContent({
@@ -1143,8 +1165,8 @@ ${activePage.markdown}`;
 
         const newDeck: FlashcardDeck = {
           id: "deck-" + Date.now(),
-          course: "REVIEW",
-          title: `${activePage.title || "Note"} Deck`,
+          course: (activePage?.title ? "REVIEW" : (pages[0]?.title ? "REVIEW" : "GENERAL")),
+          title: `${(activePage?.title || pages.find(p => p.id === activePageId)?.title || "Lecture Note")} Deck`,
           cards: rawCards.map((c, i) => ({
             id: `card-${Date.now()}-${i}`,
             question: c.question,

@@ -10,6 +10,7 @@ import { useCreateBlockNote } from "@blocknote/react";
 
 export type EditorHandle = {
   loadMarkdown: (md: string) => Promise<void>;
+  getMarkdown: () => Promise<string>;
 };
 
 export type EditorProps = {
@@ -239,6 +240,15 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   }, [editor, initialMarkdown]);
 
   useImperativeHandle(ref, () => ({
+    async getMarkdown() {
+      if (editor) {
+        try {
+          const md = editor.blocksToMarkdownLossy(editor.document);
+          if (md && md.trim()) return md;
+        } catch {}
+      }
+      return markdownContent || initialMarkdown || "";
+    },
     async loadMarkdown(md: string) {
       if (!md) return;
       setMarkdownContent(md);
