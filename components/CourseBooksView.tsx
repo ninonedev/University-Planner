@@ -75,38 +75,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>("1");
   const [totalPages, setTotalPages] = useState<number>(1);
-
-
-      try {
-        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-        }
-        const doc = await loadingTask.promise;
-        }
-      } catch (err) {
-        console.warn("Could not retrieve PDF page count:", err);
-      }
-    };
-
-
-    return () => {
-    };
-
-
-      try {
-        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-        }
-        const doc = await loadingTask.promise;
-        }
-      } catch (err) {
-        console.warn("Could not retrieve PDF page count:", err);
-      }
-    };
-
-
-    return () => {
-    };
   const [isLoading, setIsLoading] = useState(true);
 
   // New/Edit folder modal state
