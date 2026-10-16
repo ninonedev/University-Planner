@@ -3009,8 +3009,8 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* QUICK COLOR PICKER POPUP */}
       {colorPickerTarget && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div ref={colorPickerRef} className="bg-[var(--bg-card)] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
+        <div onClick={() => setColorPickerTarget(null)} className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
+          <div ref={colorPickerRef} onClick={(e) => e.stopPropagation()} className="bg-[var(--bg-card)] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 text-xs font-semibold text-[var(--text-main)]">
               <span>Choose Color Badge</span>
               <button onClick={() => setColorPickerTarget(null)} className="text-[#777] hover:text-[var(--text-main)] cursor-pointer"><X className="w-3.5 h-3.5" /></button>

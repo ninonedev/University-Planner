@@ -122,7 +122,7 @@ export default function NotesView({
 
           {/* Change Note Color Button */}
           <button
-            onClick={() => activePage && setColorPickerTarget({ id: activePage.id, type: "page" })}
+            onClick={(e) => { e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
             className="flex items-center gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
             title="Change Note Color"
           >
