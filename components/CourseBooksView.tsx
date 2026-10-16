@@ -76,32 +76,37 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [inputPage, setInputPage] = useState<string>("1");
   const [totalPages, setTotalPages] = useState<number>(1);
 
-  // Automatically extract real page count from PDF
-  useEffect(() => {
-    let cancelled = false;
-    if (!activePdfUrl) return;
 
-    const loadPageCount = async () => {
       try {
         if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
           pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
         }
-        const loadingTask = pdfjsLib.getDocument(activePdfUrl);
         const doc = await loadingTask.promise;
-        if (!cancelled && doc?.numPages) {
-          setTotalPages(doc.numPages);
         }
       } catch (err) {
         console.warn("Could not retrieve PDF page count:", err);
       }
     };
 
-    loadPageCount();
 
     return () => {
-      cancelled = true;
     };
-  }, [activePdfUrl]);
+
+
+      try {
+        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+        }
+        const doc = await loadingTask.promise;
+        }
+      } catch (err) {
+        console.warn("Could not retrieve PDF page count:", err);
+      }
+    };
+
+
+    return () => {
+    };
   const [isLoading, setIsLoading] = useState(true);
 
   // New/Edit folder modal state
@@ -318,6 +323,33 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     if (activeBook.blob) return URL.createObjectURL(activeBook.blob);
     return null;
   }, [activeBook]);
+
+  // Automatically extract real page count from PDF
+  useEffect(() => {
+    let cancelled = false;
+    if (!activePdfUrl) return;
+
+    const loadPageCount = async () => {
+      try {
+        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+        }
+        const loadingTask = pdfjsLib.getDocument(activePdfUrl);
+        const doc = await loadingTask.promise;
+        if (!cancelled && doc?.numPages) {
+          setTotalPages(doc.numPages);
+        }
+      } catch (err) {
+        console.warn("Could not retrieve PDF page count:", err);
+      }
+    };
+
+    loadPageCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePdfUrl]);
 
   useEffect(() => {
     return () => {
