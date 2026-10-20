@@ -37,6 +37,15 @@ export default function PomodoroTimer({
     }
   }, [initialCourse, timerCourse]);
 
+  // Listen for global command palette trigger
+  useEffect(() => {
+    const handleToggle = () => {
+      setTimerRunning((prev) => !prev);
+    };
+    window.addEventListener("toggle-pomodoro", handleToggle);
+    return () => window.removeEventListener("toggle-pomodoro", handleToggle);
+  }, []);
+
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
     if (timerRunning) {

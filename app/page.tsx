@@ -1947,10 +1947,14 @@ Active Content: ${activePage?.markdown || "None"}`;
   const commandActions = [
     {
       id: "cmd-pomodoro-toggle",
-      title: timerRunning ? "Pause Pomodoro Timer" : `Start 25m Focus Block (${timerCourse})`,
+      title: timerRunning ? "Pause Pomodoro Timer" : `Start 25m Focus Block (${timerCourse || "General"})`,
       category: "Timer",
       icon: timerRunning ? Pause : Play,
-      action: () => setTimerRunning(!timerRunning)
+      action: () => {
+        setTimerRunning((prev) => !prev);
+        window.dispatchEvent(new CustomEvent("toggle-pomodoro"));
+        setIsSearchOpen(false);
+      }
     },
     {
       id: "cmd-view-todos",
