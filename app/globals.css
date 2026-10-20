@@ -237,3 +237,14 @@ body {
   line-height: 1.75rem !important;
   font-weight: 700 !important;
 }
+
+/* Hide intrusive slash-command placeholder on regular lines */
+.bn-block-content[data-is-empty-and-focused] [data-placeholder]::before,
+.bn-editor [data-placeholder]::before {
+  color: transparent !important;
+}
+
+/* Retain normal text cursor and tight vertical rhythm */
+.bn-editor .bn-block {
+  min-height: 1.4em !important;
+}

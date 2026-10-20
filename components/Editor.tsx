@@ -494,6 +494,56 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
                 editor.focus();
               }
             }}
+            onKeyDown={(e) => {
+              if (!editor) return;
+
+              // Handle Shift+Enter: Insert inline soft break inside current block
+              if (e.key === "Enter" && e.shiftKey) {
+                e.preventDefault();
+                e.stopPropagation();
+                const activeBlock = editor.getTextCursorPosition()?.block;
+                if (activeBlock) {
+                  const currentContent = Array.isArray(activeBlock.content) ? activeBlock.content : [];
+                  const lastPiece = currentContent[currentContent.length - 1];
+                  if (lastPiece && typeof lastPiece === "object" && lastPiece.type === "text") {
+                    lastPiece.text += "\n";
+                    editor.updateBlock(activeBlock, { content: [...currentContent] });
+                  } else {
+                    editor.updateBlock(activeBlock, {
+                      content: [...currentContent, { type: "text", text: "\n", styles: {} }],
+                    });
+                  }
+                }
+                return;
+              }
+
+              // Handle Enter on List Items: continue list instead of breaking out to standard block
+              if (e.key === "Enter" && !e.shiftKey) {
+                const activeBlock = editor.getTextCursorPosition()?.block;
+                if (
+                  activeBlock &&
+                  (activeBlock.type === "bulletListItem" || activeBlock.type === "numberedListItem")
+                ) {
+                  const hasContent = Array.isArray(activeBlock.content) && activeBlock.content.length > 0 &&
+                    activeBlock.content.some((c: any) => c.text && c.text.trim().length > 0);
+
+                  // If current list item has text, create a matching list item below it
+                  if (hasContent) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    editor.insertBlocks(
+                      [{ type: activeBlock.type, content: [] }],
+                      activeBlock,
+                      "after"
+                    );
+                    const nextBlock = editor.getTextCursorPosition()?.nextBlock;
+                    if (nextBlock) {
+                      editor.setTextCursorPosition(nextBlock, "start");
+                    }
+                  }
+                }
+              }
+            }}
             className="w-full min-h-[500px]"
           >
             <BlockNoteView editor={editor} theme={editorTheme} />
