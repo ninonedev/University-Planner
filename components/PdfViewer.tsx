@@ -83,6 +83,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     if (activeBookIdRef.current !== tabState.bookId) {
       activeBookIdRef.current = tabState.bookId;
       lastRenderSignatureRef.current = "";
+      renderingPageRef.current = null;
     }
 
     if (!tabState.bookId) {
