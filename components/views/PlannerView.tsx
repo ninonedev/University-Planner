@@ -178,9 +178,12 @@ export default function PlannerView({
           </button>
 
           <button
+            type="button"
             onClick={() => setSelectedDate(new Date())}
-            className="text-xs px-2.5 py-1.5 rounded-md bg-[var(--bg-card)] text-[var(--text-main)] hover:text-[var(--text-main)] transition font-medium cursor-pointer"
+            className="text-xs px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-amber-500/40 text-[var(--text-main)] font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+            title="Jump to current date"
           >
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
             Today
           </button>
         </div>
