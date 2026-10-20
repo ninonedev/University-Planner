@@ -720,9 +720,18 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
               <div
                 key={tab.id}
                 onClick={() => {
-                  if (secondaryTabId && !isPrimary) {
-                    // Clicking sets it as primary
-                    setActiveTabId(tab.id);
+                  if (isPrimary) {
+                    setFocusedPane("primary");
+                    return;
+                  }
+                  if (isSecondary) {
+                    setFocusedPane("secondary");
+                    return;
+                  }
+
+                  // If split view is active, update whichever pane is currently focused
+                  if (secondaryTabId && focusedPane === "secondary") {
+                    setSecondaryTabId(tab.id);
                   } else {
                     setActiveTabId(tab.id);
                   }
