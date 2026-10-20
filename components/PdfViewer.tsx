@@ -629,7 +629,13 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
   };
 
   const handleSelectBook = (tabId: string, book: StoredBook) => {
-    updateTab(tabId, { bookId: book.id, bookName: book.name, pageNum: 1 });
+    updateTab(tabId, {
+      bookId: book.id,
+      bookName: book.name,
+      pageNum: 1,
+      autoFit: true,
+      scale: 1.0,
+    });
   };
 
   const handleAddTab = () => {
