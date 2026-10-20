@@ -580,6 +580,16 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [timerSeconds, setTimerSeconds] = useState(25 * 60);
   const [timerRunning, setTimerRunning] = useState(false);
+  useEffect(() => {
+    const handleStatus = (e: any) => {
+      if (typeof e.detail?.running === "boolean") {
+        setTimerRunning(e.detail.running);
+      }
+    };
+    window.addEventListener("pomodoro-status-change", handleStatus);
+    return () => window.removeEventListener("pomodoro-status-change", handleStatus);
+  }, []);
+
   const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
 
   const [newTitle, setNewTitle] = useState("");

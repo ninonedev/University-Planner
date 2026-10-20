@@ -47,6 +47,10 @@ export default function PomodoroTimer({
   }, []);
 
   useEffect(() => {
+    window.dispatchEvent(new CustomEvent("pomodoro-status-change", { detail: { running: timerRunning } }));
+  }, [timerRunning]);
+
+  useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
     if (timerRunning) {
       interval = setInterval(() => {
