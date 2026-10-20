@@ -248,3 +248,46 @@ body {
 .bn-editor .bn-block {
   min-height: 1.4em !important;
 }
+
+/* Strip all internal BlockNote vertical gaps and variables */
+:root {
+  --bn-block-margin-bottom: 0px !important;
+  --bn-editor-padding: 0px !important;
+}
+
+.bn-container,
+.bn-editor,
+.bn-editor * {
+  --bn-block-margin-bottom: 0px !important;
+}
+
+.bn-editor .bn-block-group,
+.bn-editor .bn-block-group * {
+  gap: 0 !important;
+  row-gap: 0 !important;
+}
+
+.bn-editor [data-node-view-wrapper],
+.bn-editor .bn-block-outer,
+.bn-editor .bn-block {
+  margin: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.bn-editor .bn-block-content,
+.bn-editor [data-content-type="paragraph"],
+.bn-editor .bn-inline-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+  min-height: unset !important;
+}
+
+.bn-editor p:empty::before,
+.bn-editor [data-content-type="paragraph"]:empty::before {
+  content: "" !important;
+}
