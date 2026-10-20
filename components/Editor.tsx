@@ -532,14 +532,19 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
                     e.preventDefault();
                     e.stopPropagation();
                     editor.insertBlocks(
-                      [{ type: activeBlock.type, content: [] }],
+                      [{ type: activeBlock.type, content: [{ type: "text", text: "", styles: {} }] }],
                       activeBlock,
                       "after"
                     );
-                    const nextBlock = editor.getTextCursorPosition()?.nextBlock;
-                    if (nextBlock) {
-                      editor.setTextCursorPosition(nextBlock, "start");
-                    }
+                    setTimeout(() => {
+                      try {
+                        const docs = editor.document;
+                        const idx = docs.findIndex((b) => b.id === activeBlock.id);
+                        if (idx !== -1 && docs[idx + 1]) {
+                          editor.setTextCursorPosition(docs[idx + 1], "start");
+                        }
+                      } catch {}
+                    }, 0);
                   }
                 }
               }
