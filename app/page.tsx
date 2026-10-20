@@ -2376,7 +2376,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               <button
                 onClick={() => setActiveTab("timetable")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  (activeTab === "notes" || activeTab === "timetable") ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
+                  activeTab === "timetable" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
                 <div className="flex items-center gap-2">
