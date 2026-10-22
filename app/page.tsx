@@ -2127,11 +2127,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "planner" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pointer-events-none">
                   <Calendar className="w-4 h-4 text-emerald-400" />
                   <span>Planner</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#666]">⌘1</span>
+                <span className="text-[10px] font-mono text-[#666] pointer-events-none">⌘1</span>
               </button>
               {/* Nested Lecture Notes with Collapsible Folders & Pages Dropdown */}
               <div className="space-y-1">
@@ -2361,11 +2361,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "grades" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pointer-events-none">
                   <GraduationCap className="w-4 h-4 text-amber-400" />
                   <span>Exam Readiness</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#666]">⌘3</span>
+                <span className="text-[10px] font-mono text-[#666] pointer-events-none">⌘3</span>
               </button>
               <button
                 onClick={() => setActiveTab("analytics")}
@@ -2373,11 +2373,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                   activeTab === "analytics" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pointer-events-none">
                   <BarChart2 className="w-4 h-4 text-cyan-400" />
                   <span>Analytics</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#666]">⌘4</span>
+                <span className="text-[10px] font-mono text-[#666] pointer-events-none">⌘4</span>
               </button>
 
               {/* Added: Tasks in Workspace Navigation */}
