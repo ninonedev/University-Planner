@@ -1409,6 +1409,12 @@ Return JSON array with properties:
       } else if (isCmd && e.key === "5") {
         e.preventDefault();
         setActiveTab("todos");
+      } else if (isCmd && e.key === "6") {
+        e.preventDefault();
+        setActiveTab("timetable");
+      } else if (isCmd && e.key === "7") {
+        e.preventDefault();
+        setActiveTab("coursebooks");
       } else if (isCmd && e.key === "/") {
         e.preventDefault();
         setIsShortcutsOpen((prev) => !prev);
