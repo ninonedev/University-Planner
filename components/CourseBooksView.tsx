@@ -187,45 +187,69 @@ function ContinuousPdfViewer({
 
   // Scroll to requested page when clicked or typed
   useEffect(() => {
-    if (isJumpingRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
     const el = document.getElementById(`pdf-page-${currentPage}`);
-    if (el) {
-      isJumpingRef.current = true;
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      const timer = setTimeout(() => {
-        isJumpingRef.current = false;
-      }, 500);
-      return () => clearTimeout(timer);
-    }
+    if (!el) return;
+
+    // Check if the page is already in the viewport
+    const cRect = container.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const isAlreadyVisible = Math.abs(elRect.top - cRect.top) < 40;
+    if (isAlreadyVisible) return;
+
+    isJumpingRef.current = true;
+    const targetTop = el.offsetTop - container.offsetTop;
+    container.scrollTo({ top: targetTop, behavior: "smooth" });
+
+    const timer = setTimeout(() => {
+      isJumpingRef.current = false;
+    }, 600);
+    return () => clearTimeout(timer);
   }, [currentPage]);
 
-  // IntersectionObserver to detect currently visible page while scrolling
+  // Track page while user scrolls
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (isJumpingRef.current) return;
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length > 0) {
-          visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          const pageNum = Number(visible[0].target.getAttribute("data-page-num"));
-          if (pageNum && !isNaN(pageNum)) {
-            onPageVisible(pageNum);
-          }
+    const handleScroll = () => {
+      if (isJumpingRef.current) return;
+      const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
+      if (!pages.length) return;
+
+      const containerTop = container.scrollTop;
+      const containerMid = containerTop + container.clientHeight / 3;
+
+      let closestPage = 1;
+      let minDistance = Infinity;
+
+      pages.forEach((pageEl) => {
+        const pageTop = pageEl.offsetTop - container.offsetTop;
+        const dist = Math.abs(pageTop - containerMid);
+        if (dist < minDistance) {
+          minDistance = dist;
+          const p = Number(pageEl.getAttribute("data-page-num"));
+          if (p) closestPage = p;
         }
-      },
-      {
-        root: container,
-        threshold: [0.1, 0.4, 0.7],
+      });
+
+      onPageVisible(closestPage);
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
       }
-    );
+    };
 
-    const pageEls = container.querySelectorAll(".pdf-page-container");
-    pageEls.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => container.removeEventListener("scroll", onScroll);
   }, [doc, numPages]);
 
   const [containerWidth, setContainerWidth] = useState<number>(800);
