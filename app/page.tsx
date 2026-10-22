@@ -2136,15 +2136,13 @@ Active Content: ${activePage?.markdown || "None"}`;
               {/* Nested Lecture Notes with Collapsible Folders & Pages Dropdown */}
               <div className="space-y-1">
                 <div
+                  onClick={() => setActiveTab("notes")}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
                     activeTab === "notes" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                   }`}
                 >
-                  {/* Clicking the title navigates to Notes workspace */}
-                  <div
-                    onClick={() => setActiveTab("notes")}
-                    className="flex items-center gap-2 flex-1"
-                  >
+                  {/* Clicking anywhere on the row navigates to Notes workspace */}
+                  <div className="flex items-center gap-2 flex-1 pointer-events-none">
                     <FileText className="w-4 h-4 text-indigo-400" />
                     <span>Notes</span>
                   </div>
