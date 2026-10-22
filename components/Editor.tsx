@@ -217,11 +217,21 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
     return () => observer.disconnect();
   }, []);
 
+  const safeInitialContent = useMemo(() => {
+    if (!initialContentJson || initialContentJson.trim() === "" || initialContentJson === "[]") {
+      return undefined;
+    }
+    try {
+      const parsed = JSON.parse(initialContentJson);
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : undefined;
+    } catch (e) {
+      console.warn("Could not parse initial editor JSON, defaulting to empty:", e);
+      return undefined;
+    }
+  }, [initialContentJson]);
+
   const editor = useCreateBlockNote({
-    initialContent:
-      initialContentJson && initialContentJson.trim() !== "" && initialContentJson !== "[]"
-        ? JSON.parse(initialContentJson)
-        : undefined,
+    initialContent: safeInitialContent,
   });
 
   useEffect(() => {
