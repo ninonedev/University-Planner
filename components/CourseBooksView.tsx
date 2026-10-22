@@ -68,12 +68,48 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   });
   const [showHiddenSubjects, setShowHiddenSubjects] = useState(false);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
-  const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [activeBookId, setActiveBookId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("uni_planner_active_book_id");
+    }
+    return null;
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>("1");
+
+  // Load bookmark when activeBookId changes
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (activeBookId) {
+      localStorage.setItem("uni_planner_active_book_id", activeBookId);
+      try {
+        const savedBookmarks = JSON.parse(localStorage.getItem("uni_planner_book_bookmarks") || "{}");
+        const savedPage = savedBookmarks[activeBookId] || 1;
+        setCurrentPage(savedPage);
+        setInputPage(String(savedPage));
+      } catch {
+        setCurrentPage(1);
+        setInputPage("1");
+      }
+    } else {
+      localStorage.removeItem("uni_planner_active_book_id");
+    }
+  }, [activeBookId]);
+
+  // Persist bookmark whenever currentPage updates
+  useEffect(() => {
+    if (typeof window === "undefined" || !activeBookId) return;
+    try {
+      const savedBookmarks = JSON.parse(localStorage.getItem("uni_planner_book_bookmarks") || "{}");
+      savedBookmarks[activeBookId] = currentPage;
+      localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(savedBookmarks));
+    } catch (e) {
+      console.warn("Failed to save book bookmark", e);
+    }
+  }, [currentPage, activeBookId]);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(true);
 
