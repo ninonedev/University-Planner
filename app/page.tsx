@@ -341,8 +341,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       );
       if (existingFolder) {
         targetFolderId = existingFolder.id;
-      } else {
-        targetFolderId = 'folder-' + Date.now();
         const shouldUpdateColor = existingFolder.color !== chosenColor;
         const shouldUncollapse = existingFolder.collapsed;
         if (shouldUncollapse || shouldUpdateColor) {
@@ -354,8 +352,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         }
         return prevFolders;
       }
+
+      const newFolderId = "folder-" + Date.now();
+      targetFolderId = newFolderId;
       const newFolder: NoteFolder = {
-        id: generatedFolderId,
+        id: newFolderId,
         name: subjectName,
         color: chosenColor,
         collapsed: false,
