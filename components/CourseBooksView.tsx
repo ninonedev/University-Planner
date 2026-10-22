@@ -152,7 +152,7 @@ function ContinuousPdfViewer({
   currentPage,
   onPageVisible,
   zoom,
-  setTotalPages
+  setTotalPages,
 }: {
   pdfUrl: string;
   currentPage: number;
@@ -162,8 +162,11 @@ function ContinuousPdfViewer({
 }) {
   const [doc, setDoc] = useState<any>(null);
   const [numPages, setNumPages] = useState<number>(0);
+  const [containerWidth, setContainerWidth] = useState<number>(800);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isJumpingRef = useRef(false);
+  const isUserInteractingRef = useRef(false);
+  const scrollEndTimerRef = useRef<any>(null);
 
   useEffect(() => {
     let active = true;
@@ -185,8 +188,45 @@ function ContinuousPdfViewer({
     };
   }, [pdfUrl]);
 
-  // Scroll to requested page safely without snap conflict
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateWidth = () => setContainerWidth(el.clientWidth);
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Track user manual interaction to prevent programmatic feedback loops
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const onUserTouch = () => {
+      isUserInteractingRef.current = true;
+      if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
+      scrollEndTimerRef.current = setTimeout(() => {
+        isUserInteractingRef.current = false;
+      }, 300);
+    };
+
+    container.addEventListener("wheel", onUserTouch, { passive: true });
+    container.addEventListener("touchmove", onUserTouch, { passive: true });
+    container.addEventListener("pointerdown", onUserTouch, { passive: true });
+
+    return () => {
+      container.removeEventListener("wheel", onUserTouch);
+      container.removeEventListener("touchmove", onUserTouch);
+      container.removeEventListener("pointerdown", onUserTouch);
+      if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
+    };
+  }, []);
+
+  // Programmatic scroll (clicking chevron buttons, changing input, or arrow keys)
+  useEffect(() => {
+    if (isUserInteractingRef.current) return;
+
     const container = containerRef.current;
     if (!container) return;
     const el = document.getElementById(`pdf-page-${currentPage}`);
@@ -209,14 +249,14 @@ function ContinuousPdfViewer({
     return () => clearTimeout(unlockTimer);
   }, [currentPage]);
 
-  // Track page while user scrolls
+  // Track page while user scrolls naturally
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
 
     let timeoutId: any = null;
     const handleScroll = () => {
-      if (isJumpingRef.current) return;
+      if (isJumpingRef.current || !isUserInteractingRef.current) return;
 
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
@@ -243,9 +283,9 @@ function ContinuousPdfViewer({
     };
 
     const onScroll = () => {
-      if (isJumpingRef.current) return;
+      if (isJumpingRef.current || !isUserInteractingRef.current) return;
       if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(handleScroll, 60);
+      timeoutId = setTimeout(handleScroll, 50);
     };
 
     container.addEventListener("scroll", onScroll, { passive: true });
@@ -255,33 +295,27 @@ function ContinuousPdfViewer({
     };
   }, [doc, numPages, currentPage]);
 
-  // Keyboard navigation for Arrow keys
+  // Arrow key navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
-        if (currentPage < numPages) onPageVisible(currentPage + 1);
+        if (currentPage < numPages) {
+          isUserInteractingRef.current = false;
+          onPageVisible(currentPage + 1);
+        }
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
         e.preventDefault();
-        if (currentPage > 1) onPageVisible(currentPage - 1);
+        if (currentPage > 1) {
+          isUserInteractingRef.current = false;
+          onPageVisible(currentPage - 1);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [currentPage, numPages]);
-
-  const [containerWidth, setContainerWidth] = useState<number>(800);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const updateWidth = () => setContainerWidth(el.clientWidth);
-    updateWidth();
-    const ro = new ResizeObserver(updateWidth);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   return (
     <div
