@@ -805,6 +805,29 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       saveStudySessions(studySessions);
       saveDecks(decks);
       localStorage.setItem("uni_planner_layout", plannerLayout);
+      // Emergency Rolling Backup Vault
+      try {
+        const existingVault = JSON.parse(localStorage.getItem("uni_planner_backup_vault") || "{}");
+        pages.forEach((p) => {
+          if ((p.markdown && p.markdown.trim().length > 0) || (p.jsonContent && p.jsonContent.length > 5 && p.jsonContent !== "[]")) {
+            if (!existingVault[p.id]) existingVault[p.id] = [];
+            // Keep up to 5 historical versions per note
+            const lastSaved = existingVault[p.id][0]?.markdown;
+            if (lastSaved !== p.markdown) {
+              existingVault[p.id].unshift({
+                timestamp: new Date().toISOString(),
+                title: p.title,
+                markdown: p.markdown,
+                jsonContent: p.jsonContent
+              });
+              existingVault[p.id] = existingVault[p.id].slice(0, 5);
+            }
+          }
+        });
+        localStorage.setItem("uni_planner_backup_vault", JSON.stringify(existingVault));
+      } catch (err) {
+        console.warn("Backup vault write error:", err);
+      }
       localStorage.setItem("uni_planner_pages", JSON.stringify(pages));
       localStorage.setItem("uni_planner_folders", JSON.stringify(folders));
       localStorage.setItem("uni_planner_quick_todos", JSON.stringify(quickTodos));
