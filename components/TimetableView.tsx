@@ -167,7 +167,7 @@ export default function TimetableView({
       d.setDate(currentWeekMonday.getDate() + i);
       return d;
     });
-  }, [currentWeekMonday]);
+  }, [currentWeekMonday, showWeekends]);
 
   const calendarWeek = useMemo(() => getCalendarWeekNumber(currentWeekMonday), [currentWeekMonday]);
 
