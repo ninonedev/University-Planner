@@ -61,9 +61,4 @@ function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
   { name: "slate", label: "Slate", bg: "bg-zinc-500", text: "text-[var(--text-muted)]", border: "border-zinc-500/50" }
 ];
 
-const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
-  ssr: false,
-  loading: () => (
-    
-  );
-}
+const BlockNoteEditor = dynamic(() => import("@/components/Editor"), { ssr: false });
