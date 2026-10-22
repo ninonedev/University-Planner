@@ -1530,8 +1530,18 @@ Return JSON array with properties:
 
   const handleDocChange = (json: string, markdown: string) => {
     if (!activePage) return;
+
+    // Safety guard: Never overwrite non-empty existing content with a blank mount-time event
+    const isIncomingBlank = (!markdown || markdown.trim() === "") && (!json || json === "[]" || json.trim() === "");
+    const hadExistingContent = Boolean(activePage.markdown && activePage.markdown.trim().length > 0) ||
+                               Boolean(activePage.jsonContent && activePage.jsonContent.length > 4 && activePage.jsonContent !== "[]");
+
+    if (isIncomingBlank && hadExistingContent) {
+      console.warn("Blocked blank change event from wiping existing page content:", activePage.title);
+      return;
+    }
     
-    // 1. Update page content in state without mutating props directly
+    // 1. Update page content in state immutably
     setPages((prev) =>
       prev.map((p) =>
         p.id === activePage.id

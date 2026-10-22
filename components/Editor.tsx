@@ -223,7 +223,13 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
     }
     try {
       const parsed = JSON.parse(initialContentJson);
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : undefined;
+      if (Array.isArray(parsed)) {
+        return parsed.length > 0 ? parsed : undefined;
+      }
+      if (typeof parsed === "object" && parsed !== null) {
+        return parsed;
+      }
+      return undefined;
     } catch (e) {
       console.warn("Could not parse initial editor JSON, defaulting to empty:", e);
       return undefined;
