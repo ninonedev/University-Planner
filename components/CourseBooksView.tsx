@@ -516,8 +516,8 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   }, [books, activeBookId]);
 
   useEffect(() => {
-    if (activeBook?.pageCount) {
-      setTotalPages(activeBook.pageCount);
+    if ((activeBook as any)?.pageCount) {
+      setTotalPages((activeBook as any).pageCount);
     }
   }, [activeBook]);
 
@@ -644,7 +644,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           const loadingTask = pdfjsLib.getDocument({
             data: new Uint8Array(buffer),
             
-            isEvalSupported: false
+            
           });
           const doc = await loadingTask.promise;
           if (!cancelled && doc?.numPages) {
