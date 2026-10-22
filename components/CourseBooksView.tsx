@@ -1,5 +1,9 @@
 "use client";
 import * as pdfjsLib from "pdfjs-dist";
+if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+}
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -1003,33 +1007,20 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </div>
 
               <div
-                className={`flex-1 w-full h-full bg-[var(--bg-card)] overflow-x-hidden overflow-y-auto flex justify-center items-start ${isFullScreen ? "p-2 pt-1" : "p-2 sm:p-3"}`}
-                onWheel={(e) => {
-                  if (e.ctrlKey || e.metaKey) {
-                    e.preventDefault();
-                    setPdfZoom((prev) => (e.deltaY < 0 ? Math.min(220, prev + 10) : Math.max(100, prev - 10)));
-                  }
-                }}
+                className={`flex-1 w-full h-full bg-[#18181b] overflow-hidden flex justify-center items-start ${isFullScreen ? "p-0" : "p-1 sm:p-2"}`}
               >
-                <div
-                  className="flex justify-center w-full max-w-full [transform:translateZ(0)] transition-transform duration-100"
-                  style={{
-                    transform: `scale(${pdfZoom / 100})`,
-                    transformOrigin: "top center",
-                    width: "100%",
-                    maxWidth: "100%",
-                    height: "100%",
-                    minHeight: "88vh"
-                  }}
-                >
-                  <iframe
-                    src={activePdfUrl ? `${activePdfUrl.split("#")[0]}#page=${currentPage}&view=FitH` : ""}
-                    key={activeBook.id}
-                    style={{ colorScheme: "dark", backgroundColor: "#121215" }}
-                    className="w-full h-full min-h-[88vh] rounded-xl border border-[#27272F] [transform:translateZ(0)] block"
-                    title={activeBook.name}
+                {activePdfUrl && (
+                  <ContinuousPdfViewer
+                    pdfUrl={activePdfUrl}
+                    currentPage={currentPage}
+                    zoom={pdfZoom}
+                    setTotalPages={setTotalPages}
+                    onPageVisible={(pg) => {
+                      setCurrentPage(pg);
+                      setInputPage(String(pg));
+                    }}
                   />
-                </div>
+                )}
               </div>
             </div>
           ) : (
