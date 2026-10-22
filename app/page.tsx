@@ -1529,6 +1529,16 @@ Return JSON array with properties:
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleDocChange = (json: string, markdown: string) => {
+    // PROTECT EXISTING CONTENT: Never allow a blank initial load to wipe saved notes
+    if (activePage) {
+      const isIncomingEmpty = (!markdown || markdown.trim() === "") && (!json || json === "[]" || json.trim() === "");
+      const hadContent = Boolean(activePage.markdown && activePage.markdown.trim().length > 0) ||
+                         Boolean(activePage.jsonContent && activePage.jsonContent.length > 4 && activePage.jsonContent !== "[]");
+      if (isIncomingEmpty && hadContent) {
+        console.warn("Blocked attempt to overwrite note with blank content:", activePage.title);
+        return;
+      }
+    }
     if (!activePage) return;
 
     // Safety guard: Never overwrite non-empty existing content with a blank mount-time event
