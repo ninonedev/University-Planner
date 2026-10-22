@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { History, Clock,
   Folder,
@@ -122,7 +122,28 @@ export default function NotesView({
 
           {/* Change Note Color Button */}
           <button
-            onClick={(e) => { e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
+            onClick={(e) => {
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [vaultSnapshots, setVaultSnapshots] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
+
+  const openHistory = () => {
+    if (!activePage) return;
+    try {
+      const vault = JSON.parse(localStorage.getItem("uni_planner_backup_vault") || "{}");
+      const list = vault[activePage.id] || [];
+      setVaultSnapshots(list);
+      setShowHistoryModal(true);
+    } catch (e) {
+      console.warn("Could not load backup vault", e);
+    }
+  };
+
+  const restoreSnapshot = (snap: { markdown: string; jsonContent: string }) => {
+    if (!activePage) return;
+    handleDocChange(snap.jsonContent || "[]", snap.markdown || "");
+    setShowHistoryModal(false);
+  };
+ e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
             className="flex items-center gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
             title="Change Note Color" data-color-picker-trigger="true"
           >

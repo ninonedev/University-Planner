@@ -4197,59 +4197,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         </div>
       )}
     
-      {/* Version History Modal */}
-      {showHistoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-stone-900 dark:text-stone-100 text-sm">Version History</h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400">Restore any auto-saved snapshot of this note</p>
-              </div>
-              <button 
-                onClick={() => setShowHistoryModal(false)}
-                className="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 text-sm font-semibold p-1"
-              >
-                ✕
-              </button>
-            </div>
-            
-            <div className="p-4 max-h-80 overflow-y-auto space-y-2">
-              {historyList.length === 0 ? (
-                <div className="py-8 text-center text-xs text-stone-400">
-                  No previous snapshots found yet for this note. Snapshots are created automatically as you write.
-                </div>
-              ) : (
-                historyList.map((snap, i) => {
-                  const date = new Date(snap.timestamp);
-                  const timeFormatted = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                  const dateFormatted = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-                  const charCount = (snap.markdown || "").length;
-
-                  return (
-                    <div 
-                      key={i} 
-                      className="flex items-center justify-between p-3 rounded-xl border border-stone-100 dark:border-stone-800/80 bg-stone-50 dark:bg-stone-800/40 hover:border-stone-300 dark:hover:border-stone-700 transition-all"
-                    >
-                      <div>
-                        <div className="text-xs font-semibold text-stone-800 dark:text-stone-200">
-                          {dateFormatted} at {timeFormatted} {i === 0 && <span className="ml-1 text-[10px] text-emerald-500 font-normal">(Latest)</span>}
-                        </div>
-                        <div className="text-[11px] text-stone-400">
-                          ~{charCount} characters • {(snap.markdown || "").slice(0, 35)}...
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleRestoreSnapshot(snap)}
-                        className="px-3 py-1 bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
-                      >
-                        Restore
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
+                  </div>
 
             <div className="p-3 bg-stone-50 dark:bg-stone-900/60 border-t border-stone-200 dark:border-stone-800 flex justify-end">
               <button
