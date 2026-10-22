@@ -164,7 +164,8 @@ function ContinuousPdfViewer({
   const [numPages, setNumPages] = useState<number>(0);
   const [containerWidth, setContainerWidth] = useState<number>(800);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const lockScrollEventsRef = useRef(false);
+  const lockScrollEventsRef = useRef(true);
+  const hasPerformedInitialScrollRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -196,25 +197,50 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  // Programmatic jump to target page
+  // Initial jump to saved bookmark once pages exist in DOM
   useEffect(() => {
+    if (!doc || hasPerformedInitialScrollRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    let attempts = 0;
+    const tryScroll = () => {
+      const el = document.getElementById(`pdf-page-${currentPage}`);
+      if (el) {
+        const elTop = el.offsetTop - container.offsetTop;
+        container.scrollTo({ top: elTop, behavior: "instant" });
+        hasPerformedInitialScrollRef.current = true;
+        setTimeout(() => {
+          lockScrollEventsRef.current = false;
+        }, 150);
+      } else if (attempts < 20) {
+        attempts++;
+        requestAnimationFrame(tryScroll);
+      } else {
+        lockScrollEventsRef.current = false;
+      }
+    };
+
+    tryScroll();
+  }, [doc, currentPage]);
+
+  // Programmatic jump to target page when user clicks arrows or types page number
+  useEffect(() => {
+    if (!hasPerformedInitialScrollRef.current) return;
     const container = containerRef.current;
     if (!container) return;
     const el = document.getElementById(`pdf-page-${currentPage}`);
     if (!el) return;
 
     const elTop = el.offsetTop - container.offsetTop;
-    // Don't scroll if already close to the top of target page
     if (Math.abs(container.scrollTop - elTop) < 20) return;
 
-    // Lock scroll detection completely while animating
     lockScrollEventsRef.current = true;
     container.scrollTo({ top: elTop, behavior: "smooth" });
 
-    // Release lock after smooth scroll settles
     const timer = setTimeout(() => {
       lockScrollEventsRef.current = false;
-    }, 450);
+    }, 400);
 
     return () => clearTimeout(timer);
   }, [currentPage]);
@@ -256,7 +282,6 @@ function ContinuousPdfViewer({
     const handleScroll = () => {
       if (lockScrollEventsRef.current) return;
       if (debounceTimer) clearTimeout(debounceTimer);
-      // Wait until scrolling stops before declaring active page
       debounceTimer = setTimeout(detectCurrentPage, 120);
     };
 
