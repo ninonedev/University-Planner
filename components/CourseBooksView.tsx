@@ -56,6 +56,161 @@ const PRESET_COLORS = [
   { name: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/40" }
 ];
 
+function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom: number }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const renderTaskRef = useRef<any>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const renderPage = async () => {
+      try {
+        const page = await doc.getPage(pageNum);
+        if (cancelled) return;
+        const scale = (zoom / 100) * 1.5;
+        const viewport = page.getViewport({ scale });
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {}
+        }
+
+        const renderContext = {
+          canvasContext: context,
+          viewport: viewport,
+        };
+        const task = page.render(renderContext);
+        renderTaskRef.current = task;
+        await task.promise;
+      } catch (err: any) {
+        if (err?.name !== "RenderingCancelledException") {
+          console.warn("Render error on page", pageNum, err);
+        }
+      }
+    };
+    renderPage();
+    return () => {
+      cancelled = true;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+      }
+    };
+  }, [doc, pageNum, zoom]);
+
+  return (
+    <div
+      id={`pdf-page-${pageNum}`}
+      data-page-num={pageNum}
+      className="pdf-page-container flex justify-center mb-6 shadow-xl rounded-lg overflow-hidden bg-white"
+    >
+      <canvas ref={canvasRef} className="block max-w-full h-auto" />
+    </div>
+  );
+}
+
+function ContinuousPdfViewer({
+  pdfUrl,
+  currentPage,
+  onPageVisible,
+  zoom,
+  setTotalPages
+}: {
+  pdfUrl: string;
+  currentPage: number;
+  onPageVisible: (page: number) => void;
+  zoom: number;
+  setTotalPages: (total: number) => void;
+}) {
+  const [doc, setDoc] = useState<any>(null);
+  const [numPages, setNumPages] = useState<number>(0);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const isJumpingRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadDoc = async () => {
+      try {
+        const loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
+        const loadedDoc = await loadingTask.promise;
+        if (!active) return;
+        setDoc(loadedDoc);
+        setNumPages(loadedDoc.numPages);
+        setTotalPages(loadedDoc.numPages);
+      } catch (e) {
+        console.error("PDF load failure", e);
+      }
+    };
+    loadDoc();
+    return () => {
+      active = false;
+    };
+  }, [pdfUrl]);
+
+  // Scroll to requested page when clicked or typed
+  useEffect(() => {
+    if (isJumpingRef.current) return;
+    const el = document.getElementById(`pdf-page-${currentPage}`);
+    if (el) {
+      isJumpingRef.current = true;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const timer = setTimeout(() => {
+        isJumpingRef.current = false;
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [currentPage]);
+
+  // IntersectionObserver to detect currently visible page while scrolling
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !doc) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (isJumpingRef.current) return;
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) {
+          visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          const pageNum = Number(visible[0].target.getAttribute("data-page-num"));
+          if (pageNum && !isNaN(pageNum)) {
+            onPageVisible(pageNum);
+          }
+        }
+      },
+      {
+        root: container,
+        threshold: [0.1, 0.4, 0.7],
+      }
+    );
+
+    const pageEls = container.querySelectorAll(".pdf-page-container");
+    pageEls.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, [doc, numPages]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
+    >
+      {doc &&
+        Array.from({ length: numPages }, (_, i) => (
+          <PdfPageCanvas key={i + 1} doc={doc} pageNum={i + 1} zoom={zoom} />
+        ))}
+    </div>
+  );
+}
+
 export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initialSubject }) => {
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
