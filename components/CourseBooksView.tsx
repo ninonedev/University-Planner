@@ -56,7 +56,17 @@ const PRESET_COLORS = [
   { name: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/40" }
 ];
 
-function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom: number }) {
+function PdfPageCanvas({
+  doc,
+  pageNum,
+  zoom,
+  containerWidth,
+}: {
+  doc: any;
+  pageNum: number;
+  zoom: number;
+  containerWidth: number;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
@@ -68,10 +78,13 @@ function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom
         const page = await doc.getPage(pageNum);
         if (cancelled) return;
 
-        // Base display resolution with retina support
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        // Target 92% of available width to ensure comfortable margin inside border
+        const availableW = Math.max(300, (containerWidth || 800) - 48);
+        const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
+
         const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-        const userScale = (zoom / 100) * 1.35;
-        const viewport = page.getViewport({ scale: userScale * dpr });
+        const viewport = page.getViewport({ scale: fitScale * dpr });
         const displayWidth = Math.round(viewport.width / dpr);
         const displayHeight = Math.round(viewport.height / dpr);
 
@@ -115,7 +128,7 @@ function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom
         } catch {}
       }
     };
-  }, [doc, pageNum, zoom]);
+  }, [doc, pageNum, zoom, containerWidth]);
 
   return (
     <div
@@ -124,6 +137,8 @@ function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom
       style={{
         width: dimensions ? `${dimensions.width}px` : "auto",
         minHeight: dimensions ? `${dimensions.height}px` : "300px",
+        scrollSnapAlign: "start",
+        scrollSnapStop: "always",
       }}
       className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0"
     >
@@ -213,14 +228,36 @@ function ContinuousPdfViewer({
     return () => observer.disconnect();
   }, [doc, numPages]);
 
+  const [containerWidth, setContainerWidth] = useState<number>(800);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateWidth = () => setContainerWidth(el.clientWidth);
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <div
       ref={containerRef}
+      style={{
+        scrollSnapType: "y mandatory",
+        scrollBehavior: "smooth",
+      }}
       className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
     >
       {doc &&
         Array.from({ length: numPages }, (_, i) => (
-          <PdfPageCanvas key={i + 1} doc={doc} pageNum={i + 1} zoom={zoom} />
+          <PdfPageCanvas
+            key={i + 1}
+            doc={doc}
+            pageNum={i + 1}
+            zoom={zoom}
+            containerWidth={containerWidth}
+          />
         ))}
     </div>
   );
