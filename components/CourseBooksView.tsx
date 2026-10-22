@@ -164,9 +164,7 @@ function ContinuousPdfViewer({
   const [numPages, setNumPages] = useState<number>(0);
   const [containerWidth, setContainerWidth] = useState<number>(800);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const isJumpingRef = useRef(false);
-  const isUserInteractingRef = useRef(false);
-  const scrollEndTimerRef = useRef<any>(null);
+  const lockScrollEventsRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -198,78 +196,51 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  // Track user manual interaction to prevent programmatic feedback loops
+  // Programmatic jump to target page
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const onUserTouch = () => {
-      isUserInteractingRef.current = true;
-      if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
-      scrollEndTimerRef.current = setTimeout(() => {
-        isUserInteractingRef.current = false;
-      }, 300);
-    };
-
-    container.addEventListener("wheel", onUserTouch, { passive: true });
-    container.addEventListener("touchmove", onUserTouch, { passive: true });
-    container.addEventListener("pointerdown", onUserTouch, { passive: true });
-
-    return () => {
-      container.removeEventListener("wheel", onUserTouch);
-      container.removeEventListener("touchmove", onUserTouch);
-      container.removeEventListener("pointerdown", onUserTouch);
-      if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
-    };
-  }, []);
-
-  // Programmatic scroll (clicking chevron buttons, changing input, or arrow keys)
-  useEffect(() => {
-    if (isUserInteractingRef.current) return;
-
     const container = containerRef.current;
     if (!container) return;
     const el = document.getElementById(`pdf-page-${currentPage}`);
     if (!el) return;
 
     const elTop = el.offsetTop - container.offsetTop;
-    if (Math.abs(container.scrollTop - elTop) < 15) return;
+    // Don't scroll if already close to the top of target page
+    if (Math.abs(container.scrollTop - elTop) < 20) return;
 
-    isJumpingRef.current = true;
-    container.style.scrollSnapType = "none";
+    // Lock scroll detection completely while animating
+    lockScrollEventsRef.current = true;
     container.scrollTo({ top: elTop, behavior: "smooth" });
 
-    const unlockTimer = setTimeout(() => {
-      if (container) {
-        container.style.scrollSnapType = "y mandatory";
-      }
-      isJumpingRef.current = false;
+    // Release lock after smooth scroll settles
+    const timer = setTimeout(() => {
+      lockScrollEventsRef.current = false;
     }, 450);
 
-    return () => clearTimeout(unlockTimer);
+    return () => clearTimeout(timer);
   }, [currentPage]);
 
-  // Track page while user scrolls naturally
+  // Track page when user finishes scrolling manually
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
 
-    let timeoutId: any = null;
-    const handleScroll = () => {
-      if (isJumpingRef.current || !isUserInteractingRef.current) return;
+    let debounceTimer: any = null;
+
+    const detectCurrentPage = () => {
+      if (lockScrollEventsRef.current) return;
 
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
 
       const containerTop = container.scrollTop;
-      const containerMid = containerTop + container.clientHeight * 0.35;
+      const targetPoint = containerTop + container.clientHeight * 0.35;
 
       let closestPage = 1;
       let minDistance = Infinity;
 
       pages.forEach((pageEl) => {
         const pageTop = pageEl.offsetTop - container.offsetTop;
-        const dist = Math.abs(pageTop - containerMid);
+        const dist = Math.abs(pageTop - targetPoint);
         if (dist < minDistance) {
           minDistance = dist;
           const p = Number(pageEl.getAttribute("data-page-num"));
@@ -282,33 +253,32 @@ function ContinuousPdfViewer({
       }
     };
 
-    const onScroll = () => {
-      if (isJumpingRef.current || !isUserInteractingRef.current) return;
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(handleScroll, 50);
+    const handleScroll = () => {
+      if (lockScrollEventsRef.current) return;
+      if (debounceTimer) clearTimeout(debounceTimer);
+      // Wait until scrolling stops before declaring active page
+      debounceTimer = setTimeout(detectCurrentPage, 120);
     };
 
-    container.addEventListener("scroll", onScroll, { passive: true });
+    container.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
-      container.removeEventListener("scroll", onScroll);
-      if (timeoutId) clearTimeout(timeoutId);
+      container.removeEventListener("scroll", handleScroll);
+      if (debounceTimer) clearTimeout(debounceTimer);
     };
   }, [doc, numPages, currentPage]);
 
-  // Arrow key navigation
+  // Keyboard navigation for Arrow keys
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
         if (currentPage < numPages) {
-          isUserInteractingRef.current = false;
           onPageVisible(currentPage + 1);
         }
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
         e.preventDefault();
         if (currentPage > 1) {
-          isUserInteractingRef.current = false;
           onPageVisible(currentPage - 1);
         }
       }
@@ -320,10 +290,6 @@ function ContinuousPdfViewer({
   return (
     <div
       ref={containerRef}
-      style={{
-        scrollSnapType: "y mandatory",
-        scrollBehavior: "smooth",
-      }}
       className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
     >
       {doc &&
