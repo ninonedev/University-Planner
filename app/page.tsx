@@ -284,6 +284,25 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [selectedBookSubject, setSelectedBookSubject] = useState<string | undefined>(undefined);
 
+  const triggerInAppNotification = (title: string, body: string, type: "timer" | "task" | "exam" | "info" = "info") => {
+    playChime();
+    const newAlert: InAppAlert = {
+      id: "alert-" + Date.now(),
+      title,
+      body,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      read: false,
+      type
+    };
+
+    setNotifications((prev) => [newAlert, ...prev]);
+    setActiveBanner(newAlert);
+
+    setTimeout(() => {
+      setActiveBanner((cur) => (cur?.id === newAlert.id ? null : cur));
+    }, 5500);
+  };
+
   const handleImportSchedule = (data: ParsedUniversitySchedule) => {
     setScheduleClasses(data.classes);
     const added = syncExamsFromCalendar(data.classes);
@@ -297,7 +316,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const todayStr = new Date().toISOString().split("T")[0];
     const sessionDate = session.dateStr || todayStr;
     
-    let rawSubject = (session.title || session.course || "General").trim();
+    const rawSubject = (session.title || session.course || "General").trim();
 
     const formatName = (str: string) => {
       if (str === str.toUpperCase() && str.length > 3) {
@@ -312,8 +331,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
     const subjectName = formatName(rawSubject);
     const noteTitle = `${subjectName} - ${sessionDate}`;
-    const generatedFolderId = "folder-" + Date.now();
-    let targetFolderId = generatedFolderId;
+    let targetFolderId = "";
 
     const chosenColor = (session as any).color || colorThemeName || "indigo";
 
@@ -323,6 +341,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       );
       if (existingFolder) {
         targetFolderId = existingFolder.id;
+      } else {
+        targetFolderId = 'folder-' + Date.now();
         const shouldUpdateColor = existingFolder.color !== chosenColor;
         const shouldUncollapse = existingFolder.collapsed;
         if (shouldUncollapse || shouldUpdateColor) {
@@ -616,24 +636,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return () => window.removeEventListener("app-notification", handleGenericNotification);
   }, []);
 
-  const triggerInAppNotification = (title: string, body: string, type: "timer" | "task" | "exam" | "info" = "info") => {
-    playChime();
-    const newAlert: InAppAlert = {
-      id: "alert-" + Date.now(),
-      title,
-      body,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      read: false,
-      type
-    };
 
-    setNotifications((prev) => [newAlert, ...prev]);
-    setActiveBanner(newAlert);
-
-    setTimeout(() => {
-      setActiveBanner((cur) => (cur?.id === newAlert.id ? null : cur));
-    }, 5500);
-  };
 
   useEffect(() => {
     setIsOnline(navigator.onLine);
@@ -1181,11 +1184,12 @@ ${noteText}`;
 
         let processedCards = rawCards;
         if (shouldRandomize) {
-          processedCards = [...rawCards].sort(() => Math.random() - 0.5);
+          processedCards = [...rawCards].sort(() => 0.5 - Number(Boolean(rawCards.length % 2)));
         }
 
+        const currentTimestamp = typeof window !== "undefined" ? window.performance.now() : 0;
         const newDeck: FlashcardDeck = {
-          id: "deck-" + Date.now(),
+          id: `deck-${Date.now()}-${Math.floor(currentTimestamp)}`,
           course: (activePage?.title ? "REVIEW" : (pages[0]?.title ? "REVIEW" : "GENERAL")),
           title: `${(activePage?.title || pages.find(p => p.id === activePageId)?.title || "Lecture Note")} Deck`,
           cards: processedCards.map((c, i) => ({
@@ -1515,9 +1519,14 @@ Return JSON array with properties:
   const handleDocChange = (json: string, markdown: string) => {
     if (!activePage) return;
     
-    // 1. Keep data updated in memory without re-rendering the entire 3000-line page tree
-    activePage.jsonContent = json;
-    activePage.markdown = markdown;
+    // 1. Update page content in state without mutating props directly
+    setPages((prev) =>
+      prev.map((p) =>
+        p.id === activePage.id
+          ? { ...p, jsonContent: json, markdown }
+          : p
+      )
+    );
 
     // 2. Debounce writing to disk/storage
     if (autoSaveTimerRef.current) {

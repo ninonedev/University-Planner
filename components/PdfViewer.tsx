@@ -310,7 +310,9 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
 
   // Keyboard navigation and zoom controls
   const latestStateRef = useRef({ tabState, totalPages, onUpdateTab, isActive });
-  latestStateRef.current = { tabState, totalPages, onUpdateTab, isActive };
+  useEffect(() => {
+    latestStateRef.current = { tabState, totalPages, onUpdateTab, isActive };
+  }, [tabState, totalPages, onUpdateTab, isActive]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
