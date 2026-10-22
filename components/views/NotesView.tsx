@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Folder,
@@ -7,6 +7,7 @@ import {
   Loader2,
   Layers,
   Download,
+  History,
   ListChecks,
   HelpCircle,
   Lightbulb,
@@ -94,6 +95,27 @@ export default function NotesView({
   editorRef,
   handleDocChange,
 }: NotesViewProps) {
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [vaultSnapshots, setVaultSnapshots] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
+
+  const openHistory = () => {
+    if (!activePage) return;
+    try {
+      const vault = JSON.parse(localStorage.getItem("uni_planner_backup_vault") || "{}");
+      const list = vault[activePage.id] || [];
+      setVaultSnapshots(list);
+      setShowHistoryModal(true);
+    } catch (e) {
+      console.warn("Could not load backup vault", e);
+    }
+  };
+
+  const restoreSnapshot = (snap: { markdown: string; jsonContent: string }) => {
+    if (!activePage) return;
+    handleDocChange(snap.jsonContent || "[]", snap.markdown || "");
+    setShowHistoryModal(false);
+  };
+
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3">
       <header className="flex flex-wrap justify-between items-center gap-2 shrink-0">
@@ -169,6 +191,14 @@ export default function NotesView({
             <Download className="w-3.5 h-3.5 text-indigo-400" />
             <span>Export .md</span>
           </button>
+
+          <button
+            onClick={openHistory}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
+          >
+            <History className="w-3.5 h-3.5 text-indigo-400" />
+            <span>History</span>
+          </button>
         </div>
       </header>
 
@@ -225,6 +255,62 @@ export default function NotesView({
           </LectureWorkspace>
         )}
       </div>
+
+      {/* Version History Modal */}
+      {showHistoryModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-color)]">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-indigo-400" />
+                <h3 className="text-sm font-semibold text-[var(--text-main)]">Version History</h3>
+              </div>
+              <button
+                onClick={() => setShowHistoryModal(false)}
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2 flex-1">
+              {vaultSnapshots.length === 0 ? (
+                <div className="text-center py-8 text-xs text-[var(--text-muted)]">
+                  No previous snapshots found for this note yet. Snapshots are created as you type.
+                </div>
+              ) : (
+                vaultSnapshots.slice().reverse().map((snap, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] hover:border-indigo-500/50 transition"
+                  >
+                    <div>
+                      <div className="text-xs font-medium text-[var(--text-main)]">
+                        {new Date(snap.timestamp).toLocaleString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        {snap.title || "Untitled"} &middot; {snap.markdown ? snap.markdown.slice(0, 45) + "..." : "Empty note"}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => restoreSnapshot(snap)}
+                      className="px-2.5 py-1 text-xs font-medium rounded-md bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 transition cursor-pointer"
+                    >
+                      Restore
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
