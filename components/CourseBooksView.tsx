@@ -59,6 +59,7 @@ const PRESET_COLORS = [
 function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,15 +67,25 @@ function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom
       try {
         const page = await doc.getPage(pageNum);
         if (cancelled) return;
-        const scale = (zoom / 100) * 1.5;
-        const viewport = page.getViewport({ scale });
+
+        // Base display resolution with retina support
+        const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+        const userScale = (zoom / 100) * 1.35;
+        const viewport = page.getViewport({ scale: userScale * dpr });
+        const displayWidth = Math.round(viewport.width / dpr);
+        const displayHeight = Math.round(viewport.height / dpr);
+
+        setDimensions({ width: displayWidth, height: displayHeight });
+
         const canvas = canvasRef.current;
         if (!canvas) return;
         const context = canvas.getContext("2d");
         if (!context) return;
 
-        canvas.height = viewport.height;
         canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.width = `${displayWidth}px`;
+        canvas.style.height = `${displayHeight}px`;
 
         if (renderTaskRef.current) {
           try {
@@ -110,9 +121,13 @@ function PdfPageCanvas({ doc, pageNum, zoom }: { doc: any; pageNum: number; zoom
     <div
       id={`pdf-page-${pageNum}`}
       data-page-num={pageNum}
-      className="pdf-page-container flex justify-center mb-6 shadow-xl rounded-lg overflow-hidden bg-white"
+      style={{
+        width: dimensions ? `${dimensions.width}px` : "auto",
+        minHeight: dimensions ? `${dimensions.height}px` : "300px",
+      }}
+      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0"
     >
-      <canvas ref={canvasRef} className="block max-w-full h-auto" />
+      <canvas ref={canvasRef} className="block" />
     </div>
   );
 }
