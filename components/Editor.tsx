@@ -309,7 +309,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
     if (!editor) return markdownContent || "";
     try {
       const res = editor.blocksToMarkdownLossy(editor.document);
-      const md = typeof res?.then === "function" ? await res : res;
+      const md = (res && typeof (res as any).then === "function") ? await res : res;
       if (md && typeof md === "string" && md.trim() !== "") return md;
     } catch {}
 

@@ -24,7 +24,9 @@ interface PageDoc {
   id: string;
   folderId?: string;
   title: string;
-  content: string;
+  content?: string;
+  markdown?: string;
+  jsonContent?: any;
 }
 
 interface GradesViewProps {
@@ -34,7 +36,7 @@ interface GradesViewProps {
   folders: NoteFolder[];
   pages: PageDoc[];
   setActivePageId: (id: string) => void;
-  setActiveTab: (tab: string) => void;
+  setActiveTab: (tab: any) => void;
   setLinkingExam: (exam: ExamReadinessCourse) => void;
   newTopicText: Record<string, string>;
   setNewTopicText: React.Dispatch<React.SetStateAction<Record<string, string>>>;

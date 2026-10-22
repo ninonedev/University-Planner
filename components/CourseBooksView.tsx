@@ -643,7 +643,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         if (typeof pdfjsLib !== "undefined" && pdfjsLib.getDocument) {
           const loadingTask = pdfjsLib.getDocument({
             data: new Uint8Array(buffer),
-            disableWorker: true,
+            
             isEvalSupported: false
           });
           const doc = await loadingTask.promise;

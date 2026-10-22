@@ -5,7 +5,7 @@ export interface QuickTodoItem {
   id: string;
   text: string;
   done: boolean;
-  createdAt: string;
+  createdAt?: string;
 }
 
 interface TodosViewProps {
