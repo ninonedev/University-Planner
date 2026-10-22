@@ -185,27 +185,28 @@ function ContinuousPdfViewer({
     };
   }, [pdfUrl]);
 
-  // Scroll to requested page when clicked or typed
+  // Scroll to requested page safely without snap conflict
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const el = document.getElementById(`pdf-page-${currentPage}`);
     if (!el) return;
 
-    // Check if the page is already in the viewport
-    const cRect = container.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const isAlreadyVisible = Math.abs(elRect.top - cRect.top) < 40;
-    if (isAlreadyVisible) return;
+    const elTop = el.offsetTop - container.offsetTop;
+    if (Math.abs(container.scrollTop - elTop) < 15) return;
 
     isJumpingRef.current = true;
-    const targetTop = el.offsetTop - container.offsetTop;
-    container.scrollTo({ top: targetTop, behavior: "smooth" });
+    container.style.scrollSnapType = "none";
+    container.scrollTo({ top: elTop, behavior: "smooth" });
 
-    const timer = setTimeout(() => {
+    const unlockTimer = setTimeout(() => {
+      if (container) {
+        container.style.scrollSnapType = "y mandatory";
+      }
       isJumpingRef.current = false;
-    }, 600);
-    return () => clearTimeout(timer);
+    }, 450);
+
+    return () => clearTimeout(unlockTimer);
   }, [currentPage]);
 
   // Track page while user scrolls
@@ -213,13 +214,15 @@ function ContinuousPdfViewer({
     const container = containerRef.current;
     if (!container || !doc) return;
 
+    let timeoutId: any = null;
     const handleScroll = () => {
       if (isJumpingRef.current) return;
+
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
 
       const containerTop = container.scrollTop;
-      const containerMid = containerTop + container.clientHeight / 3;
+      const containerMid = containerTop + container.clientHeight * 0.35;
 
       let closestPage = 1;
       let minDistance = Infinity;
@@ -234,23 +237,39 @@ function ContinuousPdfViewer({
         }
       });
 
-      onPageVisible(closestPage);
-    };
-
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
+      if (closestPage && closestPage !== currentPage) {
+        onPageVisible(closestPage);
       }
     };
 
+    const onScroll = () => {
+      if (isJumpingRef.current) return;
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(handleScroll, 60);
+    };
+
     container.addEventListener("scroll", onScroll, { passive: true });
-    return () => container.removeEventListener("scroll", onScroll);
-  }, [doc, numPages]);
+    return () => {
+      container.removeEventListener("scroll", onScroll);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [doc, numPages, currentPage]);
+
+  // Keyboard navigation for Arrow keys
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        if (currentPage < numPages) onPageVisible(currentPage + 1);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (currentPage > 1) onPageVisible(currentPage - 1);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [currentPage, numPages]);
 
   const [containerWidth, setContainerWidth] = useState<number>(800);
 
