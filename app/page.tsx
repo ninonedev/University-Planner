@@ -2130,19 +2130,28 @@ Active Content: ${activePage?.markdown || "None"}`;
               {/* Nested Lecture Notes with Collapsible Folders & Pages Dropdown */}
               <div className="space-y-1">
                 <div
-                  onClick={() => {
-                    setActiveTab("notes");
-                    setIsNotesDropdownOpen(!isNotesDropdownOpen);
-                  }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm transition cursor-pointer ${
                     activeTab === "notes" ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  {/* Clicking the title navigates to Notes workspace */}
+                  <div
+                    onClick={() => setActiveTab("notes")}
+                    className="flex items-center gap-2 flex-1"
+                  >
                     <FileText className="w-4 h-4 text-indigo-400" />
                     <span>Notes</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
+
+                  {/* Clicking the chevron toggle expands/collapses the tree from any workspace */}
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsNotesDropdownOpen((prev) => !prev);
+                    }}
+                    className="flex items-center gap-1.5 p-1 rounded hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                    title={isNotesDropdownOpen ? "Collapse notes menu" : "Expand notes menu"}
+                  >
                     <span className="text-[10px] font-mono text-[#666]">⌘2</span>
                     {isNotesDropdownOpen ? (
                       <ChevronDown className="w-3.5 h-3.5 text-[#777]" />
