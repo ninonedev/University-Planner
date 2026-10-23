@@ -37,6 +37,18 @@ import {
 } from "@/lib/storage";
 import { extractTextFromPdf } from "@/lib/pdf";
 
+
+// Defensive localStorage setter to prevent unhandled QuotaExceededError
+export function safeSetLocalStorage(key: string, value: string): void {
+  try {
+    if (typeof window !== "undefined") {
+      safeSetLocalStorage(key, value);
+    }
+  } catch (e) {
+    console.warn(`Storage quota exceeded or restricted while writing ${key}`, e);
+  }
+}
+
 function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -253,12 +265,12 @@ export default function UniPlanner() {
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedSessions((prev) => {
       const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
-      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+      safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
       return nextTrash;
     });
     setScheduleClasses((prev) => {
       const nextClasses = [...prev, sessionToRestore];
-      localStorage.setItem("uni_planner_classes", JSON.stringify(nextClasses));
+      safeSetLocalStorage("uni_planner_classes", JSON.stringify(nextClasses));
       if (typeof syncExamsFromCalendar === "function") syncExamsFromCalendar(nextClasses);
       return nextClasses;
     });
@@ -267,7 +279,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const handlePermanentDeleteSession = (sessionToDelete: ParsedClassSession) => {
     setTrashedSessions((prev) => {
       const nextTrash = prev.filter((s) => s !== sessionToDelete && s.id !== sessionToDelete.id);
-      localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+      safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
       return nextTrash;
     });
   };
@@ -313,7 +325,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const added = syncExamsFromCalendar(data.classes);
     if (added > 0) { triggerInAppNotification("Exams Detected", `${added} upcoming exam(s) synced from timetable.`, "exam"); }
     if (typeof window !== "undefined") {
-      localStorage.setItem("uni_planner_classes", JSON.stringify(data.classes));
+      try {
+        saveAppMetadata({ classes: data.classes });
+      } catch (err) {
+        console.warn("Could not mirror classes to storage:", err);
+      }
     }
   };
 
@@ -453,7 +469,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const handleApplyTheme = (themeName: "dark" | "creme" | "white") => {
     setCurrentTheme(themeName);
-    localStorage.setItem("uni_planner_theme", themeName);
+    safeSetLocalStorage("uni_planner_theme", themeName);
     document.documentElement.setAttribute("data-theme", themeName);
   };
   const toolsMenuRef = useRef<HTMLDivElement>(null);
@@ -1019,7 +1035,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedSessions([]);
     try {
       localStorage.removeItem("uni_planner_trashed_sessions");
-      localStorage.setItem("uni_planner_trashed_sessions", "[]");
+      safeSetLocalStorage("uni_planner_trashed_sessions", "[]");
     } catch (e) {
       console.error(e);
     }
@@ -1053,7 +1069,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         if (rawFolders) {
           const parsed = JSON.parse(rawFolders);
           const activeOnly = parsed.filter((f: any) => !f.trashed);
-          localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
+          safeSetLocalStorage("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
         }
       } catch (e) {
         console.error("Failed to clean custom folders:", e);
@@ -1079,9 +1095,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     } catch (err) {
       console.error("Empty trash failed:", err);
       // Fallback direct storage clean
-      localStorage.setItem("uni_planner_trash", "[]");
-      localStorage.setItem("uni_planner_trashed_folders", "[]");
-      localStorage.setItem("uni_planner_trashed_exams", "[]");
+      safeSetLocalStorage("uni_planner_trash", "[]");
+      safeSetLocalStorage("uni_planner_trashed_folders", "[]");
+      safeSetLocalStorage("uni_planner_trashed_exams", "[]");
       setTrashedPages([]);
       setTrashedFolders([]);
       setTrashedExams([]);
@@ -2956,7 +2972,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             onAddSession={(newSession) => {
               const updated = [...scheduleClasses, newSession];
               setScheduleClasses(updated);
-              localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
+              safeSetLocalStorage("uni_planner_classes", JSON.stringify(updated));
               syncExamsFromCalendar(updated);
             }}
             onDeleteSession={(target: any) => {
@@ -2967,7 +2983,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               if (sessionToTrash) {
                 setTrashedSessions((prevTrash) => {
                   const updatedTrash = [sessionToTrash, ...prevTrash];
-                  localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(updatedTrash));
+                  safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(updatedTrash));
                   return updatedTrash;
                 });
               }
@@ -2992,7 +3008,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   }
                   return true;
                 });
-                localStorage.setItem("uni_planner_classes", JSON.stringify(updated));
+                safeSetLocalStorage("uni_planner_classes", JSON.stringify(updated));
                 if (typeof syncExamsFromCalendar === "function") {
                   syncExamsFromCalendar(updated);
                 }
