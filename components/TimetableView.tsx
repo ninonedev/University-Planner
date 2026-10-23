@@ -141,8 +141,17 @@ export default function TimetableView({
   const handleSetCourseColor = (rawCourseName: string, colorName: string) => {
     const trimmedTitle = rawCourseName.trim();
     const courseKey = trimmedTitle.toUpperCase();
+    // Save under both the full title and normalized course name to ensure all grid cards match
     saveCourseColor(courseKey, colorName);
-    setCourseColors((prev) => ({ ...prev, [courseKey]: colorName }));
+    setCourseColors((prev) => {
+      const next = { ...prev, [courseKey]: colorName };
+      if (selectedClass?.course) {
+        const altKey = selectedClass.course.trim().toUpperCase();
+        saveCourseColor(altKey, colorName);
+        next[altKey] = colorName;
+      }
+      return next;
+    });
 
     if (onCourseColorChange) {
       onCourseColorChange(trimmedTitle, colorName);
@@ -660,9 +669,9 @@ export default function TimetableView({
                     <span className="text-[11px] font-bold text-[#888] tracking-wider uppercase block">
                       {selectedClass.courseType || "LECTURE"}
                     </span>
-                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] px-2 py-1 rounded-full border border-[var(--border-color)] text-[var(--text-main)]">
+                    <div className="flex items-center gap-2 bg-[var(--bg-surface)] px-2.5 py-1.5 rounded-full border border-[var(--border-color)] text-[var(--text-main)] shrink-0">
                       {Object.entries(COURSE_PALETTES).map(([key, pal]) => {
-                        const isSelected = currentTheme.name.toLowerCase() === key;
+                        const isSelected = currentTheme.name.toLowerCase() === key.toLowerCase();
                         const dotHex = key === "emerald" ? "#10b981" :
                                        key === "indigo" ? "#6366f1" :
                                        key === "blue" ? "#3b82f6" :
@@ -673,9 +682,12 @@ export default function TimetableView({
                         return (
                           <button
                             key={key}
+                            type="button"
                             onClick={() => handleSetCourseColor(rawCourseName, key)}
-                            className={`w-3.5 h-3.5 rounded-full transition-transform cursor-pointer ${
-                              isSelected ? "scale-125 ring-1.5 ring-white/90" : "opacity-45 hover:opacity-100"
+                            className={`w-4 h-4 rounded-full shrink-0 transition-all cursor-pointer relative ${
+                              isSelected
+                                ? "ring-2 ring-white scale-110 shadow-sm opacity-100"
+                                : "opacity-50 hover:opacity-100 hover:scale-105"
                             }`}
                             style={{ backgroundColor: dotHex }}
                             title={`Set ${pal.name} theme`}
