@@ -900,7 +900,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setFolderModalMode("rename");
     setTargetFolderId(folder.id);
     setFolderNameInput(folder.name);
-    setFolderColorInput(folder.color);
+    setFolderColorInput(folder.color || "");
     setIsFolderModalOpen(true);
   };
 
