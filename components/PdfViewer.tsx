@@ -176,14 +176,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
         let targetScale = tabState.scale || 1.0;
 
         if (tabState.autoFit) {
-          const padX = 24;
-          const padY = 48;
-          const availableWidth = Math.max(cW - padX, 200);
-          const availableHeight = Math.max(cH - padY, 200);
+          const padX = 16;
+          const padY = 16;
+          const availableWidth = Math.max(cW - padX, 100);
+          const availableHeight = Math.max(cH - padY, 100);
           const scaleX = availableWidth / defaultViewport.width;
           const scaleY = availableHeight / defaultViewport.height;
           targetScale = Math.min(scaleX, scaleY);
-          if (isNaN(targetScale) || targetScale <= 0.1) targetScale = 1.0;
+          if (isNaN(targetScale) || targetScale <= 0.05) targetScale = 1.0;
         }
 
         const viewport = page.getViewport({ scale: targetScale });
@@ -262,7 +262,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
       const curW = Math.round(entry.contentRect.width);
       const curH = Math.round(entry.contentRect.height);
 
-      if (Math.abs(curW - prevW) < 12 && Math.abs(curH - prevH) < 12) return;
+      if (Math.abs(curW - prevW) < 3 && Math.abs(curH - prevH) < 3) return;
       prevW = curW;
       prevH = curH;
 
@@ -270,7 +270,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
       resizeTimer = setTimeout(() => {
         lastRenderSignatureRef.current = "";
         if (pdfDoc) renderPage(pdfDoc, tabState.pageNum);
-      }, 150);
+      }, 50);
     });
 
     ro.observe(containerRef.current);
@@ -499,7 +499,9 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-auto p-3 pb-6 flex justify-center items-start bg-stone-100 dark:bg-zinc-950"
+        className={`flex-1 min-h-0 p-2 flex justify-center items-center bg-stone-100 dark:bg-zinc-950 ${
+          tabState.autoFit ? "overflow-hidden" : "overflow-auto"
+        }`}
         style={{ scrollbarGutter: "stable" }}
       >
         {errorMessage ? (
