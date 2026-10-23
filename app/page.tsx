@@ -20,6 +20,7 @@ import {
   saveLocalGrades, 
   loadLocalGrades, 
   saveNoteFile,
+  loadNoteFiles,
   saveStudySessions,
   loadStudySessions,
   saveDecks,
@@ -744,7 +745,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         ]);
       }
 
-      const savedPages = localStorage.getItem("uni_planner_pages");
+      const diskPages = await loadNoteFiles<PageDoc[]>();
       const savedFolders = localStorage.getItem("uni_planner_folders");
       const savedTrash = localStorage.getItem("uni_planner_trash");
             const savedTrashedExams = localStorage.getItem("uni_planner_trashed_exams");
@@ -770,9 +771,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setPlannerLayout(savedLayout);
       }
 
-      if (savedPages) {
+      if (diskPages && diskPages.length > 0) {
         try {
-          const parsed: PageDoc[] = JSON.parse(savedPages);
+          const parsed: PageDoc[] = diskPages;
           if (parsed.length > 0) {
             setPages(parsed);
             setActivePageId(parsed[0].id);

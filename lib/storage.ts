@@ -331,3 +331,61 @@ export async function saveVaultSnapshot(noteId: string, snapshot: NoteSnapshot):
     console.warn("Failed saving vault snapshot to localStorage", e);
   }
 }
+
+// -------------------------------------------------------------
+// Load Note Files & Automatic Migration
+// -------------------------------------------------------------
+
+export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
+  if (isTauri()) {
+    try {
+      const { readDir, readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const docBase = BaseDirectory.Document;
+
+      const folderExists = await exists(NOTES_DIR, { baseDir: docBase });
+      if (folderExists) {
+        const entries = await readDir(NOTES_DIR, { baseDir: docBase });
+        const loadedNotes: any[] = [];
+
+        for (const entry of entries) {
+          if (entry.isFile && entry.name.endsWith(".json")) {
+            try {
+              const content = await readTextFile(`${NOTES_DIR}/${entry.name}`, { baseDir: docBase });
+              loadedNotes.push(JSON.parse(content));
+            } catch (err) {
+              console.warn(`Failed to parse note file ${entry.name}`, err);
+            }
+          }
+        }
+
+        if (loadedNotes.length > 0) {
+          return loadedNotes as T;
+        }
+      }
+
+      // One-time migration: If disk folder is empty, migrate from localStorage
+      const legacy = localStorage.getItem("uni_planner_pages");
+      if (legacy) {
+        try {
+          const parsed = JSON.parse(legacy);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            for (const item of parsed) {
+              if (item.id) {
+                await saveNoteFile(item.id, item.title || "", item.markdown || "", item.jsonContent || "");
+              }
+            }
+            return parsed as T;
+          }
+        } catch (e) {
+          console.warn("Legacy migration failed", e);
+        }
+      }
+    } catch (e) {
+      console.warn("Tauri loadNoteFiles failed, falling back to localStorage", e);
+    }
+  }
+
+  // Fallback for browser dev
+  const raw = localStorage.getItem("uni_planner_pages");
+  return raw ? (JSON.parse(raw) as T) : null;
+}
