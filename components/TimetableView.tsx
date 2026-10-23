@@ -244,17 +244,23 @@ export default function TimetableView({
       };
     }
 
-    // 3. Search subsequent days of the week (Mon-Fri)
-    const daysAhead = [1, 2, 3, 4, 5, 6].map(offset => (currentDay + offset) % 7);
+    // 3. Search subsequent upcoming days (respecting specific calendar dateStr)
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-    for (const targetDay of daysAhead) {
+    for (let offset = 1; offset <= 14; offset++) {
+      const targetDate = new Date(now);
+      targetDate.setDate(now.getDate() + offset);
+      const targetDay = targetDate.getDay();
+      const targetDateStr = formatDateStr(targetDate);
+
+      // Match against specific calendar date if available, otherwise day of the week
       const onDay = classes
-        .filter(c => c.dayOfWeek === targetDay)
+        .filter(c => c.dateStr ? c.dateStr === targetDateStr : c.dayOfWeek === targetDay)
         .sort((a, b) => a.startMinutes - b.startMinutes);
+
       if (onDay.length > 0) {
         const next = onDay[0];
-        const dayLabel = targetDay === (currentDay + 1) % 7 ? "Tomorrow" : dayNames[targetDay];
+        const dayLabel = offset === 1 ? "Tomorrow" : dayNames[targetDay];
         return {
           type: "upcoming" as const,
           session: next,
