@@ -19,6 +19,7 @@ import {
   GraduationCap,
   Sparkles,
   ChevronRight,
+  ChevronDown,
   ChevronLeft,
   Paperclip,
   Bookmark,
@@ -146,6 +147,7 @@ export default function NotesView({
   const [vaultSnapshots, setVaultSnapshots] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
+  const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
 
   const openHistory = async () => {
     if (!activePage) return;
@@ -371,39 +373,57 @@ export default function NotesView({
               </button>
             </div>
 
-            {/* Interactive Blank State Starter Cards */}
+            {/* Interactive Blank State Template Dropdown */}
             {isBlank && (
-              <div className="my-6 p-6 rounded-2xl bg-[var(--bg-surface)]/40 border border-dashed border-[var(--border-color)] flex flex-col gap-4 animate-in fade-in duration-300">
-                <div>
-                  <h3 className="text-sm font-semibold text-[var(--text-main)] flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    Start with a structured study template
-                  </h3>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">
-                    Choose a format below to seed your note, or simply begin typing below for freeform writing.
-                  </p>
-                </div>
+              <div className="relative inline-block my-2 z-20">
+                <button
+                  type="button"
+                  onClick={() => setTemplateMenuOpen(!templateMenuOpen)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition shadow-sm cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="font-medium">Use a study template</span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200 ${templateMenuOpen ? "rotate-180" : ""}`} />
+                </button>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {TEMPLATES.map((tmpl) => {
-                    const Icon = tmpl.icon;
-                    return (
-                      <button
-                        key={tmpl.id}
-                        onClick={() => applyTemplate(tmpl.markdown)}
-                        className={`text-left p-4 rounded-xl border bg-gradient-to-br ${tmpl.color} hover:scale-[1.01] transition cursor-pointer flex flex-col justify-between`}
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4 shrink-0" />
-                          <span className="text-xs font-bold text-[var(--text-main)]">{tmpl.title}</span>
-                        </div>
-                        <p className="text-[11px] text-[var(--text-muted)] mt-2 line-clamp-2">
-                          {tmpl.desc}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                {templateMenuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-20"
+                      onClick={() => setTemplateMenuOpen(false)}
+                    />
+                    <div className="absolute left-0 mt-2 w-80 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xl p-1.5 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                        Select a Starter Template
+                      </div>
+                      {TEMPLATES.map((tmpl) => {
+                        const Icon = tmpl.icon;
+                        return (
+                          <button
+                            key={tmpl.id}
+                            onClick={() => {
+                              applyTemplate(tmpl.markdown);
+                              setTemplateMenuOpen(false);
+                            }}
+                            className="w-full text-left p-2.5 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer flex items-start gap-2.5 group"
+                          >
+                            <div className="p-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] group-hover:border-indigo-500/40 text-indigo-400 shrink-0 mt-0.5">
+                              <Icon className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-semibold text-[var(--text-main)] group-hover:text-indigo-400 transition">
+                                {tmpl.title}
+                              </div>
+                              <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
+                                {tmpl.desc}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
