@@ -347,8 +347,62 @@ export default function NotesView({
               </div>
             </div>
 
-            {/* Quick AI Study Triggers */}
-            <div className="flex flex-wrap items-center gap-2 py-1">
+            {/* Action Bar with Permanent Template Menu & AI Triggers */}
+            <div className="flex flex-wrap items-center gap-2 py-1 relative z-20">
+              {/* Permanent Template Dropdown */}
+              <div className="relative inline-block">
+                <button
+                  type="button"
+                  onClick={() => setTemplateMenuOpen(!templateMenuOpen)}
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Templates</span>
+                  <ChevronDown className={`w-3 h-3 text-[var(--text-muted)] transition-transform duration-200 ${templateMenuOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {templateMenuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-20"
+                      onClick={() => setTemplateMenuOpen(false)}
+                    />
+                    <div className="absolute left-0 mt-1.5 w-72 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xl p-1.5 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                        Insert Template
+                      </div>
+                      {TEMPLATES.map((tmpl) => {
+                        const Icon = tmpl.icon;
+                        return (
+                          <button
+                            key={tmpl.id}
+                            onClick={() => {
+                              applyTemplate(tmpl.markdown);
+                              setTemplateMenuOpen(false);
+                            }}
+                            className="w-full text-left p-2 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer flex items-start gap-2.5 group"
+                          >
+                            <div className="p-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] group-hover:border-indigo-500/40 text-indigo-400 shrink-0 mt-0.5">
+                              <Icon className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-semibold text-[var(--text-main)] group-hover:text-indigo-400 transition">
+                                {tmpl.title}
+                              </div>
+                              <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
+                                {tmpl.desc}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="h-4 w-px bg-[var(--border-color)] mx-0.5" />
+
               <button
                 onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
                 className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
@@ -372,14 +426,7 @@ export default function NotesView({
                 <span>Explain Like I&apos;m 5</span>
               </button>
             </div>
-
-            {/* Interactive Blank State Template Dropdown */}
-            {isBlank && (
-              <div className="relative inline-block my-2 z-20">
-                <button
-                  type="button"
-                  onClick={() => setTemplateMenuOpen(!templateMenuOpen)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition shadow-sm cursor-pointer"
+className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition shadow-sm cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   <span className="font-medium">Use a study template</span>
