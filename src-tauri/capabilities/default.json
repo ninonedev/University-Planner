@@ -15,7 +15,11 @@
     "fs:allow-stat",
     {
       "identifier": "fs:scope",
-      "allow": ["$DOCUMENT/**/*", "$DOCUMENT/*", "$DOCUMENT/UniPlanner/**/*"]
+      "allow": [
+        "$DOCUMENT/**",
+        "$APPDATA/**",
+        "$APPLOCALDATA/**"
+      ]
     },
     "notification:default"
   ]
