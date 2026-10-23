@@ -269,7 +269,7 @@ export default function NotesView({
         {/* Document Column */}
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1">
           {/* Note Canvas Container */}
-          <div className="w-full max-w-4xl mx-auto flex flex-col gap-3 pb-24">
+          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-2 sm:px-4">
             {/* Title Block */}
             <div className="flex items-center gap-3 pt-2">
               <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(activePage?.color).bg} shrink-0 ring-4 ring-indigo-500/10`} />
@@ -427,17 +427,19 @@ export default function NotesView({
               </div>
             )}
 
-            {/* Paper Sheet Editor Canvas */}
-            <div className="rounded-xl bg-[var(--bg-surface)]/20 border border-[var(--border-color)]/70 p-4 sm:p-6 shadow-sm min-h-[500px]">
+            {/* Workspace & Editor Canvas (Fluid Width) */}
+            <div className="w-full rounded-2xl bg-[var(--bg-surface)]/20 border border-[var(--border-color)]/70 p-2 sm:p-4 shadow-sm min-h-[650px] flex flex-col flex-1">
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
-                  <BlockNoteEditor
-                    ref={editorRef}
-                    key={activePage.id}
-                    initialContentJson={activePage.jsonContent || undefined}
-                    initialMarkdown={activePage.markdown || undefined}
-                    onChangeDoc={handleDocChange}
-                  />
+                  <div className="w-full h-full p-2 sm:p-4">
+                    <BlockNoteEditor
+                      ref={editorRef}
+                      key={activePage.id}
+                      initialContentJson={activePage.jsonContent || undefined}
+                      initialMarkdown={activePage.markdown || undefined}
+                      onChangeDoc={handleDocChange}
+                    />
+                  </div>
                 </LectureWorkspace>
               )}
             </div>
