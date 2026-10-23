@@ -19,11 +19,11 @@ import {
   GraduationCap,
   Sparkles,
   ChevronRight,
-  ChevronDown,
   ChevronLeft,
+  ChevronDown,
   Paperclip,
   Bookmark,
-  CheckCircle2
+  CheckCircle2,
 } from "lucide-react";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import type { EditorHandle } from "@/components/Editor";
@@ -98,33 +98,29 @@ const TEMPLATES = [
     title: "Cornell Lecture Notes",
     desc: "Cues, detailed notes, and a concluding review summary block.",
     icon: GraduationCap,
-    color: "from-blue-500/20 to-indigo-500/10 border-blue-500/30 text-blue-400",
-    markdown: `# Lecture Topic\n\n### Essential Questions & Cues\n- What is the main thesis or problem statement?\n- Key theorem / core concept definition?\n\n### Detailed Lecture Notes\n- Point 1: ...\n- Point 2: ...\n  - Sub-detail or observation\n- Critical formula or reference: \`f(x) = ...\`\n\n### Summary\nWrite a 2-3 sentence distillation of this lecture's core takeaway.`
+    markdown: `# Lecture Topic\n\n### Essential Questions & Cues\n- What is the main thesis or problem statement?\n- Key theorem / core concept definition?\n\n### Detailed Lecture Notes\n- Point 1: ...\n- Point 2: ...\n  - Sub-detail or observation\n- Critical formula or reference: \`f(x) = ...\`\n\n### Summary\nWrite a 2-3 sentence distillation of this lecture's core takeaway.`,
   },
   {
     id: "lab",
     title: "Lab / Experiment Report",
     desc: "Objective, hypothesis, apparatus, procedures, and data logs.",
     icon: FlaskConical,
-    color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-400",
-    markdown: `# Experiment Title\n\n### 1. Objective & Hypothesis\n- **Goal**: ...\n- **Hypothesis**: If [variable], then [outcome] because [reasoning].\n\n### 2. Materials & Setup\n- Item 1\n- Item 2\n\n### 3. Procedure & Observations\n1. Step 1: Initial measurement...\n2. Step 2: Reaction trigger...\n\n### 4. Results & Analysis\n- Quantitative Findings: ...\n- Error Margin / Discussion: ...`
+    markdown: `# Experiment Title\n\n### 1. Objective & Hypothesis\n- **Goal**: ...\n- **Hypothesis**: If [variable], then [outcome] because [reasoning].\n\n### 2. Materials & Setup\n- Item 1\n- Item 2\n\n### 3. Procedure & Observations\n1. Step 1: Initial measurement...\n2. Step 2: Reaction trigger...\n\n### 4. Results & Analysis\n- Quantitative Findings: ...\n- Error Margin / Discussion: ...`,
   },
   {
     id: "summary",
     title: "Reading & Chapter Summary",
     desc: "Synthesize textbook chapters, literature sources, and key vocabulary.",
     icon: BookOpen,
-    color: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-400",
-    markdown: `# Chapter Title / Source\n\n### Core Thesis\nWhat is the author's primary argument?\n\n### Key Concepts & Vocabulary\n- **Term 1**: Definition and context.\n- **Term 2**: Definition and context.\n\n### Notable Passages & Evidence\n> "Insert relevant quote or passage here."\n\n### Reflection & Open Questions\n- Question 1: How does this connect to previous lectures?`
+    markdown: `# Chapter Title / Source\n\n### Core Thesis\nWhat is the author's primary argument?\n\n### Key Concepts & Vocabulary\n- **Term 1**: Definition and context.\n- **Term 2**: Definition and context.\n\n### Notable Passages & Evidence\n> "Insert relevant quote or passage here."\n\n### Reflection & Open Questions\n- Question 1: How does this connect to previous lectures?`,
   },
   {
     id: "exam",
     title: "Exam Cram & Formula Sheet",
     desc: "High-yield topics, must-know formulas, and common traps.",
     icon: Sparkles,
-    color: "from-purple-500/20 to-pink-500/10 border-purple-500/30 text-purple-400",
-    markdown: `# Exam Prep: Course Code\n\n### High-Yield Concepts (Must-Know)\n- [ ] Topic 1: ...\n- [ ] Topic 2: ...\n\n### Key Equations & Axioms\n$$\nE = mc^2\n$$\n\n### Common Exam Traps & Pitfalls\n- Avoid mistake: ...\n- Remember unit conversions: ...\n\n### Practice Review Prompts\n1. Can I derive equation X from scratch?\n2. What condition invalidates rule Y?`
-  }
+    markdown: `# Exam Prep: Course Code\n\n### High-Yield Concepts (Must-Know)\n- [ ] Topic 1: ...\n- [ ] Topic 2: ...\n\n### Key Equations & Axioms\n$$\nE = mc^2\n$$\n\n### Common Exam Traps & Pitfalls\n- Avoid mistake: ...\n- Remember unit conversions: ...\n\n### Practice Review Prompts\n1. Can I derive equation X from scratch?\n2. What condition invalidates rule Y?`,
+  },
 ];
 
 export default function NotesView({
@@ -177,7 +173,6 @@ export default function NotesView({
     return minutes < 1 ? "< 1 min read" : `${minutes} min read`;
   }, [wordCount]);
 
-  // Extract outline headers (# , ## , ###)
   const outline = useMemo(() => {
     if (!activePage?.markdown) return [];
     const lines = activePage.markdown.split("\n");
@@ -196,12 +191,6 @@ export default function NotesView({
 
     return headings;
   }, [activePage?.markdown]);
-
-  const isBlank = useMemo(() => {
-    if (!activePage) return true;
-    const md = (activePage.markdown || "").trim();
-    return md === "" || md === "# " || md === activePage.title;
-  }, [activePage]);
 
   const applyTemplate = (templateMd: string) => {
     if (!activePage) return;
@@ -268,8 +257,7 @@ export default function NotesView({
       <div className="flex-1 flex min-h-0 w-full gap-3 overflow-hidden">
         {/* Document Column */}
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1">
-          {/* Note Canvas Container */}
-          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-2 sm:px-4">
+          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-2 sm:px-4 flex-1">
             {/* Title Block */}
             <div className="flex items-center gap-3 pt-2">
               <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(activePage?.color).bg} shrink-0 ring-4 ring-indigo-500/10`} />
@@ -347,9 +335,8 @@ export default function NotesView({
               </div>
             </div>
 
-            {/* Action Bar with Permanent Template Menu & AI Triggers */}
+            {/* Permanent Action Strip: Templates Menu & Quick AI Buttons */}
             <div className="flex flex-wrap items-center gap-2 py-1 relative z-20">
-              {/* Permanent Template Dropdown */}
               <div className="relative inline-block">
                 <button
                   type="button"
@@ -426,53 +413,6 @@ export default function NotesView({
                 <span>Explain Like I&apos;m 5</span>
               </button>
             </div>
-className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition shadow-sm cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="font-medium">Use a study template</span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200 ${templateMenuOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                {templateMenuOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-20"
-                      onClick={() => setTemplateMenuOpen(false)}
-                    />
-                    <div className="absolute left-0 mt-2 w-80 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xl p-1.5 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                        Select a Starter Template
-                      </div>
-                      {TEMPLATES.map((tmpl) => {
-                        const Icon = tmpl.icon;
-                        return (
-                          <button
-                            key={tmpl.id}
-                            onClick={() => {
-                              applyTemplate(tmpl.markdown);
-                              setTemplateMenuOpen(false);
-                            }}
-                            className="w-full text-left p-2.5 rounded-lg hover:bg-[var(--bg-surface-hover)] transition cursor-pointer flex items-start gap-2.5 group"
-                          >
-                            <div className="p-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] group-hover:border-indigo-500/40 text-indigo-400 shrink-0 mt-0.5">
-                              <Icon className="w-3.5 h-3.5" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-xs font-semibold text-[var(--text-main)] group-hover:text-indigo-400 transition">
-                                {tmpl.title}
-                              </div>
-                              <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
-                                {tmpl.desc}
-                              </p>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
 
             {/* Workspace & Editor Canvas (Fluid Width) */}
             <div className="w-full rounded-2xl bg-[var(--bg-surface)]/20 border border-[var(--border-color)]/70 p-2 sm:p-4 shadow-sm min-h-[650px] flex flex-col flex-1">
@@ -546,7 +486,7 @@ className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)]
               ) : (
                 <div className="space-y-3">
                   <span className="text-[10px] font-mono tracking-wider text-[var(--text-muted)] uppercase px-1">Linked Academic Material</span>
-                  
+
                   {linkedTask ? (
                     <div className="p-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
