@@ -1,3 +1,4 @@
+import { getVaultSnapshots } from "@/lib/storage";
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -98,11 +99,10 @@ export default function NotesView({
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [vaultSnapshots, setVaultSnapshots] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
 
-  const openHistory = () => {
+  const openHistory = async () => {
     if (!activePage) return;
     try {
-      const vault = JSON.parse(localStorage.getItem("uni_planner_backup_vault") || "{}");
-      const list = vault[activePage.id] || [];
+      const list = await getVaultSnapshots(activePage.id);
       setVaultSnapshots(list);
       setShowHistoryModal(true);
     } catch (e) {

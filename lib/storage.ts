@@ -1,6 +1,6 @@
 /**
  * Unified Storage Layer for Uni-Planner
- * Automatically switches between Tauri FileSystem (Native) and localStorage (Browser Dev).
+ * Automatically switches between Tauri FileSystem (Native Disk) and localStorage (Browser Dev).
  */
 
 export interface NoteFolder {
@@ -48,6 +48,7 @@ const BASE_FOLDER = "UniPlanner";
 const NOTES_DIR = `${BASE_FOLDER}/notes`;
 const VAULT_DIR = `${BASE_FOLDER}/vault`;
 const DATA_DIR = `${BASE_FOLDER}/data`;
+const METADATA_FILE = `${DATA_DIR}/app_metadata.json`;
 
 // Detect if running inside the Tauri native runtime
 export const isTauri = (): boolean => {
@@ -70,6 +71,220 @@ export async function initFilesystem(): Promise<void> {
   } catch (err) {
     console.error("Failed to initialize Tauri directories:", err);
   }
+}
+
+// -------------------------------------------------------------
+// Unified Metadata Storage (folders, trash, todos, classes, settings)
+// -------------------------------------------------------------
+
+export interface AppMetadata {
+  folders?: any[];
+  trashedPages?: any[];
+  trashedFolders?: any[];
+  trashedExams?: any[];
+  trashedSessions?: any[];
+  classes?: any[];
+  quickTodos?: any[];
+  examReadiness?: any;
+  layout?: string;
+  theme?: string;
+  bookCustomFolders?: any[];
+  [key: string]: any;
+}
+
+let cachedMetadata: AppMetadata | null = null;
+let saveDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+export async function loadAppMetadata(): Promise<AppMetadata> {
+  if (cachedMetadata) return cachedMetadata;
+
+  if (isTauri()) {
+    try {
+      const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      if (await exists(METADATA_FILE, { baseDir: BaseDirectory.Document })) {
+        const raw = await readTextFile(METADATA_FILE, { baseDir: BaseDirectory.Document });
+        cachedMetadata = JSON.parse(raw);
+        return cachedMetadata || {};
+      }
+    } catch (e) {
+      console.warn("Failed reading app_metadata.json from disk, falling back to localStorage", e);
+    }
+  }
+
+  // Fallback / One-time migration source
+  try {
+    const migrated: AppMetadata = {
+      folders: JSON.parse(localStorage.getItem("uni_planner_folders") || "[]"),
+      trashedPages: JSON.parse(localStorage.getItem("uni_planner_trash") || "[]"),
+      trashedFolders: JSON.parse(localStorage.getItem("uni_planner_trashed_folders") || "[]"),
+      trashedExams: JSON.parse(localStorage.getItem("uni_planner_trashed_exams") || "[]"),
+      trashedSessions: JSON.parse(localStorage.getItem("uni_planner_trashed_sessions") || "[]"),
+      classes: JSON.parse(localStorage.getItem("uni_planner_classes") || "[]"),
+      quickTodos: JSON.parse(localStorage.getItem("uni_planner_quick_todos") || "[]"),
+      examReadiness: JSON.parse(localStorage.getItem("uni_planner_exam_readiness") || "{}"),
+      layout: localStorage.getItem("uni_planner_layout") || "list",
+      theme: localStorage.getItem("uni_planner_theme") || "dark",
+      bookCustomFolders: JSON.parse(localStorage.getItem("uni_planner_book_custom_folders") || "[]")
+    };
+    cachedMetadata = migrated;
+    if (isTauri()) {
+      saveAppMetadata(migrated);
+    }
+    return migrated;
+  } catch {
+    cachedMetadata = {};
+    return cachedMetadata;
+  }
+}
+
+export function saveAppMetadata(partial: Partial<AppMetadata>): void {
+  cachedMetadata = { ...(cachedMetadata || {}), ...partial };
+
+  // Sync to browser localStorage as instant backup
+  try {
+    if (partial.folders !== undefined) localStorage.setItem("uni_planner_folders", JSON.stringify(partial.folders));
+    if (partial.trashedPages !== undefined) localStorage.setItem("uni_planner_trash", JSON.stringify(partial.trashedPages));
+    if (partial.trashedFolders !== undefined) localStorage.setItem("uni_planner_trashed_folders", JSON.stringify(partial.trashedFolders));
+    if (partial.trashedExams !== undefined) localStorage.setItem("uni_planner_trashed_exams", JSON.stringify(partial.trashedExams));
+    if (partial.trashedSessions !== undefined) localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(partial.trashedSessions));
+    if (partial.classes !== undefined) localStorage.setItem("uni_planner_classes", JSON.stringify(partial.classes));
+    if (partial.quickTodos !== undefined) localStorage.setItem("uni_planner_quick_todos", JSON.stringify(partial.quickTodos));
+    if (partial.examReadiness !== undefined) localStorage.setItem("uni_planner_exam_readiness", JSON.stringify(partial.examReadiness));
+    if (partial.layout !== undefined) localStorage.setItem("uni_planner_layout", partial.layout);
+    if (partial.theme !== undefined) localStorage.setItem("uni_planner_theme", partial.theme);
+    if (partial.bookCustomFolders !== undefined) localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(partial.bookCustomFolders));
+  } catch (e) {
+    console.error("localStorage sync error", e);
+  }
+
+  // Debounced write to physical disk
+  if (isTauri()) {
+    if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = setTimeout(async () => {
+      try {
+        const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+        await writeTextFile(METADATA_FILE, JSON.stringify(cachedMetadata, null, 2), {
+          baseDir: BaseDirectory.Document,
+        });
+      } catch (e) {
+        console.warn("Failed persisting app_metadata.json to disk", e);
+      }
+    }, 150);
+  }
+}
+
+// -------------------------------------------------------------
+// Note Files Storage & File Deletion
+// -------------------------------------------------------------
+
+export async function saveNoteFile(
+  id: string,
+  title: string,
+  markdown: string,
+  jsonContent: string
+): Promise<void> {
+  const notePayload = { id, title, markdown, jsonContent, updatedAt: new Date().toISOString() };
+
+  if (isTauri()) {
+    try {
+      const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const filePath = `${NOTES_DIR}/${id}.json`;
+      await writeTextFile(filePath, JSON.stringify(notePayload, null, 2), {
+        baseDir: BaseDirectory.Document,
+      });
+      return;
+    } catch (e) {
+      console.warn("Tauri write failed for note, falling back to localStorage", e);
+    }
+  }
+
+  try {
+    const current = JSON.parse(localStorage.getItem("uni_planner_pages") || "[]");
+    const idx = current.findIndex((n: { id: string }) => n.id === id);
+    if (idx >= 0) {
+      current[idx] = { ...current[idx], ...notePayload };
+    } else {
+      current.push(notePayload);
+    }
+    localStorage.setItem("uni_planner_pages", JSON.stringify(current));
+  } catch (e) {
+    console.error("localStorage save failed for note", e);
+  }
+}
+
+export async function deleteNoteFile(id: string): Promise<void> {
+  if (isTauri()) {
+    try {
+      const { remove, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const filePath = `${NOTES_DIR}/${id}.json`;
+      if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
+        await remove(filePath, { baseDir: BaseDirectory.Document });
+      }
+    } catch (e) {
+      console.warn(`Failed to delete note file ${id}.json from disk`, e);
+    }
+  }
+
+  try {
+    const current = JSON.parse(localStorage.getItem("uni_planner_pages") || "[]");
+    const filtered = current.filter((n: { id: string }) => n.id !== id);
+    localStorage.setItem("uni_planner_pages", JSON.stringify(filtered));
+  } catch (e) {
+    console.error("localStorage delete error", e);
+  }
+}
+
+export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
+  if (isTauri()) {
+    try {
+      const { readDir, readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const docBase = BaseDirectory.Document;
+
+      const folderExists = await exists(NOTES_DIR, { baseDir: docBase });
+      if (folderExists) {
+        const entries = await readDir(NOTES_DIR, { baseDir: docBase });
+        const loadedNotes: any[] = [];
+
+        for (const entry of entries) {
+          if (entry.isFile && entry.name.endsWith(".json")) {
+            try {
+              const content = await readTextFile(`${NOTES_DIR}/${entry.name}`, { baseDir: docBase });
+              loadedNotes.push(JSON.parse(content));
+            } catch (err) {
+              console.warn(`Failed to parse note file ${entry.name}`, err);
+            }
+          }
+        }
+
+        if (loadedNotes.length > 0) {
+          return loadedNotes as T;
+        }
+      }
+
+      // One-time migration: If disk notes directory is empty, migrate legacy notes
+      const legacy = localStorage.getItem("uni_planner_pages");
+      if (legacy) {
+        try {
+          const parsed = JSON.parse(legacy);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            for (const item of parsed) {
+              if (item.id) {
+                await saveNoteFile(item.id, item.title || "", item.markdown || "", item.jsonContent || "");
+              }
+            }
+            return parsed as T;
+          }
+        } catch (e) {
+          console.warn("Legacy migration failed", e);
+        }
+      }
+    } catch (e) {
+      console.warn("Tauri loadNoteFiles failed, falling back to localStorage", e);
+    }
+  }
+
+  const raw = localStorage.getItem("uni_planner_pages");
+  return raw ? (JSON.parse(raw) as T) : null;
 }
 
 // -------------------------------------------------------------
@@ -142,45 +357,6 @@ export async function loadLocalGrades<T = any[]>(): Promise<T | null> {
   }
   const raw = localStorage.getItem("uni_planner_grades");
   return raw ? (JSON.parse(raw) as T) : null;
-}
-
-// -------------------------------------------------------------
-// Note Files Storage
-// -------------------------------------------------------------
-
-export async function saveNoteFile(
-  id: string,
-  title: string,
-  markdown: string,
-  jsonContent: string
-): Promise<void> {
-  const notePayload = { id, title, markdown, jsonContent, updatedAt: new Date().toISOString() };
-
-  if (isTauri()) {
-    try {
-      const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const filePath = `${NOTES_DIR}/${id}.json`;
-      await writeTextFile(filePath, JSON.stringify(notePayload, null, 2), {
-        baseDir: BaseDirectory.Document,
-      });
-      return;
-    } catch (e) {
-      console.warn("Tauri write failed for note, falling back to localStorage", e);
-    }
-  }
-
-  try {
-    const current = JSON.parse(localStorage.getItem("uni_planner_pages") || "[]");
-    const idx = current.findIndex((n: { id: string }) => n.id === id);
-    if (idx >= 0) {
-      current[idx] = { ...current[idx], ...notePayload };
-    } else {
-      current.push(notePayload);
-    }
-    localStorage.setItem("uni_planner_pages", JSON.stringify(current));
-  } catch (e) {
-    console.error("localStorage save failed for note", e);
-  }
 }
 
 // -------------------------------------------------------------
@@ -330,62 +506,4 @@ export async function saveVaultSnapshot(noteId: string, snapshot: NoteSnapshot):
   } catch (e) {
     console.warn("Failed saving vault snapshot to localStorage", e);
   }
-}
-
-// -------------------------------------------------------------
-// Load Note Files & Automatic Migration
-// -------------------------------------------------------------
-
-export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
-  if (isTauri()) {
-    try {
-      const { readDir, readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const docBase = BaseDirectory.Document;
-
-      const folderExists = await exists(NOTES_DIR, { baseDir: docBase });
-      if (folderExists) {
-        const entries = await readDir(NOTES_DIR, { baseDir: docBase });
-        const loadedNotes: any[] = [];
-
-        for (const entry of entries) {
-          if (entry.isFile && entry.name.endsWith(".json")) {
-            try {
-              const content = await readTextFile(`${NOTES_DIR}/${entry.name}`, { baseDir: docBase });
-              loadedNotes.push(JSON.parse(content));
-            } catch (err) {
-              console.warn(`Failed to parse note file ${entry.name}`, err);
-            }
-          }
-        }
-
-        if (loadedNotes.length > 0) {
-          return loadedNotes as T;
-        }
-      }
-
-      // One-time migration: If disk folder is empty, migrate from localStorage
-      const legacy = localStorage.getItem("uni_planner_pages");
-      if (legacy) {
-        try {
-          const parsed = JSON.parse(legacy);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            for (const item of parsed) {
-              if (item.id) {
-                await saveNoteFile(item.id, item.title || "", item.markdown || "", item.jsonContent || "");
-              }
-            }
-            return parsed as T;
-          }
-        } catch (e) {
-          console.warn("Legacy migration failed", e);
-        }
-      }
-    } catch (e) {
-      console.warn("Tauri loadNoteFiles failed, falling back to localStorage", e);
-    }
-  }
-
-  // Fallback for browser dev
-  const raw = localStorage.getItem("uni_planner_pages");
-  return raw ? (JSON.parse(raw) as T) : null;
 }
