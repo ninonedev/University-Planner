@@ -196,9 +196,19 @@ export async function saveNoteFile(
   id: string,
   title: string,
   markdown: string,
-  jsonContent: string
+  jsonContent: string,
+  extra?: { folderId?: string; color?: string; linkedTaskId?: string }
 ): Promise<void> {
-  const notePayload = { id, title, markdown, jsonContent, updatedAt: new Date().toISOString() };
+  const notePayload = {
+    id,
+    title,
+    markdown,
+    jsonContent,
+    folderId: extra?.folderId,
+    color: extra?.color,
+    linkedTaskId: extra?.linkedTaskId,
+    updatedAt: new Date().toISOString()
+  };
 
   if (isTauri()) {
     try {

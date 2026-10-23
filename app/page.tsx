@@ -774,7 +774,28 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
       if (diskPages && diskPages.length > 0) {
         try {
-          const parsed: PageDoc[] = diskPages;
+          // Cross-reference fallback localStorage to recover missing folderId links if wiped
+          let localPages: any[] = [];
+          try {
+            localPages = JSON.parse(localStorage.getItem("uni_planner_pages") || "[]");
+          } catch {}
+
+          const parsed: PageDoc[] = diskPages.map((dp: any) => {
+            if (!dp.folderId) {
+              const matched = localPages.find((lp: any) => lp.id === dp.id);
+              if (matched && matched.folderId) {
+                dp.folderId = matched.folderId;
+                // Re-save recovered folder association back to disk
+                saveNoteFile(dp.id, dp.title, dp.markdown, dp.jsonContent, {
+                  folderId: dp.folderId,
+                  color: dp.color || matched.color,
+                  linkedTaskId: dp.linkedTaskId || matched.linkedTaskId,
+                });
+              }
+            }
+            return dp;
+          });
+
           if (parsed.length > 0) {
             setPages(parsed);
             setActivePageId(parsed[0].id);
@@ -1069,9 +1090,18 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleMovePageToFolder = (pageId: string, targetFolderId?: string) => {
-    setPages((prev) =>
-      prev.map((p) => (p.id === pageId ? { ...p, folderId: targetFolderId } : p))
-    );
+    setPages((prev) => {
+      const updated = prev.map((p) => (p.id === pageId ? { ...p, folderId: targetFolderId } : p));
+      const target = updated.find((p) => p.id === pageId);
+      if (target) {
+        saveNoteFile(target.id, target.title, target.markdown, target.jsonContent, {
+          folderId: targetFolderId,
+          color: target.color,
+          linkedTaskId: target.linkedTaskId,
+        });
+      }
+      return updated;
+    });
   };
 
   const handleCreatePageInFolder = (folderId?: string) => {
@@ -1088,7 +1118,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setPages((prev) => [...prev, newPage]);
     setActivePageId(newPage.id);
     setActiveTab("notes");
-    saveNoteFile(newPage.id, newPage.title, "", "");
+    saveNoteFile(newPage.id, newPage.title, "", "", {
+      folderId: newPage.folderId,
+      color: newPage.color,
+      linkedTaskId: newPage.linkedTaskId,
+    });
     return newPage;
   };
 
@@ -1620,8 +1654,15 @@ Return JSON array with properties:
     }
     const targetId = activePage.id;
     const targetTitle = activePage.title;
+    const targetFolderId = activePage.folderId;
+    const targetColor = activePage.color;
+    const targetLinkedTaskId = activePage.linkedTaskId;
     autoSaveTimerRef.current = setTimeout(() => {
-      saveNoteFile(targetId, targetTitle, markdown, json);
+      saveNoteFile(targetId, targetTitle, markdown, json, {
+        folderId: targetFolderId,
+        color: targetColor,
+        linkedTaskId: targetLinkedTaskId,
+      });
     }, 1000);
   };
 
@@ -1670,7 +1711,11 @@ Return JSON array with properties:
       prev.map((p) => (p.id === activePageId ? { ...p, title } : p))
     );
     if (activePage) {
-      saveNoteFile(activePage.id, title, activePage.markdown, activePage.jsonContent);
+      saveNoteFile(activePage.id, title, activePage.markdown, activePage.jsonContent, {
+        folderId: activePage.folderId,
+        color: activePage.color,
+        linkedTaskId: activePage.linkedTaskId,
+      });
     }
   };
 
