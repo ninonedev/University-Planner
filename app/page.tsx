@@ -482,6 +482,16 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [historyList, setHistoryList] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
   const [activePageId, setActivePageId] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    // One-time prune of heavy stale trash from localStorage to ensure immediate quota clearance
+    try {
+      const stale = localStorage.getItem("uni_planner_trash");
+      if (stale && stale.length > 50000) {
+        localStorage.removeItem("uni_planner_trash");
+      }
+    } catch {}
+  }, []);
   const [isNotesDropdownOpen, setIsNotesDropdownOpen] = useState(true);
 
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);

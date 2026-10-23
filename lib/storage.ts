@@ -140,22 +140,37 @@ export async function loadAppMetadata(): Promise<AppMetadata> {
 export function saveAppMetadata(partial: Partial<AppMetadata>): void {
   cachedMetadata = { ...(cachedMetadata || {}), ...partial };
 
-  // Sync to browser localStorage as instant backup
-  try {
-    if (partial.folders !== undefined) localStorage.setItem("uni_planner_folders", JSON.stringify(partial.folders));
-    if (partial.trashedPages !== undefined) localStorage.setItem("uni_planner_trash", JSON.stringify(partial.trashedPages));
-    if (partial.trashedFolders !== undefined) localStorage.setItem("uni_planner_trashed_folders", JSON.stringify(partial.trashedFolders));
-    if (partial.trashedExams !== undefined) localStorage.setItem("uni_planner_trashed_exams", JSON.stringify(partial.trashedExams));
-    if (partial.trashedSessions !== undefined) localStorage.setItem("uni_planner_trashed_sessions", JSON.stringify(partial.trashedSessions));
-    if (partial.classes !== undefined) localStorage.setItem("uni_planner_classes", JSON.stringify(partial.classes));
-    if (partial.quickTodos !== undefined) localStorage.setItem("uni_planner_quick_todos", JSON.stringify(partial.quickTodos));
-    if (partial.examReadiness !== undefined) localStorage.setItem("uni_planner_exam_readiness", JSON.stringify(partial.examReadiness));
-    if (partial.layout !== undefined) localStorage.setItem("uni_planner_layout", partial.layout);
-    if (partial.theme !== undefined) localStorage.setItem("uni_planner_theme", partial.theme);
-    if (partial.bookCustomFolders !== undefined) localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(partial.bookCustomFolders));
-  } catch (e) {
-    console.error("localStorage sync error", e);
+  // Safe helper to sync lightweight metadata without crashing on QuotaExceededError
+  const safeSetItem = (key: string, value: string) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      // Quota reached or private mode: safely ignore since disk file is source of truth
+    }
+  };
+
+  // Sync lightweight metadata to browser localStorage as fallback mirror
+  if (partial.folders !== undefined) safeSetItem("uni_planner_folders", JSON.stringify(partial.folders));
+  if (partial.trashedPages !== undefined) {
+    // Strip heavy document bodies (jsonContent/markdown) so trash metadata never exceeds storage quota
+    const lightTrash = (partial.trashedPages as any[]).map((p: any) => ({
+      id: p.id,
+      title: p.title || "Untitled",
+      folderId: p.folderId,
+      color: p.color,
+      deletedAt: p.deletedAt || Date.now(),
+    }));
+    safeSetItem("uni_planner_trash", JSON.stringify(lightTrash));
   }
+  if (partial.trashedFolders !== undefined) safeSetItem("uni_planner_trashed_folders", JSON.stringify(partial.trashedFolders));
+  if (partial.trashedExams !== undefined) safeSetItem("uni_planner_trashed_exams", JSON.stringify(partial.trashedExams));
+  if (partial.trashedSessions !== undefined) safeSetItem("uni_planner_trashed_sessions", JSON.stringify(partial.trashedSessions));
+  if (partial.classes !== undefined) safeSetItem("uni_planner_classes", JSON.stringify(partial.classes));
+  if (partial.quickTodos !== undefined) safeSetItem("uni_planner_quick_todos", JSON.stringify(partial.quickTodos));
+  if (partial.examReadiness !== undefined) safeSetItem("uni_planner_exam_readiness", JSON.stringify(partial.examReadiness));
+  if (partial.layout !== undefined) safeSetItem("uni_planner_layout", partial.layout);
+  if (partial.theme !== undefined) safeSetItem("uni_planner_theme", partial.theme);
+  if (partial.bookCustomFolders !== undefined) safeSetItem("uni_planner_book_custom_folders", JSON.stringify(partial.bookCustomFolders));
 
   // Debounced write to physical disk
   if (isTauri()) {
