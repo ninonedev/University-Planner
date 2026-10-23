@@ -21,6 +21,10 @@ import {
   loadLocalGrades, 
   saveNoteFile,
   loadNoteFiles,
+  deleteNoteFile,
+  loadAppMetadata,
+  saveAppMetadata,
+  saveVaultSnapshot,
   saveStudySessions,
   loadStudySessions,
   saveDecks,
@@ -734,9 +738,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       const savedDecks = await loadDecks();
       if (savedDecks) setDecks(savedDecks);
 
-      const savedTodos = localStorage.getItem("uni_planner_quick_todos");
-      if (savedTodos) {
-        try { setQuickTodos(JSON.parse(savedTodos)); } catch (e) {}
+      const meta = await loadAppMetadata();
+
+      if (meta.quickTodos && meta.quickTodos.length > 0) {
+        setQuickTodos(meta.quickTodos);
       } else {
         setQuickTodos([
           { id: "t1", text: "Print lecture syllabus", done: true },
@@ -746,21 +751,13 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       }
 
       const diskPages = await loadNoteFiles<PageDoc[]>();
-      const savedFolders = localStorage.getItem("uni_planner_folders");
-      const savedTrash = localStorage.getItem("uni_planner_trash");
-            const savedTrashedExams = localStorage.getItem("uni_planner_trashed_exams");
-      if (savedTrashedExams) {
-        try { setTrashedExams(JSON.parse(savedTrashedExams)); } catch (e) {}
-      }
-      const savedTrashedFolders = localStorage.getItem("uni_planner_trashed_folders");
-      const savedLayout = localStorage.getItem("uni_planner_layout");
-
-      if (savedFolders) {
-        try { setFolders(JSON.parse(savedFolders)); } catch (e) { console.error(e); }
-      }
-
-      if (savedTrash) {
-        try { setTrashedPages(JSON.parse(savedTrash)); } catch (e) { console.error(e); }
+      if (meta.trashedExams) setTrashedExams(meta.trashedExams);
+      if (meta.trashedFolders) setTrashedFolders(meta.trashedFolders);
+      if (meta.trashedPages) setTrashedPages(meta.trashedPages);
+      if (meta.trashedSessions) setTrashedSessions(meta.trashedSessions);
+      if (meta.folders && meta.folders.length > 0) setFolders(meta.folders);
+      if (meta.layout === "list" || meta.layout === "board" || meta.layout === "month") {
+        setPlannerLayout(meta.layout);
       }
 
       if (savedTrashedFolders) {
@@ -804,39 +801,31 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const timer = setTimeout(() => {
       saveLocalTasks(tasks);
       saveLocalGrades(courseGrades);
-      localStorage.setItem("uni_planner_exam_readiness", JSON.stringify(examReadiness));
       saveStudySessions(studySessions);
       saveDecks(decks);
-      localStorage.setItem("uni_planner_layout", plannerLayout);
-      // Emergency Rolling Backup Vault
-      try {
-        const existingVault = JSON.parse(localStorage.getItem("uni_planner_backup_vault") || "{}");
-        pages.forEach((p) => {
-          if ((p.markdown && p.markdown.trim().length > 0) || (p.jsonContent && p.jsonContent.length > 5 && p.jsonContent !== "[]")) {
-            if (!existingVault[p.id]) existingVault[p.id] = [];
-            // Keep up to 5 historical versions per note
-            const lastSaved = existingVault[p.id][0]?.markdown;
-            if (lastSaved !== p.markdown) {
-              existingVault[p.id].unshift({
-                timestamp: new Date().toISOString(),
-                title: p.title,
-                markdown: p.markdown,
-                jsonContent: p.jsonContent
-              });
-              existingVault[p.id] = existingVault[p.id].slice(0, 5);
-            }
-          }
-        });
-        localStorage.setItem("uni_planner_backup_vault", JSON.stringify(existingVault));
-      } catch (err) {
-        console.warn("Backup vault write error:", err);
-      }
-      localStorage.setItem("uni_planner_pages", JSON.stringify(pages));
-      localStorage.setItem("uni_planner_folders", JSON.stringify(folders));
-      localStorage.setItem("uni_planner_quick_todos", JSON.stringify(quickTodos));
-      localStorage.setItem("uni_planner_trash", JSON.stringify(trashedPages));
-      localStorage.setItem("uni_planner_trashed_folders", JSON.stringify(trashedFolders));
-      localStorage.setItem("uni_planner_trashed_exams", JSON.stringify(trashedExams));
+
+      saveAppMetadata({
+        folders,
+        quickTodos,
+        trashedPages,
+        trashedFolders,
+        trashedExams,
+        examReadiness,
+        layout: plannerLayout,
+      });
+
+      // Periodic Disk Snapshot for Active Pages
+      pages.forEach((p) => {
+        if ((p.markdown && p.markdown.trim().length > 0) || (p.jsonContent && p.jsonContent.length > 5 && p.jsonContent !== "[]")) {
+          saveVaultSnapshot(p.id, {
+            timestamp: new Date().toISOString(),
+            title: p.title,
+            markdown: p.markdown,
+            jsonContent: p.jsonContent
+          });
+        }
+      });
+
       setSaveStatus("saved");
     }, 400);
 
@@ -1004,15 +993,25 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     console.log("[Trash] Executing purge...");
 
     try {
-      // 1. Immediately wipe React state
+      // Purge physical note files from disk
+      if (Array.isArray(trashedPages)) {
+        for (const p of trashedPages) {
+          if (p?.id) await deleteNoteFile(p.id);
+        }
+      }
+
+      // Wipe React state
       setTrashedPages([]);
       setTrashedFolders([]);
       setTrashedExams([]);
 
-      // 2. Immediately overwrite localStorage trash stores
-      localStorage.setItem("uni_planner_trash", JSON.stringify([]));
-      localStorage.setItem("uni_planner_trashed_folders", JSON.stringify([]));
-      localStorage.setItem("uni_planner_trashed_exams", JSON.stringify([]));
+      // Persist wiped trash to metadata
+      saveAppMetadata({
+        trashedPages: [],
+        trashedFolders: [],
+        trashedExams: [],
+        trashedSessions: []
+      });
 
       // 3. Purge custom book folders
       try {
