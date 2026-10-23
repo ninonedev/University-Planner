@@ -1,5 +1,5 @@
 import { getVaultSnapshots } from "@/lib/storage";
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import {
   Folder,
@@ -12,6 +12,17 @@ import {
   ListChecks,
   HelpCircle,
   Lightbulb,
+  Clock,
+  BookOpen,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Sparkles,
+  ChevronRight,
+  ChevronLeft,
+  Paperclip,
+  Bookmark,
+  CheckCircle2
 } from "lucide-react";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import type { EditorHandle } from "@/components/Editor";
@@ -80,6 +91,41 @@ interface NotesViewProps {
   handleDocChange: (docJson: string, markdown: string) => void;
 }
 
+const TEMPLATES = [
+  {
+    id: "cornell",
+    title: "Cornell Lecture Notes",
+    desc: "Cues, detailed notes, and a concluding review summary block.",
+    icon: GraduationCap,
+    color: "from-blue-500/20 to-indigo-500/10 border-blue-500/30 text-blue-400",
+    markdown: `# Lecture Topic\n\n### Essential Questions & Cues\n- What is the main thesis or problem statement?\n- Key theorem / core concept definition?\n\n### Detailed Lecture Notes\n- Point 1: ...\n- Point 2: ...\n  - Sub-detail or observation\n- Critical formula or reference: \`f(x) = ...\`\n\n### Summary\nWrite a 2-3 sentence distillation of this lecture's core takeaway.`
+  },
+  {
+    id: "lab",
+    title: "Lab / Experiment Report",
+    desc: "Objective, hypothesis, apparatus, procedures, and data logs.",
+    icon: FlaskConical,
+    color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-400",
+    markdown: `# Experiment Title\n\n### 1. Objective & Hypothesis\n- **Goal**: ...\n- **Hypothesis**: If [variable], then [outcome] because [reasoning].\n\n### 2. Materials & Setup\n- Item 1\n- Item 2\n\n### 3. Procedure & Observations\n1. Step 1: Initial measurement...\n2. Step 2: Reaction trigger...\n\n### 4. Results & Analysis\n- Quantitative Findings: ...\n- Error Margin / Discussion: ...`
+  },
+  {
+    id: "summary",
+    title: "Reading & Chapter Summary",
+    desc: "Synthesize textbook chapters, literature sources, and key vocabulary.",
+    icon: BookOpen,
+    color: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-400",
+    markdown: `# Chapter Title / Source\n\n### Core Thesis\nWhat is the author's primary argument?\n\n### Key Concepts & Vocabulary\n- **Term 1**: Definition and context.\n- **Term 2**: Definition and context.\n\n### Notable Passages & Evidence\n> "Insert relevant quote or passage here."\n\n### Reflection & Open Questions\n- Question 1: How does this connect to previous lectures?`
+  },
+  {
+    id: "exam",
+    title: "Exam Cram & Formula Sheet",
+    desc: "High-yield topics, must-know formulas, and common traps.",
+    icon: Sparkles,
+    color: "from-purple-500/20 to-pink-500/10 border-purple-500/30 text-purple-400",
+    markdown: `# Exam Prep: Course Code\n\n### High-Yield Concepts (Must-Know)\n- [ ] Topic 1: ...\n- [ ] Topic 2: ...\n\n### Key Equations & Axioms\n$$\nE = mc^2\n$$\n\n### Common Exam Traps & Pitfalls\n- Avoid mistake: ...\n- Remember unit conversions: ...\n\n### Practice Review Prompts\n1. Can I derive equation X from scratch?\n2. What condition invalidates rule Y?`
+  }
+];
+
 export default function NotesView({
   activePage,
   folders,
@@ -98,6 +144,8 @@ export default function NotesView({
 }: NotesViewProps) {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [vaultSnapshots, setVaultSnapshots] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
+  const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
 
   const openHistory = async () => {
     if (!activePage) return;
@@ -116,143 +164,342 @@ export default function NotesView({
     setShowHistoryModal(false);
   };
 
+  const wordCount = useMemo(() => {
+    if (!activePage?.markdown) return 0;
+    const words = activePage.markdown.trim().split(/\s+/).filter(Boolean);
+    return words.length;
+  }, [activePage?.markdown]);
+
+  const readTime = useMemo(() => {
+    const minutes = Math.ceil(wordCount / 200);
+    return minutes < 1 ? "< 1 min read" : `${minutes} min read`;
+  }, [wordCount]);
+
+  // Extract outline headers (# , ## , ###)
+  const outline = useMemo(() => {
+    if (!activePage?.markdown) return [];
+    const lines = activePage.markdown.split("\n");
+    const headings: Array<{ level: number; text: string; id: string }> = [];
+
+    lines.forEach((line) => {
+      const match = line.match(/^(#{1,3})\s+(.+)$/);
+      if (match) {
+        headings.push({
+          level: match[1].length,
+          text: match[2].replace(/[#*_`]/g, "").trim(),
+          id: match[2].toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        });
+      }
+    });
+
+    return headings;
+  }, [activePage?.markdown]);
+
+  const isBlank = useMemo(() => {
+    if (!activePage) return true;
+    const md = (activePage.markdown || "").trim();
+    return md === "" || md === "# " || md === activePage.title;
+  }, [activePage]);
+
+  const applyTemplate = (templateMd: string) => {
+    if (!activePage) return;
+    handleDocChange("[]", templateMd);
+  };
+
+  const linkedTask = tasks.find((t) => t.id === activePage?.linkedTaskId);
+
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3">
+      {/* Top Header Controls */}
       <header className="flex flex-wrap justify-between items-center gap-2 shrink-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-[#888]">DOCUMENT</span>
-
-          {/* Move to Folder Dropdown */}
-          <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] shadow-sm">
-            <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-            <span className="text-[11px] text-[#777]">Folder:</span>
-            <select
-              value={activePage?.folderId || ""}
-              onChange={(e) => activePage && handleMovePageToFolder(activePage.id, e.target.value || undefined)}
-              className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[130px] truncate"
-            >
-              <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                Root (No Folder)
-              </option>
-              {folders.map((f) => (
-                <option key={f.id} value={f.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                  {f.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Change Note Color Button */}
-          <button
-            onClick={(e) => { e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
-            className="flex items-center gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
-            title="Change Note Color" data-color-picker-trigger="true"
-          >
-            <Palette className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="text-[11px] text-[var(--text-main)]">Color</span>
-            <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg} ml-0.5`} />
-          </button>
-
-          {/* Link Active Note to an Academic Task */}
-          <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-xs text-[var(--text-main)] shadow-sm">
-            <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-            <span className="text-[11px] text-[#777]">Task:</span>
-            <select
-              value={activePage?.linkedTaskId || ""}
-              onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
-              className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[140px] truncate"
-            >
-              <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                None (Unlinked)
-              </option>
-              {tasks.map((t) => (
-                <option key={t.id} value={t.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                  [{t.course}] {t.title}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono font-medium text-[var(--text-muted)] tracking-wider">DOCUMENTS</span>
+          <span className="text-xs text-[var(--border-color)]">/</span>
+          <span className="text-xs font-medium text-[var(--text-main)] truncate max-w-[200px]">
+            {activePage?.title || "Untitled Page"}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer shadow-sm"
           >
             {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
-            <span>Generate Flashcard Deck</span>
+            <span>Flashcards</span>
           </button>
 
           <button
             onClick={handleExportMarkdown}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
           >
             <Download className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Export .md</span>
+            <span className="hidden sm:inline">Export</span>
           </button>
 
           <button
             onClick={openHistory}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
           >
             <History className="w-3.5 h-3.5 text-indigo-400" />
-            <span>History</span>
+            <span className="hidden sm:inline">History</span>
+          </button>
+
+          <button
+            onClick={() => setRightPanelOpen(!rightPanelOpen)}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition cursor-pointer shadow-sm text-xs ${
+              rightPanelOpen
+                ? "bg-indigo-500/10 border-indigo-500/40 text-indigo-400"
+                : "bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]"
+            }`}
+            title="Toggle Utilities Sidebar"
+          >
+            <Bookmark className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Outline</span>
+            {rightPanelOpen ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
           </button>
         </div>
       </header>
 
-      <div className="flex items-center gap-2 border-b border-transparent focus-within:border-[var(--border-color)] pb-1">
-        <span className={`w-3 h-3 rounded-full ${getSwatch(activePage?.color).bg} shrink-0`} />
-        <input
-          type="text"
-          value={activePage?.title || ""}
-          onChange={(e) => handleUpdatePageTitle(e.target.value)}
-          placeholder="Untitled Page"
-          className="w-full bg-transparent text-2xl font-bold text-[var(--text-main)] outline-none"
-        />
-      </div>
+      {/* Main Workspace Frame */}
+      <div className="flex-1 flex min-h-0 w-full gap-3 overflow-hidden">
+        {/* Document Column */}
+        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1">
+          {/* Note Canvas Container */}
+          <div className="w-full max-w-4xl mx-auto flex flex-col gap-3 pb-24">
+            {/* Title Block */}
+            <div className="flex items-center gap-3 pt-2">
+              <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(activePage?.color).bg} shrink-0 ring-4 ring-indigo-500/10`} />
+              <input
+                type="text"
+                value={activePage?.title || ""}
+                onChange={(e) => handleUpdatePageTitle(e.target.value)}
+                placeholder="Untitled Page"
+                className="w-full bg-transparent text-3xl font-extrabold tracking-tight text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)]"
+              />
+            </div>
 
-      <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[var(--border-color)] shrink-0">
-        <button
-          onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
-          className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
-        >
-          <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Key Takeaways</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSendChatMessage("Generate an active recall quiz based on this note. Ask me question 1 first, and wait for my answer before moving on to the next question.")}
-          className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
-        >
-          <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
-          <span>Active Recall Quiz</span>
-        </button>
-        <button
-          onClick={() => handleSendChatMessage("Explain the most complicated concept in this note using an everyday analogy (Feynman Technique).")}
-          className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
-        >
-          <Lightbulb className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Explain Like I&apos;m 5</span>
-        </button>
-      </div>
+            {/* Sleek Inline Metadata Tag Row */}
+            <div className="flex flex-wrap items-center gap-2 pt-1 pb-3 border-b border-[var(--border-color)] text-xs">
+              {/* Folder Selector Badge */}
+              <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-full text-[var(--text-main)] shadow-sm transition">
+                <Folder className="w-3 h-3 text-indigo-400 shrink-0" />
+                <select
+                  value={activePage?.folderId || ""}
+                  onChange={(e) => activePage && handleMovePageToFolder(activePage.id, e.target.value || undefined)}
+                  className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[120px] truncate"
+                >
+                  <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">
+                    No Folder
+                  </option>
+                  {folders.map((f) => (
+                    <option key={f.id} value={f.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-      <div className="w-full flex flex-col" style={{ height: "calc(100vh - 170px)", maxHeight: "calc(100vh - 170px)" }}>
-        {loaded && activePage && (
-          <LectureWorkspace key={activePage?.id} noteId={activePage?.id}>
-            <div className="w-full min-h-full px-2 sm:px-6 py-4 pb-40">
-              <div className="w-full max-w-4xl mx-auto">
-                <BlockNoteEditor
-                  ref={editorRef}
-                  key={activePage.id}
-                  initialContentJson={activePage.jsonContent || undefined}
-                  initialMarkdown={activePage.markdown || undefined}
-                  onChangeDoc={handleDocChange}
-                />
+              {/* Course / Task Badge */}
+              <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-full text-[var(--text-main)] shadow-sm transition">
+                <Link2 className="w-3 h-3 text-indigo-400 shrink-0" />
+                <select
+                  value={activePage?.linkedTaskId || ""}
+                  onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
+                  className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[140px] truncate"
+                >
+                  <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">
+                    Unlinked Course
+                  </option>
+                  {tasks.map((t) => (
+                    <option key={t.id} value={t.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
+                      {t.course ? `[${t.course}] ` : ""}{t.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Color Swatch Picker Trigger */}
+              <button
+                onClick={(e) => { e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
+                className="flex items-center gap-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-full text-[var(--text-main)] shadow-sm transition cursor-pointer"
+                title="Change Note Color"
+                data-color-picker-trigger="true"
+              >
+                <Palette className="w-3 h-3 text-indigo-400" />
+                <span className="capitalize">{activePage?.color || "Indigo"}</span>
+                <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg}`} />
+              </button>
+
+              {/* Word Count Badge */}
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)]/60 text-[var(--text-muted)] border border-[var(--border-color)]/60">
+                <FileText className="w-3 h-3 text-zinc-400" />
+                <span>{wordCount} {wordCount === 1 ? "word" : "words"}</span>
+              </div>
+
+              {/* Reading Time Badge */}
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)]/60 text-[var(--text-muted)] border border-[var(--border-color)]/60">
+                <Clock className="w-3 h-3 text-zinc-400" />
+                <span>{readTime}</span>
               </div>
             </div>
-          </LectureWorkspace>
+
+            {/* Quick AI Study Triggers */}
+            <div className="flex flex-wrap items-center gap-2 py-1">
+              <button
+                onClick={() => handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.")}
+                className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
+              >
+                <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Key Takeaways</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSendChatMessage("Generate an active recall quiz based on this note. Ask me question 1 first, and wait for my answer before moving on to the next question.")}
+                className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
+                <span>Active Recall Quiz</span>
+              </button>
+              <button
+                onClick={() => handleSendChatMessage("Explain the most complicated concept in this note using an everyday analogy (Feynman Technique).")}
+                className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] rounded-lg text-xs text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm"
+              >
+                <Lightbulb className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Explain Like I&apos;m 5</span>
+              </button>
+            </div>
+
+            {/* Interactive Blank State Starter Cards */}
+            {isBlank && (
+              <div className="my-6 p-6 rounded-2xl bg-[var(--bg-surface)]/40 border border-dashed border-[var(--border-color)] flex flex-col gap-4 animate-in fade-in duration-300">
+                <div>
+                  <h3 className="text-sm font-semibold text-[var(--text-main)] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    Start with a structured study template
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                    Choose a format below to seed your note, or simply begin typing below for freeform writing.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {TEMPLATES.map((tmpl) => {
+                    const Icon = tmpl.icon;
+                    return (
+                      <button
+                        key={tmpl.id}
+                        onClick={() => applyTemplate(tmpl.markdown)}
+                        className={`text-left p-4 rounded-xl border bg-gradient-to-br ${tmpl.color} hover:scale-[1.01] transition cursor-pointer flex flex-col justify-between`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span className="text-xs font-bold text-[var(--text-main)]">{tmpl.title}</span>
+                        </div>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-2 line-clamp-2">
+                          {tmpl.desc}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Paper Sheet Editor Canvas */}
+            <div className="rounded-xl bg-[var(--bg-surface)]/20 border border-[var(--border-color)]/70 p-4 sm:p-6 shadow-sm min-h-[500px]">
+              {loaded && activePage && (
+                <LectureWorkspace key={activePage.id} noteId={activePage.id}>
+                  <BlockNoteEditor
+                    ref={editorRef}
+                    key={activePage.id}
+                    initialContentJson={activePage.jsonContent || undefined}
+                    initialMarkdown={activePage.markdown || undefined}
+                    onChangeDoc={handleDocChange}
+                  />
+                </LectureWorkspace>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Collapsible Utility Sidebar (Outline & Attachments) */}
+        {rightPanelOpen && (
+          <aside className="w-72 shrink-0 flex flex-col border border-[var(--border-color)] rounded-xl bg-[var(--bg-surface)]/50 p-3 overflow-hidden shadow-sm animate-in slide-in-from-right duration-200">
+            {/* Tabs */}
+            <div className="flex items-center gap-1 pb-3 border-b border-[var(--border-color)]">
+              <button
+                onClick={() => setActiveTab("outline")}
+                className={`flex-1 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                  activeTab === "outline"
+                    ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                }`}
+              >
+                Outline
+              </button>
+              <button
+                onClick={() => setActiveTab("attachments")}
+                className={`flex-1 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                  activeTab === "attachments"
+                    ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                }`}
+              >
+                Resources
+              </button>
+            </div>
+
+            {/* Tab Contents */}
+            <div className="flex-1 overflow-y-auto py-3 space-y-2">
+              {activeTab === "outline" ? (
+                outline.length === 0 ? (
+                  <div className="text-center py-10 px-4 text-xs text-[var(--text-muted)]">
+                    <Bookmark className="w-6 h-6 mx-auto mb-2 opacity-30" />
+                    No headers found. Add headings (<code className="text-indigo-400">#</code>, <code className="text-indigo-400">##</code>) to populate your outline automatically.
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-mono tracking-wider text-[var(--text-muted)] uppercase px-2">Table of Contents</span>
+                    {outline.map((heading, i) => (
+                      <div
+                        key={i}
+                        style={{ paddingLeft: `${(heading.level - 1) * 12 + 8}px` }}
+                        className="py-1 pr-2 rounded text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-default truncate"
+                      >
+                        <span className="text-indigo-400 mr-1.5">•</span>
+                        {heading.text}
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : (
+                <div className="space-y-3">
+                  <span className="text-[10px] font-mono tracking-wider text-[var(--text-muted)] uppercase px-1">Linked Academic Material</span>
+                  
+                  {linkedTask ? (
+                    <div className="p-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{linkedTask.course || "Linked Task"}</span>
+                      </div>
+                      <p className="text-xs text-[var(--text-main)]">{linkedTask.title}</p>
+                    </div>
+                  ) : (
+                    <div className="text-center py-6 px-2 text-xs text-[var(--text-muted)]">
+                      <Paperclip className="w-6 h-6 mx-auto mb-2 opacity-30" />
+                      No linked assignment. Connect this document to a task using the badge above.
+                    </div>
+                  )}
+
+                  <div className="p-3 rounded-lg border border-dashed border-[var(--border-color)] text-center text-xs text-[var(--text-muted)]">
+                    <span>Drop PDFs or lecture slides to link to this page</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </aside>
         )}
       </div>
 
@@ -298,6 +545,7 @@ export default function NotesView({
                         {snap.title || "Untitled"} &middot; {snap.markdown ? snap.markdown.slice(0, 45) + "..." : "Empty note"}
                       </div>
                     </div>
+
                     <button
                       onClick={() => restoreSnapshot(snap)}
                       className="px-2.5 py-1 text-xs font-medium rounded-md bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 transition cursor-pointer"
