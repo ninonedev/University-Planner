@@ -192,9 +192,13 @@ export default function NotesView({
     return headings;
   }, [activePage?.markdown]);
 
-  const applyTemplate = (templateMd: string) => {
+  const applyTemplate = async (templateMd: string) => {
     if (!activePage) return;
-    handleDocChange("[]", templateMd);
+    if (editorRef.current?.loadMarkdown) {
+      await editorRef.current.loadMarkdown(templateMd);
+    } else {
+      handleDocChange("[]", templateMd);
+    }
   };
 
   const linkedTask = tasks.find((t) => t.id === activePage?.linkedTaskId);
