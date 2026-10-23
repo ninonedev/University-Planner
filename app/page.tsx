@@ -760,13 +760,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setPlannerLayout(meta.layout);
       }
 
-      if (savedTrashedFolders) {
-        try { setTrashedFolders(JSON.parse(savedTrashedFolders)); } catch (e) { console.error(e); }
-      }
 
-      if (savedLayout === "list" || savedLayout === "board" || savedLayout === "month") {
-        setPlannerLayout(savedLayout);
-      }
 
       if (diskPages && diskPages.length > 0) {
         try {
