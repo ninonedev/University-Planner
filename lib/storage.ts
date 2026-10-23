@@ -8,29 +8,32 @@ export interface NoteFolder {
   name: string;
   color?: string;
   parentId?: string;
+  collapsed?: boolean;
 }
 
 export interface Flashcard {
   id: string;
   question: string;
   answer: string;
-  easeFactor?: number;
-  intervalDays?: number;
-  nextReviewDate?: string;
+  easeFactor: number;
+  intervalDays: number;
+  nextReviewDate: string;
 }
 
 export interface FlashcardDeck {
   id: string;
   title: string;
+  course?: string;
   subject?: string;
   cards: Flashcard[];
 }
 
 export interface StudySessionLog {
   id: string;
-  startTime: string;
+  course: string;
   durationMinutes: number;
-  subject?: string;
+  date: string;
+  startTime?: string;
   notes?: string;
 }
 
@@ -73,7 +76,7 @@ export async function initFilesystem(): Promise<void> {
 // Tasks Storage
 // -------------------------------------------------------------
 
-export async function saveLocalTasks(tasks: unknown): Promise<void> {
+export async function saveLocalTasks(tasks: any[]): Promise<void> {
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
@@ -88,28 +91,28 @@ export async function saveLocalTasks(tasks: unknown): Promise<void> {
   localStorage.setItem("uni_planner_tasks", JSON.stringify(tasks));
 }
 
-export async function loadLocalTasks<T = unknown>(): Promise<T | null> {
+export async function loadLocalTasks<T = any[]>(): Promise<T | null> {
   if (isTauri()) {
     try {
       const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
       const filePath = `${DATA_DIR}/tasks.json`;
       if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
         const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
-        return JSON.parse(raw);
+        return JSON.parse(raw) as T;
       }
     } catch (e) {
       console.warn("Tauri read failed for tasks, falling back to localStorage", e);
     }
   }
   const raw = localStorage.getItem("uni_planner_tasks");
-  return raw ? JSON.parse(raw) : null;
+  return raw ? (JSON.parse(raw) as T) : null;
 }
 
 // -------------------------------------------------------------
 // Grades Storage
 // -------------------------------------------------------------
 
-export async function saveLocalGrades(grades: unknown): Promise<void> {
+export async function saveLocalGrades(grades: any[]): Promise<void> {
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
@@ -124,33 +127,40 @@ export async function saveLocalGrades(grades: unknown): Promise<void> {
   localStorage.setItem("uni_planner_grades", JSON.stringify(grades));
 }
 
-export async function loadLocalGrades<T = unknown>(): Promise<T | null> {
+export async function loadLocalGrades<T = any[]>(): Promise<T | null> {
   if (isTauri()) {
     try {
       const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
       const filePath = `${DATA_DIR}/grades.json`;
       if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
         const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
-        return JSON.parse(raw);
+        return JSON.parse(raw) as T;
       }
     } catch (e) {
       console.warn("Tauri read failed for grades, falling back to localStorage", e);
     }
   }
   const raw = localStorage.getItem("uni_planner_grades");
-  return raw ? JSON.parse(raw) : null;
+  return raw ? (JSON.parse(raw) as T) : null;
 }
 
 // -------------------------------------------------------------
 // Note Files Storage
 // -------------------------------------------------------------
 
-export async function saveNoteFile(id: string, noteData: unknown): Promise<void> {
+export async function saveNoteFile(
+  id: string,
+  title: string,
+  markdown: string,
+  jsonContent: string
+): Promise<void> {
+  const notePayload = { id, title, markdown, jsonContent, updatedAt: new Date().toISOString() };
+
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
       const filePath = `${NOTES_DIR}/${id}.json`;
-      await writeTextFile(filePath, JSON.stringify(noteData, null, 2), {
+      await writeTextFile(filePath, JSON.stringify(notePayload, null, 2), {
         baseDir: BaseDirectory.Document,
       });
       return;
@@ -163,9 +173,9 @@ export async function saveNoteFile(id: string, noteData: unknown): Promise<void>
     const current = JSON.parse(localStorage.getItem("uni_planner_pages") || "[]");
     const idx = current.findIndex((n: { id: string }) => n.id === id);
     if (idx >= 0) {
-      current[idx] = noteData;
+      current[idx] = { ...current[idx], ...notePayload };
     } else {
-      current.push(noteData);
+      current.push(notePayload);
     }
     localStorage.setItem("uni_planner_pages", JSON.stringify(current));
   } catch (e) {
@@ -249,18 +259,22 @@ export async function loadDecks(): Promise<FlashcardDeck[] | null> {
 // Attachments Storage
 // -------------------------------------------------------------
 
-export async function saveAttachmentFile(fileName: string, base64OrBinary: string): Promise<string> {
+export async function saveAttachmentFile(file: File): Promise<string> {
   if (isTauri()) {
     try {
-      const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const filePath = `${DATA_DIR}/${fileName}`;
-      await writeTextFile(filePath, base64OrBinary, { baseDir: BaseDirectory.Document });
-      return filePath;
+      const { writeFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const relativePath = `${DATA_DIR}/${safeName}`;
+      const arrayBuffer = await file.arrayBuffer();
+      await writeFile(relativePath, new Uint8Array(arrayBuffer), {
+        baseDir: BaseDirectory.Document,
+      });
+      return relativePath;
     } catch (e) {
       console.warn("Tauri attachment save failed", e);
     }
   }
-  return fileName;
+  return file.name;
 }
 
 // -------------------------------------------------------------

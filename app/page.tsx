@@ -1280,7 +1280,7 @@ ${noteText}`;
       nextReviewDate: toLocalDateString(nextDate),
     };
 
-    const updatedCards = activeReviewDeck.cards.map((c, idx) => (idx === reviewCardIndex ? updatedCard : c));
+    const updatedCards = activeReviewDeck.cards.map((c: Flashcard, idx: number) => (idx === reviewCardIndex ? updatedCard : c));
     const updatedDeck = { ...activeReviewDeck, cards: updatedCards };
 
     setActiveReviewDeck(updatedDeck);
