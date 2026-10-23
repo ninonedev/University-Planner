@@ -484,6 +484,15 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    // Purge obsolete bulk data from localStorage (now permanently stored on disk)
+    try {
+      localStorage.removeItem("uni_planner_pages");
+      localStorage.removeItem("uni_planner_trash");
+      localStorage.removeItem("uni_planner_backups");
+    } catch {}
+  }, []);
+
+  useEffect(() => {
     // One-time prune of heavy stale trash from localStorage to ensure immediate quota clearance
     try {
       const stale = localStorage.getItem("uni_planner_trash");
