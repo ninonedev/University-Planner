@@ -34,8 +34,12 @@ import {
   StudySessionLog,
   FlashcardDeck,
   Flashcard,
-  NoteFolder
+  NoteFolder,
+  AIChatSession,
+  loadChatSessions,
+  saveChatSessions
 } from "@/lib/storage";
+import { callUniversalAI } from "@/lib/aiService";
 import { extractTextFromPdf } from "@/lib/pdf";
 
 
@@ -662,9 +666,48 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [newPriority, setNewPriority] = useState<Priority>("medium");
   const [newTaskDate, setNewTaskDate] = useState<string>(toLocalDateString(new Date()));
 
+  const [chatSessions, setChatSessions] = useState<AIChatSession[]>([]);
+  const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
+  const [isHistoryViewOpen, setIsHistoryViewOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [aiPrompt, setAiPrompt] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
+
+  // Initialize and load saved chat sessions
+  useEffect(() => {
+    const saved = loadChatSessions();
+    if (saved && saved.length > 0) {
+      setChatSessions(saved);
+      setActiveChatSessionId(saved[0].id);
+      setChatMessages(saved[0].messages.map((m) => ({ role: m.role as "user" | "model", text: m.text })));
+    }
+  }, []);
+
+  const handleStartNewChat = () => {
+    setActiveChatSessionId(null);
+    setChatMessages([]);
+    setIsHistoryViewOpen(false);
+  };
+
+  const handleSelectChatSession = (session: AIChatSession) => {
+    setActiveChatSessionId(session.id);
+    setChatMessages(session.messages.map((m) => ({ role: m.role as "user" | "model", text: m.text })));
+    setIsHistoryViewOpen(false);
+  };
+
+  const handleDeleteChatSession = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const filtered = chatSessions.filter((s) => s.id !== id);
+    setChatSessions(filtered);
+    saveChatSessions(filtered);
+    if (activeChatSessionId === id) {
+      if (filtered.length > 0) {
+        handleSelectChatSession(filtered[0]);
+      } else {
+        handleStartNewChat();
+      }
+    }
+  };
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
@@ -1965,27 +2008,50 @@ ${extractedText}`;
     setLoadingAi(true);
 
     try {
-      const ai = new GoogleGenAI({
-        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
-      });
-
       const systemInstruction = `You are an elite academic tutor.
 Active Note: "${activePage?.title || "Untitled"}"
 Active Content: ${activePage?.markdown || "None"}`;
 
-      const response = await callGeminiSafe((modelName) =>
-        ai.models.generateContent({
-          model: modelName,
-          contents: updatedHistory.map((m) => ({ role: m.role, parts: [{ text: m.text }] })) as any,
-          config: { systemInstruction, temperature: 0.7 },
-        })
-      );
+      const replyText = await callUniversalAI({
+        prompt: textToSend,
+        systemInstruction,
+        history: chatMessages.map((m) => ({ role: m.role, content: m.text }))
+      });
 
-      if (response.text) {
-        setChatMessages([...updatedHistory, { role: "model", text: response.text }]);
-      }
+      const finalMessages: ChatMessage[] = [...updatedHistory, { role: "model", text: replyText }];
+      setChatMessages(finalMessages);
+
+      // Persist to session storage
+      setChatSessions((prev) => {
+        let currentId = activeChatSessionId;
+        let nextSessions = [...prev];
+
+        if (!currentId) {
+          currentId = Date.now().toString();
+          setActiveChatSessionId(currentId);
+          const firstTitle = textToSend.slice(0, 32) + (textToSend.length > 32 ? "..." : "");
+          const newSession: AIChatSession = {
+            id: currentId,
+            title: firstTitle,
+            messages: finalMessages,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          nextSessions = [newSession, ...nextSessions];
+        } else {
+          nextSessions = nextSessions.map((s) =>
+            s.id === currentId
+              ? { ...s, messages: finalMessages, updatedAt: Date.now() }
+              : s
+          );
+        }
+
+        saveChatSessions(nextSessions);
+        return nextSessions;
+      });
     } catch (err: any) {
-      setChatMessages([...updatedHistory, { role: "model", text: err?.message || "Could not connect to AI service." }]);
+      const errorMsg = err?.message || "Could not connect to AI service.";
+      setChatMessages([...updatedHistory, { role: "model", text: errorMsg }]);
     } finally {
       setLoadingAi(false);
     }
@@ -3134,16 +3200,73 @@ Active Content: ${activePage?.markdown || "None"}`;
                   AI Tutor
                 </h2>
               </div>
-              <button 
-                onClick={() => setIsRightSidebarOpen(false)} 
-                className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-                title="Collapse assistant (⌘J)"
-              >
-                <PanelRightClose className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleStartNewChat}
+                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+                  title="New conversation"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsHistoryViewOpen((prev) => !prev)}
+                  className={`p-1 rounded transition cursor-pointer ${
+                    isHistoryViewOpen 
+                      ? "bg-indigo-500/20 text-indigo-400" 
+                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  }`}
+                  title="Conversation history"
+                >
+                  <Clock className="w-4 h-4" />
+                </button>
+                <button 
+                  onClick={() => setIsRightSidebarOpen(false)} 
+                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+                  title="Collapse assistant (⌘J)"
+                >
+                  <PanelRightClose className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 text-xs leading-relaxed">
+            {/* Conversation History Drawer */}
+            {isHistoryViewOpen ? (
+              <div className="flex-1 overflow-y-auto my-3 space-y-1.5 pr-1 text-xs">
+                <div className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider px-2 py-1">
+                  Saved Conversations ({chatSessions.length})
+                </div>
+                {chatSessions.length === 0 ? (
+                  <div className="p-4 text-center text-[var(--text-muted)] text-xs">
+                    No saved chats yet.
+                  </div>
+                ) : (
+                  chatSessions.map((session) => (
+                    <div
+                      key={session.id}
+                      onClick={() => handleSelectChatSession(session)}
+                      className={`group flex items-center justify-between p-2 rounded-xl border transition cursor-pointer ${
+                        activeChatSessionId === session.id
+                          ? "bg-indigo-500/10 border-indigo-500/30 text-indigo-300 font-medium"
+                          : "bg-[var(--bg-card)] border-[var(--border-color)]/70 text-[var(--text-main)] hover:border-indigo-500/40"
+                      }`}
+                    >
+                      <span className="truncate max-w-[190px]">{session.title}</span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteChatSession(e, session.id)}
+                        className="opacity-0 group-hover:opacity-100 p-1 text-[var(--text-muted)] hover:text-rose-400 transition"
+                        title="Delete chat"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 text-xs leading-relaxed">
               {chatMessages.length === 0 ? (
                 <div className="text-center text-[var(--text-muted)] pt-12 space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center mx-auto shadow-inner text-[var(--text-main)]">
@@ -3170,6 +3293,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               )}
               <div ref={chatBottomRef} />
             </div>
+            )}
 
             <div className="relative">
               <input
