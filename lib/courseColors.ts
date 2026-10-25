@@ -1,5 +1,6 @@
 export interface CourseColorTheme {
   name: string;
+  dotHex: string;
   bg: string;
   text: string;
   border: string;
@@ -9,6 +10,7 @@ export interface CourseColorTheme {
 export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   indigo: {
     name: "Indigo",
+    dotHex: "#6366f1",
     bg: "bg-indigo-500/15 hover:bg-indigo-500/25",
     text: "text-indigo-600 dark:text-indigo-400",
     border: "border-indigo-500/50 hover:border-indigo-500",
@@ -16,6 +18,7 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
   violet: {
     name: "Violet",
+    dotHex: "#a855f7",
     bg: "bg-purple-500/15 hover:bg-purple-500/25",
     text: "text-purple-600 dark:text-purple-400",
     border: "border-purple-500/50 hover:border-purple-500",
@@ -23,6 +26,7 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
   rose: {
     name: "Rose",
+    dotHex: "#f43f5e",
     bg: "bg-rose-500/15 hover:bg-rose-500/25",
     text: "text-rose-600 dark:text-rose-400",
     border: "border-rose-500/50 hover:border-rose-500",
@@ -30,6 +34,7 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
   amber: {
     name: "Amber",
+    dotHex: "#f59e0b",
     bg: "bg-amber-500/15 hover:bg-amber-500/25",
     text: "text-amber-700 dark:text-amber-400",
     border: "border-amber-500/50 hover:border-amber-500",
@@ -37,6 +42,7 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
   emerald: {
     name: "Emerald",
+    dotHex: "#10b981",
     bg: "bg-emerald-500/15 hover:bg-emerald-500/25",
     text: "text-emerald-600 dark:text-emerald-400",
     border: "border-emerald-500/50 hover:border-emerald-500",
@@ -44,6 +50,7 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
   cyan: {
     name: "Cyan",
+    dotHex: "#06b6d4",
     bg: "bg-cyan-500/15 hover:bg-cyan-500/25",
     text: "text-cyan-600 dark:text-cyan-400",
     border: "border-cyan-500/50 hover:border-cyan-500",
@@ -51,6 +58,7 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
   slate: {
     name: "Slate",
+    dotHex: "#64748b",
     bg: "bg-slate-500/15 hover:bg-slate-500/25",
     text: "text-slate-600 dark:text-slate-400",
     border: "border-slate-500/50 hover:border-slate-500",

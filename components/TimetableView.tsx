@@ -672,13 +672,6 @@ export default function TimetableView({
                     <div className="flex items-center gap-2 bg-[var(--bg-surface)] px-2.5 py-1.5 rounded-full border border-[var(--border-color)] text-[var(--text-main)] shrink-0">
                       {Object.entries(COURSE_PALETTES).map(([key, pal]) => {
                         const isSelected = currentTheme.name.toLowerCase() === key.toLowerCase();
-                        const dotHex = key === "emerald" ? "#10b981" :
-                                       key === "indigo" ? "#6366f1" :
-                                       key === "blue" ? "#3b82f6" :
-                                       key === "purple" ? "#a855f7" :
-                                       key === "amber" ? "#f59e0b" :
-                                       key === "rose" ? "#f43f5e" : "#06b6d4";
-
                         return (
                           <button
                             key={key}
@@ -687,9 +680,9 @@ export default function TimetableView({
                             className={`w-4 h-4 rounded-full shrink-0 transition-all cursor-pointer relative ${
                               isSelected
                                 ? "ring-2 ring-white scale-110 shadow-sm opacity-100"
-                                : "opacity-50 hover:opacity-100 hover:scale-105"
+                                : "opacity-60 hover:opacity-100 hover:scale-105"
                             }`}
-                            style={{ backgroundColor: dotHex }}
+                            style={{ backgroundColor: pal.dotHex }}
                             title={`Set ${pal.name} theme`}
                           />
                         );
