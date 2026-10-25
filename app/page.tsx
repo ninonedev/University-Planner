@@ -4306,7 +4306,6 @@ Active Content: ${activePage?.markdown || "None"}`;
                       key={i} 
                       className="flex items-center justify-between p-3 rounded-xl border border-stone-100 dark:border-stone-800/80 bg-stone-50 dark:bg-stone-800/40 hover:border-stone-300 dark:hover:border-stone-700 transition-all"
                     >
-      <WelcomeOverlay loaded={loaded} />
                       <div>
                         <div className="text-xs font-semibold text-stone-800 dark:text-stone-200">
                           {dateFormatted} at {timeFormatted} {i === 0 && <span className="ml-1 text-[10px] text-emerald-500 font-normal">(Latest)</span>}
@@ -4338,6 +4337,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
         </div>
       )}
-</div>
+      <WelcomeOverlay loaded={loaded} />
+    </div>
   );
 }
