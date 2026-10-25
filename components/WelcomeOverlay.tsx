@@ -91,7 +91,7 @@ export function WelcomeOverlay({
     if (loaded) {
       const timer = setTimeout(() => {
         dismiss();
-      }, 2600); // comfortable window to glance at schedule briefing
+      }, 4000); // comfortable window to glance at schedule briefing
       return () => clearTimeout(timer);
     }
   }, [loaded, dismiss]);
