@@ -2785,9 +2785,15 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </button>
               )}
 
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-[11px] font-mono text-[var(--text-muted)]">
-                <HardDrive className={`w-3 h-3 ${saveStatus === "saving" ? "text-amber-400 animate-spin" : "text-emerald-400"}`} />
-                <span className="hidden sm:inline">{saveStatus === "saving" ? "Saving..." : "Saved to Disk ✓"}</span>
+              <div
+                title={saveStatus === "saving" ? "Saving changes..." : "All changes saved to disk"}
+                className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] transition-colors duration-200"
+              >
+                <HardDrive
+                  className={`w-3.5 h-3.5 transition-colors duration-300 ${
+                    saveStatus === "saving" ? "text-amber-400" : "text-emerald-400"
+                  }`}
+                />
               </div>
 
               {!isOnline && (
