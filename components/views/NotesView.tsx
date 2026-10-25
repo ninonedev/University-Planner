@@ -425,7 +425,7 @@ export default function NotesView({
                   <div className="w-full h-full p-2 sm:p-4">
                     <BlockNoteEditor
                       ref={editorRef}
-                      key={activePage.id}
+                      key={`${activePage.id}-${(activePage.markdown || "").length}`}
                       initialContentJson={activePage.jsonContent || undefined}
                       initialMarkdown={activePage.markdown || undefined}
                       onChangeDoc={handleDocChange}

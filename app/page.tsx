@@ -1630,10 +1630,10 @@ Return JSON array with properties:
     }
   };
 
-  const handleRestoreSnapshot = (snapshot: { markdown: string; jsonContent: string }) => {
+  const handleRestoreSnapshot = async (snapshot: { markdown: string; jsonContent: string }) => {
     if (!activePage) return;
 
-    // 1. Update pages state with restored content
+    // 1. Update React state
     setPages((prev) =>
       prev.map((p) =>
         p.id === activePage.id
@@ -1642,7 +1642,16 @@ Return JSON array with properties:
       )
     );
 
-    // 2. Persist immediately to disk / storage
+    // 2. Directly reload the active editor canvas via ref if available
+    if (editorRef.current?.loadMarkdown && snapshot.markdown) {
+      try {
+        await editorRef.current.loadMarkdown(snapshot.markdown);
+      } catch (err) {
+        console.warn("Could not reload markdown directly via editorRef", err);
+      }
+    }
+
+    // 3. Persist immediately to storage/disk
     saveNoteFile(
       activePage.id,
       activePage.title,
@@ -1655,7 +1664,7 @@ Return JSON array with properties:
       }
     );
 
-    // 3. Force editor component to remount with the restored contents
+    // 4. Increment restore key as fallback remount trigger
     setNoteRestoreKey((prev) => prev + 1);
 
     setShowHistoryModal(false);
