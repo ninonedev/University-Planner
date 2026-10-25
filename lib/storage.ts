@@ -506,12 +506,27 @@ export async function getVaultSnapshots(noteId: string): Promise<NoteSnapshot[]>
 }
 
 export async function saveVaultSnapshot(noteId: string, snapshot: NoteSnapshot): Promise<void> {
+  const existing = await getVaultSnapshots(noteId);
+  const latest = existing[existing.length - 1];
+
+  if (latest) {
+    const timeDiff = new Date(snapshot.timestamp).getTime() - new Date(latest.timestamp).getTime();
+    const minCooldownMs = 2 * 60 * 1000; // 2 minutes cooldown
+
+    const charDiff = Math.abs((snapshot.markdown || "").length - (latest.markdown || "").length);
+    const contentIdentical = snapshot.markdown === latest.markdown;
+
+    // Skip snapshot if identical, or if under 2 minutes AND less than 40 chars changed
+    if (contentIdentical || (timeDiff < minCooldownMs && charDiff < 40)) {
+      return;
+    }
+  }
+
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const snapshots = await getVaultSnapshots(noteId);
-      snapshots.push(snapshot);
-      const trimmed = snapshots.slice(-50);
+      existing.push(snapshot);
+      const trimmed = existing.slice(-20);
       const filePath = `${VAULT_DIR}/${noteId}.json`;
       await writeTextFile(filePath, JSON.stringify(trimmed, null, 2), {
         baseDir: BaseDirectory.Document,
@@ -526,7 +541,7 @@ export async function saveVaultSnapshot(noteId: string, snapshot: NoteSnapshot):
     const vault = JSON.parse(localStorage.getItem("uni_planner_backup_vault") || "{}");
     if (!vault[noteId]) vault[noteId] = [];
     vault[noteId].push(snapshot);
-    if (vault[noteId].length > 50) vault[noteId] = vault[noteId].slice(-50);
+    if (vault[noteId].length > 20) vault[noteId] = vault[noteId].slice(-20);
     localStorage.setItem("uni_planner_backup_vault", JSON.stringify(vault));
   } catch (e) {
     console.warn("Failed saving vault snapshot to localStorage", e);
