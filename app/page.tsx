@@ -497,6 +497,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   });
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyList, setHistoryList] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
+  const [noteRestoreKey, setNoteRestoreKey] = useState<number>(0);
   const [activePageId, setActivePageId] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
 
@@ -1631,6 +1632,8 @@ Return JSON array with properties:
 
   const handleRestoreSnapshot = (snapshot: { markdown: string; jsonContent: string }) => {
     if (!activePage) return;
+
+    // 1. Update pages state with restored content
     setPages((prev) =>
       prev.map((p) =>
         p.id === activePage.id
@@ -1638,6 +1641,23 @@ Return JSON array with properties:
           : p
       )
     );
+
+    // 2. Persist immediately to disk / storage
+    saveNoteFile(
+      activePage.id,
+      activePage.title,
+      snapshot.markdown,
+      snapshot.jsonContent,
+      {
+        folderId: activePage.folderId,
+        color: activePage.color,
+        linkedTaskId: activePage.linkedTaskId,
+      }
+    );
+
+    // 3. Force editor component to remount with the restored contents
+    setNoteRestoreKey((prev) => prev + 1);
+
     setShowHistoryModal(false);
     triggerInAppNotification("Version Restored", "Note reverted to selected snapshot.", "info");
   };
@@ -2949,6 +2969,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {/* TAB 2: NOTEBOOK PAGES */}
             {activeTab === "notes" && (
               <NotesView
+                key={`${activePage?.id || "note"}-${noteRestoreKey}`}
                 activePage={activePage}
                 folders={folders}
                 tasks={tasks}
