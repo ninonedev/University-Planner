@@ -3124,14 +3124,14 @@ Active Content: ${activePage?.markdown || "None"}`;
             )}</div>
         </section>
 
-        {/* Gemini Tutor Right Sidebar */}
+        {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
           <section className="w-80 bg-[var(--bg-surface)] border-l border-[var(--border-color)] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
                 <h2 className="text-sm font-semibold bg-gradient-to-r from-[#4E95FF] via-[#8F71FF] to-[#FF75C3] bg-clip-text text-transparent font-medium">
-                  Gemini Tutor
+                  AI Tutor
                 </h2>
               </div>
               <button 
@@ -3177,7 +3177,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
-                placeholder="Ask Gemini a question..."
+                placeholder="Ask AI a question..."
                 className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-md py-2 pl-3 pr-8 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-indigo-500"
               />
               <button onClick={() => handleSendChatMessage()} className="absolute right-2 top-2 text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer">
