@@ -1985,7 +1985,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         setChatMessages([...updatedHistory, { role: "model", text: response.text }]);
       }
     } catch (err: any) {
-      setChatMessages([...updatedHistory, { role: "model", text: err?.message || "Could not connect to Gemini." }]);
+      setChatMessages([...updatedHistory, { role: "model", text: err?.message || "Could not connect to AI service." }]);
     } finally {
       setLoadingAi(false);
     }
@@ -2923,7 +2923,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <button
                   onClick={() => setIsRightSidebarOpen(true)}
                   className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:scale-105 transition cursor-pointer border border-[var(--border-color)] shadow-sm flex items-center justify-center group"
-                  title="Open Gemini Assistant (⌘J)"
+                  title="Open AI Tutor (⌘J)"
                 >
                   <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_8px_rgba(142,113,255,0.4)] group-hover:scale-110 transition-transform" />
                 </button>
@@ -3156,7 +3156,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] ml-4" : "bg-[var(--bg-card)]/60 border-[var(--border-color)] text-[var(--text-main)] mr-2"}`}>
                     <div className="flex items-center gap-1.5 mb-1 text-[10px] font-mono text-[var(--text-muted)]">
                       {msg.role === "user" ? <User className="w-3 h-3" /> : <GeminiIcon className="w-3 h-3" />}
-                      <span>{msg.role === "user" ? "You" : "Gemini"}</span>
+                      <span>{msg.role === "user" ? "You" : "AI"}</span>
                     </div>
                     {msg.text}
                   </div>
@@ -3165,7 +3165,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               {loadingAi && (
                 <div className="flex items-center gap-2 text-indigo-500 dark:text-indigo-400 text-xs italic pl-1">
                   <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
-                  <span>Gemini is thinking...</span>
+                  <span>AI is thinking...</span>
                 </div>
               )}
               <div ref={chatBottomRef} />
@@ -3918,7 +3918,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {generatingQuiz ? (
               <div className="py-16 text-center space-y-3">
                 <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto" />
-                <p className="text-xs text-[var(--text-main)] font-medium">Gemini is synthesizing a 5-question test strictly grounded on your linked lecture notes...</p>
+                <p className="text-xs text-[var(--text-main)] font-medium">AI is synthesizing a 5-question test strictly grounded on your linked lecture notes...</p>
               </div>
             ) : quizSubmitted ? (
               <div className="space-y-4 overflow-y-auto overflow-x-hidden pr-0.5">
@@ -4298,7 +4298,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ K</span></div>
                 <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ N</span></div>
                 <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ \</span></div>
-                <div className="flex justify-between"><span>Toggle Gemini AI</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ J</span></div>
+                <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ J</span></div>
                 <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ /</span></div>
               </div>
             </div>

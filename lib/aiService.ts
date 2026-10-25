@@ -73,16 +73,16 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
   const { prompt, systemInstruction = "", history = [], jsonMode = false } = params;
   const config = loadAISettings();
 
-  if (!navigator.onLine && config.provider !== "custom") {
+  if (typeof navigator !== "undefined" && !navigator.onLine && config.provider !== "custom") {
     throw new Error("Offline: Connect to Wi-Fi to use AI features.");
   }
 
-  const effectiveKey = config.apiKey || (config.provider === "gemini" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY : "");
+  const effectiveKey = config.apiKey || (config.provider === "gemini" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : "");
   if (!effectiveKey && config.provider !== "custom") {
     throw new Error(`Missing API Key for ${config.provider.toUpperCase()}. Please configure it in AI Settings.`);
   }
 
-  // Route 1: Google Gemini (REST API standard call, no heavy SDK friction)
+  // Route 1: Google Gemini (REST API)
   if (config.provider === "gemini") {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.model || "gemini-2.5-flash"}:generateContent?key=${effectiveKey}`;
     
@@ -188,14 +188,16 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
       body.system = systemInstruction;
     }
 
+    const headers: Record<string, string> = {
+      "x-api-key": effectiveKey,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "dangerously-allow-browser": "true"
+    };
+
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: {
-        "x-api-key": effectiveKey,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-        "dangerously-allow-browser": "true"
-      },
+      headers,
       body: JSON.stringify(body)
     });
 
