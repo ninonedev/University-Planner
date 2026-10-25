@@ -1994,6 +1994,38 @@ ${extractedText}`;
     triggerInAppNotification("Plan Saved", "Saved exam plan into notebook!", "info");
   };
 
+  const saveOrUpdateSession = (messagesToSave: ChatMessage[], firstPrompt?: string) => {
+    if (messagesToSave.length === 0) return;
+    setChatSessions((prev) => {
+      let currentId = activeChatSessionId;
+      let nextSessions = [...prev];
+
+      if (!currentId || !nextSessions.some((s) => s.id === currentId)) {
+        currentId = currentId || Date.now().toString();
+        setActiveChatSessionId(currentId);
+        const promptSeed = firstPrompt || messagesToSave[0]?.text || "Chat Conversation";
+        const title = promptSeed.slice(0, 32) + (promptSeed.length > 32 ? "..." : "");
+        const newSession: AIChatSession = {
+          id: currentId,
+          title,
+          messages: messagesToSave,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        nextSessions = [newSession, ...nextSessions.filter((s) => s.id !== currentId)];
+      } else {
+        nextSessions = nextSessions.map((s) =>
+          s.id === currentId
+            ? { ...s, messages: messagesToSave, updatedAt: Date.now() }
+            : s
+        );
+      }
+
+      saveChatSessions(nextSessions);
+      return nextSessions;
+    });
+  };
+
   const handleSendChatMessage = async (customPrompt?: string) => {
     const textToSend = customPrompt || aiPrompt;
     if (!textToSend.trim()) return;
@@ -2006,6 +2038,9 @@ ${extractedText}`;
     setChatMessages(updatedHistory);
     setAiPrompt("");
     setLoadingAi(true);
+
+    // Save user message immediately so ongoing thread is never lost
+    saveOrUpdateSession(updatedHistory, textToSend);
 
     try {
       const systemInstruction = `You are an elite academic tutor.
@@ -2020,38 +2055,12 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       const finalMessages: ChatMessage[] = [...updatedHistory, { role: "model", text: replyText }];
       setChatMessages(finalMessages);
-
-      // Persist to session storage
-      setChatSessions((prev) => {
-        let currentId = activeChatSessionId;
-        let nextSessions = [...prev];
-
-        if (!currentId) {
-          currentId = Date.now().toString();
-          setActiveChatSessionId(currentId);
-          const firstTitle = textToSend.slice(0, 32) + (textToSend.length > 32 ? "..." : "");
-          const newSession: AIChatSession = {
-            id: currentId,
-            title: firstTitle,
-            messages: finalMessages,
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          };
-          nextSessions = [newSession, ...nextSessions];
-        } else {
-          nextSessions = nextSessions.map((s) =>
-            s.id === currentId
-              ? { ...s, messages: finalMessages, updatedAt: Date.now() }
-              : s
-          );
-        }
-
-        saveChatSessions(nextSessions);
-        return nextSessions;
-      });
+      saveOrUpdateSession(finalMessages, textToSend);
     } catch (err: any) {
       const errorMsg = err?.message || "Could not connect to AI service.";
-      setChatMessages([...updatedHistory, { role: "model", text: errorMsg }]);
+      const errorHistory: ChatMessage[] = [...updatedHistory, { role: "model", text: errorMsg }];
+      setChatMessages(errorHistory);
+      saveOrUpdateSession(errorHistory, textToSend);
     } finally {
       setLoadingAi(false);
     }
@@ -3211,7 +3220,12 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsHistoryViewOpen((prev) => !prev)}
+                  onClick={() => {
+                    if (!isHistoryViewOpen && chatMessages.length > 0) {
+                      saveOrUpdateSession(chatMessages);
+                    }
+                    setIsHistoryViewOpen((prev) => !prev);
+                  }}
                   className={`p-1 rounded transition cursor-pointer ${
                     isHistoryViewOpen 
                       ? "bg-indigo-500/20 text-indigo-400" 
