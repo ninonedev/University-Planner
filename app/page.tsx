@@ -1,6 +1,6 @@
-import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 "use client";
 
+import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
@@ -654,9 +654,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return () => window.removeEventListener("pomodoro-status-change", handleStatus);
   }, []);
 
-  const [timerMode, setTimerMode] = useState<"focus" | "break">
-      <WelcomeOverlay loaded={loaded} />
-      ("focus");
+  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
 
   const [newTitle, setNewTitle] = useState("");
   const [newCourse, setNewCourse] = useState("");
@@ -4308,6 +4306,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       key={i} 
                       className="flex items-center justify-between p-3 rounded-xl border border-stone-100 dark:border-stone-800/80 bg-stone-50 dark:bg-stone-800/40 hover:border-stone-300 dark:hover:border-stone-700 transition-all"
                     >
+      <WelcomeOverlay loaded={loaded} />
                       <div>
                         <div className="text-xs font-semibold text-stone-800 dark:text-stone-200">
                           {dateFormatted} at {timeFormatted} {i === 0 && <span className="ml-1 text-[10px] text-emerald-500 font-normal">(Latest)</span>}
