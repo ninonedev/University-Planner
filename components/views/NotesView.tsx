@@ -277,12 +277,13 @@ export default function NotesView({
             {/* Sleek Inline Metadata Tag Row */}
             <div className="flex flex-wrap items-center gap-2 pt-1 pb-3 border-b border-[var(--border-color)] text-xs">
               {/* Folder Selector Badge */}
-              <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-full text-[var(--text-main)] shadow-sm transition">
-                <Folder className="w-3 h-3 text-indigo-400 shrink-0" />
+              {/* Folder Selector (Subtle hover tag) */}
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer">
+                <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                 <select
                   value={activePage?.folderId || ""}
                   onChange={(e) => activePage && handleMovePageToFolder(activePage.id, e.target.value || undefined)}
-                  className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[120px] truncate"
+                  className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[180px] truncate py-0.5"
                 >
                   <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">
                     No Folder
@@ -295,13 +296,13 @@ export default function NotesView({
                 </select>
               </div>
 
-              {/* Course / Task Badge */}
-              <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-full text-[var(--text-main)] shadow-sm transition">
-                <Link2 className="w-3 h-3 text-indigo-400 shrink-0" />
+              {/* Course / Task Association */}
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer">
+                <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                 <select
                   value={activePage?.linkedTaskId || ""}
                   onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
-                  className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer max-w-[140px] truncate"
+                  className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[200px] truncate py-0.5"
                 >
                   <option value="" className="bg-[var(--bg-card)] text-[var(--text-main)]">
                     Unlinked Course
@@ -314,27 +315,22 @@ export default function NotesView({
                 </select>
               </div>
 
-              {/* Color Swatch Picker Trigger */}
+              {/* Color Swatch Trigger */}
               <button
                 onClick={(e) => { e.stopPropagation(); if (activePage) setColorPickerTarget({ id: activePage.id, type: "page" }); }}
-                className="flex items-center gap-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] px-2.5 py-1 rounded-full text-[var(--text-main)] shadow-sm transition cursor-pointer"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-md hover:bg-[var(--bg-surface)] text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
                 title="Change Note Color"
                 data-color-picker-trigger="true"
               >
-                <Palette className="w-3 h-3 text-indigo-400" />
+                <Palette className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                 <span className="capitalize">{activePage?.color || "Indigo"}</span>
                 <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg}`} />
               </button>
 
-              {/* Word Count Badge */}
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)]/60 text-[var(--text-muted)] border border-[var(--border-color)]/60">
-                <FileText className="w-3 h-3 text-zinc-400" />
+              {/* Muted stats aligned neatly to the right */}
+              <div className="ml-auto flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)]/70 select-none">
                 <span>{wordCount} {wordCount === 1 ? "word" : "words"}</span>
-              </div>
-
-              {/* Reading Time Badge */}
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)]/60 text-[var(--text-muted)] border border-[var(--border-color)]/60">
-                <Clock className="w-3 h-3 text-zinc-400" />
+                <span>·</span>
                 <span>{readTime}</span>
               </div>
             </div>
