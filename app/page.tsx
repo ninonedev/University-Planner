@@ -83,7 +83,6 @@ const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-48 text-sm text-[#777]">
-      <WelcomeOverlay loaded={loaded} />
       Loading editor...
     </div>
   ),
@@ -655,7 +654,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return () => window.removeEventListener("pomodoro-status-change", handleStatus);
   }, []);
 
-  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
+  const [timerMode, setTimerMode] = useState<"focus" | "break">
+      <WelcomeOverlay loaded={loaded} />
+      ("focus");
 
   const [newTitle, setNewTitle] = useState("");
   const [newCourse, setNewCourse] = useState("");
