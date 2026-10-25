@@ -2803,15 +2803,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </div>
               )}
 
-              {/* Breadcrumb Workspace Navigation */}
+              {/* View Label */}
               <div className="h-4 w-px bg-[var(--border-color)] mx-1" />
-              <div className="flex items-center gap-1.5 text-xs select-none">
-                <span className="text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-default">Workspace</span>
-                <span className="text-[var(--text-muted)]/40 font-mono">/</span>
-                <div className="flex items-center gap-1.5 font-medium text-[var(--text-main)]">
-                  <TabIcon className={`w-3.5 h-3.5 ${activeTabMeta.color}`} />
-                  <span>{activeTabMeta.label}</span>
-                </div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-main)] select-none">
+                <TabIcon className={`w-3.5 h-3.5 ${activeTabMeta.color}`} />
+                <span>{activeTabMeta.label}</span>
               </div>
             </div>
 
