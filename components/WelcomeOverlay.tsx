@@ -20,15 +20,15 @@ export function WelcomeOverlay({ loaded, onFinished }: WelcomeOverlayProps) {
 
   useEffect(() => {
     if (loaded) {
-      // Small intentional pause so the smooth transition feels deliberate
+      // Hold screen long enough to be appreciated, then smoothly dissolve
       const timer = setTimeout(() => {
         setIsFadingOut(true);
         const unmountTimer = setTimeout(() => {
           setShouldRender(false);
           onFinished?.();
-        }, 500); // matches fade duration
+        }, 800); // matches duration-800 fade
         return () => clearTimeout(unmountTimer);
-      }, 700);
+      }, 2000);
 
       return () => clearTimeout(timer);
     }
@@ -38,7 +38,7 @@ export function WelcomeOverlay({ loaded, onFinished }: WelcomeOverlayProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-100 flex flex-col items-center justify-center bg-[var(--bg-main,#0E0E10)] select-none pointer-events-auto transition-opacity duration-500 ease-out ${
+      className={`fixed inset-0 z-100 flex flex-col items-center justify-center bg-[var(--bg-main,#0E0E10)] select-none pointer-events-auto transition-opacity duration-800 ease-in-out ${
         isFadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
