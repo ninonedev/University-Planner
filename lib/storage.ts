@@ -547,3 +547,38 @@ export async function saveVaultSnapshot(noteId: string, snapshot: NoteSnapshot):
     console.warn("Failed saving vault snapshot to localStorage", e);
   }
 }
+
+export interface ChatSessionMessage {
+  role: "user" | "model" | "assistant";
+  text: string;
+}
+
+export interface AIChatSession {
+  id: string;
+  title: string;
+  messages: ChatSessionMessage[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+const CHAT_STORAGE_KEY = "uni_planner_chat_sessions_v1";
+
+export function loadChatSessions(): AIChatSession[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error("Failed to load chat sessions", e);
+    return [];
+  }
+}
+
+export function saveChatSessions(sessions: AIChatSession[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(sessions));
+  } catch (e) {
+    console.warn("Storage quota exceeded saving chat sessions", e);
+  }
+}
