@@ -84,7 +84,9 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
 
   // Route 1: Google Gemini (REST API)
   if (config.provider === "gemini") {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.model || "gemini-3.8-flash"}:generateContent?key=${effectiveKey}`;
+    const targetModel = config.model || "gemini-3.8-flash";
+    const cleanModel = targetModel.replace(/^models\//, "");
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${effectiveKey}`;
     
     const contents: any[] = [];
     history.forEach((h) => {
@@ -107,19 +109,26 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
       body.generationConfig = { responseMimeType: "application/json" };
     }
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message || `Gemini API error (${res.status})`);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        const errMsg = errJson?.error?.message || `HTTP ${res.status} ${res.statusText}`;
+        console.error("Gemini API Error details:", errJson);
+        throw new Error(errMsg);
+      }
+
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    } catch (err: any) {
+      console.error("Gemini fetch failed:", err);
+      throw new Error(err.message || "Failed to reach Gemini API.");
     }
-
-    const data = await res.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   }
 
   // Route 2: OpenAI and Custom (Ollama, Groq, DeepSeek, OpenRouter)
