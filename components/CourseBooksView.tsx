@@ -80,10 +80,11 @@ function PdfPageCanvas({
 
         const unscaledViewport = page.getViewport({ scale: 1 });
         // Target 92% of available width to ensure comfortable margin inside border
-        // Scale comfortably up to container with balanced side padding (min 16px margins)
-        const maxComfortableWidth = 1400; // prevents extreme stretching on 4K/ultrawide displays
-        const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 950;
-        const availableW = Math.max(320, targetContainer - 24);
+        // Upscale page width: fill up to 88% of screen on wide displays with modest margins
+        const maxComfortableWidth = 1800;
+        const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
+        // Trims outer horizontal empty space by ~25%
+        const availableW = Math.max(340, Math.round(targetContainer * 0.92));
         const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
 
         const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
