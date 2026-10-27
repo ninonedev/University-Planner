@@ -69,21 +69,19 @@ export interface UniversalAIParams {
   jsonMode?: boolean;
 }
 
-export async function callUniversalAI(params: UniversalAIParams): Promise<string> {
-  const { prompt, systemInstruction = "", history = [], jsonMode = false } = params;
+export async function callUniversalAI(options: {
+  prompt: string;
+  systemInstruction?: string;
+  history?: { role: string; content: string }[];
+  jsonMode?: boolean;
+}): Promise<string> {
+  const { prompt, systemInstruction, history = [], jsonMode = false } = options;
   const config = loadAISettings();
 
-  if (typeof navigator !== "undefined" && !navigator.onLine && config.provider !== "custom") {
-    throw new Error("Offline: Connect to Wi-Fi to use AI features.");
-  }
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 35000);
 
-  const effectiveKey = config.apiKey || (config.provider === "gemini" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : "");
-  if (!effectiveKey && config.provider !== "custom") {
-    throw new Error(`Missing API Key for ${config.provider.toUpperCase()}. Please configure it in AI Settings.`);
-  }
-
-  // Route 1: Google Gemini (Server-side proxy to bypass browser CORS / WebKit network blocks)
-  if (config.provider === "gemini") {
+  try {
     const res = await fetch("/api/ai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -91,108 +89,28 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
         prompt,
         systemInstruction,
         history,
-        provider: "gemini",
-        apiKey: effectiveKey,
-        model: config.model || "gemini-3.8-flash",
+        provider: config.provider || "gemini",
+        apiKey: config.apiKey || "",
+        model: config.model || "",
+        baseUrl: config.baseUrl || "",
         jsonMode
-      })
+      }),
+      signal: controller.signal
     });
 
+    clearTimeout(timeoutId);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data?.error || `AI request failed with status ${res.status}`);
-    }
-
-    return data.text || "";
-  }
-
-  // Route 2: OpenAI and Custom (Ollama, Groq, DeepSeek, OpenRouter)
-  if (config.provider === "openai" || config.provider === "custom") {
-    const baseUrl = config.provider === "custom" && config.baseUrl 
-      ? config.baseUrl.replace(/\/+$/, "")
-      : "https://api.openai.com/v1";
-
-    const messages: any[] = [];
-    if (systemInstruction) {
-      messages.push({ role: "system", content: systemInstruction });
-    }
-    history.forEach((h) => {
-      messages.push({
-        role: h.role === "model" ? "assistant" : h.role,
-        content: h.content || h.parts || ""
-      });
-    });
-    messages.push({ role: "user", content: prompt });
-
-    const body: any = {
-      model: config.model || (config.provider === "openai" ? "gpt-4o-mini" : "default"),
-      messages,
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {})
-    };
-
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json"
-    };
-    if (effectiveKey) {
-      headers["Authorization"] = `Bearer ${effectiveKey}`;
-    }
-
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body)
-    });
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message || `${config.provider} API error (${res.status})`);
+      throw new Error(data?.error || `AI error (${res.status})`);
     }
 
-    const data = await res.json();
-    return data?.choices?.[0]?.message?.content || "";
+    return data.text || "(No response received from tutor)";
+  } catch (err: any) {
+    clearTimeout(timeoutId);
+    if (err.name === "AbortError") {
+      throw new Error("Request timed out after 35 seconds. Check network or API quota.");
+    }
+    throw new Error(err.message || "Failed to contact AI service.");
   }
-
-  // Route 3: Anthropic Claude
-  if (config.provider === "anthropic") {
-    const messages: any[] = [];
-    history.forEach((h) => {
-      messages.push({
-        role: h.role === "model" ? "assistant" : "user",
-        content: h.content || h.parts || ""
-      });
-    });
-    messages.push({ role: "user", content: prompt });
-
-    const body: any = {
-      model: config.model || "claude-3-5-sonnet-20241022",
-      max_tokens: 4096,
-      messages
-    };
-    if (systemInstruction) {
-      body.system = systemInstruction;
-    }
-
-    const headers: Record<string, string> = {
-      "x-api-key": effectiveKey,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-      "dangerously-allow-browser": "true"
-    };
-
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body)
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message || `Anthropic API error (${res.status})`);
-    }
-
-    const data = await res.json();
-    return data?.content?.[0]?.text || "";
-  }
-
-  throw new Error(`Unsupported AI provider: ${config.provider}`);
 }
