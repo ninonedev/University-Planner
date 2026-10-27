@@ -80,7 +80,10 @@ function PdfPageCanvas({
 
         const unscaledViewport = page.getViewport({ scale: 1 });
         // Target 92% of available width to ensure comfortable margin inside border
-        const availableW = Math.max(300, (containerWidth || 800) - 48);
+        // Scale comfortably up to container with balanced side padding (min 16px margins)
+        const maxComfortableWidth = 1400; // prevents extreme stretching on 4K/ultrawide displays
+        const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 950;
+        const availableW = Math.max(320, targetContainer - 24);
         const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
 
         const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
@@ -1261,6 +1264,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         setPdfZoom(100);
                       } else {
                         setIsFullScreen(true);
+                        setPdfZoom(120);
                       }
                     }}
                     className="p-1.5 rounded-md hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
