@@ -2003,6 +2003,93 @@ ${extractedText}`;
     triggerInAppNotification("Plan Saved", "Saved exam plan into notebook!", "info");
   };
 
+  const handleSaveChatAsNote = async () => {
+    if (chatMessages.length === 0) return;
+
+    // 1. Ensure or create a dedicated "AI Tutor Sessions" folder to avoid clutter
+    let targetFolder = folders.find((f) => f.name.toLowerCase() === "ai tutor sessions" || f.name.toLowerCase() === "ai dialogues");
+    let targetFolderId = targetFolder?.id;
+
+    if (!targetFolder) {
+      targetFolderId = "folder-ai-" + Date.now();
+      const newFolder: NoteFolder = {
+        id: targetFolderId,
+        name: "AI Tutor Sessions",
+        color: "indigo"
+      };
+      setFolders((prev) => {
+        const next = [...prev, newFolder];
+        saveVaultMetadata({ folders: next });
+        return next;
+      });
+    }
+
+    // 2. Synthesize note title
+    const activeSession = chatSessions.find((s) => s.id === activeChatSessionIdRef.current);
+    const firstUserMsg = chatMessages.find((m) => m.role === "user")?.text || "Study Session";
+    const cleanTopic = activeSession?.title || firstUserMsg.slice(0, 32);
+    const noteTitle = `AI: ${cleanTopic.replace(/[
+]+/g, " ").trim()}`;
+
+    // 3. Compile clean, readable academic Markdown
+    const dateFormatted = new Date().toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+
+    let markdownBody = `# ${noteTitle}
+
+`;
+    markdownBody += `> **Source Context**: ${activePage?.title ? `Linked to *${activePage.title}*` : "General Study Dialogue"}
+`;
+    markdownBody += `> **Saved on**: ${dateFormatted} • **Exchanges**: ${Math.ceil(chatMessages.length / 2)}
+
+`;
+    markdownBody += `---
+
+`;
+
+    chatMessages.forEach((msg) => {
+      if (msg.role === "user") {
+        markdownBody += `### 💡 Question
+> ${msg.text.trim().replace(/
+/g, "
+> ")}
+
+`;
+      } else {
+        markdownBody += `### 🎓 Tutor Explanation
+${msg.text.trim()}
+
+---
+
+`;
+      }
+    });
+
+    // 4. Create and load the note
+    const newPage: PageDoc = {
+      id: "page-" + Date.now(),
+      title: noteTitle,
+      jsonContent: "",
+      markdown: markdownBody,
+      folderId: targetFolderId,
+      color: "indigo"
+    };
+
+    setPages((prev) => [...prev, newPage]);
+    setActivePageId(newPage.id);
+    setActiveTab("notes");
+
+    if (editorRef.current) {
+      await editorRef.current.loadMarkdown(markdownBody);
+    }
+
+    saveNoteFile(newPage.id, noteTitle, markdownBody, "", { folderId: targetFolderId });
+    triggerInAppNotification("Saved to Notebook", `Created "${noteTitle}" in AI Tutor Sessions`, "info");
+  };
+
   const saveOrUpdateSession = (messagesToSave: ChatMessage[], firstPrompt?: string): string => {
     if (messagesToSave.length === 0) return activeChatSessionIdRef.current || "";
     
@@ -3224,6 +3311,19 @@ Active Content: ${activePage?.markdown || "None"}`;
                 </h2>
               </div>
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleSaveChatAsNote}
+                  disabled={chatMessages.length === 0}
+                  className={`p-1 rounded transition cursor-pointer ${
+                    chatMessages.length === 0
+                      ? "opacity-30 cursor-not-allowed text-[var(--text-muted)]"
+                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-indigo-400"
+                  }`}
+                  title="Save conversation as notebook note"
+                >
+                  <BookMarked className="w-4 h-4" />
+                </button>
                 <button
                   type="button"
                   onClick={handleStartNewChat}
