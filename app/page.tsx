@@ -1,6 +1,6 @@
-import AISettingsModal from "@/components/AISettingsModal";
 "use client";
 
+import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import LectureWorkspace from "@/components/LectureWorkspace";
