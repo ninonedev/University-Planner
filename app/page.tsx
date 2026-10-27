@@ -673,24 +673,33 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiPrompt, setAiPrompt] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
 
-  // Initialize and load saved chat sessions
+  // Use a ref to guarantee we always read the most up-to-date active session ID without stale closure issues
+  const activeChatSessionIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    activeChatSessionIdRef.current = activeChatSessionId;
+  }, [activeChatSessionId]);
+
+  // Load chat sessions on mount
   useEffect(() => {
     const saved = loadChatSessions();
     if (saved && saved.length > 0) {
       setChatSessions(saved);
       setActiveChatSessionId(saved[0].id);
+      activeChatSessionIdRef.current = saved[0].id;
       setChatMessages(saved[0].messages.map((m) => ({ role: m.role as "user" | "model", text: m.text })));
     }
   }, []);
 
   const handleStartNewChat = () => {
     setActiveChatSessionId(null);
+    activeChatSessionIdRef.current = null;
     setChatMessages([]);
     setIsHistoryViewOpen(false);
   };
 
   const handleSelectChatSession = (session: AIChatSession) => {
     setActiveChatSessionId(session.id);
+    activeChatSessionIdRef.current = session.id;
     setChatMessages(session.messages.map((m) => ({ role: m.role as "user" | "model", text: m.text })));
     setIsHistoryViewOpen(false);
   };
@@ -700,7 +709,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const filtered = chatSessions.filter((s) => s.id !== id);
     setChatSessions(filtered);
     saveChatSessions(filtered);
-    if (activeChatSessionId === id) {
+    if (activeChatSessionIdRef.current === id) {
       if (filtered.length > 0) {
         handleSelectChatSession(filtered[0]);
       } else {
@@ -1994,36 +2003,41 @@ ${extractedText}`;
     triggerInAppNotification("Plan Saved", "Saved exam plan into notebook!", "info");
   };
 
-  const saveOrUpdateSession = (messagesToSave: ChatMessage[], firstPrompt?: string) => {
-    if (messagesToSave.length === 0) return;
-    setChatSessions((prev) => {
-      let currentId = activeChatSessionId;
-      let nextSessions = [...prev];
+  const saveOrUpdateSession = (messagesToSave: ChatMessage[], firstPrompt?: string): string => {
+    if (messagesToSave.length === 0) return activeChatSessionIdRef.current || "";
+    
+    let currentId = activeChatSessionIdRef.current;
+    const allSaved = loadChatSessions();
 
-      if (!currentId || !nextSessions.some((s) => s.id === currentId)) {
-        currentId = currentId || Date.now().toString();
-        setActiveChatSessionId(currentId);
-        const promptSeed = firstPrompt || messagesToSave[0]?.text || "Chat Conversation";
-        const title = promptSeed.slice(0, 32) + (promptSeed.length > 32 ? "..." : "");
-        const newSession: AIChatSession = {
-          id: currentId,
-          title,
-          messages: messagesToSave,
-          createdAt: Date.now(),
-          updatedAt: Date.now()
-        };
-        nextSessions = [newSession, ...nextSessions.filter((s) => s.id !== currentId)];
-      } else {
-        nextSessions = nextSessions.map((s) =>
-          s.id === currentId
-            ? { ...s, messages: messagesToSave, updatedAt: Date.now() }
-            : s
-        );
-      }
+    if (!currentId || !allSaved.some((s) => s.id === currentId)) {
+      currentId = currentId || Date.now().toString();
+      activeChatSessionIdRef.current = currentId;
+      setActiveChatSessionId(currentId);
 
+      const firstUserMsg = messagesToSave.find((m) => m.role === "user")?.text;
+      const promptSeed = firstPrompt || firstUserMsg || messagesToSave[0]?.text || "Chat Conversation";
+      const title = promptSeed.slice(0, 36) + (promptSeed.length > 36 ? "..." : "");
+      
+      const newSession: AIChatSession = {
+        id: currentId,
+        title,
+        messages: messagesToSave,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      const nextSessions = [newSession, ...allSaved.filter((s) => s.id !== currentId)];
       saveChatSessions(nextSessions);
-      return nextSessions;
-    });
+      setChatSessions(nextSessions);
+    } else {
+      const nextSessions = allSaved.map((s) =>
+        s.id === currentId
+          ? { ...s, messages: messagesToSave, updatedAt: Date.now() }
+          : s
+      );
+      saveChatSessions(nextSessions);
+      setChatSessions(nextSessions);
+    }
+    return currentId;
   };
 
   const handleSendChatMessage = async (customPrompt?: string) => {
@@ -2039,7 +2053,7 @@ ${extractedText}`;
     setAiPrompt("");
     setLoadingAi(true);
 
-    // Save user message immediately so ongoing thread is never lost
+    // Save user message immediately so ongoing thread is committed to storage
     saveOrUpdateSession(updatedHistory, textToSend);
 
     try {
@@ -3221,8 +3235,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <button
                   type="button"
                   onClick={() => {
-                    if (!isHistoryViewOpen && chatMessages.length > 0) {
-                      saveOrUpdateSession(chatMessages);
+                    if (!isHistoryViewOpen) {
+                      if (chatMessages.length > 0) {
+                        saveOrUpdateSession(chatMessages);
+                      }
+                      setChatSessions(loadChatSessions());
                     }
                     setIsHistoryViewOpen((prev) => !prev);
                   }}
