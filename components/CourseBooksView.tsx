@@ -1192,7 +1192,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                           setInputPage(String(clamped));
                         }
                       }}
-                      className="flex items-center gap-1.5"
+                      className="flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     >
                       <div className="px-2.5 py-0.5 rounded-lg bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 flex items-center justify-center transition">
                         <input
@@ -1207,10 +1207,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               setInputPage(String(clamped));
                             }
                           }}
-                          className="w-5 text-center text-xs font-medium bg-transparent focus:outline-none text-stone-100 p-0 m-0"
+                          className="min-w-[2rem] max-w-[3.5rem] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-stone-100 px-1 m-0"
                         />
                       </div>
-                      <span className="text-xs text-stone-400 font-normal">/ {totalPages || "?"}</span>
+                      <span className="text-xs text-stone-400 font-normal whitespace-nowrap shrink-0">/ {totalPages || "?"}</span>
                     </form>
 
                     <button
