@@ -8,7 +8,7 @@ export interface AISettings {
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
-  gemini: "gemini-2.5-flash",
+  gemini: "gemini-3.8-flash",
   openai: "gpt-4o-mini",
   anthropic: "claude-3-5-sonnet-20241022",
   custom: "deepseek-chat"
@@ -84,7 +84,7 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
 
   // Route 1: Google Gemini (REST API)
   if (config.provider === "gemini") {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.model || "gemini-2.5-flash"}:generateContent?key=${effectiveKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.model || "gemini-3.8-flash"}:generateContent?key=${effectiveKey}`;
     
     const contents: any[] = [];
     history.forEach((h) => {
