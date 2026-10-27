@@ -8,7 +8,7 @@ export interface AISettings {
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
-  gemini: "gemini-3.8-flash",
+  gemini: "gemini-flash-latest",
   openai: "gpt-4o-mini",
   anthropic: "claude-3-5-sonnet-20241022",
   custom: "deepseek-chat"
