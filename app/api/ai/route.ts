@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
+function extractInteractionText(data: any): string {
+  if (!data?.steps || !Array.isArray(data.steps)) return "";
+  const modelStep = data.steps.find((s: any) => s.type === "model_output");
+  if (!modelStep?.content || !Array.isArray(modelStep.content)) return "";
+  return modelStep.content
+    .map((c: any) => c.text || "")
+    .filter(Boolean)
+    .join("");
+}
+
 export async function POST(req: NextRequest) {
   try {
     const {
@@ -14,7 +24,7 @@ export async function POST(req: NextRequest) {
     } = await req.json();
 
     // -------------------------------------------------------------
-    // 1. GOOGLE GEMINI
+    // 1. GOOGLE GEMINI (Interactions API)
     // -------------------------------------------------------------
     if (provider === "gemini") {
       const effectiveKey = apiKey || process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
@@ -27,50 +37,70 @@ export async function POST(req: NextRequest) {
 
       const requestedModel = (model || "").replace(/^models\//, "").trim();
       const candidateModels = Array.from(
-        new Set([requestedModel, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-3.8-flash"].filter(Boolean))
+        new Set([
+          requestedModel,
+          "gemini-3.6-flash",
+          "gemini-3.5-flash",
+          "gemini-3-flash-preview",
+          "gemini-3.1-flash-lite-preview"
+        ].filter(Boolean))
       );
 
-      const contents: any[] = [];
-      if (Array.isArray(history)) {
-        history.forEach((h: any) => {
-          contents.push({
-            role: h.role === "assistant" || h.role === "model" ? "model" : "user",
-            parts: [{ text: h.content || h.parts || "" }]
-          });
-        });
-      }
-      contents.push({ role: "user", parts: [{ text: prompt }] });
-
-      const body: any = { contents };
+      let fullInput = "";
       if (systemInstruction) {
-        body.systemInstruction = { parts: [{ text: systemInstruction }] };
+        fullInput += `[System Instruction]\n${systemInstruction}\n\n`;
       }
-      if (jsonMode) {
-        body.generationConfig = { responseMimeType: "application/json" };
+      if (Array.isArray(history) && history.length > 0) {
+        fullInput += "[Previous Conversation]\n";
+        history.forEach((h: any) => {
+          const roleLabel = h.role === "assistant" || h.role === "model" ? "Assistant" : "User";
+          const text = h.content || h.parts || "";
+          if (text) {
+            fullInput += `${roleLabel}: ${text}\n`;
+          }
+        });
+        fullInput += "\n[Current Request]\n";
       }
+      fullInput += prompt;
 
       let lastError = "";
+
       for (const targetModel of candidateModels) {
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${effectiveKey}`;
+          const cleanModelName = targetModel.startsWith("models/") ? targetModel : `models/${targetModel}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${effectiveKey}`;
+
+          const body: any = {
+            model: cleanModelName,
+            input: fullInput
+          };
+
+          if (jsonMode) {
+            body.generation_config = { response_mime_type: "application/json" };
+          }
+
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(12000)
           });
 
-          if (res.ok) {
-            const data = await res.json();
-            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const data = await res.json().catch(() => null);
+
+          if (res.ok && data?.status === "completed") {
+            const text = extractInteractionText(data);
             return NextResponse.json({ text, usedModel: targetModel });
           }
 
-          const errJson = await res.json().catch(() => null);
-          lastError = errJson?.error?.message || `${targetModel} returned ${res.status}`;
+          lastError = data?.error?.message || `${targetModel} returned status ${res.status}`;
+          console.warn(`Gemini candidate ${targetModel} skipped:`, lastError);
         } catch (fetchErr: any) {
           lastError = fetchErr?.message || "Network issue connecting to Gemini";
+          console.warn(`Gemini candidate ${targetModel} error:`, lastError);
         }
       }
+
       return NextResponse.json({ error: lastError || "Failed to reach Gemini." }, { status: 502 });
     }
 
