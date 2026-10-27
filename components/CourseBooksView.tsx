@@ -1197,6 +1197,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       <div className="px-2.5 py-0.5 rounded-lg bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 flex items-center justify-center transition">
                         <input
                           type="text"
+                          size={Math.max(1, Math.min(4, String(inputPage || "").length))}
                           value={inputPage}
                           onChange={(e) => setInputPage(e.target.value)}
                           onBlur={() => {
@@ -1207,7 +1208,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               setInputPage(String(clamped));
                             }
                           }}
-                          className="min-w-[2rem] max-w-[3.5rem] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-stone-100 px-1 m-0"
+                          className="w-auto min-w-[1ch] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-stone-100 p-0 m-0"
                         />
                       </div>
                       <span className="text-xs text-stone-400 font-normal whitespace-nowrap shrink-0">/ {totalPages || "?"}</span>
