@@ -2006,9 +2006,10 @@ ${extractedText}`;
   const handleSaveChatAsNote = async () => {
     if (chatMessages.length === 0) return;
 
-    // 1. Ensure or create a dedicated "AI Tutor Sessions" folder to avoid clutter
-    let targetFolder = folders.find((f) => f.name.toLowerCase() === "ai tutor sessions" || f.name.toLowerCase() === "ai dialogues");
-    let targetFolderId = targetFolder?.id;
+    let targetFolder = folders.find(
+      (f) => f.name.toLowerCase() === "ai tutor sessions" || f.name.toLowerCase() === "ai dialogues"
+    );
+    let targetFolderId = targetFolder ? targetFolder.id : undefined;
 
     if (!targetFolder) {
       targetFolderId = "folder-ai-" + Date.now();
@@ -2019,56 +2020,37 @@ ${extractedText}`;
       };
       setFolders((prev) => {
         const next = [...prev, newFolder];
-        saveVaultMetadata({ folders: next });
+        saveAppMetadata({ folders: next });
         return next;
       });
     }
 
-    // 2. Synthesize note title
     const activeSession = chatSessions.find((s) => s.id === activeChatSessionIdRef.current);
     const firstUserMsg = chatMessages.find((m) => m.role === "user")?.text || "Study Session";
     const cleanTopic = activeSession?.title || firstUserMsg.slice(0, 32);
-    const noteTitle = `AI: ${cleanTopic.replace(/[
-]+/g, " ").trim()}`;
+    const safeTopic = cleanTopic.replace(/[\n\r]+/g, " ").trim();
+    const noteTitle = "AI: " + safeTopic;
 
-    // 3. Compile clean, readable academic Markdown
     const dateFormatted = new Date().toLocaleDateString(undefined, {
       year: "numeric",
       month: "short",
       day: "numeric"
     });
 
-    let markdownBody = `# ${noteTitle}
-
-`;
-    markdownBody += `> **Source Context**: ${activePage?.title ? `Linked to *${activePage.title}*` : "General Study Dialogue"}
-`;
-    markdownBody += `> **Saved on**: ${dateFormatted} • **Exchanges**: ${Math.ceil(chatMessages.length / 2)}
-
-`;
-    markdownBody += `---
-
-`;
+    let markdownBody = "# " + noteTitle + "\n\n";
+    markdownBody += "> **Source Context**: " + (activePage?.title ? ("Linked to *" + activePage.title + "*") : "General Study Dialogue") + "\n";
+    markdownBody += "> **Saved on**: " + dateFormatted + " • **Exchanges**: " + Math.ceil(chatMessages.length / 2) + "\n\n";
+    markdownBody += "---\n\n";
 
     chatMessages.forEach((msg) => {
       if (msg.role === "user") {
-        markdownBody += `### 💡 Question
-> ${msg.text.trim().replace(/
-/g, "
-> ")}
-
-`;
+        const quoteText = msg.text.trim().split("\n").join("\n> ");
+        markdownBody += "### 💡 Question\n> " + quoteText + "\n\n";
       } else {
-        markdownBody += `### 🎓 Tutor Explanation
-${msg.text.trim()}
-
----
-
-`;
+        markdownBody += "### 🎓 Tutor Explanation\n" + msg.text.trim() + "\n\n---\n\n";
       }
     });
 
-    // 4. Create and load the note
     const newPage: PageDoc = {
       id: "page-" + Date.now(),
       title: noteTitle,
@@ -2087,12 +2069,12 @@ ${msg.text.trim()}
     }
 
     saveNoteFile(newPage.id, noteTitle, markdownBody, "", { folderId: targetFolderId });
-    triggerInAppNotification("Saved to Notebook", `Created "${noteTitle}" in AI Tutor Sessions`, "info");
+    triggerInAppNotification("Saved to Notebook", "Created \"" + noteTitle + "\" in AI Tutor Sessions", "info");
   };
 
   const saveOrUpdateSession = (messagesToSave: ChatMessage[], firstPrompt?: string): string => {
     if (messagesToSave.length === 0) return activeChatSessionIdRef.current || "";
-    
+
     let currentId = activeChatSessionIdRef.current;
     const allSaved = loadChatSessions();
 
@@ -2104,7 +2086,7 @@ ${msg.text.trim()}
       const firstUserMsg = messagesToSave.find((m) => m.role === "user")?.text;
       const promptSeed = firstPrompt || firstUserMsg || messagesToSave[0]?.text || "Chat Conversation";
       const title = promptSeed.slice(0, 36) + (promptSeed.length > 36 ? "..." : "");
-      
+
       const newSession: AIChatSession = {
         id: currentId,
         title,
@@ -2140,7 +2122,6 @@ ${msg.text.trim()}
     setAiPrompt("");
     setLoadingAi(true);
 
-    // Save user message immediately so ongoing thread is committed to storage
     saveOrUpdateSession(updatedHistory, textToSend);
 
     try {
