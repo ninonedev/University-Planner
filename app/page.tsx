@@ -1,3 +1,4 @@
+import AISettingsModal from "@/components/AISettingsModal";
 "use client";
 
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
@@ -470,6 +471,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }
   };
   
+  const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
   // Tasks State
@@ -3471,7 +3473,8 @@ Active Content: ${activePage?.markdown || "None"}`;
             </div>
           </div>
         )}
-      </main>
+        <AISettingsModal isOpen={isAiSettingsOpen} onClose={() => setIsAiSettingsOpen(false)} />
+    </main>
 
       {/* DEDICATED IN-APP FOLDER MODAL */}
       {isFolderModalOpen && (
