@@ -15,6 +15,14 @@ interface Props {
   onClose: () => void;
 }
 
+const PROVIDER_OPTIONS: { id: AIProvider; label: string }[] = [
+  { id: "gemini", label: "Gemini" },
+  { id: "openai", label: "ChatGPT" },
+  { id: "anthropic", label: "Claude" },
+  { id: "grok", label: "Grok" },
+  { id: "custom", label: "Custom" },
+];
+
 export default function AISettingsModal({ isOpen, onClose }: Props) {
   const [config, setConfig] = useState<AISettings>({
     provider: "gemini",
@@ -51,6 +59,23 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
     }, 600);
   };
 
+  const getApiKeyPlaceholder = () => {
+    switch (config.provider) {
+      case "gemini":
+        return "Leave blank to use default server key";
+      case "openai":
+        return "sk-... (OpenAI API key)";
+      case "anthropic":
+        return "sk-ant-... (Anthropic API key)";
+      case "grok":
+        return "xai-... (xAI Grok API key)";
+      case "custom":
+        return "Optional for local Ollama / Required for DeepSeek/Groq";
+      default:
+        return "Enter API key";
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div 
@@ -76,19 +101,19 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
         </div>
 
         {/* Provider Tabs */}
-        <div className="grid grid-cols-4 gap-1.5 p-1 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)]/60">
-          {(["gemini", "openai", "anthropic", "custom"] as AIProvider[]).map((p) => (
+        <div className="grid grid-cols-5 gap-1 p-1 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)]/60">
+          {PROVIDER_OPTIONS.map(({ id, label }) => (
             <button
-              key={p}
+              key={id}
               type="button"
-              onClick={() => handleProviderChange(p)}
-              className={`py-1.5 px-2 rounded-lg text-xs font-medium capitalize transition cursor-pointer ${
-                config.provider === p 
-                  ? "bg-[var(--bg-card)] text-indigo-400 shadow-sm border border-[var(--border-color)]" 
+              onClick={() => handleProviderChange(id)}
+              className={`py-1.5 px-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-center ${
+                config.provider === id 
+                  ? "bg-[var(--bg-card)] text-indigo-400 shadow-sm border border-[var(--border-color)] font-semibold" 
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
               }`}
             >
-              {p === "custom" ? "Custom/Local" : p}
+              {label}
             </button>
           ))}
         </div>
@@ -118,7 +143,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
             </label>
             <input
               type="password"
-              placeholder={config.provider === "gemini" ? "Leaves blank to use default env key" : `Enter your ${config.provider} API key`}
+              placeholder={getApiKeyPlaceholder()}
               value={config.apiKey}
               onChange={(e) => setConfig({ ...config, apiKey: e.target.value })}
               className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl text-[var(--text-main)] placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
