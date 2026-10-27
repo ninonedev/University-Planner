@@ -82,53 +82,28 @@ export async function callUniversalAI(params: UniversalAIParams): Promise<string
     throw new Error(`Missing API Key for ${config.provider.toUpperCase()}. Please configure it in AI Settings.`);
   }
 
-  // Route 1: Google Gemini (REST API)
+  // Route 1: Google Gemini (Server-side proxy to bypass browser CORS / WebKit network blocks)
   if (config.provider === "gemini") {
-    const targetModel = config.model || "gemini-3.8-flash";
-    const cleanModel = targetModel.replace(/^models\//, "");
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${effectiveKey}`;
-    
-    const contents: any[] = [];
-    history.forEach((h) => {
-      contents.push({
-        role: h.role === "assistant" || h.role === "model" ? "model" : "user",
-        parts: [{ text: h.content || h.parts || "" }]
-      });
+    const res = await fetch("/api/ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        systemInstruction,
+        history,
+        provider: "gemini",
+        apiKey: effectiveKey,
+        model: config.model || "gemini-3.8-flash",
+        jsonMode
+      })
     });
 
-    contents.push({
-      role: "user",
-      parts: [{ text: prompt }]
-    });
-
-    const body: any = { contents };
-    if (systemInstruction) {
-      body.systemInstruction = { parts: [{ text: systemInstruction }] };
-    }
-    if (jsonMode) {
-      body.generationConfig = { responseMimeType: "application/json" };
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || `AI request failed with status ${res.status}`);
     }
 
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        const errMsg = errJson?.error?.message || `HTTP ${res.status} ${res.statusText}`;
-        console.error("Gemini API Error details:", errJson);
-        throw new Error(errMsg);
-      }
-
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    } catch (err: any) {
-      console.error("Gemini fetch failed:", err);
-      throw new Error(err.message || "Failed to reach Gemini API.");
-    }
+    return data.text || "";
   }
 
   // Route 2: OpenAI and Custom (Ollama, Groq, DeepSeek, OpenRouter)
