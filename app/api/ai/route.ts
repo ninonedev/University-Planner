@@ -23,14 +23,14 @@ export async function POST(req: NextRequest) {
       jsonMode = false
     } = await req.json();
 
-    // -------------------------------------------------------------
-    // 1. GOOGLE GEMINI (Interactions API)
-    // -------------------------------------------------------------
+    // =============================================================
+    // 1. GOOGLE GEMINI (Interactions API + Multi-model cascade)
+    // =============================================================
     if (provider === "gemini") {
       const effectiveKey = apiKey || process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
       if (!effectiveKey) {
         return NextResponse.json(
-          { error: "No Gemini API key found. Add one in AI Settings or .env.local" },
+          { error: "No Gemini API key found. Add one in settings or .env.local" },
           { status: 400 }
         );
       }
@@ -55,9 +55,7 @@ export async function POST(req: NextRequest) {
         history.forEach((h: any) => {
           const roleLabel = h.role === "assistant" || h.role === "model" ? "Assistant" : "User";
           const text = h.content || h.parts || "";
-          if (text) {
-            fullInput += `${roleLabel}: ${text}\n`;
-          }
+          if (text) fullInput += `${roleLabel}: ${text}\n`;
         });
         fullInput += "\n[Current Request]\n";
       }
@@ -74,7 +72,6 @@ export async function POST(req: NextRequest) {
             model: cleanModelName,
             input: fullInput
           };
-
           if (jsonMode) {
             body.generation_config = { response_mime_type: "application/json" };
           }
@@ -94,19 +91,17 @@ export async function POST(req: NextRequest) {
           }
 
           lastError = data?.error?.message || `${targetModel} returned status ${res.status}`;
-          console.warn(`Gemini candidate ${targetModel} skipped:`, lastError);
         } catch (fetchErr: any) {
           lastError = fetchErr?.message || "Network issue connecting to Gemini";
-          console.warn(`Gemini candidate ${targetModel} error:`, lastError);
         }
       }
 
-      return NextResponse.json({ error: lastError || "Failed to reach Gemini." }, { status: 502 });
+      return NextResponse.json({ error: lastError || "All Gemini candidates failed." }, { status: 502 });
     }
 
-    // -------------------------------------------------------------
+    // =============================================================
     // 2. ANTHROPIC (Claude)
-    // -------------------------------------------------------------
+    // =============================================================
     if (provider === "anthropic") {
       if (!apiKey) {
         return NextResponse.json({ error: "Missing Anthropic API Key in AI Settings." }, { status: 400 });
@@ -140,7 +135,8 @@ export async function POST(req: NextRequest) {
           "x-api-key": apiKey,
           "anthropic-version": "2023-06-01"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000)
       });
 
       if (!res.ok) {
@@ -156,18 +152,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ text, usedModel: targetModel });
     }
 
-    // -------------------------------------------------------------
-    // 3. OPENAI & CUSTOM (DeepSeek, Groq, Ollama, OpenRouter)
-    // -------------------------------------------------------------
-    if (provider === "openai" || provider === "custom") {
+    // =============================================================
+    // 3. OPENAI, GROK, & CUSTOM (DeepSeek, Groq, Ollama)
+    // =============================================================
+    if (provider === "openai" || provider === "grok" || provider === "custom") {
       const isCustom = provider === "custom";
       if (!apiKey && !isCustom) {
-        return NextResponse.json({ error: "Missing OpenAI API Key in AI Settings." }, { status: 400 });
+        return NextResponse.json(
+          { error: `Missing API key for ${provider.toUpperCase()} in AI Settings.` },
+          { status: 400 }
+        );
       }
 
+      // Route endpoint dynamically based on provider
       let endpoint = "https://api.openai.com/v1/chat/completions";
-      if (isCustom && baseUrl) {
-        endpoint = baseUrl.replace(/\/+$/, "") + "/chat/completions";
+      let defaultModel = "gpt-4o-mini";
+
+      if (provider === "grok") {
+        endpoint = "https://api.x.ai/v1/chat/completions";
+        defaultModel = "grok-2";
+      } else if (isCustom) {
+        endpoint = (baseUrl || "http://localhost:11434/v1").replace(/\/+$/, "") + "/chat/completions";
+        defaultModel = "deepseek-chat";
       }
 
       const messages: any[] = [];
@@ -184,7 +190,7 @@ export async function POST(req: NextRequest) {
       }
       messages.push({ role: "user", content: prompt });
 
-      const targetModel = model || (isCustom ? "deepseek-chat" : "gpt-4o-mini");
+      const targetModel = model || defaultModel;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) {
         headers["Authorization"] = `Bearer ${apiKey}`;
@@ -201,13 +207,14 @@ export async function POST(req: NextRequest) {
       const res = await fetch(endpoint, {
         method: "POST",
         headers,
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(20000)
       });
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => null);
         return NextResponse.json(
-          { error: errJson?.error?.message || `Provider error (${res.status})` },
+          { error: errJson?.error?.message || `${provider} error (${res.status})` },
           { status: res.status }
         );
       }

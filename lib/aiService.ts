@@ -1,16 +1,17 @@
-export type AIProvider = "gemini" | "openai" | "anthropic" | "custom";
+export type AIProvider = "gemini" | "openai" | "anthropic" | "grok" | "custom";
 
 export interface AISettings {
   provider: AIProvider;
   apiKey: string;
   model: string;
-  baseUrl?: string; // For Ollama (http://localhost:11434/v1), Groq, DeepSeek, OpenRouter
+  baseUrl?: string; // For Ollama, Groq, DeepSeek, OpenRouter
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
   gemini: "gemini-3.6-flash",
   openai: "gpt-4o-mini",
-  anthropic: "claude-3-5-sonnet-20241022",
+  anthropic: "claude-3-5-haiku-latest",
+  grok: "grok-2",
   custom: "deepseek-chat"
 };
 
@@ -48,25 +49,9 @@ export function loadAISettings(): AISettings {
 }
 
 export function saveAISettings(settings: AISettings): void {
-  if (typeof window === "undefined") return;
-  try {
+  if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  } catch (e) {
-    console.warn("Storage quota exceeded writing AI config", e);
   }
-}
-
-export interface ChatHistoryItem {
-  role: "user" | "model" | "assistant";
-  parts?: string;
-  content?: string;
-}
-
-export interface UniversalAIParams {
-  prompt: string;
-  systemInstruction?: string;
-  history?: ChatHistoryItem[];
-  jsonMode?: boolean;
 }
 
 export async function callUniversalAI(options: {
@@ -79,7 +64,7 @@ export async function callUniversalAI(options: {
   const config = loadAISettings();
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 35000);
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
 
   try {
     const res = await fetch("/api/ai", {
@@ -109,7 +94,7 @@ export async function callUniversalAI(options: {
   } catch (err: any) {
     clearTimeout(timeoutId);
     if (err.name === "AbortError") {
-      throw new Error("Request timed out after 35 seconds. Check network or API quota.");
+      throw new Error("Request timed out after 30 seconds. Check network or API quota.");
     }
     throw new Error(err.message || "Failed to contact AI service.");
   }
