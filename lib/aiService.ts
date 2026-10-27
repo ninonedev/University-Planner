@@ -4,7 +4,8 @@ export interface AISettings {
   provider: AIProvider;
   apiKey: string;
   model: string;
-  baseUrl?: string; // For Ollama, Groq, DeepSeek, OpenRouter
+  baseUrl?: string;
+  savedKeys?: Partial<Record<AIProvider, string>>;
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
@@ -15,6 +16,14 @@ export const DEFAULT_MODELS: Record<AIProvider, string> = {
   custom: "deepseek-chat"
 };
 
+export const PROVIDER_LABELS: Record<AIProvider, string> = {
+  gemini: "Gemini 3.6 Flash",
+  openai: "ChatGPT (GPT-4o mini)",
+  anthropic: "Claude 3.5 Haiku",
+  grok: "xAI Grok 2",
+  custom: "Custom / Local"
+};
+
 const STORAGE_KEY = "uni_planner_ai_config";
 
 export function loadAISettings(): AISettings {
@@ -22,7 +31,8 @@ export function loadAISettings(): AISettings {
     return {
       provider: "gemini",
       apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
-      model: DEFAULT_MODELS.gemini
+      model: DEFAULT_MODELS.gemini,
+      savedKeys: {}
     };
   }
 
@@ -30,11 +40,15 @@ export function loadAISettings(): AISettings {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const provider: AIProvider = parsed.provider || "gemini";
+      const savedKeys = parsed.savedKeys || {};
+      
       return {
-        provider: parsed.provider || "gemini",
-        apiKey: parsed.apiKey || (parsed.provider === "gemini" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : ""),
-        model: parsed.model || DEFAULT_MODELS[parsed.provider as AIProvider] || DEFAULT_MODELS.gemini,
-        baseUrl: parsed.baseUrl || ""
+        provider,
+        apiKey: parsed.apiKey || savedKeys[provider] || (provider === "gemini" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : ""),
+        model: parsed.model || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini,
+        baseUrl: parsed.baseUrl || "",
+        savedKeys
       };
     }
   } catch (e) {
@@ -44,13 +58,27 @@ export function loadAISettings(): AISettings {
   return {
     provider: "gemini",
     apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
-    model: DEFAULT_MODELS.gemini
+    model: DEFAULT_MODELS.gemini,
+    savedKeys: {}
   };
 }
 
 export function saveAISettings(settings: AISettings): void {
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    const existing = loadAISettings();
+    const updatedKeys = {
+      ...(existing.savedKeys || {}),
+      ...(settings.savedKeys || {}),
+      [settings.provider]: settings.apiKey
+    };
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...settings,
+        savedKeys: updatedKeys
+      })
+    );
   }
 }
 

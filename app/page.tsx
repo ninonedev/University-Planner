@@ -39,7 +39,7 @@ import {
   loadChatSessions,
   saveChatSessions
 } from "@/lib/storage";
-import { callUniversalAI } from "@/lib/aiService";
+import { callUniversalAI, loadAISettings, saveAISettings, AIProvider, DEFAULT_MODELS } from "@/lib/aiService";
 import { extractTextFromPdf } from "@/lib/pdf";
 
 
@@ -447,6 +447,29 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [plannerLayout, setPlannerLayout] = useState<"board" | "month" | "list">("board");
   
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
+  const [currentAiProvider, setCurrentAiProvider] = useState<AIProvider>("gemini");
+
+  useEffect(() => {
+    const s = loadAISettings();
+    if (s?.provider) setCurrentAiProvider(s.provider);
+  }, []);
+
+  const handleQuickProviderChange = (newProvider: AIProvider) => {
+    const current = loadAISettings();
+    const updated = {
+      ...current,
+      provider: newProvider,
+      model: DEFAULT_MODELS[newProvider] || "",
+      apiKey: (current.savedKeys && current.savedKeys[newProvider]) || (newProvider === "gemini" ? (process.env.NEXT_PUBLIC_GEMINI_API_KEY || "") : "")
+    };
+    saveAISettings(updated);
+    setCurrentAiProvider(newProvider);
+    // If external provider with no key, open modal so user can paste it
+    if (newProvider !== "gemini" && !updated.apiKey && newProvider !== "custom") {
+      setIsAiSettingsOpen(true);
+    }
+  };
+  
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
   // Tasks State
@@ -3284,12 +3307,21 @@ Active Content: ${activePage?.markdown || "None"}`;
         {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
           <section className="w-80 bg-[var(--bg-surface)] border-l border-[var(--border-color)] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
-            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-              <div className="flex items-center gap-2">
-                <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
-                <h2 className="text-sm font-semibold bg-gradient-to-r from-[#4E95FF] via-[#8F71FF] to-[#FF75C3] bg-clip-text text-transparent font-medium">
-                  AI Tutor
-                </h2>
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <GeminiIcon className="w-4 h-4 shrink-0 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
+                <select
+                  value={currentAiProvider}
+                  onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
+                  className="text-xs font-semibold bg-transparent border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[var(--text-main)] hover:border-indigo-500/50 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
+                  title="Switch AI Engine"
+                >
+                  <option value="gemini" className="bg-[var(--bg-card)] text-[var(--text-main)]">Gemini Flash</option>
+                  <option value="openai" className="bg-[var(--bg-card)] text-[var(--text-main)]">ChatGPT (4o-mini)</option>
+                  <option value="anthropic" className="bg-[var(--bg-card)] text-[var(--text-main)]">Claude Haiku</option>
+                  <option value="grok" className="bg-[var(--bg-card)] text-[var(--text-main)]">xAI Grok 2</option>
+                  <option value="custom" className="bg-[var(--bg-card)] text-[var(--text-main)]">Custom / Local</option>
+                </select>
               </div>
               <div className="flex items-center gap-1">
                 <button
