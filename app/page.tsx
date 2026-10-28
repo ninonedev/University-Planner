@@ -309,7 +309,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         return type === "bg" ? "bg-rose-500" : type === "text" ? "text-rose-400" : type === "border" ? "border-rose-500/50" : type === "btn" ? "bg-rose-600 hover:bg-rose-500 text-white" : "bg-rose-500/15 text-rose-400";
       case "indigo":
       default:
-        return type === "bg" ? "bg-indigo-500" : type === "text" ? "text-indigo-400" : type === "border" ? "border-indigo-500/50" : type === "btn" ? "${getAccentClasses("btn")}" : "bg-indigo-500/15 text-indigo-400";
+        return type === "bg" ? "bg-indigo-500" : type === "text" ? "text-indigo-400" : type === "border" ? "border-indigo-500/50" : type === "btn" ? "bg-indigo-600 hover:bg-indigo-500 text-white" : "bg-indigo-500/15 text-indigo-400";
     }
   };
 
@@ -3552,7 +3552,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer shadow-md"
+                className={`px-4 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer shadow-md`}
               >
                 {folderModalMode === "create" ? "Create Folder" : "Save Changes"}
               </button>
@@ -4005,7 +4005,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex justify-end pt-2 border-t border-[var(--border-color)]">
               <button
                 onClick={() => setLinkingTask(null)}
-                className="px-4 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer"
+                className={`px-4 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer`}
               >
                 Done
               </button>
@@ -4172,7 +4172,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             ) : (
               <button
                 onClick={() => setIsFlipped(true)}
-                className="w-full py-2.5 rounded-xl ${getAccentClasses("btn")} text-xs font-semibold transition cursor-pointer"
+                className={`w-full py-2.5 rounded-xl ${getAccentClasses("btn")} text-xs font-semibold transition cursor-pointer`}
               >
                 Reveal Answer
               </button>
@@ -4236,7 +4236,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 <button
                   onClick={() => setDiagnosticExam(null)}
-                  className="w-full py-2 rounded-xl ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer"
+                  className={`w-full py-2 rounded-xl ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer`}
                 >
                   Done
                 </button>
@@ -4755,7 +4755,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleSavePlanToNotes}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold transition cursor-pointer"
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold transition cursor-pointer`}
                     >
                       <FilePlus className="w-3.5 h-3.5" />
                       <span>Save to Notebook</span>
@@ -4875,7 +4875,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[var(--bg-card)] border border-[#333] rounded-lg p-3 text-xs text-[var(--text-main)] outline-none font-mono" />
             <div className="flex justify-end gap-2">
               <button onClick={() => setIsSyllabusOpen(false)} className="px-3 py-1.5 rounded text-xs text-[#888] cursor-pointer">Cancel</button>
-              <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className="px-3 py-1.5 ${getAccentClasses("btn")} rounded text-xs font-semibold cursor-pointer">
+              <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className={`px-3 py-1.5 ${getAccentClasses("btn")} rounded text-xs font-semibold cursor-pointer`}>
                 {parsingSyllabus ? "Extracting..." : "Map to Calendar"}
               </button>
             </div>
