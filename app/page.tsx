@@ -806,12 +806,15 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     async function loadData() {
       await initFilesystem();
 
+      const isInitialized = typeof window !== "undefined" && localStorage.getItem("uni_planner_initialized") === "true";
       const diskTasks = await loadLocalTasks();
       let loadedTasks: Task[] = [];
-      if (diskTasks) {
+
+      if (diskTasks !== null) {
         loadedTasks = diskTasks;
         setTasks(diskTasks);
-      } else {
+      } else if (!isInitialized) {
+        // Only seed sample tasks if app has never been run before
         const today = new Date();
         const inThreeDays = new Date(today);
         inThreeDays.setDate(today.getDate() + 3);
@@ -820,6 +823,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           { id: "2", course: "MATH 150", title: "Linear Algebra Problem Set 4", date: toLocalDateString(today), priority: "medium", done: false, linkedNoteIds: [] },
         ];
         setTasks(loadedTasks);
+        saveLocalTasks(loadedTasks);
+        if (typeof window !== "undefined") localStorage.setItem("uni_planner_initialized", "true");
+      } else {
+        loadedTasks = [];
+        setTasks([]);
       }
 
       const todayStr = toLocalDateString(new Date());
@@ -1890,7 +1898,12 @@ Return JSON array with properties:
   const handleDeleteTask = (id: string) => {
     const taskToDelete = tasks.find((t) => t.id === id);
     if (!taskToDelete) return;
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    setTasks((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      saveLocalTasks(next);
+      return next;
+    });
+    if (typeof window !== "undefined") localStorage.setItem("uni_planner_initialized", "true");
   };
 
   const toggleTask = (id: string) => {
