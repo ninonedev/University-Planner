@@ -3135,7 +3135,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
           {/* Centered Main Workspace Body */}
           <div className={`w-full flex-1 min-h-0 flex flex-col ${
-            (activeTab === "notes" || activeTab === "timetable")
+            (activeTab === "notes" || activeTab === "timetable" || activeTab === "coursebooks")
               ? "overflow-hidden max-w-none px-4"
               : "overflow-y-auto max-w-5xl mx-auto px-2 md:px-4 py-2"
           }`}>
