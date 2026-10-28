@@ -2557,7 +2557,7 @@ Active Content: ${activePage?.markdown || "None"}`;
   const totalTrashCount = safeTrashedCount;
 
   return (
-    <div className="flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
+    <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`} data-accent={accentColor}>
       {/* Collapsible Left Sidebar */}
       {isLeftSidebarOpen && (
         <aside className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)] flex flex-col justify-between p-4 select-none shrink-0 relative [contain:strict]">
