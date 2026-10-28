@@ -2901,125 +2901,24 @@ Active Content: ${activePage?.markdown || "None"}`;
 
           {/* Unified Footer */}
           <div className="pt-2 border-t border-[var(--border-color)] relative" ref={toolsMenuRef}>
-            {isToolsMenuOpen && (
-              <div className="absolute bottom-12 left-0 w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 space-y-0.5 z-40 animate-in fade-in slide-in-from-bottom-2 duration-150">
-                <button
-                  onClick={() => { setIsPdfModalOpen(true); setIsToolsMenuOpen(false); }}
-                  className="w-full flex items-center gap-2.5 p-2 rounded-lg text-xs text-[var(--text-main)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left"
-                >
-                  <FileUp className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                  <span>Import PDF Slide Deck</span>
-                </button>
-
-                <button
-                  onClick={() => { handleExportWorkspaceBackup(); setIsToolsMenuOpen(false); }}
-                  className="w-full flex items-center gap-2.5 p-2 rounded-lg text-xs text-[var(--text-main)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left"
-                >
-                  <Archive className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span>Backup Workspace (.zip)</span>
-                </button>
-
-                <button
-                  onClick={() => { setIsShortcutsOpen(true); setIsToolsMenuOpen(false); }}
-                  className="w-full flex items-center justify-between p-2 rounded-lg text-xs text-[var(--text-main)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Keyboard className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Shortcuts Hub</span>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#777]">⌘/</span>
-                </button>
-
-                {/* Theme Selector */}
-                <div className="px-2 py-1.5 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#888]">
-                    <span>Theme</span>
-                    <span className="capitalize font-mono text-[10px] text-[var(--text-muted)]">{currentTheme}</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-1 bg-[var(--bg-surface)] p-1 rounded-lg border border-[var(--border-color)]">
-                    <button
-                      type="button"
-                      onClick={() => handleApplyTheme("dark")}
-                      className={`flex items-center justify-center gap-1.5 py-1 px-1.5 rounded text-[11px] font-medium transition cursor-pointer ${
-                        currentTheme === "dark"
-                          ? "bg-[var(--bg-card)] text-[var(--text-main)] font-semibold shadow-sm"
-                          : "text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-                      }`}
-                    >
-                      <span className="w-2 h-2 rounded-full bg-[var(--bg-card)] border border-zinc-500 shrink-0" />
-                      <span>Dark</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleApplyTheme("creme")}
-                      className={`flex items-center justify-center gap-1.5 py-1 px-1.5 rounded text-[11px] font-medium transition cursor-pointer ${
-                        currentTheme === "creme"
-                          ? "bg-[#EFE9DE] text-[#2D2721] shadow-sm font-semibold"
-                          : "text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-                      }`}
-                    >
-                      <span className="w-2 h-2 rounded-full bg-[#F7F4EE] border border-[#C5BBAA] shrink-0" />
-                      <span>Creme</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleApplyTheme("white")}
-                      className={`flex items-center justify-center gap-1.5 py-1 px-1.5 rounded text-[11px] font-medium transition cursor-pointer ${
-                        currentTheme === "white"
-                          ? "bg-white text-zinc-900 shadow-sm font-semibold"
-                          : "text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-                      }`}
-                    >
-                      <span className="w-2 h-2 rounded-full bg-white border border-zinc-300 shrink-0" />
-                      <span>White</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="h-px bg-[var(--border-color)] my-1" />
-
-                <button
-                  onClick={() => { setIsTrashOpen(true); setIsToolsMenuOpen(false); }}
-                  className="w-full flex items-center justify-between p-2 rounded-lg text-xs text-[var(--text-main)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Trash2 className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                    <span>Trash</span>
-                  </div>
-                  {(safeTrashedCount > 0 || (trashedPages?.length || 0) > 0 || (trashedFolders?.length || 0) > 0 || (trashedBooks?.length || 0) > 0) && (
-                    <span className="bg-[var(--bg-surface)] text-[var(--text-muted)] text-[10px] px-1.5 py-0.5 rounded-full font-mono">
-                      {totalTrashCount}
-                    </span>
-                  )}
-                </button>
-              </div>
-            )}
-
             <button
-              onClick={() => setIsToolsMenuOpen((prev) => !prev)}
-              className={`w-full flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer border ${
-                isToolsMenuOpen 
-                  ? "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)] font-semibold" 
-                  : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-              }`}
+              onClick={() => setIsSettingsModalOpen(true)}
+              className="w-full flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer border bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
             >
               <div className="flex items-center gap-2">
-                <Settings className={`w-3.5 h-3.5 ${isToolsMenuOpen ? "text-indigo-400" : "text-[#777]"}`} />
+                <Settings className="w-3.5 h-3.5 text-indigo-400" />
                 <span className="font-medium">Settings & Tools</span>
               </div>
               <div className="flex items-center gap-1.5">
-                {totalTrashCount > 0 && !isToolsMenuOpen && (
+                {totalTrashCount > 0 && (
                   <span className="bg-[var(--bg-surface)] text-[var(--text-muted)] text-[9px] px-1.5 py-0.5 rounded-full font-mono">
                     {totalTrashCount}
                   </span>
                 )}
-                <ChevronUp className={`w-3.5 h-3.5 text-[#666] transition-transform duration-200 ${isToolsMenuOpen ? "rotate-180" : ""}`} />
+                <span className="text-[10px] font-mono text-[#777]">⌘,</span>
               </div>
             </button>
-          </div>
-        </aside>
+          </div></aside>
       )}
 
       {/* Main Content Area */}
