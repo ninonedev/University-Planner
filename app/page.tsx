@@ -461,17 +461,27 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       ...current,
       provider: newProvider,
       model: DEFAULT_MODELS[newProvider] || "",
-      apiKey: (current.savedKeys && current.savedKeys[newProvider]) || (newProvider === "gemini" ? (process.env.NEXT_PUBLIC_GEMINI_API_KEY || "") : "")
+      apiKey: (current.savedKeys && current.savedKeys[newProvider]) || ""
     };
     saveAISettings(updated);
     setCurrentAiProvider(newProvider);
     // If external provider with no key, open modal so user can paste it
-    if (newProvider !== "gemini" && !updated.apiKey && newProvider !== "custom") {
+    if (!updated.apiKey && newProvider !== "custom") {
       setIsAiSettingsOpen(true);
     }
   };
   
   const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
+  const getActiveGeminiKey = (): string => {
+    const s = loadAISettings();
+    const key = (s.provider === "gemini" && s.apiKey) ? s.apiKey : (s.savedKeys?.gemini || "");
+    if (!key) {
+      setIsAiSettingsOpen(true);
+      return "";
+    }
+    return key;
+  };
+
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
   // Tasks State
@@ -1314,8 +1324,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setGeneratingDeck(true);
 
     try {
+      const geminiKey = getActiveGeminiKey();
+      if (!geminiKey) return;
       const ai = new GoogleGenAI({
-        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+        apiKey: geminiKey,
       });
 
       const clampedCount = Math.min(Math.max(count || 10, 3), 30);
@@ -1471,8 +1483,10 @@ ${noteText}`;
     }
 
     try {
+      const geminiKey = getActiveGeminiKey();
+      if (!geminiKey) return;
       const ai = new GoogleGenAI({
-        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+        apiKey: geminiKey,
       });
 
       const prompt = `You are a university professor creating an exam readiness test.
@@ -1945,8 +1959,10 @@ Return JSON array with properties:
     setPdfProcessingAi(true);
 
     try {
+      const geminiKey = getActiveGeminiKey();
+      if (!geminiKey) return;
       const ai = new GoogleGenAI({
-        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+        apiKey: geminiKey,
       });
 
       const prompt = `You are an elite academic professor. Transform these lecture slides into an organized study note:
@@ -1989,8 +2005,10 @@ ${extractedText}`;
     setActiveExamPlan(null);
 
     try {
+      const geminiKey = getActiveGeminiKey();
+      if (!geminiKey) return;
       const ai = new GoogleGenAI({
-        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+        apiKey: geminiKey,
       });
 
       const prompt = `Create a practical ${item.daysRemaining}-day exam revision plan for ${item.course}: ${item.title}.`;
@@ -2258,8 +2276,10 @@ Active Content: ${activePage?.markdown || "None"}`;
     setParsingSyllabus(true);
 
     try {
+      const geminiKey = getActiveGeminiKey();
+      if (!geminiKey) return;
       const ai = new GoogleGenAI({
-        apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
+        apiKey: geminiKey,
       });
 
       const prompt = `Extract all assignments and exams with fields course, title, date (YYYY-MM-DD), and priority (high, medium, low) from:\n${syllabusText}`;
