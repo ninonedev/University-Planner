@@ -294,8 +294,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiProvider, setAiProvider] = useState<"gemini" | "chatgpt" | "claude" | "grok" | "custom">("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
-  const [accentColor, setAccentColor] = useState<"indigo" | "violet" | "emerald" | "amber" | "rose">("indigo");
-  const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
+    const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
 
   
 
@@ -2560,7 +2559,7 @@ Active Content: ${activePage?.markdown || "None"}`;
   const totalTrashCount = safeTrashedCount;
 
   return (
-    <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`} data-accent={accentColor}>
+    <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`}>
       {/* Collapsible Left Sidebar */}
       {isLeftSidebarOpen && (
         <aside className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-sidebar)] flex flex-col justify-between p-4 select-none shrink-0 relative [contain:strict]">
