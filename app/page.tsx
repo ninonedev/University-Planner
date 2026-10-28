@@ -4506,7 +4506,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                           type="password"
                           value={aiApiKey}
                           onChange={(e) => setAiApiKey(e.target.value)}
-                          placeholder="Leave blank to use default server key"
+                          placeholder="Enter your provider API key..."
                           className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 font-mono text-xs shadow-inner"
                         />
                       </div>
@@ -4522,7 +4522,14 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
 
                       <div className="pt-3 flex items-center justify-between border-t border-[var(--border-color)]">
-                        <span className="text-[var(--text-muted)]">Status: <span className="text-emerald-400 font-mono font-medium">Active & Connected</span></span>
+                        <span className="text-[var(--text-muted)]">
+                          Status:{" "}
+                          {aiApiKey.trim().length > 0 ? (
+                            <span className="text-emerald-400 font-mono font-medium">Active & Connected</span>
+                          ) : (
+                            <span className="text-amber-400 font-mono font-medium">API Key Required</span>
+                          )}
+                        </span>
                         <button
                           onClick={() => triggerInAppNotification("AI Settings Saved", `Updated active model to ${aiModelName}`, "task")}
                           className="px-3.5 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm text-xs"
