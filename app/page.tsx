@@ -294,6 +294,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiProvider, setAiProvider] = useState<"gemini" | "chatgpt" | "claude" | "grok" | "custom">("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
+  const [accentColor, setAccentColor] = useState<"indigo" | "violet" | "emerald" | "amber" | "rose">("indigo");
+  const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
   const [settingsTab, setSettingsTab] = useState<"appearance" | "data" | "ai" | "shortcuts" | "trash" | "about">("appearance");
   const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks">("planner");
 
@@ -4470,6 +4472,53 @@ Active Content: ${activePage?.markdown || "None"}`;
                           <div className="w-8 h-8 rounded-lg bg-white border border-gray-300"></div>
                           <span>White</span>
                         </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 pt-3 border-t border-[var(--border-color)]">
+                      <label className="font-semibold text-[var(--text-main)] block">Accent Color</label>
+                      <p className="text-[var(--text-muted)]">Personalize active highlights, badges, and primary accents.</p>
+                      <div className="flex items-center gap-3 pt-1">
+                        {[
+                          { id: "indigo", bg: "bg-indigo-500" },
+                          { id: "violet", bg: "bg-violet-500" },
+                          { id: "emerald", bg: "bg-emerald-500" },
+                          { id: "amber", bg: "bg-amber-500" },
+                          { id: "rose", bg: "bg-rose-500" },
+                        ].map((acc) => (
+                          <button
+                            key={acc.id}
+                            onClick={() => setAccentColor(acc.id as any)}
+                            className={`w-8 h-8 rounded-full ${acc.bg} transition transform cursor-pointer flex items-center justify-center shadow-md ${
+                              accentColor === acc.id ? "ring-2 ring-offset-2 ring-offset-zinc-900 ring-white scale-110" : "opacity-70 hover:opacity-100"
+                            }`}
+                            title={acc.id}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 pt-3 border-t border-[var(--border-color)]">
+                      <label className="font-semibold text-[var(--text-main)] block">Typography Mode</label>
+                      <p className="text-[var(--text-muted)]">Choose your preferred font style for reading and writing notes.</p>
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        {[
+                          { id: "sans", name: "Clean Sans-Serif", desc: "Modern & minimal interface font" },
+                          { id: "serif", name: "Editorial Serif", desc: "Classic book & lecture reading font" },
+                        ].map((font) => (
+                          <button
+                            key={font.id}
+                            onClick={() => setFontMode(font.id as any)}
+                            className={`p-3 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                              fontMode === font.id
+                                ? "border-indigo-500 bg-indigo-500/15 text-[var(--text-main)] shadow-sm font-semibold"
+                                : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                            }`}
+                          >
+                            <div className="text-xs text-[var(--text-main)]">{font.name}</div>
+                            <div className="text-[10px] text-[var(--text-muted)] font-normal">{font.desc}</div>
+                          </button>
+                        ))}
                       </div>
                     </div>
                   </div>
