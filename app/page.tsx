@@ -296,7 +296,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [savedApiKeys, setSavedApiKeys] = useState<Record<string, string>>({});
   const [savedTemperatures, setSavedTemperatures] = useState<Record<string, number>>({});
   const [showApiKey, setShowApiKey] = useState(false);
-  const [aiModelName, setAiModelName] = useState("gemini-2.5-flash");
+  const [aiModelName, setAiModelName] = useState("gemini-1.5-flash");
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
   const [customPersonaPrompt, setCustomPersonaPrompt] = useState("");
   const [aiTemperature, setAiTemperature] = useState<number>(0.7);
@@ -475,7 +475,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (s.savedKeys) setSavedApiKeys(s.savedKeys as Record<string, string>);
       if ((s as any).savedTemperatures) setSavedTemperatures((s as any).savedTemperatures as Record<string, number>);
       if (s.apiKey) setAiApiKey(s.apiKey);
-      if (s.model) setAiModelName(s.model);
+      if (s.model) { const cleanModel = (s.model.includes("3.6") || s.model.includes("2.5")) ? "gemini-1.5-flash" : s.model; setAiModelName(cleanModel); }
       if (s.persona) setAiPersona(s.persona);
       if (s.customSystemPrompt) setCustomPersonaPrompt(s.customSystemPrompt);
       if (typeof s.temperature === "number") setAiTemperature(s.temperature);
@@ -4547,7 +4547,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                               // Switch active temperature slider to selected provider's saved temp (default 0.7)
                               setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
 
-                              if (prov === "gemini") setAiModelName("gemini-2.5-flash");
+                              if (prov === "gemini") setAiModelName("gemini-1.5-flash");
                               if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
                               if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
                               if (prov === "grok") setAiModelName("grok-2");
