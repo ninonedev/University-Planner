@@ -75,7 +75,7 @@ export function WelcomeOverlay({
 
     if (upcomingToday.length > 0) {
       const nextClass = upcomingToday[0];
-      const fullName = (nextClass.course || nextClass.title || "Class").trim();
+      const fullName = (nextClass.title || nextClass.course || "Class").trim();
       return `Today: ${todayClasses.length} class${todayClasses.length === 1 ? "" : "es"} • Next: ${fullName} at ${nextClass.startTime}`;
     }
 
@@ -90,7 +90,7 @@ export function WelcomeOverlay({
 
     if (tomorrowClasses.length > 0) {
       const firstTomorrow = tomorrowClasses[0];
-      const fullName = (firstTomorrow.course || firstTomorrow.title || "Class").trim();
+      const fullName = (firstTomorrow.title || firstTomorrow.course || "Class").trim();
       return `Tomorrow: ${tomorrowClasses.length} class${tomorrowClasses.length === 1 ? "" : "es"} • First at ${firstTomorrow.startTime} (${fullName})`;
     }
 
