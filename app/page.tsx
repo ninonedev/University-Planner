@@ -294,7 +294,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiProvider, setAiProvider] = useState<"gemini" | "chatgpt" | "claude" | "grok" | "custom">("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
-    const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
+  const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
+  const [customPersonaPrompt, setCustomPersonaPrompt] = useState("");
+  const [aiTemperature, setAiTemperature] = useState<number>(0.7);
+  const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
 
   
 
@@ -4556,6 +4559,56 @@ Active Content: ${activePage?.markdown || "None"}`;
                         />
                       </div>
 
+                      {/* AI Persona Selector */}
+                      <div className="space-y-2 pt-1">
+                        <label className="font-medium text-[var(--text-main)] block">AI Tutor Persona</label>
+                        <select
+                          value={aiPersona}
+                          onChange={(e) => setAiPersona(e.target.value as any)}
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 text-xs shadow-inner cursor-pointer"
+                        >
+                          <option value="socratic">Socratic Questioner (Guides with questions)</option>
+                          <option value="professor">Rigorous Professor (Deep academic rigor)</option>
+                          <option value="summarizer">Concise Summarizer (Bullet points & definitions)</option>
+                          <option value="custom">Custom Persona</option>
+                        </select>
+                      </div>
+
+                      {aiPersona === "custom" && (
+                        <div className="space-y-2 pt-1">
+                          <label className="font-medium text-[var(--text-main)] block">Custom System Prompt</label>
+                          <textarea
+                            value={customPersonaPrompt}
+                            onChange={(e) => setCustomPersonaPrompt(e.target.value)}
+                            placeholder="Instruct the tutor how to behave..."
+                            rows={3}
+                            className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 text-xs shadow-inner resize-none"
+                          />
+                        </div>
+                      )}
+
+                      {/* Temperature Slider */}
+                      <div className="space-y-2 pt-1">
+                        <div className="flex justify-between items-center text-xs">
+                          <label className="font-medium text-[var(--text-main)]">Creativity (Temperature)</label>
+                          <span className="font-mono text-indigo-400 font-semibold">{aiTemperature.toFixed(1)}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0.0"
+                          max="1.2"
+                          step="0.1"
+                          value={aiTemperature}
+                          onChange={(e) => setAiTemperature(parseFloat(e.target.value))}
+                          className="w-full accent-indigo-500 cursor-pointer"
+                        />
+                        <div className="flex justify-between text-[10px] text-[var(--text-muted)] font-mono">
+                          <span>0.0 (Precise / Factual)</span>
+                          <span>0.7 (Balanced)</span>
+                          <span>1.2 (Creative)</span>
+                        </div>
+                      </div>
+
                       <div className="pt-3 flex items-center justify-between border-t border-[var(--border-color)]">
                         <span className="text-[var(--text-muted)]">
                           Status:{" "}
@@ -4566,7 +4619,17 @@ Active Content: ${activePage?.markdown || "None"}`;
                           )}
                         </span>
                         <button
-                          onClick={() => triggerInAppNotification("AI Settings Saved", `Updated active model to ${aiModelName}`, "task")}
+                          onClick={() => {
+                            saveAISettings({
+                              provider: aiProvider,
+                              apiKey: aiApiKey,
+                              model: aiModelName,
+                              persona: aiPersona,
+                              customSystemPrompt: customPersonaPrompt,
+                              temperature: aiTemperature,
+                            });
+                            triggerInAppNotification("AI Settings Saved", `Model: ${aiModelName} | Persona: ${aiPersona} | Temp: ${aiTemperature}`, "task");
+                          }}
                           className="px-3.5 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm text-xs"
                         >
                           Save Settings
