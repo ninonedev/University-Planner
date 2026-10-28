@@ -296,6 +296,23 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
   const [accentColor, setAccentColor] = useState<"indigo" | "violet" | "emerald" | "amber" | "rose">("indigo");
   const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
+
+  const getAccentClasses = (type: "bg" | "text" | "border" | "btn" | "subtle") => {
+    switch (accentColor) {
+      case "violet":
+        return type === "bg" ? "bg-violet-500" : type === "text" ? "text-violet-400" : type === "border" ? "border-violet-500/50" : type === "btn" ? "bg-violet-600 hover:bg-violet-500 text-white" : "bg-violet-500/15 text-violet-400";
+      case "emerald":
+        return type === "bg" ? "bg-emerald-500" : type === "text" ? "text-emerald-400" : type === "border" ? "border-emerald-500/50" : type === "btn" ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-emerald-500/15 text-emerald-400";
+      case "amber":
+        return type === "bg" ? "bg-amber-500" : type === "text" ? "text-amber-400" : type === "border" ? "border-amber-500/50" : type === "btn" ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-amber-500/15 text-amber-400";
+      case "rose":
+        return type === "bg" ? "bg-rose-500" : type === "text" ? "text-rose-400" : type === "border" ? "border-rose-500/50" : type === "btn" ? "bg-rose-600 hover:bg-rose-500 text-white" : "bg-rose-500/15 text-rose-400";
+      case "indigo":
+      default:
+        return type === "bg" ? "bg-indigo-500" : type === "text" ? "text-indigo-400" : type === "border" ? "border-indigo-500/50" : type === "btn" ? "${getAccentClasses("btn")}" : "bg-indigo-500/15 text-indigo-400";
+    }
+  };
+
   const [settingsTab, setSettingsTab] = useState<"appearance" | "data" | "ai" | "shortcuts" | "trash" | "about">("appearance");
   const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks">("planner");
 
@@ -3535,7 +3552,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer shadow-md"
+                className="px-4 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer shadow-md"
               >
                 {folderModalMode === "create" ? "Create Folder" : "Save Changes"}
               </button>
@@ -3988,7 +4005,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex justify-end pt-2 border-t border-[var(--border-color)]">
               <button
                 onClick={() => setLinkingTask(null)}
-                className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer"
               >
                 Done
               </button>
@@ -4155,7 +4172,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             ) : (
               <button
                 onClick={() => setIsFlipped(true)}
-                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+                className="w-full py-2.5 rounded-xl ${getAccentClasses("btn")} text-xs font-semibold transition cursor-pointer"
               >
                 Reveal Answer
               </button>
@@ -4219,7 +4236,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                 <button
                   onClick={() => setDiagnosticExam(null)}
-                  className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
+                  className="w-full py-2 rounded-xl ${getAccentClasses("btn")} text-xs font-semibold cursor-pointer"
                 >
                   Done
                 </button>
@@ -4738,7 +4755,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleSavePlanToNotes}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${getAccentClasses("btn")} text-xs font-semibold transition cursor-pointer"
                     >
                       <FilePlus className="w-3.5 h-3.5" />
                       <span>Save to Notebook</span>
@@ -4858,7 +4875,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[var(--bg-card)] border border-[#333] rounded-lg p-3 text-xs text-[var(--text-main)] outline-none font-mono" />
             <div className="flex justify-end gap-2">
               <button onClick={() => setIsSyllabusOpen(false)} className="px-3 py-1.5 rounded text-xs text-[#888] cursor-pointer">Cancel</button>
-              <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-xs font-semibold cursor-pointer">
+              <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className="px-3 py-1.5 ${getAccentClasses("btn")} rounded text-xs font-semibold cursor-pointer">
                 {parsingSyllabus ? "Extracting..." : "Map to Calendar"}
               </button>
             </div>
