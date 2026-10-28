@@ -538,6 +538,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [historyList, setHistoryList] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
   const [noteRestoreKey, setNoteRestoreKey] = useState<number>(0);
   const [activePageId, setActivePageId] = useState<string>("");
+  const [isNoteOutlineOpen, setIsNoteOutlineOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsNoteOutlineOpen(false);
+  }, [activePageId]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -3241,6 +3246,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                 loaded={loaded}
                 editorRef={editorRef}
                 handleDocChange={handleDocChange}
+                rightPanelOpen={isNoteOutlineOpen}
+                setRightPanelOpen={setIsNoteOutlineOpen}
               />
             )}
 

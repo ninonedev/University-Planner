@@ -90,6 +90,8 @@ interface NotesViewProps {
   loaded: boolean;
   editorRef: React.RefObject<EditorHandle | null>;
   handleDocChange: (docJson: string, markdown: string) => void;
+  rightPanelOpen?: boolean;
+  setRightPanelOpen?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const TEMPLATES = [
@@ -138,10 +140,14 @@ export default function NotesView({
   loaded,
   editorRef,
   handleDocChange,
+  rightPanelOpen: controlledRightPanelOpen,
+  setRightPanelOpen: setControlledRightPanelOpen,
 }: NotesViewProps) {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [vaultSnapshots, setVaultSnapshots] = useState<Array<{ timestamp: string; title: string; markdown: string; jsonContent: string }>>([]);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [localRightPanelOpen, setLocalRightPanelOpen] = useState(false);
+  const rightPanelOpen = controlledRightPanelOpen !== undefined ? controlledRightPanelOpen : localRightPanelOpen;
+  const setRightPanelOpen = setControlledRightPanelOpen || setLocalRightPanelOpen;
   const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
