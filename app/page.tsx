@@ -547,6 +547,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   useEffect(() => {
     setIsNoteOutlineOpen(false);
+    // Automatically save previous chat session and start a fresh one on note switch
+    if (chatMessages && chatMessages.length > 0) {
+      saveOrUpdateSession(chatMessages);
+    }
+    setChatMessages([]);
   }, [activePageId]);
   const [loaded, setLoaded] = useState(false);
 
