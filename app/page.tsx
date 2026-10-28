@@ -291,7 +291,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const [aiProvider, setAiProvider] = useState<"gemini" | "chatgpt" | "claude" | "grok" | "custom">("gemini");
+  const [aiProvider, setAiProvider] = useState<AIProvider>("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
@@ -464,7 +464,17 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   useEffect(() => {
     const s = loadAISettings();
-    if (s?.provider) setCurrentAiProvider(s.provider);
+    if (s) {
+      if (s.provider) {
+        setCurrentAiProvider(s.provider);
+        setAiProvider(s.provider as any);
+      }
+      if (s.apiKey) setAiApiKey(s.apiKey);
+      if (s.model) setAiModelName(s.model);
+      if (s.persona) setAiPersona(s.persona);
+      if (s.customSystemPrompt) setCustomPersonaPrompt(s.customSystemPrompt);
+      if (typeof s.temperature === "number") setAiTemperature(s.temperature);
+    }
   }, []);
 
   const handleQuickProviderChange = (newProvider: AIProvider) => {

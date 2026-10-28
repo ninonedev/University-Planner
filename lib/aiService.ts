@@ -1,4 +1,4 @@
-export type AIProvider = "gemini" | "openai" | "anthropic" | "grok" | "custom";
+export type AIProvider = "gemini" | "openai" | "anthropic" | "grok" | "custom" | "chatgpt" | "claude";
 
 export type AIPersonaKey = "socratic" | "professor" | "summarizer" | "custom";
 
@@ -37,9 +37,9 @@ export interface AISettings {
   model: string;
   baseUrl?: string;
   savedKeys?: Partial<Record<AIProvider, string>>;
-  persona: AIPersonaKey;
+  persona?: AIPersonaKey;
   customSystemPrompt?: string;
-  temperature: number;
+  temperature?: number;
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
