@@ -4478,28 +4478,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-3 border-t border-[var(--border-color)]">
-                      <label className="font-semibold text-[var(--text-main)] block">Accent Color</label>
-                      <p className="text-[var(--text-muted)]">Personalize active highlights, badges, and primary accents.</p>
-                      <div className="flex items-center gap-3 pt-1">
-                        {[
-                          { id: "indigo", bg: "bg-indigo-500" },
-                          { id: "violet", bg: "bg-violet-500" },
-                          { id: "emerald", bg: "bg-emerald-500" },
-                          { id: "amber", bg: "bg-amber-500" },
-                          { id: "rose", bg: "bg-rose-500" },
-                        ].map((acc) => (
-                          <button
-                            key={acc.id}
-                            onClick={() => setAccentColor(acc.id as any)}
-                            className={`w-8 h-8 rounded-full ${acc.bg} transition transform cursor-pointer flex items-center justify-center shadow-md ${
-                              accentColor === acc.id ? "ring-2 ring-offset-2 ring-offset-zinc-900 ring-white scale-110" : "opacity-70 hover:opacity-100"
-                            }`}
-                            title={acc.id}
-                          />
-                        ))}
-                      </div>
-                    </div>
+
 
                     <div className="space-y-3 pt-3 border-t border-[var(--border-color)]">
                       <label className="font-semibold text-[var(--text-main)] block">Typography Mode</label>
