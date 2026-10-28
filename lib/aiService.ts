@@ -44,7 +44,7 @@ export interface AISettings {
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
-  gemini: "gemini-2.0-flash",
+  gemini: "gemini-3.5-flash-lite",
   openai: "gpt-4o-mini",
   anthropic: "claude-3-5-haiku-latest",
   chatgpt: "gpt-4o-mini",
