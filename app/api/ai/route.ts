@@ -31,10 +31,15 @@ export async function POST(req: Request) {
         );
       }
 
-      // Default to stable gemini-1.5-flash
-      let activeModel = model || "gemini-1.5-flash";
-      if (activeModel.includes("3.6") || activeModel.includes("2.5")) {
-        activeModel = "gemini-1.5-flash";
+      // Default to the available active generation model
+      let targetModel = (model || "").trim();
+      if (
+        !targetModel ||
+        targetModel.includes("1.5") ||
+        targetModel.includes("2.0") ||
+        targetModel.includes("3.6")
+      ) {
+        targetModel = "gemini-3.5-flash-lite";
       }
 
       const contents: any[] = [
@@ -57,8 +62,8 @@ export async function POST(req: Request) {
         };
       }
 
-      const sendGeminiRequest = async (targetModel: string) => {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${apiKey}`;
+      const sendGeminiRequest = async (m: string) => {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
         return fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -66,13 +71,12 @@ export async function POST(req: Request) {
         });
       };
 
-      let response = await sendGeminiRequest(activeModel);
+      let response = await sendGeminiRequest(targetModel);
       let data = await response.json();
 
-      // If high demand or 503, retry once on gemini-1.5-pro or 1.5-flash
-      if (!response.ok && (response.status === 503 || (data?.error?.message && data.error.message.includes("high demand")))) {
-        const fallbackModel = activeModel === "gemini-1.5-flash" ? "gemini-1.5-pro" : "gemini-1.5-flash";
-        response = await sendGeminiRequest(fallbackModel);
+      // If needed, try gemini-3.5-flash
+      if (!response.ok && targetModel !== "gemini-3.5-flash") {
+        response = await sendGeminiRequest("gemini-3.5-flash");
         data = await response.json();
       }
 
