@@ -293,6 +293,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [aiProvider, setAiProvider] = useState<AIProvider>("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
+  const [showApiKey, setShowApiKey] = useState(false);
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
   const [customPersonaPrompt, setCustomPersonaPrompt] = useState("");
@@ -4549,9 +4550,18 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
 
                       <div className="space-y-2 pt-2">
-                        <label className="font-medium text-[var(--text-main)] block">API Key</label>
+                        <div className="flex justify-between items-center">
+                          <label className="font-medium text-[var(--text-main)] block">API Key</label>
+                          <button
+                            type="button"
+                            onClick={() => setShowApiKey(!showApiKey)}
+                            className="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium cursor-pointer transition"
+                          >
+                            {showApiKey ? "Hide Key" : "Show Key"}
+                          </button>
+                        </div>
                         <input
-                          type="password"
+                          type={showApiKey ? "text" : "password"}
                           value={aiApiKey}
                           onChange={(e) => setAiApiKey(e.target.value)}
                           placeholder="Enter your provider API key..."
