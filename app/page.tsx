@@ -293,6 +293,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [aiProvider, setAiProvider] = useState<AIProvider>("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
+  const [savedApiKeys, setSavedApiKeys] = useState<Record<string, string>>({});
   const [showApiKey, setShowApiKey] = useState(false);
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
@@ -470,6 +471,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setCurrentAiProvider(s.provider);
         setAiProvider(s.provider as any);
       }
+      if (s.savedKeys) setSavedApiKeys(s.savedKeys as Record<string, string>);
       if (s.apiKey) setAiApiKey(s.apiKey);
       if (s.model) setAiModelName(s.model);
       if (s.persona) setAiPersona(s.persona);
@@ -4531,12 +4533,19 @@ Active Content: ${activePage?.markdown || "None"}`;
                           <button
                             key={prov}
                             onClick={() => {
+                              // Preserve current key under current provider
+                              const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
+                              setSavedApiKeys(updatedKeys);
+
                               setAiProvider(prov);
+                              // Switch active input key to the selected provider's saved key
+                              setAiApiKey(updatedKeys[prov] || "");
+
                               if (prov === "gemini") setAiModelName("gemini-3.6-flash");
-                              if (prov === "chatgpt") setAiModelName("gpt-4o");
-                              if (prov === "claude") setAiModelName("claude-3-5-sonnet");
+                              if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
+                              if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
                               if (prov === "grok") setAiModelName("grok-2");
-                              if (prov === "custom") setAiModelName("custom-model");
+                              if (prov === "custom") setAiModelName("deepseek-chat");
                             }}
                             className={`py-2 px-3 rounded-lg border text-center capitalize transition cursor-pointer font-medium ${
                               aiProvider === prov
@@ -4640,10 +4649,13 @@ Active Content: ${activePage?.markdown || "None"}`;
                         </span>
                         <button
                           onClick={() => {
+                            const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
+                            setSavedApiKeys(updatedKeys);
                             saveAISettings({
                               provider: aiProvider,
                               apiKey: aiApiKey,
                               model: aiModelName,
+                              savedKeys: updatedKeys,
                               persona: aiPersona,
                               customSystemPrompt: customPersonaPrompt,
                               temperature: aiTemperature,
