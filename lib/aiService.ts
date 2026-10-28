@@ -37,6 +37,7 @@ export interface AISettings {
   model: string;
   baseUrl?: string;
   savedKeys?: Partial<Record<AIProvider, string>>;
+  savedTemperatures?: Partial<Record<AIProvider, number>>;
   persona?: AIPersonaKey;
   customSystemPrompt?: string;
   temperature?: number;
@@ -70,6 +71,7 @@ export function loadAISettings(): AISettings {
     apiKey: typeof window !== "undefined" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : "",
     model: DEFAULT_MODELS.gemini,
     savedKeys: {},
+    savedTemperatures: {},
     persona: "socratic",
     customSystemPrompt: "",
     temperature: 0.7
@@ -85,6 +87,7 @@ export function loadAISettings(): AISettings {
       const parsed = JSON.parse(raw);
       const provider: AIProvider = parsed.provider || "gemini";
       const savedKeys = parsed.savedKeys || {};
+      const savedTemperatures = parsed.savedTemperatures || {};
       
       return {
         provider,
@@ -92,6 +95,7 @@ export function loadAISettings(): AISettings {
         model: parsed.model || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini,
         baseUrl: parsed.baseUrl || "",
         savedKeys,
+        savedTemperatures,
         persona: parsed.persona || "socratic",
         customSystemPrompt: parsed.customSystemPrompt || "",
         temperature: typeof parsed.temperature === "number" ? parsed.temperature : 0.7
@@ -112,12 +116,18 @@ export function saveAISettings(settings: AISettings): void {
       ...(settings.savedKeys || {}),
       [settings.provider]: settings.apiKey
     };
+    const updatedTemperatures = {
+      ...(existing.savedTemperatures || {}),
+      ...(settings.savedTemperatures || {}),
+      ...(typeof settings.temperature === "number" ? { [settings.provider]: settings.temperature } : {})
+    };
 
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         ...settings,
-        savedKeys: updatedKeys
+        savedKeys: updatedKeys,
+        savedTemperatures: updatedTemperatures
       })
     );
   }

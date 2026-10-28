@@ -294,6 +294,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiProvider, setAiProvider] = useState<AIProvider>("gemini");
   const [aiApiKey, setAiApiKey] = useState("");
   const [savedApiKeys, setSavedApiKeys] = useState<Record<string, string>>({});
+  const [savedTemperatures, setSavedTemperatures] = useState<Record<string, number>>({});
   const [showApiKey, setShowApiKey] = useState(false);
   const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
@@ -472,6 +473,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setAiProvider(s.provider as any);
       }
       if (s.savedKeys) setSavedApiKeys(s.savedKeys as Record<string, string>);
+      if ((s as any).savedTemperatures) setSavedTemperatures((s as any).savedTemperatures as Record<string, number>);
       if (s.apiKey) setAiApiKey(s.apiKey);
       if (s.model) setAiModelName(s.model);
       if (s.persona) setAiPersona(s.persona);
@@ -4533,13 +4535,17 @@ Active Content: ${activePage?.markdown || "None"}`;
                           <button
                             key={prov}
                             onClick={() => {
-                              // Preserve current key under current provider
+                              // Preserve current key and temperature under current provider
                               const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
+                              const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
                               setSavedApiKeys(updatedKeys);
+                              setSavedTemperatures(updatedTemps);
 
                               setAiProvider(prov);
-                              // Switch active input key to the selected provider's saved key
+                              // Switch active input key to selected provider's saved key
                               setAiApiKey(updatedKeys[prov] || "");
+                              // Switch active temperature slider to selected provider's saved temp (default 0.7)
+                              setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
 
                               if (prov === "gemini") setAiModelName("gemini-3.6-flash");
                               if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
@@ -4616,25 +4622,58 @@ Active Content: ${activePage?.markdown || "None"}`;
                         </div>
                       )}
 
-                      {/* Temperature Slider */}
-                      <div className="space-y-2 pt-1">
-                        <div className="flex justify-between items-center text-xs">
-                          <label className="font-medium text-[var(--text-main)]">Creativity (Temperature)</label>
-                          <span className="font-mono text-indigo-400 font-semibold">{aiTemperature.toFixed(1)}</span>
+                      {/* Temperature Slider - Modern Re-design */}
+                      <div className="space-y-3 pt-2">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <label className="font-medium text-xs text-[var(--text-main)] block">Creativity & Freedom</label>
+                            <span className="text-[11px] text-[var(--text-muted)]">Controls randomness of model output</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-mono text-xs font-semibold shadow-inner">
+                            <span>{aiTemperature.toFixed(1)}</span>
+                            <span className="text-[10px] uppercase tracking-wider opacity-70">
+                              {aiTemperature <= 0.3 ? "Precise" : aiTemperature <= 0.8 ? "Balanced" : "Creative"}
+                            </span>
+                          </div>
                         </div>
-                        <input
-                          type="range"
-                          min="0.0"
-                          max="1.2"
-                          step="0.1"
-                          value={aiTemperature}
-                          onChange={(e) => setAiTemperature(parseFloat(e.target.value))}
-                          className="w-full accent-indigo-500 cursor-pointer"
-                        />
-                        <div className="flex justify-between text-[10px] text-[var(--text-muted)] font-mono">
-                          <span>0.0 (Precise / Factual)</span>
-                          <span>0.7 (Balanced)</span>
-                          <span>1.2 (Creative)</span>
+
+                        {/* Custom Styled Slider Bar */}
+                        <div className="relative flex items-center">
+                          <input
+                            type="range"
+                            min="0.0"
+                            max="1.2"
+                            step="0.1"
+                            value={aiTemperature}
+                            onChange={(e) => setAiTemperature(parseFloat(e.target.value))}
+                            className="w-full h-1.5 bg-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition"
+                          />
+                        </div>
+
+                        {/* Quick Presets Pills */}
+                        <div className="grid grid-cols-3 gap-2 pt-0.5">
+                          {[
+                            { val: 0.2, label: "0.2 Precise", desc: "Formulas & facts" },
+                            { val: 0.7, label: "0.7 Balanced", desc: "General study" },
+                            { val: 1.0, label: "1.0 Creative", desc: "Brainstorming" }
+                          ].map((preset) => {
+                            const isSelected = Math.abs(aiTemperature - preset.val) < 0.05;
+                            return (
+                              <button
+                                key={preset.val}
+                                type="button"
+                                onClick={() => setAiTemperature(preset.val)}
+                                className={`px-2.5 py-1.5 rounded-lg border text-left transition cursor-pointer ${
+                                  isSelected
+                                    ? "bg-indigo-500/15 border-indigo-500 text-indigo-300 font-semibold shadow-sm"
+                                    : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                                }`}
+                              >
+                                <div className="text-[11px] font-medium leading-none">{preset.label}</div>
+                                <div className="text-[9px] opacity-70 mt-0.5 leading-none">{preset.desc}</div>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
 
@@ -4650,12 +4689,15 @@ Active Content: ${activePage?.markdown || "None"}`;
                         <button
                           onClick={() => {
                             const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
+                            const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
                             setSavedApiKeys(updatedKeys);
+                            setSavedTemperatures(updatedTemps);
                             saveAISettings({
                               provider: aiProvider,
                               apiKey: aiApiKey,
                               model: aiModelName,
                               savedKeys: updatedKeys,
+                              savedTemperatures: updatedTemps,
                               persona: aiPersona,
                               customSystemPrompt: customPersonaPrompt,
                               temperature: aiTemperature,
