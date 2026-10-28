@@ -1,72 +1,55 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { GraduationCap, Calendar, CheckSquare, Sparkles } from "lucide-react";
-import type { ParsedClassSession } from "@/lib/icsParser";
-
-interface WelcomeOverlayProps {
-  loaded: boolean;
-  classes?: ParsedClassSession[];
-  tasksCount?: number;
-  userName?: string;
-  onFinished?: () => void;
-}
-
-export function WelcomeOverlay({
-  loaded,
-  classes = [],
-  tasksCount = 0,
-  userName,
-  onFinished,
-}: WelcomeOverlayProps) {
-  const [shouldRender, setShouldRender] = useState(true);
-  const [isFadingOut, setIsFadingOut] = useState(false);
-
-  // Time-of-day greeting
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
-  };
-
-  // Calculate current calendar week (KW)
-  const getCalendarWeek = () => {
-    const now = new Date();
-    const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-    const dayNum = date.getUTCDay() || 7;
-    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-    return Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  };
-
-  // Compute Today's classes & next class
+  // Compute schedule briefing (Robust date comparison)
   const getTodayBriefing = () => {
+    if (!classes || classes.length === 0) {
+      if (tasksCount > 0) return `${tasksCount} task${tasksCount === 1 ? "" : "s"} due`;
+      return "No classes scheduled • Enjoy your time!";
+    }
+
     const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-      now.getDate()
-    ).padStart(2, "0")}`;
-    const todayClasses = classes.filter((c) => c.dateStr === todayStr);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
-    if (todayClasses.length === 0) {
-      if (tasksCount > 0) {
-        return `No classes today • ${tasksCount} task${tasksCount === 1 ? "" : "s"} due`;
-      }
-      return "No classes scheduled today • Enjoy your day!";
-    }
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
 
-    // Check if there is an upcoming class today
+    // Filter classes matching today
+    const todayClasses = classes
+      .filter((c) => c.dateStr === todayStr)
+      .sort((a, b) => a.startMinutes - b.startMinutes);
+
+    // Current minutes since midnight (e.g. 00:05 is 5)
     const currentMins = now.getHours() * 60 + now.getMinutes();
-    const upcoming = todayClasses
-      .filter((c) => c.startMinutes >= currentMins)
-      .sort((a, b) => a.startMinutes - b.startMinutes)[0];
+    const upcomingToday = todayClasses.filter((c) => c.startMinutes >= currentMins);
 
-    const countPart = `${todayClasses.length} class${todayClasses.length === 1 ? "" : "es"} today`;
-    if (upcoming) {
-      const courseName = upcoming.course || upcoming.title;
-      const cleanName = courseName.length > 22 ? courseName.slice(0, 20) + "…" : courseName;
-      return `${countPart} • Next: ${cleanName} at ${upcoming.startTime}`;
+    if (upcomingToday.length > 0) {
+      const nextClass = upcomingToday[0];
+      const rawName = nextClass.course || nextClass.title || "Class";
+      const cleanName = rawName.length > 26 ? rawName.slice(0, 24) + "…" : rawName;
+      return `Today: ${todayClasses.length} class${todayClasses.length === 1 ? "" : "es"} • Next: ${cleanName} at ${nextClass.startTime}`;
     }
 
-    return `${countPart} • All completed for today`;
+    if (todayClasses.length > 0) {
+      return `All ${todayClasses.length} class${todayClasses.length === 1 ? "" : "es"} finished for today`;
+    }
+
+    // If no classes today, check tomorrow
+    const tomorrowClasses = classes
+      .filter((c) => c.dateStr === tomorrowStr)
+      .sort((a, b) => a.startMinutes - b.startMinutes);
+
+    if (tomorrowClasses.length > 0) {
+      const firstTomorrow = tomorrowClasses[0];
+      const rawName = firstTomorrow.course || firstTomorrow.title || "Class";
+      const cleanName = rawName.length > 26 ? rawName.slice(0, 24) + "…" : rawName;
+      return `Tomorrow: ${tomorrowClasses.length} class${tomorrowClasses.length === 1 ? "" : "es"} • First at ${firstTomorrow.startTime} (${cleanName})`;
+    }
+
+    if (tasksCount > 0) {
+      return `No classes scheduled • ${tasksCount} task${tasksCount === 1 ? "" : "s"} due`;
+    }
+
+    return "No classes scheduled today • Enjoy your day!";
   };
 
   // Instant dismiss function (via Esc or clicking anywhere)

@@ -5082,7 +5082,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
         </div>
       )}
-      <WelcomeOverlay loaded={loaded} />
+      <WelcomeOverlay loaded={loaded} classes={scheduleClasses} tasksCount={tasks.filter((t: any) => !t.completed).length} />
     </div>
   );
 }
