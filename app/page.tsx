@@ -4622,16 +4622,20 @@ Active Content: ${activePage?.markdown || "None"}`;
                         </div>
                       )}
 
-                      {/* Temperature Slider - Consistent Form Style */}
-                      <div className="space-y-2 pt-1">
+                      {/* Temperature Slider & Presets */}
+                      <div className="space-y-2.5 pt-1">
                         <div className="flex justify-between items-center">
                           <label className="font-medium text-[var(--text-main)] block">Creativity (Temperature)</label>
-                          <span className="font-mono text-xs px-2 py-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-card)] text-indigo-400 font-semibold shadow-inner">
-                            {aiTemperature.toFixed(1)}
-                          </span>
+                          <div className="flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-card)]">
+                            <span className="text-indigo-400 font-semibold">{aiTemperature.toFixed(1)}</span>
+                            <span className="text-[10px] text-[var(--text-muted)] border-l border-[var(--border-color)] pl-1.5 uppercase">
+                              {aiTemperature <= 0.3 ? "Precise" : aiTemperature <= 0.8 ? "Balanced" : "Creative"}
+                            </span>
+                          </div>
                         </div>
 
-                        <div className="p-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-2 shadow-inner">
+                        {/* Custom Slider with Dynamic Progress Track */}
+                        <div className="px-3 py-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-2.5 shadow-inner">
                           <input
                             type="range"
                             min="0.0"
@@ -4639,12 +4643,36 @@ Active Content: ${activePage?.markdown || "None"}`;
                             step="0.1"
                             value={aiTemperature}
                             onChange={(e) => setAiTemperature(parseFloat(e.target.value))}
-                            className="w-full h-1.5 bg-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition"
+                            style={{
+                              background: `linear-gradient(to right, rgb(99, 102, 241) 0%, rgb(99, 102, 241) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, var(--border-color) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, var(--border-color) 100%)`
+                            }}
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-indigo-400 focus:outline-none transition-all"
                           />
-                          <div className="flex justify-between text-[11px] text-[var(--text-muted)] font-mono select-none">
-                            <span className={aiTemperature <= 0.3 ? "text-indigo-400 font-semibold" : ""}>0.0 Precise</span>
-                            <span className={aiTemperature > 0.3 && aiTemperature <= 0.8 ? "text-indigo-400 font-semibold" : ""}>0.7 Balanced</span>
-                            <span className={aiTemperature > 0.8 ? "text-indigo-400 font-semibold" : ""}>1.2 Creative</span>
+
+                          {/* Quick Preset Buttons with Descriptions */}
+                          <div className="grid grid-cols-3 gap-2 pt-0.5">
+                            {[
+                              { val: 0.2, label: "0.2 Precise", desc: "Formulas & facts" },
+                              { val: 0.7, label: "0.7 Balanced", desc: "General study" },
+                              { val: 1.0, label: "1.0 Creative", desc: "Brainstorming" },
+                            ].map((preset) => {
+                              const active = Math.abs(aiTemperature - preset.val) < 0.05;
+                              return (
+                                <button
+                                  key={preset.val}
+                                  type="button"
+                                  onClick={() => setAiTemperature(preset.val)}
+                                  className={`py-2 px-2.5 rounded-lg border text-left transition cursor-pointer ${
+                                    active
+                                      ? "border-indigo-500 bg-indigo-500/15 text-indigo-400 font-semibold shadow-sm"
+                                      : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-indigo-500/40"
+                                  }`}
+                                >
+                                  <div className="text-xs font-medium leading-tight">{preset.label}</div>
+                                  <div className="text-[10px] text-[var(--text-muted)] mt-0.5 leading-tight">{preset.desc}</div>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
