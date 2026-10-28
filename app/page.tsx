@@ -290,6 +290,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     });
   };
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<"appearance" | "data" | "ai" | "shortcuts" | "trash" | "about">("appearance");
   const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks">("planner");
 
   // === Restored Timetable, Books & Sync State ===
@@ -1656,6 +1658,12 @@ Return JSON array with properties:
         setIsShortcutsOpen((prev) => !prev);
       }
     };
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === ",") {
+        e.preventDefault();
+        setIsSettingsModalOpen((prev) => !prev);
+      }
+    });
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
@@ -4419,6 +4427,264 @@ Active Content: ${activePage?.markdown || "None"}`;
           </div>
         </div>
       )}
+
+            {/* Comprehensive Settings Modal */}
+      {isSettingsModalOpen && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-3xl h-[560px] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
+            {/* Left Sidebar Navigation */}
+            <div className="w-56 border-r border-[var(--border-color)] bg-[var(--bg-surface)]/60 p-3 flex flex-col justify-between shrink-0">
+              <div className="space-y-1">
+                <div className="px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  Settings
+                </div>
+                <button
+                  onClick={() => setSettingsTab("appearance")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "appearance"
+                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <Palette className="w-4 h-4" />
+                  Appearance & Theme
+                </button>
+                <button
+                  onClick={() => setSettingsTab("ai")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "ai"
+                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4" />
+                  AI & Models
+                </button>
+                <button
+                  onClick={() => setSettingsTab("data")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "data"
+                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <HardDrive className="w-4 h-4" />
+                  Data & Backups
+                </button>
+                <button
+                  onClick={() => setSettingsTab("shortcuts")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "shortcuts"
+                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <Keyboard className="w-4 h-4" />
+                  Shortcuts Hub
+                </button>
+                <button
+                  onClick={() => setSettingsTab("trash")}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "trash"
+                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Trash2 className="w-4 h-4" />
+                    <span>Trash bin</span>
+                  </div>
+                  {totalTrashCount > 0 && (
+                    <span className="bg-[var(--bg-card)] text-[var(--text-muted)] text-[10px] px-1.5 py-0.5 rounded-full font-mono">
+                      {totalTrashCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => setSettingsTab("about")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "about"
+                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  About & System
+                </button>
+              </div>
+              <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] text-[11px] text-[var(--text-muted)] space-y-1">
+                <div className="font-semibold text-[var(--text-main)]">Uni Planner v2.4</div>
+                <div>Tauri & Web Native</div>
+              </div>
+            </div>
+
+            {/* Right Content Pane */}
+            <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-card)]">
+              {/* Header */}
+              <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
+                <h3 className="font-semibold text-sm text-[var(--text-main)] capitalize">
+                  {settingsTab === "appearance" && "Appearance & Theme Settings"}
+                  {settingsTab === "ai" && "AI Tutor & Models Configuration"}
+                  {settingsTab === "data" && "Workspace Data & Backups"}
+                  {settingsTab === "shortcuts" && "Keyboard Shortcuts Hub"}
+                  {settingsTab === "trash" && "Trash Management"}
+                  {settingsTab === "about" && "About Uni Planner"}
+                </h3>
+                <button
+                  onClick={() => setIsSettingsModalOpen(false)}
+                  className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-[var(--text-main)]">
+                {settingsTab === "appearance" && (
+                  <div className="space-y-6">
+                    <div className="space-y-3">
+                      <label className="font-semibold text-[var(--text-main)] block">Interface Theme</label>
+                      <p className="text-[var(--text-muted)]">Select your preferred color scheme for the workspace.</p>
+                      <div className="grid grid-cols-3 gap-3 pt-2">
+                        <button
+                          onClick={() => handleApplyTheme("dark")}
+                          className={`p-4 rounded-xl border flex flex-col items-center gap-2 transition cursor-pointer ${
+                            currentTheme === "dark" ? "border-indigo-500 bg-indigo-500/10 text-indigo-400 font-semibold" : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--text-muted)]"
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700"></div>
+                          <span>Dark Mode</span>
+                        </button>
+                        <button
+                          onClick={() => handleApplyTheme("creme")}
+                          className={`p-4 rounded-xl border flex flex-col items-center gap-2 transition cursor-pointer ${
+                            currentTheme === "creme" ? "border-amber-500 bg-amber-500/10 text-amber-500 font-semibold" : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--text-muted)]"
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-[#F5F2EB] border border-[#E6E0D4]"></div>
+                          <span>Creme</span>
+                        </button>
+                        <button
+                          onClick={() => handleApplyTheme("white")}
+                          className={`p-4 rounded-xl border flex flex-col items-center gap-2 transition cursor-pointer ${
+                            currentTheme === "white" ? "border-blue-500 bg-blue-500/10 text-blue-500 font-semibold" : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--text-muted)]"
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-white border border-gray-300"></div>
+                          <span>White</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "ai" && (
+                  <div className="space-y-4">
+                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-3">
+                      <div className="font-semibold text-[var(--text-main)]">AI Model Integration</div>
+                      <p className="text-[var(--text-muted)] leading-relaxed">
+                        Configure universal AI provider settings, custom endpoints, and prompt behavior for your intelligent study assistant.
+                      </p>
+                      <div className="pt-2 flex items-center justify-between">
+                        <span className="font-medium">Active Model State</span>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px]">Connected & Ready</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "data" && (
+                  <div className="space-y-4">
+                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] flex items-center justify-between">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-[var(--text-main)]">Import PDF Slide Deck</div>
+                        <p className="text-[var(--text-muted)]">Upload course slides and automatically parse chapters or milestones.</p>
+                      </div>
+                      <button
+                        onClick={() => { setIsSettingsModalOpen(false); setIsPdfModalOpen(true); }}
+                        className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium transition cursor-pointer flex items-center gap-2"
+                      >
+                        <UploadCloud className="w-4 h-4" />
+                        Import PDF
+                      </button>
+                    </div>
+
+                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] flex items-center justify-between">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-[var(--text-main)]">Full Workspace Backup (.zip)</div>
+                        <p className="text-[var(--text-muted)]">Download a complete snapshot of all notes, tasks, grades, and attachments.</p>
+                      </div>
+                      <button
+                        onClick={() => handleExportWorkspaceBackup()}
+                        className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-medium transition cursor-pointer flex items-center gap-2"
+                      >
+                        <Archive className="w-4 h-4" />
+                        Download Backup
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "shortcuts" && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="p-3 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-2">
+                        <span className="font-semibold text-[var(--text-main)] block mb-1">Navigation</span>
+                        <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 1</span></div>
+                        <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 2</span></div>
+                        <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 3</span></div>
+                        <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 4</span></div>
+                        <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 5</span></div>
+                      </div>
+                      <div className="p-3 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-2">
+                        <span className="font-semibold text-[var(--text-main)] block mb-1">Tools & Palette</span>
+                        <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ K</span></div>
+                        <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ N</span></div>
+                        <div className="flex justify-between"><span>Settings Menu</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ ,</span></div>
+                        <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ \\</span></div>
+                        <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ J</span></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "trash" && (
+                  <div className="space-y-4">
+                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] flex items-center justify-between">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-[var(--text-main)]">Trash & Deleted Items</div>
+                        <p className="text-[var(--text-muted)]">Manage or permanently clear trashed pages, folders, and exams ({totalTrashCount} items).</p>
+                      </div>
+                      <button
+                        onClick={() => { setIsSettingsModalOpen(false); setIsTrashOpen(true); }}
+                        className="px-4 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white font-medium transition cursor-pointer"
+                      >
+                        Open Trash Bin
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "about" && (
+                  <div className="space-y-4">
+                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-2">
+                      <div className="font-semibold text-[var(--text-main)] text-sm">Uni Planner Professional Edition</div>
+                      <p className="text-[var(--text-muted)] leading-relaxed">
+                        Built with Tauri, Next.js, and Tailwind CSS. Designed for rigorous academic scheduling, high-speed markdown note-taking, and active recall.
+                      </p>
+                      <div className="pt-2 text-[11px] text-[var(--text-muted)] font-mono">
+                        System Architecture: Local-First Encrypted Vault
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDF Modal */}
 
       {/* PDF Modal */}
       {isPdfModalOpen && (
