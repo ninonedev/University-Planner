@@ -46,6 +46,8 @@ export const DEFAULT_MODELS: Record<AIProvider, string> = {
   gemini: "gemini-3.6-flash",
   openai: "gpt-4o-mini",
   anthropic: "claude-3-5-haiku-latest",
+  chatgpt: "gpt-4o-mini",
+  claude: "claude-3-5-haiku-latest",
   grok: "grok-2",
   custom: "deepseek-chat"
 };
@@ -54,6 +56,8 @@ export const PROVIDER_LABELS: Record<AIProvider, string> = {
   gemini: "Gemini 3.6 Flash",
   openai: "ChatGPT (GPT-4o mini)",
   anthropic: "Claude 3.5 Haiku",
+  chatgpt: "ChatGPT (GPT-4o mini)",
+  claude: "Claude 3.5 Haiku",
   grok: "xAI Grok 2",
   custom: "Custom / Local"
 };
@@ -130,17 +134,18 @@ export async function callUniversalAI(options: {
   const config = loadAISettings();
 
   let effectiveSystemPrompt = systemInstruction;
+  const personaKey = config.persona || "socratic";
   if (!effectiveSystemPrompt) {
-    if (config.persona === "custom" && config.customSystemPrompt?.trim()) {
+    if (personaKey === "custom" && config.customSystemPrompt?.trim()) {
       effectiveSystemPrompt = config.customSystemPrompt.trim();
-    } else if (AI_PERSONAS[config.persona]?.prompt) {
-      effectiveSystemPrompt = AI_PERSONAS[config.persona].prompt;
+    } else if (AI_PERSONAS[personaKey]?.prompt) {
+      effectiveSystemPrompt = AI_PERSONAS[personaKey].prompt;
     }
   }
 
   const effectiveTemperature = typeof temperatureOverride === "number"
     ? temperatureOverride
-    : config.temperature;
+    : (typeof config.temperature === "number" ? config.temperature : 0.7);
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
