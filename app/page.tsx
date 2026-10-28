@@ -2901,23 +2901,30 @@ Active Content: ${activePage?.markdown || "None"}`;
 
           {/* Unified Footer */}
           <div className="pt-2 border-t border-[var(--border-color)] relative" ref={toolsMenuRef}>
-            <button
-              onClick={() => setIsSettingsModalOpen(true)}
-              className="w-full flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer border bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-            >
-              <div className="flex items-center gap-2">
-                <Settings className="w-3.5 h-3.5 text-indigo-400" />
-                <span className="font-medium">Settings & Tools</span>
-              </div>
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setIsSettingsModalOpen(true)}
+                className="flex-1 flex items-center justify-between p-2 rounded-lg text-xs transition cursor-pointer border bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+              >
+                <div className="flex items-center gap-2">
+                  <Settings className="w-3.5 h-3.5 text-indigo-400" />
+                  <span className="font-medium">Settings</span>
+                </div>
+                <span className="text-[10px] font-mono text-[#777]">⌘,</span>
+              </button>
+              <button
+                onClick={() => setIsTrashOpen(true)}
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs transition cursor-pointer border bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                title="Open Trash Bin"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                 {totalTrashCount > 0 && (
                   <span className="bg-[var(--bg-surface)] text-[var(--text-muted)] text-[9px] px-1.5 py-0.5 rounded-full font-mono">
                     {totalTrashCount}
                   </span>
                 )}
-                <span className="text-[10px] font-mono text-[#777]">⌘,</span>
-              </div>
-            </button>
+              </button>
+            </div>
           </div></aside>
       )}
 
@@ -4381,24 +4388,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   <Keyboard className="w-4 h-4" />
                   Shortcuts Hub
                 </button>
-                <button
-                  onClick={() => setSettingsTab("trash")}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "trash"
-                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Trash2 className="w-4 h-4" />
-                    <span>Trash bin</span>
-                  </div>
-                  {totalTrashCount > 0 && (
-                    <span className="bg-[var(--bg-card)] text-[var(--text-muted)] text-[10px] px-1.5 py-0.5 rounded-full font-mono">
-                      {totalTrashCount}
-                    </span>
-                  )}
-                </button>
+
                 <button
                   onClick={() => setSettingsTab("about")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
@@ -4547,22 +4537,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   </div>
                 )}
 
-                {settingsTab === "trash" && (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] flex items-center justify-between">
-                      <div className="space-y-1">
-                        <div className="font-semibold text-[var(--text-main)]">Trash & Deleted Items</div>
-                        <p className="text-[var(--text-muted)]">Manage or permanently clear trashed pages, folders, and exams ({totalTrashCount} items).</p>
-                      </div>
-                      <button
-                        onClick={() => { setIsSettingsModalOpen(false); setIsTrashOpen(true); }}
-                        className="px-4 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white font-medium transition cursor-pointer"
-                      >
-                        Open Trash Bin
-                      </button>
-                    </div>
-                  </div>
-                )}
+
 
                 {settingsTab === "about" && (
                   <div className="space-y-4">
