@@ -113,8 +113,7 @@ export function WelcomeOverlay({
       <div className="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-card,#18181B)] border border-[var(--border-color,#27272A)] text-[11px] font-mono text-[var(--text-muted,#A1A1AA)] animate-in fade-in duration-500">
         <span className="font-bold text-blue-400">KW {getCalendarWeek()}</span>
         <span>•</span>
-        <span>
-          {new Date().toLocaleDateString("en-US", {
+        <span suppressHydrationWarning>{new Date().toLocaleDateString("en-US", {
             weekday: "short",
             month: "short",
             day: "numeric",
