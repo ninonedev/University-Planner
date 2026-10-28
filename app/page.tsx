@@ -4471,10 +4471,12 @@ Active Content: ${activePage?.markdown || "None"}`;
                 )}
 
                 {settingsTab === "ai" && (
-                  <div className="space-y-5">
-                    <div className="space-y-2">
-                      <label className="font-semibold text-[var(--text-main)] block">AI Model Provider</label>
-                      <p className="text-[var(--text-muted)]">Choose which engine powers your AI Tutor & study tools.</p>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] space-y-4 shadow-sm">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-[var(--text-main)]">AI Model Provider</div>
+                        <p className="text-[var(--text-muted)]">Choose which engine powers your AI Tutor & study tools.</p>
+                      </div>
                       <div className="grid grid-cols-5 gap-2 pt-1">
                         {(["gemini", "chatgpt", "claude", "grok", "custom"] as const).map((prov) => (
                           <button
@@ -4487,47 +4489,47 @@ Active Content: ${activePage?.markdown || "None"}`;
                               if (prov === "grok") setAiModelName("grok-2");
                               if (prov === "custom") setAiModelName("custom-model");
                             }}
-                            className={`py-2 px-3 rounded-xl border text-center capitalize transition cursor-pointer font-medium ${
+                            className={`py-2 px-3 rounded-lg border text-center capitalize transition cursor-pointer font-medium ${
                               aiProvider === prov
-                                ? "border-indigo-500 bg-indigo-500/15 text-indigo-400"
-                                : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                                ? "border-indigo-500 bg-indigo-500/15 text-indigo-400 font-semibold"
+                                : "border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                             }`}
                           >
                             {prov === "chatgpt" ? "ChatGPT" : prov}
                           </button>
                         ))}
                       </div>
-                    </div>
 
-                    <div className="space-y-2 pt-2">
-                      <label className="font-semibold text-[var(--text-main)] block">API Key</label>
-                      <input
-                        type="password"
-                        value={aiApiKey}
-                        onChange={(e) => setAiApiKey(e.target.value)}
-                        placeholder="Leave blank to use default server key"
-                        className="w-full px-3.5 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 font-mono text-xs"
-                      />
-                    </div>
+                      <div className="space-y-2 pt-2">
+                        <label className="font-medium text-[var(--text-main)] block">API Key</label>
+                        <input
+                          type="password"
+                          value={aiApiKey}
+                          onChange={(e) => setAiApiKey(e.target.value)}
+                          placeholder="Leave blank to use default server key"
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 font-mono text-xs shadow-inner"
+                        />
+                      </div>
 
-                    <div className="space-y-2 pt-2">
-                      <label className="font-semibold text-[var(--text-main)] block">Model Name</label>
-                      <input
-                        type="text"
-                        value={aiModelName}
-                        onChange={(e) => setAiModelName(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 font-mono text-xs"
-                      />
-                    </div>
+                      <div className="space-y-2 pt-1">
+                        <label className="font-medium text-[var(--text-main)] block">Model Name</label>
+                        <input
+                          type="text"
+                          value={aiModelName}
+                          onChange={(e) => setAiModelName(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 font-mono text-xs shadow-inner"
+                        />
+                      </div>
 
-                    <div className="pt-4 flex items-center justify-between border-t border-[var(--border-color)]">
-                      <span className="text-[var(--text-muted)]">Status: <span className="text-emerald-400 font-mono">Active & Connected</span></span>
-                      <button
-                        onClick={() => triggerInAppNotification("AI Settings Saved", `Updated active model to ${aiModelName}`, "task")}
-                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition cursor-pointer shadow-sm"
-                      >
-                        Save Settings
-                      </button>
+                      <div className="pt-3 flex items-center justify-between border-t border-[var(--border-color)]">
+                        <span className="text-[var(--text-muted)]">Status: <span className="text-emerald-400 font-mono font-medium">Active & Connected</span></span>
+                        <button
+                          onClick={() => triggerInAppNotification("AI Settings Saved", `Updated active model to ${aiModelName}`, "task")}
+                          className="px-3.5 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm text-xs"
+                        >
+                          Save Settings
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
