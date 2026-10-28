@@ -296,7 +296,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [savedApiKeys, setSavedApiKeys] = useState<Record<string, string>>({});
   const [savedTemperatures, setSavedTemperatures] = useState<Record<string, number>>({});
   const [showApiKey, setShowApiKey] = useState(false);
-  const [aiModelName, setAiModelName] = useState("gemini-3.6-flash");
+  const [aiModelName, setAiModelName] = useState("gemini-2.5-flash");
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
   const [customPersonaPrompt, setCustomPersonaPrompt] = useState("");
   const [aiTemperature, setAiTemperature] = useState<number>(0.7);
@@ -4547,7 +4547,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                               // Switch active temperature slider to selected provider's saved temp (default 0.7)
                               setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
 
-                              if (prov === "gemini") setAiModelName("gemini-3.6-flash");
+                              if (prov === "gemini") setAiModelName("gemini-2.5-flash");
                               if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
                               if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
                               if (prov === "grok") setAiModelName("grok-2");
