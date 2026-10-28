@@ -1,11 +1,45 @@
 export type AIProvider = "gemini" | "openai" | "anthropic" | "grok" | "custom";
 
+export type AIPersonaKey = "socratic" | "professor" | "summarizer" | "custom";
+
+export interface AIPersonaPreset {
+  label: string;
+  description: string;
+  prompt: string;
+}
+
+export const AI_PERSONAS: Record<AIPersonaKey, AIPersonaPreset> = {
+  socratic: {
+    label: "Socratic Questioner",
+    description: "Guides through thoughtful questions rather than direct answers.",
+    prompt: "You are a Socratic academic tutor. Guide the student to uncover answers themselves by asking probing, clarifying questions based on their study material. Never give the complete answer outright without first testing their intuition."
+  },
+  professor: {
+    label: "Rigorous Professor",
+    description: "Deep, technically precise explanations with critical feedback.",
+    prompt: "You are a rigorous university professor. Provide mathematically and conceptually precise explanations. Challenge faulty reasoning, point out edge cases, and encourage deep theoretical comprehension."
+  },
+  summarizer: {
+    label: "Concise Summarizer",
+    description: "Bullet points, quick breakdowns, and zero unnecessary fluff.",
+    prompt: "You are an executive academic summarizer. Focus strictly on key definitions, core concepts, formulas, and actionable takeaways using bullet points. Avoid filler text."
+  },
+  custom: {
+    label: "Custom Prompt",
+    description: "Specify your own system prompt behavior.",
+    prompt: ""
+  }
+};
+
 export interface AISettings {
   provider: AIProvider;
   apiKey: string;
   model: string;
   baseUrl?: string;
   savedKeys?: Partial<Record<AIProvider, string>>;
+  persona: AIPersonaKey;
+  customSystemPrompt?: string;
+  temperature: number;
 }
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
@@ -27,13 +61,18 @@ export const PROVIDER_LABELS: Record<AIProvider, string> = {
 const STORAGE_KEY = "uni_planner_ai_config";
 
 export function loadAISettings(): AISettings {
+  const fallback: AISettings = {
+    provider: "gemini",
+    apiKey: typeof window !== "undefined" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : "",
+    model: DEFAULT_MODELS.gemini,
+    savedKeys: {},
+    persona: "socratic",
+    customSystemPrompt: "",
+    temperature: 0.7
+  };
+
   if (typeof window === "undefined") {
-    return {
-      provider: "gemini",
-      apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
-      model: DEFAULT_MODELS.gemini,
-      savedKeys: {}
-    };
+    return fallback;
   }
 
   try {
@@ -48,19 +87,17 @@ export function loadAISettings(): AISettings {
         apiKey: parsed.apiKey || savedKeys[provider] || (provider === "gemini" ? process.env.NEXT_PUBLIC_GEMINI_API_KEY || "" : ""),
         model: parsed.model || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini,
         baseUrl: parsed.baseUrl || "",
-        savedKeys
+        savedKeys,
+        persona: parsed.persona || "socratic",
+        customSystemPrompt: parsed.customSystemPrompt || "",
+        temperature: typeof parsed.temperature === "number" ? parsed.temperature : 0.7
       };
     }
   } catch (e) {
     console.error("Failed to load AI settings", e);
   }
 
-  return {
-    provider: "gemini",
-    apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || "",
-    model: DEFAULT_MODELS.gemini,
-    savedKeys: {}
-  };
+  return fallback;
 }
 
 export function saveAISettings(settings: AISettings): void {
@@ -87,9 +124,23 @@ export async function callUniversalAI(options: {
   systemInstruction?: string;
   history?: { role: string; content: string }[];
   jsonMode?: boolean;
+  temperatureOverride?: number;
 }): Promise<string> {
-  const { prompt, systemInstruction, history = [], jsonMode = false } = options;
+  const { prompt, systemInstruction, history = [], jsonMode = false, temperatureOverride } = options;
   const config = loadAISettings();
+
+  let effectiveSystemPrompt = systemInstruction;
+  if (!effectiveSystemPrompt) {
+    if (config.persona === "custom" && config.customSystemPrompt?.trim()) {
+      effectiveSystemPrompt = config.customSystemPrompt.trim();
+    } else if (AI_PERSONAS[config.persona]?.prompt) {
+      effectiveSystemPrompt = AI_PERSONAS[config.persona].prompt;
+    }
+  }
+
+  const effectiveTemperature = typeof temperatureOverride === "number"
+    ? temperatureOverride
+    : config.temperature;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -100,12 +151,13 @@ export async function callUniversalAI(options: {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt,
-        systemInstruction,
+        systemInstruction: effectiveSystemPrompt,
         history,
         provider: config.provider || "gemini",
         apiKey: config.apiKey || "",
         model: config.model || "",
         baseUrl: config.baseUrl || "",
+        temperature: effectiveTemperature,
         jsonMode
       }),
       signal: controller.signal
@@ -115,7 +167,7 @@ export async function callUniversalAI(options: {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      throw new Error(data?.error || `AI error (${res.status})`);
+      throw new Error(data?.error || "AI error (" + res.status + ")");
     }
 
     return data.text || "(No response received from tutor)";
