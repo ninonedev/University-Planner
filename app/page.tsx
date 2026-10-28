@@ -47,11 +47,11 @@ import { extractTextFromPdf } from "@/lib/pdf";
 // Defensive localStorage setter to prevent unhandled QuotaExceededError
 export function safeSetLocalStorage(key: string, value: string): void {
   try {
-    if (typeof window !== "undefined") {
-      safeSetLocalStorage(key, value);
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(key, value);
     }
   } catch (e) {
-    console.warn(`Storage quota exceeded or restricted while writing ${key}`, e);
+    console.warn("Storage quota exceeded or restricted while writing storage", e);
   }
 }
 
