@@ -4493,32 +4493,32 @@ Active Content: ${activePage?.markdown || "None"}`;
                 )}
 
                 {settingsTab === "data" && (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] flex items-center justify-between">
+                  <div className="space-y-3">
+                    <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Import PDF Slide Deck</div>
                         <p className="text-[var(--text-muted)]">Upload course slides and automatically parse chapters or milestones.</p>
                       </div>
                       <button
                         onClick={() => { setIsSettingsModalOpen(false); setIsPdfModalOpen(true); }}
-                        className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium transition cursor-pointer flex items-center gap-2"
+                        className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm"
                       >
-                        <UploadCloud className="w-4 h-4" />
-                        Import PDF
+                        <UploadCloud className="w-3.5 h-3.5 text-purple-400" />
+                        <span>Import PDF</span>
                       </button>
                     </div>
 
-                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] flex items-center justify-between">
+                    <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Full Workspace Backup (.zip)</div>
                         <p className="text-[var(--text-muted)]">Download a complete snapshot of all notes, tasks, grades, and attachments.</p>
                       </div>
                       <button
                         onClick={() => handleExportWorkspaceBackup()}
-                        className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-medium transition cursor-pointer flex items-center gap-2"
+                        className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm"
                       >
-                        <Archive className="w-4 h-4" />
-                        Download Backup
+                        <Archive className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Download .zip</span>
                       </button>
                     </div>
                   </div>
