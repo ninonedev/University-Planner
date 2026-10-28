@@ -81,10 +81,10 @@ function PdfPageCanvas({
         const unscaledViewport = page.getViewport({ scale: 1 });
         // Target 92% of available width to ensure comfortable margin inside border
         // Upscale page width: fill up to 88% of screen on wide displays with modest margins
-        const maxComfortableWidth = 1800;
+        const maxComfortableWidth = 2600;
         const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
-        // Trims outer horizontal empty space by ~25%
-        const availableW = Math.max(340, Math.round(targetContainer * 0.92));
+        // Fill 98% of container width to minimize side margins
+        const availableW = Math.max(340, Math.round(targetContainer * 0.98));
         const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
 
         const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
@@ -1236,7 +1236,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   {/* Zoom Controls */}
                   <div className="flex items-center gap-1 bg-[var(--bg-surface)] px-2 py-1 rounded-lg border border-[var(--border-color)] text-[var(--text-main)] mr-2">
                     <button
-                      onClick={() => setPdfZoom((prev) => Math.max(100, prev - 15))}
+                      onClick={() => setPdfZoom((prev) => Math.max(80, prev - 15))}
                       className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
                       title="Zoom Out (-)"
                     >
