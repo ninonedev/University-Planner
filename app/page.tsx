@@ -872,14 +872,16 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
       const meta = await loadAppMetadata();
 
-      if (meta.quickTodos && meta.quickTodos.length > 0) {
+      if (Array.isArray(meta.quickTodos)) {
         setQuickTodos(meta.quickTodos);
-      } else {
+      } else if (!isInitialized) {
         setQuickTodos([
           { id: "t1", text: "Print lecture syllabus", done: true },
           { id: "t2", text: "Review Chapter 4 notes for 15 mins", done: false },
           { id: "t3", text: "Send lab partner question 2 solution", done: false }
         ]);
+      } else {
+        setQuickTodos([]);
       }
 
       const diskPages = await loadNoteFiles<PageDoc[]>();
@@ -1001,7 +1003,19 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleDeleteQuickTodo = (id: string) => {
-    setQuickTodos(quickTodos.filter((t) => t.id !== id));
+    setQuickTodos((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      saveAppMetadata({
+        folders,
+        quickTodos: next,
+        trashedPages,
+        trashedFolders,
+        trashedExams,
+        examReadiness,
+        layout: plannerLayout,
+      });
+      return next;
+    });
   };
 
   const handlePromoteTodoToPlanner = (todo: QuickTodoItem) => {
@@ -1021,7 +1035,19 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleClearCompletedTodos = () => {
-    setQuickTodos(quickTodos.filter((t) => !t.done));
+    setQuickTodos((prev) => {
+      const next = prev.filter((t) => !t.done);
+      saveAppMetadata({
+        folders,
+        quickTodos: next,
+        trashedPages,
+        trashedFolders,
+        trashedExams,
+        examReadiness,
+        layout: plannerLayout,
+      });
+      return next;
+    });
   };
 
   // FOLDER MANAGEMENT MODAL
