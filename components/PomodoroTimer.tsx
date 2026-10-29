@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Play, Pause, RotateCw } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Play, Pause, RotateCw, Settings, Check, BookOpen } from "lucide-react";
 
 interface StudySessionLog {
   id: string;
@@ -20,24 +20,62 @@ interface PomodoroTimerProps {
 
 export default function PomodoroTimer({
   courses,
-  initialCourse = "General",
+  initialCourse = "General Study",
   onSessionComplete,
   onNotify,
   toLocalDateString,
 }: PomodoroTimerProps) {
-  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
-  const [timerCourse, setTimerCourse] = useState(initialCourse);
+  // Configurable durations (in minutes)
+  const [focusMins, setFocusMins] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_planner_pomodoro_focus");
+      return saved ? parseInt(saved, 10) || 25 : 25;
+    }
+    return 25;
+  });
 
-  // Sync course if initialCourse changes and timer hasn't diverged
+  const [breakMins, setBreakMins] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_planner_pomodoro_break");
+      return saved ? parseInt(saved, 10) || 5 : 5;
+    }
+    return 5;
+  });
+
+  const [showSettings, setShowSettings] = useState(false);
+  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
+  const [timerSeconds, setTimerSeconds] = useState(focusMins * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerCourse, setTimerCourse] = useState(initialCourse || "General Study");
+
+  // Keep state refs for interval tick
+  const focusMinsRef = useRef(focusMins);
+  const breakMinsRef = useRef(breakMins);
+  focusMinsRef.current = focusMins;
+  breakMinsRef.current = breakMins;
+
+  // Persist duration settings
+  const saveDurations = (newFocus: number, newBreak: number) => {
+    setFocusMins(newFocus);
+    setBreakMins(newBreak);
+    try {
+      localStorage.setItem("uni_planner_pomodoro_focus", String(newFocus));
+      localStorage.setItem("uni_planner_pomodoro_break", String(newBreak));
+    } catch {}
+
+    if (!timerRunning) {
+      setTimerSeconds(timerMode === "focus" ? newFocus * 60 : newBreak * 60);
+    }
+  };
+
+  // Sync course if initialCourse updates
   useEffect(() => {
-    if (initialCourse && !timerCourse) {
+    if (initialCourse && (!timerCourse || timerCourse === "General")) {
       setTimerCourse(initialCourse);
     }
-  }, [initialCourse, timerCourse]);
+  }, [initialCourse]);
 
-  // Listen for global command palette trigger
+  // Global command palette toggle listener
   useEffect(() => {
     const handleToggle = () => {
       setTimerRunning((prev) => !prev);
@@ -47,9 +85,12 @@ export default function PomodoroTimer({
   }, []);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("pomodoro-status-change", { detail: { running: timerRunning } }));
+    window.dispatchEvent(
+      new CustomEvent("pomodoro-status-change", { detail: { running: timerRunning } })
+    );
   }, [timerRunning]);
 
+  // Timer interval countdown
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
     if (timerRunning) {
@@ -61,27 +102,28 @@ export default function PomodoroTimer({
             setTimerMode(nextMode);
 
             if (nextMode === "break") {
+              const completedMins = focusMinsRef.current;
               const newSession: StudySessionLog = {
                 id: "sess-" + Date.now(),
-                course: timerCourse || "General",
-                durationMinutes: 25,
+                course: timerCourse || "General Study",
+                durationMinutes: completedMins,
                 date: toLocalDateString(new Date()),
               };
               onSessionComplete(newSession);
               onNotify(
                 "Focus Block Complete!",
-                `Logged 25m for ${timerCourse || "General"}. Take a 5-minute break!`,
+                `Logged ${completedMins}m for ${timerCourse || "General Study"}. Take a ${breakMinsRef.current}-minute break!`,
                 "timer"
               );
+              return breakMinsRef.current * 60;
             } else {
               onNotify(
                 "Break Finished",
-                "Ready to study? Time for your next focus session.",
+                "Ready to resume? Time for your next focus session.",
                 "timer"
               );
+              return focusMinsRef.current * 60;
             }
-
-            return nextMode === "focus" ? 25 * 60 : 5 * 60;
           }
           return prev - 1;
         });
@@ -92,6 +134,17 @@ export default function PomodoroTimer({
     };
   }, [timerRunning, timerMode, timerCourse, onSessionComplete, onNotify, toLocalDateString]);
 
+  const resetTimer = () => {
+    setTimerRunning(false);
+    setTimerSeconds(timerMode === "focus" ? focusMins * 60 : breakMins * 60);
+  };
+
+  const switchMode = (mode: "focus" | "break") => {
+    setTimerRunning(false);
+    setTimerMode(mode);
+    setTimerSeconds(mode === "focus" ? focusMins * 60 : breakMins * 60);
+  };
+
   const formatTimer = () => {
     const mins = Math.floor(timerSeconds / 60);
     const secs = timerSeconds % 60;
@@ -99,47 +152,133 @@ export default function PomodoroTimer({
   };
 
   return (
-    <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl space-y-2 shadow-sm">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-[var(--text-main)]">
-          {timerMode === "focus" ? "🎯 Focus Session" : "☕ Short Break"}
-        </span>
-        <span className="font-mono text-indigo-400 text-sm font-bold">{formatTimer()}</span>
+    <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl space-y-2.5 shadow-sm">
+      {/* Header & Modes */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => switchMode("focus")}
+            className={`px-2 py-0.5 text-xs font-semibold rounded-md transition ${
+              timerMode === "focus"
+                ? "bg-indigo-500/15 text-indigo-400 border border-indigo-500/30"
+                : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            🎯 Focus ({focusMins}m)
+          </button>
+          <button
+            onClick={() => switchMode("break")}
+            className={`px-2 py-0.5 text-xs font-semibold rounded-md transition ${
+              timerMode === "break"
+                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            ☕ Break ({breakMins}m)
+          </button>
+        </div>
+
+        <button
+          onClick={() => setShowSettings(!showSettings)}
+          className={`p-1 rounded text-[#777] hover:text-[var(--text-main)] transition ${
+            showSettings ? "text-amber-400" : ""
+          }`}
+          title="Timer Interval Settings"
+        >
+          <Settings className="w-3.5 h-3.5" />
+        </button>
       </div>
 
-      <div className="flex items-center gap-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] px-2 py-1 rounded text-[11px] text-[var(--text-main)]">
-        <span className="text-[#777] font-mono">Course:</span>
+      {/* Interval Customization Flyout */}
+      {showSettings && (
+        <div className="p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-xs space-y-2 animate-in fade-in duration-150">
+          <span className="font-mono text-[10px] text-[#888] uppercase tracking-wider block">
+            Timer Preferences
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[10px] text-[#777] block mb-0.5">Focus Block</label>
+              <select
+                value={focusMins}
+                onChange={(e) => saveDurations(parseInt(e.target.value, 10), breakMins)}
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-[var(--text-main)] outline-none"
+              >
+                <option value={20}>20 mins</option>
+                <option value={25}>25 mins (Classic)</option>
+                <option value={30}>30 mins</option>
+                <option value={45}>45 mins</option>
+                <option value={50}>50 mins (Deep Work)</option>
+                <option value={60}>60 mins</option>
+                <option value={90}>90 mins</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] text-[#777] block mb-0.5">Short Break</label>
+              <select
+                value={breakMins}
+                onChange={(e) => saveDurations(focusMins, parseInt(e.target.value, 10))}
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-[var(--text-main)] outline-none"
+              >
+                <option value={3}>3 mins</option>
+                <option value={5}>5 mins (Classic)</option>
+                <option value={10}>10 mins</option>
+                <option value={15}>15 mins</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Timer Display & Play/Pause Controls */}
+      <div className="flex items-center justify-between bg-[var(--bg-card)] border border-[var(--border-color)] px-3 py-1.5 rounded-lg">
+        <span className="font-mono text-xl font-bold text-indigo-400 tracking-wider">
+          {formatTimer()}
+        </span>
+
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setTimerRunning(!timerRunning)}
+            className={`p-1.5 rounded-md transition ${
+              timerRunning
+                ? "bg-amber-500/20 text-amber-400 hover:bg-amber-500/30"
+                : "bg-indigo-600 text-white hover:bg-indigo-500"
+            }`}
+            title={timerRunning ? "Pause (⌘7)" : "Start (⌘7)"}
+          >
+            {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+          </button>
+          <button
+            onClick={resetTimer}
+            className="p-1.5 rounded-md text-[#777] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition"
+            title="Reset interval"
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Enrolled Timetable Subject Linking */}
+      <div className="flex items-center gap-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] px-2.5 py-1.5 rounded-lg text-xs">
+        <BookOpen className="w-3.5 h-3.5 text-amber-400 shrink-0" />
         <select
           value={timerCourse}
           onChange={(e) => setTimerCourse(e.target.value)}
-          className="bg-transparent text-[var(--text-main)] outline-none cursor-pointer text-xs w-full font-semibold"
+          className="bg-transparent text-[var(--text-main)] outline-none cursor-pointer text-xs w-full font-medium truncate"
+          title="Attach study time to an enrolled timetable subject"
         >
-          {courses.map((c) => (
-            <option key={c} value={c} className="bg-[var(--bg-card)] text-[var(--text-main)]">
-              {c}
+          <option value="General Study" className="bg-[#18181b] text-zinc-300">
+            📚 General Study
+          </option>
+          {courses.map((courseName) => (
+            <option
+              key={courseName}
+              value={courseName}
+              className="bg-[#18181b] text-[var(--text-main)]"
+            >
+              {courseName}
             </option>
           ))}
         </select>
-      </div>
-
-      <div className="flex items-center justify-between gap-1 pt-1">
-        <button
-          onClick={() => setTimerRunning(!timerRunning)}
-          className="flex-1 flex items-center justify-center gap-1.5 py-1 rounded bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[11px] text-[var(--text-main)] transition font-medium cursor-pointer"
-        >
-          {timerRunning ? <Pause className="w-3 h-3 text-amber-400" /> : <Play className="w-3 h-3 text-emerald-400" />}
-          <span>{timerRunning ? "Pause" : "Start"}</span>
-        </button>
-        <button
-          onClick={() => {
-            setTimerRunning(false);
-            setTimerSeconds(timerMode === "focus" ? 25 * 60 : 5 * 60);
-          }}
-          className="p-1.5 rounded bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-          title="Reset Timer"
-        >
-          <RotateCw className="w-3 h-3" />
-        </button>
       </div>
     </div>
   );

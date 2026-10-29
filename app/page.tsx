@@ -1706,9 +1706,11 @@ Return JSON array with properties:
   }, [tasks]);
 
   const distinctCoursesOnly = useMemo(() => {
-    const list = Array.from(new Set(tasks.map((t) => t.course.trim().toUpperCase()))).filter(Boolean);
-    return list.length > 0 ? list.sort() : ["GENERAL", "CS 101", "MATH 150"];
-  }, [tasks]);
+    const fromTasks = tasks.map((t) => (t.course || "").trim()).filter(Boolean);
+    const fromClasses = (scheduleClasses || []).flatMap((c) => [c.course, c.title]).filter(Boolean).map((s) => s.trim());
+    const combined = Array.from(new Set([...fromTasks, ...fromClasses]));
+    return combined.length > 0 ? combined.sort() : ["General Study"];
+  }, [tasks, scheduleClasses]);
 
   const visibleTasks = useMemo(() => {
     if (courseFilter === "ALL") return tasks;
