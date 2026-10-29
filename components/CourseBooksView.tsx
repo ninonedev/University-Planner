@@ -279,55 +279,86 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  // Initial jump to saved bookmark once pages exist in DOM
+  const targetPageRef = useRef(currentPage);
+  targetPageRef.current = currentPage;
+
+  // 1. Initial jump to saved bookmark once doc is ready (runs only once per document load)
   useEffect(() => {
-    if (!doc || hasPerformedInitialScrollRef.current) return;
+    if (!doc) return;
+    hasPerformedInitialScrollRef.current = false;
+    lockScrollEventsRef.current = true;
+
     const container = containerRef.current;
     if (!container) return;
 
     let attempts = 0;
+    const initialTarget = targetPageRef.current;
+
     const tryScroll = () => {
-      const el = document.getElementById(`pdf-page-${currentPage}`);
+      const el = document.getElementById(`pdf-page-${initialTarget}`);
       if (el) {
         const elTop = el.offsetTop - container.offsetTop;
-        container.scrollTo({ top: elTop, behavior: "instant" });
+        container.scrollTo({ top: Math.max(0, elTop), behavior: "instant" });
         hasPerformedInitialScrollRef.current = true;
         setTimeout(() => {
           lockScrollEventsRef.current = false;
-        }, 150);
-      } else if (attempts < 20) {
+        }, 200);
+      } else if (attempts < 40) {
         attempts++;
         requestAnimationFrame(tryScroll);
       } else {
+        hasPerformedInitialScrollRef.current = true;
         lockScrollEventsRef.current = false;
       }
     };
 
-    tryScroll();
-  }, [doc, currentPage]);
+    const timer = setTimeout(tryScroll, 50);
+    return () => clearTimeout(timer);
+  }, [doc]);
 
-  // Programmatic jump to target page when user clicks arrows or types page number
+  // 2. Programmatic jump when user changes page via buttons or input
   useEffect(() => {
     if (!hasPerformedInitialScrollRef.current) return;
     const container = containerRef.current;
     if (!container) return;
+
     const el = document.getElementById(`pdf-page-${currentPage}`);
     if (!el) return;
 
     const elTop = el.offsetTop - container.offsetTop;
-    if (Math.abs(container.scrollTop - elTop) < 20) return;
+    if (Math.abs(container.scrollTop - elTop) < 15) return;
 
     lockScrollEventsRef.current = true;
-    container.scrollTo({ top: elTop, behavior: "smooth" });
+    container.scrollTo({ top: Math.max(0, elTop), behavior: "smooth" });
 
     const timer = setTimeout(() => {
       lockScrollEventsRef.current = false;
-    }, 400);
+    }, 350);
 
     return () => clearTimeout(timer);
   }, [currentPage]);
 
-  // Track page when user finishes scrolling manually
+  // 3. Anchor current page when zoom changes to prevent jumping
+  useEffect(() => {
+    if (!hasPerformedInitialScrollRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const el = document.getElementById(`pdf-page-${targetPageRef.current}`);
+    if (!el) return;
+
+    lockScrollEventsRef.current = true;
+    const elTop = el.offsetTop - container.offsetTop;
+    container.scrollTo({ top: Math.max(0, elTop), behavior: "instant" });
+
+    const timer = setTimeout(() => {
+      lockScrollEventsRef.current = false;
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [zoom]);
+
+  // 4. Viewport overlap spy: accurately tracks the page that occupies the most view area
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
@@ -335,36 +366,39 @@ function ContinuousPdfViewer({
     let debounceTimer: any = null;
 
     const detectCurrentPage = () => {
-      if (lockScrollEventsRef.current) return;
+      if (lockScrollEventsRef.current || !hasPerformedInitialScrollRef.current) return;
 
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
 
-      const containerTop = container.scrollTop;
-      const targetPoint = containerTop + container.clientHeight * 0.35;
+      const viewportTop = container.scrollTop;
+      const viewportBottom = viewportTop + container.clientHeight;
 
-      let closestPage = 1;
-      let minDistance = Infinity;
+      let maxOverlap = -1;
+      let dominantPage = targetPageRef.current;
 
       pages.forEach((pageEl) => {
         const pageTop = pageEl.offsetTop - container.offsetTop;
-        const dist = Math.abs(pageTop - targetPoint);
-        if (dist < minDistance) {
-          minDistance = dist;
+        const pageBottom = pageTop + pageEl.offsetHeight;
+
+        // Calculate vertical intersection between page and container viewport
+        const overlap = Math.max(0, Math.min(viewportBottom, pageBottom) - Math.max(viewportTop, pageTop));
+        if (overlap > maxOverlap) {
+          maxOverlap = overlap;
           const p = Number(pageEl.getAttribute("data-page-num"));
-          if (p) closestPage = p;
+          if (p) dominantPage = p;
         }
       });
 
-      if (closestPage && closestPage !== currentPage) {
-        onPageVisible(closestPage);
+      if (dominantPage && dominantPage !== targetPageRef.current && maxOverlap > 50) {
+        onPageVisible(dominantPage);
       }
     };
 
     const handleScroll = () => {
-      if (lockScrollEventsRef.current) return;
+      if (lockScrollEventsRef.current || !hasPerformedInitialScrollRef.current) return;
       if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(detectCurrentPage, 120);
+      debounceTimer = setTimeout(detectCurrentPage, 80);
     };
 
     container.addEventListener("scroll", handleScroll, { passive: true });
@@ -372,7 +406,7 @@ function ContinuousPdfViewer({
       container.removeEventListener("scroll", handleScroll);
       if (debounceTimer) clearTimeout(debounceTimer);
     };
-  }, [doc, numPages, currentPage]);
+  }, [doc, onPageVisible]);
 
   // Keyboard navigation for Arrow keys
   useEffect(() => {
