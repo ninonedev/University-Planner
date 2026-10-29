@@ -241,21 +241,31 @@ function ContinuousPdfViewer({
 
   useEffect(() => {
     let active = true;
+    let currentLoadingTask: any = null;
+
     const loadDoc = async () => {
+      if (!pdfUrl) return;
       try {
-        const loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
-        const loadedDoc = await loadingTask.promise;
+        currentLoadingTask = pdfjsLib.getDocument({ url: pdfUrl });
+        const loadedDoc = await currentLoadingTask.promise;
         if (!active) return;
         setDoc(loadedDoc);
         setNumPages(loadedDoc.numPages);
         setTotalPages(loadedDoc.numPages);
-      } catch (e) {
-        console.error("PDF load failure", e);
+      } catch (e: any) {
+        if (e?.name !== "RenderingCancelledException") {
+          console.warn("PDF load skipped or cancelled:", e?.message || e);
+        }
       }
     };
     loadDoc();
     return () => {
       active = false;
+      if (currentLoadingTask) {
+        try {
+          currentLoadingTask.destroy();
+        } catch {}
+      }
     };
   }, [pdfUrl]);
 
@@ -672,11 +682,33 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     }
   };
 
-  const activePdfUrl = useMemo(() => {
-    if (!activeBook) return null;
-    if (activeBook.url) return activeBook.url;
-    if (activeBook.blob) return URL.createObjectURL(activeBook.blob);
-    return null;
+  const [activePdfUrl, setActivePdfUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeBook) {
+      setActivePdfUrl(null);
+      return;
+    }
+
+    let urlToUse: string | null = null;
+    let createdBlobUrl = false;
+
+    // If we have raw binary blob, always generate a valid, live blob URL for this session
+    if (activeBook.blob) {
+      urlToUse = URL.createObjectURL(activeBook.blob);
+      createdBlobUrl = true;
+    } else if (activeBook.url && !activeBook.url.startsWith("blob:")) {
+      // Remote http / https URLs
+      urlToUse = activeBook.url;
+    }
+
+    setActivePdfUrl(urlToUse);
+
+    return () => {
+      if (createdBlobUrl && urlToUse) {
+        URL.revokeObjectURL(urlToUse);
+      }
+    };
   }, [activeBook]);
 
   // Automatically extract real page count from PDF
@@ -691,6 +723,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       try {
         // Fast direct binary scan of PDF /Type /Page objects
         const res = await fetch(activePdfUrl);
+        if (!res.ok && res.status !== 0 && res.type !== "basic") {
+          return;
+        }
         const buffer = await res.arrayBuffer();
         const text = new TextDecoder("latin1").decode(new Uint8Array(buffer));
         
@@ -735,13 +770,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     };
   }, [activePdfUrl]);
 
-  useEffect(() => {
-    return () => {
-      if (activePdfUrl) {
-        URL.revokeObjectURL(activePdfUrl);
-      }
-    };
-  }, [activePdfUrl]);
+
 
     // Reader keyboard shortcuts: +, -, 0, f, Escape
   useEffect(() => {
