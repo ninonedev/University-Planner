@@ -9,9 +9,7 @@ import {
   Check,
   X,
   Folder,
-  Link2,
-  Award,
-  Calculator
+  Award
 } from "lucide-react";
 import type { ExamReadinessCourse } from "@/app/page";
 
@@ -46,7 +44,18 @@ interface GradesViewProps {
   triggerInAppNotification: (title: string, body: string, type?: "timer" | "task" | "exam" | "info") => void;
 }
 
-type GradingScale = "austrian" | "gpa4" | "percent";
+export type GradingScale = "eu_ects" | "austrian" | "gpa4" | "percent";
+
+// EU ECTS Grade standard point conversions
+const EU_GRADE_POINTS: Record<string, number> = {
+  A: 4.0,
+  B: 3.5,
+  C: 3.0,
+  D: 2.5,
+  E: 2.0,
+  FX: 0.0,
+  F: 0.0,
+};
 
 export default function GradesView({
   examReadiness,
@@ -62,13 +71,12 @@ export default function GradesView({
   syncExamsFromCalendar,
   triggerInAppNotification,
 }: GradesViewProps) {
-  // Persist chosen grading scale in localStorage
-  const [scale, setScale] = useState<GradingScale>("austrian");
+  const [scale, setScale] = useState<GradingScale>("eu_ects");
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("uni_planner_grading_scale");
-      if (saved === "austrian" || saved === "gpa4" || saved === "percent") {
+      if (saved === "eu_ects" || saved === "austrian" || saved === "gpa4" || saved === "percent") {
         setScale(saved as GradingScale);
       }
     } catch (e) {}
@@ -81,7 +89,7 @@ export default function GradesView({
     } catch (e) {}
   };
 
-  // Compute Austrian ECTS-weighted GPA: Sum(Grade * ECTS) / Sum(ECTS)
+  // Compute ECTS-weighted Average based on active scale
   const computeWeightedAverage = () => {
     const graded = examReadiness.filter(
       (e) => typeof e.grade === "number" && !isNaN(e.grade) && (e.ects || 0) > 0
@@ -97,31 +105,61 @@ export default function GradesView({
 
   const { avg: weightedAvg, totalEcts } = computeWeightedAverage();
 
-  const getAustrianVerdict = (val: number) => {
-    if (val <= 1.5) return { label: "Mit Auszeichnung", color: "text-amber-400" };
-    if (val <= 2.0) return { label: "Sehr Gut Schnitt", color: "text-emerald-400" };
-    if (val <= 3.0) return { label: "Guter Schnitt", color: "text-blue-400" };
-    if (val <= 4.0) return { label: "Bestanden", color: "text-zinc-400" };
-    return { label: "Nicht genügend", color: "text-rose-400" };
+  // Scale-specific status verdicts
+  const getScaleVerdict = (val: number) => {
+    if (scale === "eu_ects") {
+      if (val >= 3.75) return { grade: "Grade A", label: "Excellent (Hervorragend)", color: "text-emerald-400" };
+      if (val >= 3.25) return { grade: "Grade B", label: "Very Good (Sehr gut)", color: "text-blue-400" };
+      if (val >= 2.75) return { grade: "Grade C", label: "Good (Gut)", color: "text-cyan-400" };
+      if (val >= 2.25) return { grade: "Grade D", label: "Satisfactory (Befriedigend)", color: "text-amber-400" };
+      if (val >= 2.0) return { grade: "Grade E", label: "Sufficient (Genügend)", color: "text-orange-400" };
+      return { grade: "Grade F", label: "Fail (Nicht bestanden)", color: "text-rose-400" };
+    }
+    if (scale === "austrian") {
+      if (val <= 1.5) return { grade: val.toFixed(2), label: "Mit Auszeichnung bestanden", color: "text-amber-400" };
+      if (val <= 2.0) return { grade: val.toFixed(2), label: "Sehr gut bestanden", color: "text-emerald-400" };
+      if (val <= 3.0) return { grade: val.toFixed(2), label: "Gut bestanden", color: "text-blue-400" };
+      if (val <= 4.0) return { grade: val.toFixed(2), label: "Bestanden", color: "text-zinc-400" };
+      return { grade: val.toFixed(2), label: "Nicht genügend", color: "text-rose-400" };
+    }
+    if (scale === "gpa4") {
+      if (val >= 3.8) return { grade: val.toFixed(2), label: "Summa Cum Laude", color: "text-amber-400" };
+      if (val >= 3.5) return { grade: val.toFixed(2), label: "Magna Cum Laude", color: "text-emerald-400" };
+      if (val >= 3.0) return { grade: val.toFixed(2), label: "Honors", color: "text-blue-400" };
+      if (val >= 2.0) return { grade: val.toFixed(2), label: "Good Standing", color: "text-zinc-400" };
+      return { grade: val.toFixed(2), label: "Academic Probation", color: "text-rose-400" };
+    }
+    return { grade: `${val.toFixed(1)}%`, label: val >= 60 ? "Passing" : "Failing", color: val >= 60 ? "text-emerald-400" : "text-rose-400" };
   };
 
   return (
     <div className="space-y-6 w-full pb-10 [contain:layout_paint]">
       {/* Header & Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2.5">
             <GraduationCap className="w-6 h-6 text-amber-400" />
             Exam Preparation & Readiness Cockpit
           </h1>
           <p className="text-xs text-[#888] mt-1">
-            Track upcoming countdowns, measure personal confidence levels, and master review topic checklists.
+            Track upcoming countdowns, measure personal confidence levels, and manage ECTS-weighted performance across Europe.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Scale Switcher Pill */}
+          {/* Universal Scale Switcher */}
           <div className="flex items-center bg-[var(--bg-card)] border border-[var(--border-color)] p-0.5 rounded-lg text-xs font-medium">
+            <button
+              onClick={() => changeScale("eu_ects")}
+              className={`px-2.5 py-1.5 rounded-md transition ${
+                scale === "eu_ects"
+                  ? "bg-amber-500 text-black font-semibold shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+              title="European Credit Transfer System: A (Excellent) to F (Fail)"
+            >
+              🇪🇺 EU ECTS (A–F)
+            </button>
             <button
               onClick={() => changeScale("austrian")}
               className={`px-2.5 py-1.5 rounded-md transition ${
@@ -142,7 +180,7 @@ export default function GradesView({
               }`}
               title="US Standard: 0.0 to 4.0 GPA"
             >
-              US GPA (4.0)
+              US GPA
             </button>
             <button
               onClick={() => changeScale("percent")}
@@ -183,7 +221,7 @@ export default function GradesView({
                 examDate: new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0],
                 confidence: 3,
                 ects: 3.0,
-                grade: scale === "austrian" ? 1.0 : scale === "gpa4" ? 4.0 : 90,
+                grade: scale === "eu_ects" ? 4.0 : scale === "austrian" ? 1.0 : scale === "gpa4" ? 4.0 : 90,
                 topics: [
                   { id: "top-" + Date.now(), name: "First Review Chapter", completed: false }
                 ]
@@ -211,6 +249,8 @@ export default function GradesView({
               ? (examReadiness.reduce((sum, e) => sum + e.confidence, 0) / totalExams).toFixed(1)
               : "0";
 
+          const verdict = weightedAvg !== null ? getScaleVerdict(weightedAvg) : null;
+
           return (
             <>
               <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
@@ -233,23 +273,44 @@ export default function GradesView({
                 <span className="text-[11px] text-[#666]">Self-assessed preparedness</span>
               </div>
 
-              {/* Austrian ECTS Weighted GPA Card */}
+              {/* European / Austrian ECTS-Weighted Stat Card */}
               <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                 <span className="text-xs text-[#888] uppercase font-mono flex items-center justify-between">
-                  <span>{scale === "austrian" ? "Notenschnitt (ECTS)" : scale === "gpa4" ? "Weighted GPA" : "Average Grade"}</span>
+                  <span>
+                    {scale === "eu_ects"
+                      ? "EU ECTS Average"
+                      : scale === "austrian"
+                      ? "Notenschnitt (ECTS)"
+                      : scale === "gpa4"
+                      ? "Weighted GPA"
+                      : "Average Grade"}
+                  </span>
                   <Award className="w-3.5 h-3.5 text-amber-400" />
                 </span>
-                <div className="text-2xl font-bold text-amber-400 font-mono">
+
+                <div className="text-2xl font-bold text-amber-400 font-mono flex items-baseline gap-2">
                   {weightedAvg !== null ? (
-                    scale === "percent" ? `${weightedAvg.toFixed(1)}%` : weightedAvg.toFixed(2)
+                    scale === "eu_ects" ? (
+                      <>
+                        <span>{verdict?.grade}</span>
+                        <span className="text-xs text-[#777] font-normal font-sans">
+                          ({weightedAvg.toFixed(2)} pts)
+                        </span>
+                      </>
+                    ) : scale === "percent" ? (
+                      `${weightedAvg.toFixed(1)}%`
+                    ) : (
+                      weightedAvg.toFixed(2)
+                    )
                   ) : (
                     "—"
                   )}
                 </div>
+
                 <div className="text-[11px] text-[#666] flex items-center gap-1.5 truncate">
-                  {weightedAvg !== null && scale === "austrian" ? (
-                    <span className={getAustrianVerdict(weightedAvg).color}>
-                      {getAustrianVerdict(weightedAvg).label} ({totalEcts} ECTS)
+                  {verdict ? (
+                    <span className={verdict.color}>
+                      {verdict.label} ({totalEcts} ECTS)
                     </span>
                   ) : (
                     <span>{totalEcts > 0 ? `${totalEcts} ECTS recorded` : "Set ECTS & Grades"}</span>
@@ -340,7 +401,7 @@ export default function GradesView({
                       className="bg-[var(--bg-card)] border border-[#333] rounded px-2 py-0.5 text-xs text-[var(--text-main)] outline-none"
                     />
 
-                    {/* ECTS & Target Grade Inputs */}
+                    {/* ECTS Credit Input */}
                     <span>•</span>
                     <div className="flex items-center gap-1 bg-[#141416] px-2 py-0.5 rounded border border-[#2e2e32]">
                       <span className="text-[10px] uppercase font-mono text-[#777]">ECTS:</span>
@@ -361,12 +422,48 @@ export default function GradesView({
                       />
                     </div>
 
+                    {/* Grade Selector / Input */}
                     <span>•</span>
                     <div className="flex items-center gap-1.5 bg-[#141416] px-2 py-0.5 rounded border border-[#2e2e32]">
                       <span className="text-[10px] uppercase font-mono text-[#777]">
-                        {scale === "austrian" ? "Note:" : scale === "gpa4" ? "Grade:" : "%:"}
+                        {scale === "eu_ects" ? "ECTS:" : scale === "austrian" ? "Note:" : scale === "gpa4" ? "Grade:" : "%:"}
                       </span>
-                      {scale === "austrian" ? (
+
+                      {scale === "eu_ects" ? (
+                        <select
+                          value={
+                            exam.grade === 4.0
+                              ? "A"
+                              : exam.grade === 3.5
+                              ? "B"
+                              : exam.grade === 3.0
+                              ? "C"
+                              : exam.grade === 2.5
+                              ? "D"
+                              : exam.grade === 2.0
+                              ? "E"
+                              : exam.grade === 0.0
+                              ? "F"
+                              : ""
+                          }
+                          onChange={(e) => {
+                            const letter = e.target.value;
+                            const point = letter ? EU_GRADE_POINTS[letter] : undefined;
+                            setExamReadiness(
+                              examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: point } : x))
+                            );
+                          }}
+                          className="bg-transparent text-xs font-mono font-semibold text-amber-400 outline-none cursor-pointer"
+                        >
+                          <option value="" className="bg-[#18181b] text-zinc-400">—</option>
+                          <option value="A" className="bg-[#18181b] text-emerald-400">A (Excellent • Hervorragend)</option>
+                          <option value="B" className="bg-[#18181b] text-blue-400">B (Very Good • Sehr gut)</option>
+                          <option value="C" className="bg-[#18181b] text-cyan-400">C (Good • Gut)</option>
+                          <option value="D" className="bg-[#18181b] text-amber-400">D (Satisfactory • Befriedigend)</option>
+                          <option value="E" className="bg-[#18181b] text-orange-400">E (Sufficient • Genügend)</option>
+                          <option value="F" className="bg-[#18181b] text-rose-400">FX/F (Fail • Nicht bestanden)</option>
+                        </select>
+                      ) : scale === "austrian" ? (
                         <select
                           value={exam.grade ?? ""}
                           onChange={(e) => {
