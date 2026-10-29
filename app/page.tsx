@@ -1701,9 +1701,8 @@ Return JSON array with properties:
   }, []);
 
   const distinctCourses = useMemo(() => {
-    const list = Array.from(new Set(tasks.map((t) => t.course.trim().toUpperCase()))).filter(Boolean);
-    return ["ALL", ...list.sort()];
-  }, [tasks]);
+    return ["ALL", ...distinctCoursesOnly];
+  }, [distinctCoursesOnly]);
 
   const distinctCoursesOnly = useMemo(() => {
     // Collect proper course titles from timetable

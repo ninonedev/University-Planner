@@ -96,7 +96,7 @@ export function parseIcsContent(icsData: string): ParsedUniversitySchedule {
         }
       }
 
-      // 3. Strip course prefix (VL, KV, UE, VO) from title
+      // 3. Strip course type prefix (VL, KV, UE, VO) from title
       const prefixMatch = cleanTitle.match(/^([A-Za-z]{2,3})\s+(.*)$/);
       if (prefixMatch) {
         const resolved = resolveCourseType(prefixMatch[1]);
@@ -110,13 +110,13 @@ export function parseIcsContent(icsData: string): ParsedUniversitySchedule {
         if (profMatch) instructor = profMatch[1].trim();
       }
 
-      const shortCodeMatch = cleanTitle.match(/^([A-Za-z0-9\-]+)/);
-      const course = shortCodeMatch ? shortCodeMatch[1].toUpperCase() : "GEN";
+      // Course name is standardized to the full, human-readable cleanTitle
+      const standardizedCourse = cleanTitle;
 
       if (isMilestone && !isRecurring) {
         result.deadlines.push({
           title: cleanTitle,
-          course,
+          course: standardizedCourse,
           date: dateStr,
           priority: /exam|prüf|klausur|test|midterm|final/i.test(rawSummary) ? "high" : "medium",
         });
@@ -131,9 +131,9 @@ export function parseIcsContent(icsData: string): ParsedUniversitySchedule {
 
         result.classes.push({
           id: `class-${Date.now()}-${idx}`,
-          course,
+          course: standardizedCourse,
           courseType,
-          courseCodeId: courseCodeId || course,
+          courseCodeId: courseCodeId || standardizedCourse,
           title: cleanTitle,
           instructor,
           dayOfWeek: day,
