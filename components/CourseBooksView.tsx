@@ -206,7 +206,7 @@ function PdfPageCanvas({
         width: dimensions ? `${dimensions.width}px` : "100%",
         minHeight: dimensions ? `${dimensions.height}px` : "600px",
       }}
-      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0 relative snap-center snap-always"
+      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0 relative snap-start"
     >
       {isVisible ? (
         <canvas ref={canvasRef} className="block" />
@@ -338,24 +338,46 @@ function ContinuousPdfViewer({
     return () => clearTimeout(timer);
   }, [currentPage]);
 
-  // 3. Anchor current page when zoom changes to prevent jumping
+  // 3. Anchor current page when zoom changes without triggering page-switch cascades
   useEffect(() => {
     if (!hasPerformedInitialScrollRef.current) return;
     const container = containerRef.current;
     if (!container) return;
 
-    const el = document.getElementById(`pdf-page-${targetPageRef.current}`);
-    if (!el) return;
-
     lockScrollEventsRef.current = true;
-    const elTop = el.offsetTop - container.offsetTop;
-    container.scrollTo({ top: Math.max(0, elTop), behavior: "instant" });
+    const activePg = targetPageRef.current;
 
-    const timer = setTimeout(() => {
-      lockScrollEventsRef.current = false;
-    }, 150);
+    // Temporarily turn off CSS scroll snapping so it doesn't fight the zoom layout shift
+    container.style.scrollSnapType = "none";
+    container.style.scrollBehavior = "auto";
 
-    return () => clearTimeout(timer);
+    let rafId: number;
+    // Wait for canvas and DOM resize cycle to settle
+    rafId = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`pdf-page-${activePg}`);
+        if (el) {
+          const elTop = el.offsetTop - container.offsetTop;
+          container.scrollTop = Math.max(0, elTop);
+        }
+
+        setTimeout(() => {
+          if (container) {
+            container.style.scrollSnapType = "";
+            container.style.scrollBehavior = "";
+          }
+          lockScrollEventsRef.current = false;
+        }, 120);
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (container) {
+        container.style.scrollSnapType = "";
+        container.style.scrollBehavior = "";
+      }
+    };
   }, [zoom]);
 
   // 4. Viewport overlap spy: accurately tracks the page that occupies the most view area
