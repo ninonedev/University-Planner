@@ -206,7 +206,7 @@ function PdfPageCanvas({
         width: dimensions ? `${dimensions.width}px` : "100%",
         minHeight: dimensions ? `${dimensions.height}px` : "600px",
       }}
-      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0 relative"
+      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0 relative snap-center snap-always"
     >
       {isVisible ? (
         <canvas ref={canvasRef} className="block" />
@@ -431,7 +431,7 @@ function ContinuousPdfViewer({
   return (
     <div
       ref={containerRef}
-      className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
+      className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text snap-y snap-proximity scroll-smooth"
     >
       {doc &&
         Array.from({ length: numPages }, (_, i) => (
