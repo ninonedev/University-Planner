@@ -1706,10 +1706,18 @@ Return JSON array with properties:
   }, [tasks]);
 
   const distinctCoursesOnly = useMemo(() => {
-    const fromTasks = tasks.map((t) => (t.course || "").trim()).filter(Boolean);
-    const fromClasses = (scheduleClasses || []).flatMap((c) => [c.course, c.title]).filter(Boolean).map((s) => s.trim());
-    const combined = Array.from(new Set([...fromTasks, ...fromClasses]));
-    return combined.length > 0 ? combined.sort() : ["General Study"];
+    // Collect proper course titles from timetable
+    const fromClasses = (scheduleClasses || [])
+      .map((c) => (c.title || c.course || "").trim())
+      .filter((name) => name.length > 0);
+
+    // Collect from tasks only if it is not an all-caps short fragment
+    const fromTasks = tasks
+      .map((t) => (t.course || "").trim())
+      .filter((name) => name.length > 0 && !fromClasses.some((c) => c.toUpperCase() === name.toUpperCase()));
+
+    const combined = Array.from(new Set([...fromClasses, ...fromTasks]));
+    return combined.length > 0 ? combined.sort((a, b) => a.localeCompare(b)) : ["General Study"];
   }, [tasks, scheduleClasses]);
 
   const visibleTasks = useMemo(() => {
