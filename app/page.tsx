@@ -1700,10 +1700,6 @@ Return JSON array with properties:
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const distinctCourses = useMemo(() => {
-    return ["ALL", ...distinctCoursesOnly];
-  }, [distinctCoursesOnly]);
-
   const distinctCoursesOnly = useMemo(() => {
     // Collect proper course titles from timetable
     const fromClasses = (scheduleClasses || [])
@@ -1718,6 +1714,10 @@ Return JSON array with properties:
     const combined = Array.from(new Set([...fromClasses, ...fromTasks]));
     return combined.length > 0 ? combined.sort((a, b) => a.localeCompare(b)) : ["General Study"];
   }, [tasks, scheduleClasses]);
+
+  const distinctCourses = useMemo(() => {
+    return ["ALL", ...distinctCoursesOnly];
+  }, [distinctCoursesOnly]);
 
   const visibleTasks = useMemo(() => {
     if (courseFilter === "ALL") return tasks;
