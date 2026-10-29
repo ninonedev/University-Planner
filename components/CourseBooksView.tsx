@@ -67,11 +67,77 @@ function PdfPageCanvas({
   zoom: number;
   containerWidth: number;
 }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
 
+  // 1. Observe intersection so only visible / nearby pages render canvas
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsVisible(entry.isIntersecting);
+        }
+      },
+      {
+        rootMargin: "800px 0px 800px 0px", // Pre-render 800px before scrolling into view
+        threshold: 0,
+      }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // 2. Fetch page dimensions once for placeholder layout
+  useEffect(() => {
+    let cancelled = false;
+    const fetchDim = async () => {
+      try {
+        const page = await doc.getPage(pageNum);
+        if (cancelled) return;
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const maxComfortableWidth = 2600;
+        const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
+        const availableW = Math.max(340, Math.round(targetContainer * 0.98));
+        const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
+
+        const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+        const viewport = page.getViewport({ scale: fitScale * dpr });
+        const displayWidth = Math.round(viewport.width / dpr);
+        const displayHeight = Math.round(viewport.height / dpr);
+
+        if (!cancelled) {
+          setDimensions({ width: displayWidth, height: displayHeight });
+        }
+      } catch (err) {}
+    };
+    fetchDim();
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, pageNum, zoom, containerWidth]);
+
+  // 3. Render canvas ONLY when visible in viewport
+  useEffect(() => {
+    if (!isVisible) {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {}
+        renderTaskRef.current = null;
+      }
+      return;
+    }
+
     let cancelled = false;
     const renderPage = async () => {
       try {
@@ -79,24 +145,19 @@ function PdfPageCanvas({
         if (cancelled) return;
 
         const unscaledViewport = page.getViewport({ scale: 1 });
-        // Target 92% of available width to ensure comfortable margin inside border
-        // Upscale page width: fill up to 88% of screen on wide displays with modest margins
         const maxComfortableWidth = 2600;
         const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
-        // Fill 98% of container width to minimize side margins
         const availableW = Math.max(340, Math.round(targetContainer * 0.98));
         const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
 
-        const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+        const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
         const viewport = page.getViewport({ scale: fitScale * dpr });
         const displayWidth = Math.round(viewport.width / dpr);
         const displayHeight = Math.round(viewport.height / dpr);
 
-        setDimensions({ width: displayWidth, height: displayHeight });
-
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const context = canvas.getContext("2d");
+        const context = canvas.getContext("2d", { alpha: false });
         if (!context) return;
 
         canvas.width = viewport.width;
@@ -123,6 +184,7 @@ function PdfPageCanvas({
         }
       }
     };
+
     renderPage();
     return () => {
       cancelled = true;
@@ -130,23 +192,29 @@ function PdfPageCanvas({
         try {
           renderTaskRef.current.cancel();
         } catch {}
+        renderTaskRef.current = null;
       }
     };
-  }, [doc, pageNum, zoom, containerWidth]);
+  }, [isVisible, doc, pageNum, zoom, containerWidth]);
 
   return (
     <div
+      ref={containerRef}
       id={`pdf-page-${pageNum}`}
       data-page-num={pageNum}
       style={{
-        width: dimensions ? `${dimensions.width}px` : "auto",
-        minHeight: dimensions ? `${dimensions.height}px` : "300px",
-        scrollSnapAlign: "start",
-        scrollSnapStop: "always",
+        width: dimensions ? `${dimensions.width}px` : "100%",
+        minHeight: dimensions ? `${dimensions.height}px` : "600px",
       }}
-      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0"
+      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-md overflow-hidden bg-white shrink-0 relative"
     >
-      <canvas ref={canvasRef} className="block" />
+      {isVisible ? (
+        <canvas ref={canvasRef} className="block" />
+      ) : (
+        <div className="flex items-center justify-center w-full h-full text-zinc-300 text-xs font-mono">
+          Page {pageNum}
+        </div>
+      )}
     </div>
   );
 }
