@@ -582,3 +582,62 @@ export function saveChatSessions(sessions: AIChatSession[]): void {
     console.warn("Storage quota exceeded saving chat sessions", e);
   }
 }
+
+// -------------------------------------------------------------
+// Storage & Quota Estimation Helpers
+// -------------------------------------------------------------
+export interface StorageBreakdown {
+  usedBytes: number;
+  quotaBytes: number;
+  usedFormatted: string;
+  quotaFormatted: string;
+  percentage: number;
+}
+
+export function formatBytes(bytes: number, decimals: number = 1): string {
+  if (bytes === 0) return "0 B";
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+}
+
+export async function getStorageEstimate(): Promise<StorageBreakdown> {
+  if (typeof window !== "undefined" && "storage" in navigator && "estimate" in navigator.storage) {
+    try {
+      const estimate = await navigator.storage.estimate();
+      const usedBytes = estimate.usage || 0;
+      const quotaBytes = estimate.quota || 0;
+      const percentage = quotaBytes > 0 ? (usedBytes / quotaBytes) * 100 : 0;
+      return {
+        usedBytes,
+        quotaBytes,
+        usedFormatted: formatBytes(usedBytes),
+        quotaFormatted: formatBytes(quotaBytes),
+        percentage: Math.min(percentage, 100),
+      };
+    } catch (err) {
+      console.warn("Storage estimate failed:", err);
+    }
+  }
+
+  // Fallback: estimate raw localStorage byte usage
+  let lsBytes = 0;
+  if (typeof window !== "undefined") {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i) || "";
+        const val = localStorage.getItem(key) || "";
+        lsBytes += (key.length + val.length) * 2;
+      }
+    } catch {}
+  }
+  return {
+    usedBytes: lsBytes,
+    quotaBytes: 10 * 1024 * 1024, // typical 10MB localStorage threshold
+    usedFormatted: formatBytes(lsBytes),
+    quotaFormatted: "10 MB",
+    percentage: Math.min((lsBytes / (10 * 1024 * 1024)) * 100, 100),
+  };
+}
