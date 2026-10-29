@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   GraduationCap,
   RotateCw,
@@ -9,7 +9,9 @@ import {
   Check,
   X,
   Folder,
-  Link2
+  Link2,
+  Award,
+  Calculator
 } from "lucide-react";
 import type { ExamReadinessCourse } from "@/app/page";
 
@@ -44,6 +46,8 @@ interface GradesViewProps {
   triggerInAppNotification: (title: string, body: string, type?: "timer" | "task" | "exam" | "info") => void;
 }
 
+type GradingScale = "austrian" | "gpa4" | "percent";
+
 export default function GradesView({
   examReadiness,
   setExamReadiness,
@@ -58,9 +62,53 @@ export default function GradesView({
   syncExamsFromCalendar,
   triggerInAppNotification,
 }: GradesViewProps) {
+  // Persist chosen grading scale in localStorage
+  const [scale, setScale] = useState<GradingScale>("austrian");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("uni_planner_grading_scale");
+      if (saved === "austrian" || saved === "gpa4" || saved === "percent") {
+        setScale(saved as GradingScale);
+      }
+    } catch (e) {}
+  }, []);
+
+  const changeScale = (newScale: GradingScale) => {
+    setScale(newScale);
+    try {
+      localStorage.setItem("uni_planner_grading_scale", newScale);
+    } catch (e) {}
+  };
+
+  // Compute Austrian ECTS-weighted GPA: Sum(Grade * ECTS) / Sum(ECTS)
+  const computeWeightedAverage = () => {
+    const graded = examReadiness.filter(
+      (e) => typeof e.grade === "number" && !isNaN(e.grade) && (e.ects || 0) > 0
+    );
+    if (graded.length === 0) return { avg: null, totalEcts: 0, count: 0 };
+
+    const totalWeighted = graded.reduce((sum, e) => sum + (e.grade! * (e.ects || 0)), 0);
+    const totalEcts = graded.reduce((sum, e) => sum + (e.ects || 0), 0);
+    const avg = totalEcts > 0 ? totalWeighted / totalEcts : null;
+
+    return { avg, totalEcts, count: graded.length };
+  };
+
+  const { avg: weightedAvg, totalEcts } = computeWeightedAverage();
+
+  const getAustrianVerdict = (val: number) => {
+    if (val <= 1.5) return { label: "Mit Auszeichnung", color: "text-amber-400" };
+    if (val <= 2.0) return { label: "Sehr Gut Schnitt", color: "text-emerald-400" };
+    if (val <= 3.0) return { label: "Guter Schnitt", color: "text-blue-400" };
+    if (val <= 4.0) return { label: "Bestanden", color: "text-zinc-400" };
+    return { label: "Nicht genügend", color: "text-rose-400" };
+  };
+
   return (
     <div className="space-y-6 w-full pb-10 [contain:layout_paint]">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* Header & Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2.5">
             <GraduationCap className="w-6 h-6 text-amber-400" />
@@ -70,7 +118,45 @@ export default function GradesView({
             Track upcoming countdowns, measure personal confidence levels, and master review topic checklists.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Scale Switcher Pill */}
+          <div className="flex items-center bg-[var(--bg-card)] border border-[var(--border-color)] p-0.5 rounded-lg text-xs font-medium">
+            <button
+              onClick={() => changeScale("austrian")}
+              className={`px-2.5 py-1.5 rounded-md transition ${
+                scale === "austrian"
+                  ? "bg-amber-500 text-black font-semibold shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+              title="Austrian University Scale: 1.0 (Sehr gut) to 5.0 (Nicht genügend)"
+            >
+              🇦🇹 1.0–5.0
+            </button>
+            <button
+              onClick={() => changeScale("gpa4")}
+              className={`px-2.5 py-1.5 rounded-md transition ${
+                scale === "gpa4"
+                  ? "bg-amber-500 text-black font-semibold shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+              title="US Standard: 0.0 to 4.0 GPA"
+            >
+              US GPA (4.0)
+            </button>
+            <button
+              onClick={() => changeScale("percent")}
+              className={`px-2.5 py-1.5 rounded-md transition ${
+                scale === "percent"
+                  ? "bg-amber-500 text-black font-semibold shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+              title="Percentage: 0% to 100%"
+            >
+              % Scale
+            </button>
+          </div>
+
           <button
             onClick={() => {
               const count = syncExamsFromCalendar();
@@ -86,6 +172,7 @@ export default function GradesView({
             <RotateCw className="w-3.5 h-3.5 text-amber-400" />
             <span>Sync Calendar</span>
           </button>
+
           <button
             onClick={() => {
               const newId = "exam-" + Date.now();
@@ -95,6 +182,8 @@ export default function GradesView({
                 title: "New Subject Exam",
                 examDate: new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0],
                 confidence: 3,
+                ects: 3.0,
+                grade: scale === "austrian" ? 1.0 : scale === "gpa4" ? 4.0 : 90,
                 topics: [
                   { id: "top-" + Date.now(), name: "First Review Chapter", completed: false }
                 ]
@@ -109,13 +198,18 @@ export default function GradesView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Overview Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {(() => {
           const totalExams = examReadiness.length;
-          const allTopics = examReadiness.flatMap(e => e.topics);
-          const completedTopics = allTopics.filter(t => t.completed).length;
-          const overallPercent = allTopics.length > 0 ? Math.round((completedTopics / allTopics.length) * 100) : 0;
-          const avgConf = totalExams > 0 ? (examReadiness.reduce((sum, e) => sum + e.confidence, 0) / totalExams).toFixed(1) : "0";
+          const allTopics = examReadiness.flatMap((e) => e.topics);
+          const completedTopics = allTopics.filter((t) => t.completed).length;
+          const overallPercent =
+            allTopics.length > 0 ? Math.round((completedTopics / allTopics.length) * 100) : 0;
+          const avgConf =
+            totalExams > 0
+              ? (examReadiness.reduce((sum, e) => sum + e.confidence, 0) / totalExams).toFixed(1)
+              : "0";
 
           return (
             <>
@@ -124,21 +218,50 @@ export default function GradesView({
                 <div className="text-2xl font-bold text-amber-400 font-mono">{totalExams} Exams</div>
                 <span className="text-[11px] text-[#666]">Active revision modules</span>
               </div>
+
               <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                 <span className="text-xs text-[#888] uppercase font-mono">Topics Mastered</span>
-                <div className="text-2xl font-bold text-emerald-400 font-mono">{completedTopics} / {allTopics.length} ({overallPercent}%)</div>
+                <div className="text-2xl font-bold text-emerald-400 font-mono">
+                  {completedTopics} / {allTopics.length} ({overallPercent}%)
+                </div>
                 <span className="text-[11px] text-[#666]">Across all revision checklists</span>
               </div>
+
               <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
                 <span className="text-xs text-[#888] uppercase font-mono">Average Confidence</span>
                 <div className="text-2xl font-bold text-indigo-400 font-mono">★ {avgConf} / 5.0</div>
                 <span className="text-[11px] text-[#666]">Self-assessed preparedness</span>
+              </div>
+
+              {/* Austrian ECTS Weighted GPA Card */}
+              <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1 shadow-sm">
+                <span className="text-xs text-[#888] uppercase font-mono flex items-center justify-between">
+                  <span>{scale === "austrian" ? "Notenschnitt (ECTS)" : scale === "gpa4" ? "Weighted GPA" : "Average Grade"}</span>
+                  <Award className="w-3.5 h-3.5 text-amber-400" />
+                </span>
+                <div className="text-2xl font-bold text-amber-400 font-mono">
+                  {weightedAvg !== null ? (
+                    scale === "percent" ? `${weightedAvg.toFixed(1)}%` : weightedAvg.toFixed(2)
+                  ) : (
+                    "—"
+                  )}
+                </div>
+                <div className="text-[11px] text-[#666] flex items-center gap-1.5 truncate">
+                  {weightedAvg !== null && scale === "austrian" ? (
+                    <span className={getAustrianVerdict(weightedAvg).color}>
+                      {getAustrianVerdict(weightedAvg).label} ({totalEcts} ECTS)
+                    </span>
+                  ) : (
+                    <span>{totalEcts > 0 ? `${totalEcts} ECTS recorded` : "Set ECTS & Grades"}</span>
+                  )}
+                </div>
               </div>
             </>
           );
         })()}
       </div>
 
+      {/* Exam Cards List */}
       <div className="space-y-5">
         {examReadiness.map((exam) => {
           const today = new Date();
@@ -147,7 +270,7 @@ export default function GradesView({
           const diffTime = examDateObj.getTime() - today.getTime();
           const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
           const totalCount = exam.topics.length;
-          const finishedCount = exam.topics.filter(t => t.completed).length;
+          const finishedCount = exam.topics.filter((t) => t.completed).length;
           const pct = totalCount > 0 ? Math.round((finishedCount / totalCount) * 100) : 0;
 
           const readinessBadge =
@@ -158,7 +281,11 @@ export default function GradesView({
               : { label: "Needs Urgent Work", color: "text-rose-400 bg-rose-500/10 border-rose-500/30" };
 
           return (
-            <div key={exam.id} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 space-y-5 shadow-sm transition hover:border-[var(--border-color)]">
+            <div
+              key={exam.id}
+              className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 space-y-5 shadow-sm transition hover:border-[var(--border-color)]"
+            >
+              {/* Header row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-color)] pb-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -167,7 +294,9 @@ export default function GradesView({
                       value={exam.courseCode}
                       onChange={(e) => {
                         const val = e.target.value.toUpperCase();
-                        setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, courseCode: val } : x));
+                        setExamReadiness(
+                          examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
+                        );
                       }}
                       className="bg-[var(--bg-card)] border border-[#333] rounded px-2.5 py-1 text-sm font-bold text-amber-400 w-28 outline-none"
                     />
@@ -176,7 +305,9 @@ export default function GradesView({
                       value={exam.title}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, title: val } : x));
+                        setExamReadiness(
+                          examReadiness.map((x) => (x.id === exam.id ? { ...x, title: val } : x))
+                        );
                       }}
                       className="bg-transparent hover:bg-[var(--bg-card)] focus:bg-[var(--bg-card)] border border-transparent focus:border-[#333] rounded px-2 py-1 text-sm font-semibold text-[var(--text-main)] outline-none"
                     />
@@ -184,7 +315,8 @@ export default function GradesView({
                       {readinessBadge.label}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-[#888] pt-1">
+
+                  <div className="flex items-center gap-3 text-xs text-[#888] pt-1 flex-wrap">
                     <span className="flex items-center gap-1.5 font-mono">
                       <Hourglass className="w-3.5 h-3.5 text-amber-400" />
                       {daysRemaining > 0 ? (
@@ -201,10 +333,75 @@ export default function GradesView({
                       value={exam.examDate}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, examDate: val } : x));
+                        setExamReadiness(
+                          examReadiness.map((x) => (x.id === exam.id ? { ...x, examDate: val } : x))
+                        );
                       }}
                       className="bg-[var(--bg-card)] border border-[#333] rounded px-2 py-0.5 text-xs text-[var(--text-main)] outline-none"
                     />
+
+                    {/* ECTS & Target Grade Inputs */}
+                    <span>•</span>
+                    <div className="flex items-center gap-1 bg-[#141416] px-2 py-0.5 rounded border border-[#2e2e32]">
+                      <span className="text-[10px] uppercase font-mono text-[#777]">ECTS:</span>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        max="30"
+                        placeholder="3.0"
+                        value={exam.ects ?? ""}
+                        onChange={(e) => {
+                          const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
+                          setExamReadiness(
+                            examReadiness.map((x) => (x.id === exam.id ? { ...x, ects: val } : x))
+                          );
+                        }}
+                        className="bg-transparent w-10 text-xs font-mono text-amber-400 outline-none text-right"
+                      />
+                    </div>
+
+                    <span>•</span>
+                    <div className="flex items-center gap-1.5 bg-[#141416] px-2 py-0.5 rounded border border-[#2e2e32]">
+                      <span className="text-[10px] uppercase font-mono text-[#777]">
+                        {scale === "austrian" ? "Note:" : scale === "gpa4" ? "Grade:" : "%:"}
+                      </span>
+                      {scale === "austrian" ? (
+                        <select
+                          value={exam.grade ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
+                            setExamReadiness(
+                              examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
+                            );
+                          }}
+                          className="bg-transparent text-xs font-mono font-semibold text-amber-400 outline-none cursor-pointer"
+                        >
+                          <option value="" className="bg-[#18181b] text-zinc-400">—</option>
+                          <option value="1.0" className="bg-[#18181b] text-emerald-400">1.0 (Sehr gut)</option>
+                          <option value="2.0" className="bg-[#18181b] text-blue-400">2.0 (Gut)</option>
+                          <option value="3.0" className="bg-[#18181b] text-amber-400">3.0 (Befriedigend)</option>
+                          <option value="4.0" className="bg-[#18181b] text-zinc-300">4.0 (Genügend)</option>
+                          <option value="5.0" className="bg-[#18181b] text-rose-400">5.0 (Nicht genügend)</option>
+                        </select>
+                      ) : (
+                        <input
+                          type="number"
+                          step={scale === "gpa4" ? "0.1" : "1"}
+                          min="0"
+                          max={scale === "gpa4" ? "4.0" : "100"}
+                          placeholder={scale === "gpa4" ? "4.0" : "85"}
+                          value={exam.grade ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
+                            setExamReadiness(
+                              examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
+                            );
+                          }}
+                          className="bg-transparent w-12 text-xs font-mono text-amber-400 outline-none text-right"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -216,24 +413,35 @@ export default function GradesView({
                         <button
                           key={starVal}
                           onClick={() => {
-                            setExamReadiness(examReadiness.map(x => x.id === exam.id ? { ...x, confidence: starVal } : x));
+                            setExamReadiness(
+                              examReadiness.map((x) =>
+                                x.id === exam.id ? { ...x, confidence: starVal } : x
+                              )
+                            );
                           }}
                           className="p-0.5 hover:scale-110 transition"
                         >
                           <Star
                             className={`w-4 h-4 ${
-                              starVal <= exam.confidence ? "text-amber-400 fill-amber-400" : "text-[#444]"
+                              starVal <= exam.confidence
+                                ? "text-amber-400 fill-amber-400"
+                                : "text-[#444]"
                             }`}
                           />
                         </button>
                       ))}
                     </div>
                   </div>
+
                   <button
                     onClick={() => {
-                      setExamReadiness(examReadiness.filter(x => x.id !== exam.id));
-                      setTrashedExams(prev => [...prev, exam]);
-                      triggerInAppNotification("Moved to Trash", `"${exam.title}" sent to trash bin.`, "info");
+                      setExamReadiness(examReadiness.filter((x) => x.id !== exam.id));
+                      setTrashedExams((prev) => [...prev, exam]);
+                      triggerInAppNotification(
+                        "Moved to Trash",
+                        `"${exam.title}" sent to trash bin.`,
+                        "info"
+                      );
                     }}
                     className="text-[#666] hover:text-rose-400 p-1.5 transition"
                     title="Move Exam to Trash"
@@ -243,65 +451,71 @@ export default function GradesView({
                 </div>
               </div>
 
-              {/* Progress Bar */}
+              {/* Progress bar */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#888] font-mono">Checklist Coverage: {finishedCount}/{totalCount} Topics</span>
-                  <span className="text-[var(--text-main)] font-mono font-bold">{pct}%</span>
+                <div className="flex justify-between text-xs text-[#888] font-mono">
+                  <span>
+                    Checklist Coverage: {finishedCount}/{totalCount} Topics
+                  </span>
+                  <span>{pct}%</span>
                 </div>
-                <div className="w-full h-2 bg-[var(--bg-card)] rounded-full overflow-hidden border border-[var(--border-color)]">
+                <div className="w-full bg-[#1e1e20] h-1.5 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
+                    className="bg-gradient-to-r from-amber-500 to-emerald-400 h-full rounded-full transition-all duration-300"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
               </div>
 
-              {/* Topics Checklist */}
+              {/* Topic Checklist */}
               <div className="space-y-2">
-                <span className="text-[11px] font-semibold text-[#888] uppercase tracking-wider block">
-                  Key Review Chapters & Exam Topics
-                </span>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="flex items-center justify-between text-xs text-[#888]">
+                  <span className="uppercase font-mono text-[10px]">Key Review Chapters & Exam Topics</span>
+                </div>
+
+                <div className="space-y-1.5">
                   {exam.topics.map((topic) => (
                     <div
                       key={topic.id}
-                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition ${
-                        topic.completed ? "bg-[#1B221B] border-emerald-900/40 text-[var(--text-main)]" : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)]"
-                      }`}
+                      className="flex items-center justify-between p-2 rounded-lg bg-[#141416] border border-[#27272a] hover:border-[#38383c] transition group"
                     >
                       <button
                         onClick={() => {
-                          setExamReadiness(examReadiness.map(x => {
-                            if (x.id !== exam.id) return x;
-                            return {
-                              ...x,
-                              topics: x.topics.map(t => t.id === topic.id ? { ...t, completed: !t.completed } : t)
-                            };
-                          }));
+                          const updated = exam.topics.map((t) =>
+                            t.id === topic.id ? { ...t, completed: !t.completed } : t
+                          );
+                          setExamReadiness(
+                            examReadiness.map((x) => (x.id === exam.id ? { ...x, topics: updated } : x))
+                          );
                         }}
-                        className="flex items-center gap-2.5 flex-1 text-left"
+                        className="flex items-center gap-2.5 text-left flex-1 min-w-0"
                       >
-                        <div className={`w-4 h-4 rounded border flex items-center justify-center transition ${
-                          topic.completed ? "bg-emerald-500 border-emerald-500 text-black" : "border-[#444] hover:border-[#666]"
-                        }`}>
+                        <div
+                          className={`w-4 h-4 rounded border flex items-center justify-center transition ${
+                            topic.completed
+                              ? "bg-emerald-500 border-emerald-500 text-black"
+                              : "border-[#444] group-hover:border-[#666]"
+                          }`}
+                        >
                           {topic.completed && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>
-                        <span className={topic.completed ? "line-through text-[var(--text-muted)]" : ""}>
+                        <span
+                          className={`text-xs truncate ${
+                            topic.completed ? "line-through text-[#666]" : "text-[var(--text-main)]"
+                          }`}
+                        >
                           {topic.name}
                         </span>
                       </button>
+
                       <button
                         onClick={() => {
-                          setExamReadiness(examReadiness.map(x => {
-                            if (x.id !== exam.id) return x;
-                            return {
-                              ...x,
-                              topics: x.topics.filter(t => t.id !== topic.id)
-                            };
-                          }));
+                          const updated = exam.topics.filter((t) => t.id !== topic.id);
+                          setExamReadiness(
+                            examReadiness.map((x) => (x.id === exam.id ? { ...x, topics: updated } : x))
+                          );
                         }}
-                        className="text-[#555] hover:text-rose-400 p-1 transition"
+                        className="opacity-0 group-hover:opacity-100 text-[#666] hover:text-rose-400 p-1 transition"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -309,83 +523,61 @@ export default function GradesView({
                   ))}
                 </div>
 
-                {/* Add New Topic Input */}
+                {/* Add Topic Input & Link Folder */}
                 <div className="flex items-center gap-2 pt-1">
                   <input
                     type="text"
                     placeholder="Add chapter, theorem, or question to study..."
                     value={newTopicText[exam.id] || ""}
-                    onChange={(e) => setNewTopicText({ ...newTopicText, [exam.id]: e.target.value })}
+                    onChange={(e) =>
+                      setNewTopicText({ ...newTopicText, [exam.id]: e.target.value })
+                    }
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && (newTopicText[exam.id] || "").trim()) {
-                        const text = newTopicText[exam.id].trim();
-                        setExamReadiness(examReadiness.map(x => {
-                          if (x.id !== exam.id) return x;
-                          return {
-                            ...x,
-                            topics: [...x.topics, { id: "top-" + Date.now(), name: text, completed: false }]
-                          };
-                        }));
+                      if (e.key === "Enter" && newTopicText[exam.id]?.trim()) {
+                        const newTop = {
+                          id: "top-" + Date.now(),
+                          name: newTopicText[exam.id].trim(),
+                          completed: false,
+                        };
+                        setExamReadiness(
+                          examReadiness.map((x) =>
+                            x.id === exam.id ? { ...x, topics: [...x.topics, newTop] } : x
+                          )
+                        );
                         setNewTopicText({ ...newTopicText, [exam.id]: "" });
                       }
                     }}
-                    className="flex-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-main)] placeholder-[#666] outline-none focus:border-amber-500/60"
+                    className="flex-1 bg-[#141416] border border-[#27272a] focus:border-[#444] rounded-lg px-3 py-1.5 text-xs text-[var(--text-main)] outline-none"
                   />
                   <button
                     onClick={() => {
-                      const text = (newTopicText[exam.id] || "").trim();
-                      if (!text) return;
-                      setExamReadiness(examReadiness.map(x => {
-                        if (x.id !== exam.id) return x;
-                        return {
-                          ...x,
-                          topics: [...x.topics, { id: "top-" + Date.now(), name: text, completed: false }]
+                      if (newTopicText[exam.id]?.trim()) {
+                        const newTop = {
+                          id: "top-" + Date.now(),
+                          name: newTopicText[exam.id].trim(),
+                          completed: false,
                         };
-                      }));
-                      setNewTopicText({ ...newTopicText, [exam.id]: "" });
+                        setExamReadiness(
+                          examReadiness.map((x) =>
+                            x.id === exam.id ? { ...x, topics: [...x.topics, newTop] } : x
+                          )
+                        );
+                        setNewTopicText({ ...newTopicText, [exam.id]: "" });
+                      }
                     }}
-                    className="px-3 py-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-xs rounded-lg font-medium transition cursor-pointer shadow-sm"
+                    className="px-3 py-1.5 bg-[#222] hover:bg-[#2a2a2a] text-[var(--text-main)] text-xs font-medium rounded-lg border border-[#333] transition"
                   >
                     Add Topic
                   </button>
-                  {/* Exact Linked Folder Action */}
-                  {exam.linkedFolderId && folders.some(f => f.id === exam.linkedFolderId) ? (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => {
-                          const folderId = exam.linkedFolderId!;
-                          const firstPage = pages.find(p => p.folderId === folderId);
-                          if (firstPage) {
-                            setActivePageId(firstPage.id);
-                          }
-                          setActiveTab("notes");
-                        }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1B2234] hover:bg-[var(--bg-card)] text-indigo-300 border border-indigo-500/40 text-xs rounded-lg font-medium transition shadow-sm"
-                        title="Open course folder in notes"
-                      >
-                        <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                        <span className="truncate max-w-[140px] font-medium">
-                          {folders.find(f => f.id === exam.linkedFolderId)?.name || "Course Folder"}
-                        </span>
-                      </button>
-                      <button
-                        onClick={() => setLinkingExam(exam)}
-                        className="p-1.5 text-[#777] hover:text-[var(--text-main)] rounded hover:bg-[var(--bg-card)] transition"
-                        title="Change linked folder"
-                      >
-                        <Link2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setLinkingExam(exam)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] border border-[var(--border-color)] text-xs rounded-lg font-medium transition"
-                      title="Connect this exam to its subject notes folder"
-                    >
-                      <Folder className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>Link Folder</span>
-                    </button>
-                  )}
+
+                  <button
+                    onClick={() => setLinkingExam(exam)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141416] hover:bg-[#1f1f23] text-[#aaa] hover:text-[var(--text-main)] text-xs font-medium rounded-lg border border-[#27272a] transition"
+                    title="Link workspace folder"
+                  >
+                    <Folder className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{exam.linkedFolderId ? "Linked Folder" : "Link Folder"}</span>
+                  </button>
                 </div>
               </div>
             </div>

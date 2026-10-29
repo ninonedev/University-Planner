@@ -149,6 +149,8 @@ export interface ExamReadinessCourse {
   confidence: number; // 1 to 5
   linkedFolderId?: string;
   topics: ExamTopicItem[];
+  ects?: number;
+  grade?: number; // Austrian: 1-5, US: 0.0-4.0, Percent: 0-100
 }
 
 interface CourseGrade {
