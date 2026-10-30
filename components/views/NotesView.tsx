@@ -231,7 +231,7 @@ export default function NotesView({
         <button
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
           >
             {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
             <span>Flashcards</span>
@@ -239,7 +239,7 @@ export default function NotesView({
 
           <button
             onClick={handleExportMarkdown}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs text-[var(--text-main)] transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
           >
             <Download className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">Export</span>
@@ -255,16 +255,16 @@ export default function NotesView({
 
           <button
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition cursor-pointer shadow-sm text-xs ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition-all duration-150 active:scale-95 cursor-pointer shadow-sm text-xs ${
               rightPanelOpen
-                ? "bg-indigo-500/10 border-indigo-500/40 text-indigo-400"
+                ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-400 font-medium"
                 : "bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]"
             }`}
             title="Toggle Utilities Sidebar"
           >
             <Bookmark className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Outline</span>
-            {rightPanelOpen ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+            <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
           </button>
         </div>
       </header>

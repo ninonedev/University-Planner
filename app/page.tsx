@@ -2688,11 +2688,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     title={isNotesDropdownOpen ? "Collapse notes menu" : "Expand notes menu"}
                   >
                     <span className="text-[10px] font-mono text-[#666]">⌘2</span>
-                    {isNotesDropdownOpen ? (
-                      <ChevronDown className="w-3.5 h-3.5 text-[#777]" />
-                    ) : (
-                      <ChevronRight className="w-3.5 h-3.5 text-[#777]" />
-                    )}
+                    <ChevronDown className={`w-3.5 h-3.5 text-[#777] transition-transform duration-200 ease-out ${isNotesDropdownOpen ? "rotate-0" : "-rotate-90"}`} />
                   </div>
                 </div>
 
@@ -2721,14 +2717,10 @@ Active Content: ${activePage?.markdown || "None"}`;
                           <div key={folder.id} className="space-y-0.5">
                             <div
                               onClick={() => handleToggleFolderCollapse(folder.id)}
-                              className="group flex items-center justify-between px-1.5 py-1 rounded text-xs cursor-pointer hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] transition"
+                              className="group flex items-center justify-between px-1.5 py-1 rounded text-xs cursor-pointer hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] transition-all duration-150 active:scale-[0.99]"
                             >
                               <div className="flex items-center gap-1.5 truncate">
-                                {folder.collapsed ? (
-                                  <ChevronRight className="w-3 h-3 text-[#666]" />
-                                ) : (
-                                  <ChevronDown className="w-3 h-3 text-[#666]" />
-                                )}
+                                <ChevronRight className={`w-3 h-3 transition-transform duration-200 ease-out ${!folder.collapsed ? "rotate-90 text-[var(--text-main)]" : "rotate-0 text-[#666]"}`} />
                                 <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
                                 <span className="font-semibold truncate text-[11px] text-[var(--text-main)]">{folder.name}</span>
                                 <span className="text-[9px] font-mono text-[#666]">({folderPages.length})</span>
@@ -2776,7 +2768,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                         setActiveTab("notes");
                                       }}
                                       className={`group flex items-center justify-between px-1.5 py-0.5 rounded text-[11px] cursor-pointer transition ${
-                                        isActive ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
+                                        isActive ? "bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold shadow-sm" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] active:scale-[0.98]"
                                       }`}
                                     >
                                       <div className="flex items-center gap-1.5 truncate">
