@@ -1,6 +1,7 @@
 "use client";
 
 import StorageInsights from "@/components/StorageInsights";
+import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import PomodoroTimer from "@/components/PomodoroTimer";
@@ -4728,6 +4729,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 {settingsTab === "data" && (
                   <div className="space-y-3">
                     <StorageInsights onTriggerBackup={handleExportWorkspaceBackup} />
+                    <BackupRestoreManager />
                     <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Import PDF Slide Deck</div>
