@@ -816,7 +816,17 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
           const nText = await nFile.async("text");
           const noteObj = JSON.parse(nText);
           if (noteObj && noteObj.id) {
-            await saveNoteFile(noteObj);
+            await saveNoteFile(
+              noteObj.id,
+              noteObj.title || "Untitled Note",
+              noteObj.markdown || "",
+              noteObj.jsonContent || "",
+              {
+                folderId: noteObj.folderId,
+                color: noteObj.color,
+                linkedTaskId: noteObj.linkedTaskId
+              }
+            );
           }
         }
       }
