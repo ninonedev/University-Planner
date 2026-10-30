@@ -45,6 +45,7 @@ export default function NotesHeaderActions({
   const actionsRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importHoverTimer = useRef<NodeJS.Timeout | null>(null);
+  const importOpenTimer = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -116,7 +117,7 @@ export default function NotesHeaderActions({
     // brief debounce before closing in case cursor moves slightly
     importHoverTimer.current = setTimeout(() => {
       setImportSubmenuOpen(false);
-    }, 150);
+    }, 600);
   };
 
   return (
@@ -275,7 +276,11 @@ export default function NotesHeaderActions({
             >
               <button
                 type="button"
-                onClick={() => setImportSubmenuOpen((prev) => !prev)}
+                onClick={() => {
+                  if (importOpenTimer.current) clearTimeout(importOpenTimer.current);
+                  if (importHoverTimer.current) clearTimeout(importHoverTimer.current);
+                  setImportSubmenuOpen((prev) => !prev);
+                }}
                 className={`w-full flex items-center justify-between px-2 py-1.5 rounded transition cursor-pointer text-left ${
                   importSubmenuOpen
                     ? "bg-[var(--bg-surface-hover)] text-[var(--text-main)]"
