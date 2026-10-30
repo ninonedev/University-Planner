@@ -122,7 +122,7 @@ export default function NotesHeaderActions({
   };
 
   return (
-    <div className="flex items-center justify-between px-2 py-1.5 border-b border-[var(--border-color)]/70 bg-[var(--bg-card)]/40 backdrop-blur-sm rounded-t-lg">
+    <div className="relative z-20 flex items-center justify-between px-2 py-1.5 border-b border-[var(--border-color)]/70 rounded-t-lg">
       <input
         type="file"
         ref={fileInputRef}
@@ -159,7 +159,7 @@ export default function NotesHeaderActions({
         {filterOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute left-0 top-full mt-1.5 w-52 bg-[var(--bg-card)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/20 p-1 z-50 animate-in fade-in zoom-in-95 duration-150"
+            className="absolute left-0 top-full mt-1.5 w-52 bg-[#18181b] backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/20 p-1 z-50 animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between px-2.5 py-1.5 text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/60 pb-1 mb-1">
               <span>Filter Course</span>
@@ -252,7 +252,7 @@ export default function NotesHeaderActions({
         {actionsOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute right-0 top-full mt-1.5 w-52 bg-[var(--bg-card)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/20 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-150"
+            className="absolute right-0 top-full mt-1.5 w-52 bg-[#18181b] backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/20 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-150"
           >
             <button
               type="button"
