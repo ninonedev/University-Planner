@@ -277,6 +277,11 @@ const TimetableView = dynamic(() => import("@/components/TimetableView"), { ssr:
 const CourseBooksView = dynamic(() => import("@/components/CourseBooksView").then(m => m.CourseBooksView), { ssr: false });
 
 function InnerUniPlanner() {
+  const { activeWorkspace, activeSubjectFocus, setSubjectFocus } = useWorkspace();
+
+  const getClassesStorageKey = (wsId?: string) => {
+    return !wsId || wsId === "ws_default" ? "uni_planner_classes" : "uni_planner_classes_" + wsId;
+  };
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedSessions((prev) => {
       const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
@@ -356,6 +361,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     if (added > 0) { triggerInAppNotification("Exams Detected", `${added} upcoming exam(s) synced from timetable.`, "exam"); }
     if (typeof window !== "undefined") {
       try {
+        safeSetLocalStorage(getClassesStorageKey(activeWorkspace?.id), JSON.stringify(data.classes));
         saveAppMetadata({ classes: data.classes });
       } catch (err) {
         console.warn("Could not mirror classes to storage:", err);
@@ -555,11 +561,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [pages, setPages] = useState<PageDoc[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
-  const { activeWorkspace, activeSubjectFocus, setSubjectFocus } = useWorkspace();
 
-  const getClassesStorageKey = (wsId: string) => {
-    return wsId === "ws_default" ? "uni_planner_classes" : `uni_planner_classes_${wsId}`;
-  };
 
   // Re-load timetable schedule whenever activeWorkspace switches
   useEffect(() => {
