@@ -87,7 +87,7 @@ export default function NotesImportDropdown({
   };
 
   return (
-    <div className="relative inline-block" ref={menuRef}>
+    <div className="relative inline-flex items-center" ref={menuRef}>
       <input
         type="file"
         ref={fileInputRef}
@@ -103,7 +103,7 @@ export default function NotesImportDropdown({
           setIsOpen(!isOpen);
         }}
         disabled={isProcessing}
-        className="text-[#888] hover:text-[var(--text-main)] px-1 py-0.5 rounded text-[11px] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer font-medium"
+        className="text-[#888] hover:text-[var(--text-main)] px-1 py-0.5 rounded text-[10px] leading-none h-[18px] inline-flex items-center justify-center hover:bg-[var(--bg-surface-hover)] transition cursor-pointer font-medium"
         title="Import document into notes"
       >
         {isProcessing ? "Importing..." : "Import"}
@@ -139,14 +139,13 @@ export default function NotesImportDropdown({
           >
             HTML Document
           </button>
-          <div className="my-1 border-t border-[var(--border-color)] opacity-40" />
           <button
             type="button"
             onClick={() => {
               setIsOpen(false);
               if (onOpenPdfModal) onOpenPdfModal();
             }}
-            className="w-full text-left px-3 py-1.5 hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition"
+            className="w-full text-left px-3 py-1.5 hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] transition"
           >
             PDF Slide Deck
           </button>
