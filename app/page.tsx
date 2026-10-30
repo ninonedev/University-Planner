@@ -554,6 +554,19 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [pages, setPages] = useState<PageDoc[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
+  const { activeSubjectFocus, setSubjectFocus } = useWorkspace();
+
+  const isSubjectFiltered = Boolean(activeSubjectFocus && activeSubjectFocus.toLowerCase() !== "all");
+  const scopedFolders = useMemo(() => {
+    if (!isSubjectFiltered) return folders;
+    return folders.filter((f) => f.name.toLowerCase().includes(activeSubjectFocus.toLowerCase()));
+  }, [folders, isSubjectFiltered, activeSubjectFocus]);
+
+  const scopedUnfiledPages = useMemo(() => {
+    const unfiled = pages.filter((p) => !p.folderId);
+    if (!isSubjectFiltered) return unfiled;
+    return unfiled.filter((p) => p.title.toLowerCase().includes(activeSubjectFocus.toLowerCase()));
+  }, [pages, isSubjectFiltered, activeSubjectFocus]);
   const [trashedPages, setTrashedPages] = useState<PageDoc[]>([]);
   const [trashedFolders, setTrashedFolders] = useState<NoteFolder[]>([]);
   const [trashedExams, setTrashedExams] = useState<ExamReadinessCourse[]>([]);
