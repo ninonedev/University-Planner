@@ -3152,10 +3152,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             </div>
           </div>
 
-          {/* Secondary Subject Filter Focus Strip */}
-          <div className="mb-2">
-            <SubjectFilterBar availableSubjects={distinctCoursesOnly} />
-          </div>
+          
 
           {/* Centered Main Workspace Body */}
           <div className={`w-full flex-1 min-h-0 flex flex-col ${

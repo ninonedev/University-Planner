@@ -1,3 +1,4 @@
+import SubjectFilterBar from "@/components/SubjectFilterBar";
 import { getVaultSnapshots } from "@/lib/storage";
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
@@ -223,7 +224,9 @@ export default function NotesView({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <SubjectFilterBar availableSubjects={folders.map(f => f.name)} />
+
+        <button
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
             className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer shadow-sm"
