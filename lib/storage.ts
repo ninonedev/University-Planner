@@ -727,3 +727,104 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
 if (typeof window !== "undefined") {
   (window as any).__triggerWeeklyBackup = runAutomatedWeeklyBackup;
 }
+
+// -------------------------------------------------------------
+// Backup Restoration & Listing
+// -------------------------------------------------------------
+export interface BackupEntry {
+  filename: string;
+  timestamp: number;
+  formattedDate: string;
+  sizeBytes?: number;
+}
+
+export async function listAvailableBackups(): Promise<BackupEntry[]> {
+  if (!isTauri() || typeof window === "undefined") return [];
+  try {
+    const { readDir, stat, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+    const entries = await readDir(BACKUPS_DIR, { baseDir: BaseDirectory.Document });
+    const backups: BackupEntry[] = [];
+
+    for (const entry of entries) {
+      if (entry.isFile && entry.name.startsWith("backup_") && entry.name.endsWith(".zip")) {
+        const parts = entry.name.replace(".zip", "").split("_");
+        const ts = parseInt(parts[parts.length - 1], 10) || 0;
+        let size = 0;
+        try {
+          const info = await stat(`${BACKUPS_DIR}/${entry.name}`, { baseDir: BaseDirectory.Document });
+          size = info.size || 0;
+        } catch (_) {}
+
+        backups.push({
+          filename: entry.name,
+          timestamp: ts,
+          formattedDate: ts ? new Date(ts).toLocaleString() : entry.name,
+          sizeBytes: size,
+        });
+      }
+    }
+
+    return backups.sort((a, b) => b.timestamp - a.timestamp);
+  } catch (err) {
+    console.error("Failed to list backups:", err);
+    return [];
+  }
+}
+
+export async function restoreFromBackupFile(filename: string): Promise<boolean> {
+  if (!isTauri() || typeof window === "undefined") return false;
+  try {
+    const { readFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+    const JSZip = (await import("jszip")).default;
+    const fileBytes = await readFile(`${BACKUPS_DIR}/${filename}`, { baseDir: BaseDirectory.Document });
+    const zip = await JSZip.loadAsync(fileBytes);
+
+    const metaFile = zip.file("app_metadata.json");
+    if (metaFile) {
+      const metaText = await metaFile.async("text");
+      const metadata = JSON.parse(metaText);
+      await saveAppMetadata(metadata);
+    }
+
+    const tasksFile = zip.file("tasks.json");
+    if (tasksFile) {
+      const tasksText = await tasksFile.async("text");
+      const tasks = JSON.parse(tasksText);
+      await saveLocalTasks(tasks);
+    }
+
+    const gradesFile = zip.file("grades.json");
+    if (gradesFile) {
+      const gradesText = await gradesFile.async("text");
+      const grades = JSON.parse(gradesText);
+      await saveLocalGrades(grades);
+    }
+
+    const flashcardsFile = zip.file("flashcards.json");
+    if (flashcardsFile) {
+      const fcText = await flashcardsFile.async("text");
+      const decks = JSON.parse(fcText);
+      await saveDecks(decks);
+    }
+
+    const notesFolder = zip.folder("notes");
+    if (notesFolder) {
+      const noteEntries = Object.keys(zip.files).filter(k => k.startsWith("notes/") && k.endsWith(".json"));
+      for (const k of noteEntries) {
+        const nFile = zip.file(k);
+        if (nFile) {
+          const nText = await nFile.async("text");
+          const noteObj = JSON.parse(nText);
+          if (noteObj && noteObj.id) {
+            await saveNoteFile(noteObj);
+          }
+        }
+      }
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Failed to restore backup:", err);
+    return false;
+  }
+}
