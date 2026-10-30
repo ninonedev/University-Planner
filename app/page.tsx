@@ -1,6 +1,7 @@
 "use client";
 
 import StorageInsights from "@/components/StorageInsights";
+import NotesImportDropdown from "@/components/NotesImportDropdown";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
@@ -1291,6 +1292,13 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       }
       return updated;
     });
+  };
+
+  
+  const handleNoteImported = (importedPage: PageDoc) => {
+    setPages((prev) => [...prev, importedPage]);
+    setActivePageId(importedPage.id);
+    setActiveTab("notes");
   };
 
   const handleCreatePageInFolder = (folderId?: string) => {
@@ -2695,6 +2703,10 @@ Active Content: ${activePage?.markdown || "None"}`;
                         >
                           <FilePlus className="w-3 h-3" />
                         </button>
+                        <NotesImportDropdown
+                          onNoteCreated={handleNoteImported}
+                          onOpenPdfModal={() => setIsPdfModalOpen(true)}
+                        />
                       </div>
                     </div>
 
