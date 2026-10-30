@@ -723,3 +723,7 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
     return false;
   }
 }
+
+if (typeof window !== "undefined") {
+  (window as any).__triggerWeeklyBackup = runAutomatedWeeklyBackup;
+}
