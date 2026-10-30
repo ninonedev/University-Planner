@@ -1,3 +1,5 @@
+"use client";
+
 import SubjectFilterBar from "@/components/SubjectFilterBar";
 import { getVaultSnapshots } from "@/lib/storage";
 import React, { useState, useMemo } from "react";

@@ -1,5 +1,6 @@
 "use client";
 
+import NotesHeaderActions from "@/components/NotesHeaderActions";
 import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import SubjectFilterBar from "@/components/SubjectFilterBar";
@@ -2698,56 +2699,15 @@ Active Content: ${activePage?.markdown || "None"}`;
                 {/* Collapsible Dropdown Menu */}
                 {isNotesDropdownOpen && (
                   <div className="pl-2 pr-1 pt-1 pb-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg space-y-2 mt-1 shadow-inner">
-                    {/* Header with Quick Actions */}
-                    <div className="flex items-center justify-between px-2 pt-1">
-                      <span className="text-[9px] font-mono tracking-wider text-[#777] uppercase">Folders & Pages</span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenCreateFolderModal();
-                          }}
-                          className="text-[#888] hover:text-[var(--text-main)] p-0.5 rounded hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
-                          title="Add Folder"
-                        >
-                          <FolderPlus className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCreatePageInFolder();
-                          }}
-                          className="text-[#888] hover:text-[var(--text-main)] p-0.5 rounded hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
-                          title="Add Root Page (⌘N)"
-                        >
-                          <FilePlus className="w-3 h-3" />
-                        </button>
-                        <SubjectFilterBar availableSubjects={folders.map(f => f.name)} />
-                        <NotesImportDropdown
-                          onNoteCreated={handleNoteImported}
-                          onOpenPdfModal={() => setIsPdfModalOpen(true)}
-                        />
-                      </div>
-                    </div>
+                    {/* Unified Linear / Raycast Style Header & Action Menu */}
+                    <NotesHeaderActions
+                      availableSubjects={folders.map((f) => f.name)}
+                      onCreatePage={() => handleCreatePageInFolder()}
+                      onCreateFolder={() => handleOpenCreateFolderModal()}
+                      onNoteCreated={handleNoteImported}
+                      onOpenPdfModal={() => setIsPdfModalOpen(true)}
+                    />
 
-
-
-                    {isSubjectFiltered && (
-                      <div className="flex items-center justify-between mx-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-400">
-                        <span className="truncate font-medium">Filtered: {activeSubjectFocus}</span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSubjectFocus("all");
-                          }}
-                          className="ml-1 hover:text-amber-200 transition cursor-pointer"
-                          title="Clear filter"
-                        >
-                          <X className="w-2.5 h-2.5" />
-                        </button>
-                      </div>
-                    )}
                     {/* Folders List: Restricted to 3 visible items with scroll */}
                     <div className="max-h-[96px] overflow-y-auto space-y-0.5 pr-1 text-xs">
                       {scopedFolders.length === 0 && (
