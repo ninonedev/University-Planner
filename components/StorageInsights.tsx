@@ -105,47 +105,6 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
         </div>
       </div>
 
-      <hr className="border-[var(--border-color)] my-0.5" />
-
-      {/* Auto Backup Reminder */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="text-xs font-medium flex items-center gap-1.5">
-            <Bell className="w-3.5 h-3.5 text-zinc-400" />
-            Weekly Backup Reminder
-          </span>
-          <span className="text-[11px] text-[var(--text-muted)]">
-            Prompts you to export a complete vault backup every 7 days.
-          </span>
-        </div>
-
-        <label className="relative inline-flex items-center cursor-pointer">
-          <input
-            type="checkbox"
-            checked={autoBackupEnabled}
-            onChange={(e) => toggleAutoBackup(e.target.checked)}
-            className="sr-only peer"
-          />
-          <div className="w-9 h-5 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
-        </label>
-      </div>
-
-      {/* Overdue Backup Banner */}
-      {needsWeeklyBackup && (
-        <div className="mt-1 flex items-center justify-between p-2.5 rounded-lg bg-indigo-950/40 border border-indigo-800/50">
-          <div className="flex flex-col text-[11px]">
-            <span className="font-semibold text-indigo-300">Weekly Backup Due</span>
-            <span className="text-zinc-400">It has been over 7 days since your last export.</span>
-          </div>
-          <button
-            onClick={handleExportBackup}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-md shadow transition"
-          >
-            <Download className="w-3 h-3" />
-            Export Now
-          </button>
-        </div>
-      )}
     </div>
   );
 };
