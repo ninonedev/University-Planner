@@ -2716,12 +2716,20 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
                     </div>
 
+                    const isSubjectFiltered = Boolean(activeSubjectFocus && activeSubjectFocus.toLowerCase() !== "all");
+                    const scopedFolders = isSubjectFiltered
+                      ? folders.filter((f) => f.name.toLowerCase().includes(activeSubjectFocus.toLowerCase()))
+                      : folders;
+                    const scopedUnfiledPages = isSubjectFiltered
+                      ? pages.filter((p) => !p.folderId && p.title.toLowerCase().includes(activeSubjectFocus.toLowerCase()))
+                      : pages.filter((p) => !p.folderId);
+
                     {/* Folders List: Restricted to 3 visible items with scroll */}
                     <div className="max-h-[96px] overflow-y-auto space-y-0.5 pr-1 text-xs">
-                      {folders.length === 0 && (
-                        <div className="text-[10px] text-[#666] px-2 py-1">No folders yet. Click + to add!</div>
+                      {scopedFolders.length === 0 && (
+                        <div className="text-[10px] text-[#666] px-2 py-1">{isSubjectFiltered ? "No folders match " + activeSubjectFocus : "No folders yet. Click + to add!"}</div>
                       )}
-                      {folders.map((folder) => {
+                      {scopedFolders.map((folder) => {
                         const folderPages = pages.filter((p) => p.folderId === folder.id);
                         const swatch = getSwatch(folder.color);
 
@@ -2822,12 +2830,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                     </div>
 
                     {/* Unfiled Notes List: Restricted to 3 visible items with scroll */}
-                    {pages.filter((p) => !p.folderId).length > 0 && (
+                    {scopedUnfiledPages.length > 0 && (
                       <div className="pt-1 space-y-0.5 border-t border-[var(--border-color)]">
                         <span className="text-[9px] font-mono text-[#666] uppercase px-1">Unfiled Notes</span>
                         <div className="max-h-[80px] overflow-y-auto space-y-0.5 pr-1">
-                          {pages
-                            .filter((p) => !p.folderId)
+                          {scopedUnfiledPages
                             .map((page) => {
                               const pageSwatch = getSwatch(page.color);
                               const isActive = activeTab === "notes" && activePageId === page.id;
