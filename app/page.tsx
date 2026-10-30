@@ -1,3 +1,6 @@
+import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
+import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
+import SubjectFilterBar from "@/components/SubjectFilterBar";
 "use client";
 
 import StorageInsights from "@/components/StorageInsights";
@@ -2616,6 +2619,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <PanelLeftClose className="w-4 h-4" />
               </button>
             </div>
+
+            {/* Workspace / Semester Switcher */}
+            <WorkspaceSwitcher />
 
             {/* Quick Command & Search Bar */}
             <button
