@@ -285,7 +285,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     });
     setScheduleClasses((prev) => {
       const nextClasses = [...prev, sessionToRestore];
-      safeSetLocalStorage("uni_planner_classes", JSON.stringify(nextClasses));
+      safeSetLocalStorage(getClassesStorageKey(activeWorkspace.id), JSON.stringify(nextClasses));
       if (typeof syncExamsFromCalendar === "function") syncExamsFromCalendar(nextClasses);
       return nextClasses;
     });
@@ -555,7 +555,29 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [pages, setPages] = useState<PageDoc[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
-  const { activeSubjectFocus, setSubjectFocus } = useWorkspace();
+  const { activeWorkspace, activeSubjectFocus, setSubjectFocus } = useWorkspace();
+
+  const getClassesStorageKey = (wsId: string) => {
+    return wsId === "ws_default" ? "uni_planner_classes" : `uni_planner_classes_${wsId}`;
+  };
+
+  // Re-load timetable schedule whenever activeWorkspace switches
+  useEffect(() => {
+    if (!activeWorkspace?.id) return;
+    try {
+      const key = getClassesStorageKey(activeWorkspace.id);
+      const saved = localStorage.getItem(key);
+      if (saved) {
+        setScheduleClasses(JSON.parse(saved));
+      } else {
+        // If switching to a fresh workspace, initialize with empty schedule
+        setScheduleClasses([]);
+      }
+    } catch (err) {
+      console.warn("Could not load workspace schedule:", err);
+      setScheduleClasses([]);
+    }
+  }, [activeWorkspace?.id]);
 
   const isSubjectFiltered = Boolean(activeSubjectFocus && activeSubjectFocus.toLowerCase() !== "all");
   const scopedFolders = useMemo(() => {
@@ -3218,7 +3240,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             onAddSession={(newSession) => {
               const updated = [...scheduleClasses, newSession];
               setScheduleClasses(updated);
-              safeSetLocalStorage("uni_planner_classes", JSON.stringify(updated));
+              safeSetLocalStorage(getClassesStorageKey(activeWorkspace.id), JSON.stringify(updated));
               syncExamsFromCalendar(updated);
             }}
             onDeleteSession={(target: any) => {
@@ -3254,7 +3276,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   }
                   return true;
                 });
-                safeSetLocalStorage("uni_planner_classes", JSON.stringify(updated));
+                safeSetLocalStorage(getClassesStorageKey(activeWorkspace.id), JSON.stringify(updated));
                 if (typeof syncExamsFromCalendar === "function") {
                   syncExamsFromCalendar(updated);
                 }
