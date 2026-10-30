@@ -1,8 +1,8 @@
+"use client";
+
 import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import SubjectFilterBar from "@/components/SubjectFilterBar";
-"use client";
-
 import StorageInsights from "@/components/StorageInsights";
 import NotesImportDropdown from "@/components/NotesImportDropdown";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
@@ -275,7 +275,7 @@ const PlannerView = dynamic(() => import("@/components/views/PlannerView"), { ss
 const TimetableView = dynamic(() => import("@/components/TimetableView"), { ssr: false });
 const CourseBooksView = dynamic(() => import("@/components/CourseBooksView").then(m => m.CourseBooksView), { ssr: false });
 
-export default function UniPlanner() {
+function InnerUniPlanner() {
 const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedSessions((prev) => {
       const nextTrash = prev.filter((s) => s !== sessionToRestore && s.id !== sessionToRestore.id);
@@ -5117,5 +5117,14 @@ Active Content: ${activePage?.markdown || "None"}`;
       )}
       <WelcomeOverlay loaded={loaded} classes={scheduleClasses} tasksCount={tasks.filter((t: any) => !t.completed).length} />
     </div>
+  );
+}
+
+
+export default function UniPlanner(props: any) {
+  return (
+    <WorkspaceProvider>
+      <InnerUniPlanner {...props} />
+    </WorkspaceProvider>
   );
 }
