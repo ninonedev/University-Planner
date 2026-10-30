@@ -109,20 +109,20 @@ export default function NotesHeaderActions({
 
   const handleImportMouseEnter = () => {
     if (importHoverTimer.current) clearTimeout(importHoverTimer.current);
-    setImportSubmenuOpen(true);
+    importOpenTimer.current = setTimeout(() => {
+      setImportSubmenuOpen(true);
+    }, 400);
   };
 
   const handleImportMouseLeave = () => {
-    if (importHoverTimer.current) clearTimeout(importHoverTimer.current);
-    // brief debounce before closing in case cursor moves slightly
+    if (importOpenTimer.current) clearTimeout(importOpenTimer.current);
     importHoverTimer.current = setTimeout(() => {
       setImportSubmenuOpen(false);
-    }, 600);
+    }, 150);
   };
 
   return (
-    <div className="flex items-center justify-between px-1.5 pt-1 pb-0.5 border-b border-[var(--border-color)]">
-      {/* Hidden File Picker */}
+    <div className="flex items-center justify-between px-2 py-1.5 border-b border-[var(--border-color)]/70 bg-[var(--bg-card)]/40 backdrop-blur-sm rounded-t-lg">
       <input
         type="file"
         ref={fileInputRef}
@@ -131,7 +131,7 @@ export default function NotesHeaderActions({
         accept={currentAccept}
       />
 
-      {/* 1. Left: Dropdown Title */}
+      {/* 1. Left: Dropdown Title (Raycast pill style) */}
       <div className="relative min-w-0" ref={filterRef}>
         <button
           type="button"
@@ -141,28 +141,28 @@ export default function NotesHeaderActions({
             setActionsOpen(false);
             setImportSubmenuOpen(false);
           }}
-          className={`flex items-center gap-1 py-0.5 px-1 rounded transition text-xs font-semibold cursor-pointer max-w-[140px] truncate ${
+          className={`group flex items-center gap-1.5 py-1 px-2 rounded-md transition-all duration-150 text-xs font-medium cursor-pointer max-w-[150px] border active:scale-[0.98] ${
             isFiltered
-              ? "text-amber-400 hover:bg-amber-500/10"
-              : "text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+              ? "bg-amber-500/10 border-amber-500/25 text-amber-300 shadow-sm shadow-amber-500/5 hover:bg-amber-500/15"
+              : "bg-[var(--bg-surface)]/60 hover:bg-[var(--bg-surface-hover)] border-[var(--border-color)]/50 text-[var(--text-main)] shadow-xs"
           }`}
-          title="Switch course focus"
+          title="Switch view or course focus"
         >
           <span className="truncate">{displayTitle}</span>
           <ChevronDown
-            className={`w-3 h-3 shrink-0 transition-transform ${
+            className={`w-3 h-3 shrink-0 transition-transform duration-200 ease-out ${
               filterOpen ? "rotate-180" : ""
-            } ${isFiltered ? "text-amber-400" : "text-[#777]"}`}
+            } ${isFiltered ? "text-amber-400" : "text-[#777] group-hover:text-[var(--text-main)]"}`}
           />
         </button>
 
         {filterOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute left-0 top-full mt-1.5 w-52 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100"
+            className="absolute left-0 top-full mt-1.5 w-52 bg-[var(--bg-card)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/20 p-1 z-50 animate-in fade-in zoom-in-95 duration-150"
           >
-            <div className="flex items-center justify-between px-2 py-1 text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)] pb-1 mb-1">
-              <span>View Course</span>
+            <div className="flex items-center justify-between px-2.5 py-1.5 text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/60 pb-1 mb-1">
+              <span>Filter Course</span>
               {isFiltered && (
                 <button
                   type="button"
@@ -170,7 +170,7 @@ export default function NotesHeaderActions({
                     setSubjectFocus("all");
                     setFilterOpen(false);
                   }}
-                  className="text-amber-400 hover:underline cursor-pointer lowercase font-sans text-[10px]"
+                  className="text-amber-400 hover:text-amber-300 hover:underline cursor-pointer lowercase font-sans text-[10px]"
                 >
                   Reset
                 </button>
@@ -184,7 +184,7 @@ export default function NotesHeaderActions({
                   setSubjectFocus("all");
                   setFilterOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-xs text-left transition cursor-pointer ${
+                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-left transition cursor-pointer ${
                   !isFiltered
                     ? "bg-amber-500/15 text-amber-400 font-medium"
                     : "text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
@@ -204,7 +204,7 @@ export default function NotesHeaderActions({
                       setSubjectFocus(selected ? "all" : subject);
                       setFilterOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-xs text-left transition cursor-pointer truncate ${
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-left transition cursor-pointer truncate ${
                       selected
                         ? "bg-amber-500/15 text-amber-400 font-medium"
                         : "text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
@@ -220,7 +220,7 @@ export default function NotesHeaderActions({
         )}
       </div>
 
-      {/* 2. Right: Action Menu */}
+      {/* 2. Right: Action Trigger with smooth rotation */}
       <div className="relative" ref={actionsRef}>
         <button
           type="button"
@@ -231,16 +231,28 @@ export default function NotesHeaderActions({
             setImportSubmenuOpen(false);
           }}
           disabled={isProcessing}
-          className="p-1 rounded text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer flex items-center justify-center disabled:opacity-50"
-          title="Create or import"
+          className={`w-6 h-6 rounded-md transition-all duration-200 cursor-pointer flex items-center justify-center border active:scale-90 disabled:opacity-50 ${
+            actionsOpen
+              ? "bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)] shadow-inner"
+              : "border-transparent text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+          }`}
+          title="Create note, folder, or import"
         >
-          {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" /> : <Plus className="w-3.5 h-3.5" />}
+          {isProcessing ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+          ) : (
+            <Plus
+              className={`w-3.5 h-3.5 transition-transform duration-200 ease-in-out ${
+                actionsOpen ? "rotate-45 text-rose-400 scale-110" : "rotate-0"
+              }`}
+            />
+          )}
         </button>
 
         {actionsOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute right-0 top-full mt-1.5 w-48 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
+            className="absolute right-0 top-full mt-1.5 w-52 bg-[var(--bg-card)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/20 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-150"
           >
             <button
               type="button"
@@ -248,9 +260,11 @@ export default function NotesHeaderActions({
                 setActionsOpen(false);
                 onCreatePage();
               }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left font-medium"
             >
-              <FileText className="w-3.5 h-3.5 text-indigo-400" />
+              <div className="w-5 h-5 rounded-md bg-indigo-500/10 flex items-center justify-center shrink-0">
+                <FileText className="w-3 h-3 text-indigo-400" />
+              </div>
               <span>New Note</span>
             </button>
 
@@ -260,13 +274,15 @@ export default function NotesHeaderActions({
                 setActionsOpen(false);
                 onCreateFolder();
               }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer text-left font-medium"
             >
-              <FolderPlus className="w-3.5 h-3.5 text-amber-400" />
+              <div className="w-5 h-5 rounded-md bg-amber-500/10 flex items-center justify-center shrink-0">
+                <FolderPlus className="w-3 h-3 text-amber-400" />
+              </div>
               <span>New Folder</span>
             </button>
 
-            <div className="border-t border-[var(--border-color)] my-1" />
+            <div className="border-t border-[var(--border-color)]/60 my-1 mx-1" />
 
             {/* Hover + Click Wrapper for Import File */}
             <div
@@ -281,35 +297,41 @@ export default function NotesHeaderActions({
                   if (importHoverTimer.current) clearTimeout(importHoverTimer.current);
                   setImportSubmenuOpen((prev) => !prev);
                 }}
-                className={`w-full flex items-center justify-between px-2 py-1.5 rounded transition cursor-pointer text-left ${
+                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg transition cursor-pointer text-left font-medium ${
                   importSubmenuOpen
                     ? "bg-[var(--bg-surface-hover)] text-[var(--text-main)]"
                     : "text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Upload className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-5 h-5 rounded-md bg-emerald-500/10 flex items-center justify-center shrink-0">
+                    <Upload className="w-3 h-3 text-emerald-400" />
+                  </div>
                   <span>Import File</span>
                 </div>
-                <ChevronRight className={`w-3.5 h-3.5 text-[#777] transition-transform ${importSubmenuOpen ? "rotate-90" : ""}`} />
+                <ChevronRight
+                  className={`w-3.5 h-3.5 text-[#777] transition-transform duration-200 ${
+                    importSubmenuOpen ? "rotate-90" : ""
+                  }`}
+                />
               </button>
 
-              {/* Submenu options */}
+              {/* Submenu Options */}
               {importSubmenuOpen && (
-                <div className="pl-2 pr-1 py-1 space-y-0.5 border-l border-[var(--border-color)] ml-2 mt-0.5 bg-[var(--bg-surface)]/40 rounded-r-md">
+                <div className="pl-2 pr-1 py-1 space-y-0.5 border-l-2 border-emerald-500/30 ml-3.5 mt-1 bg-[var(--bg-surface)]/50 rounded-r-lg">
                   <button
                     type="button"
                     onClick={() => triggerPicker(".md,.txt")}
-                    className="w-full flex items-center gap-2 px-2 py-1 rounded text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
                   >
                     <FileText className="w-3 h-3 text-indigo-400 shrink-0" />
-                    <span className="truncate">Markdown / Plain Text</span>
+                    <span className="truncate">Markdown / Text</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => triggerPicker(".docx")}
-                    className="w-full flex items-center gap-2 px-2 py-1 rounded text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
                   >
                     <FileType className="w-3 h-3 text-blue-400 shrink-0" />
                     <span className="truncate">Word (.docx)</span>
@@ -318,7 +340,7 @@ export default function NotesHeaderActions({
                   <button
                     type="button"
                     onClick={() => triggerPicker(".csv")}
-                    className="w-full flex items-center gap-2 px-2 py-1 rounded text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
                   >
                     <FileSpreadsheet className="w-3 h-3 text-emerald-400 shrink-0" />
                     <span className="truncate">CSV Spreadsheet</span>
@@ -327,7 +349,7 @@ export default function NotesHeaderActions({
                   <button
                     type="button"
                     onClick={() => triggerPicker(".html,.htm")}
-                    className="w-full flex items-center gap-2 px-2 py-1 rounded text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
                   >
                     <Code2 className="w-3 h-3 text-amber-400 shrink-0" />
                     <span className="truncate">HTML Document</span>
@@ -340,7 +362,7 @@ export default function NotesHeaderActions({
                       setImportSubmenuOpen(false);
                       onOpenPdfModal();
                     }}
-                    className="w-full flex items-center gap-2 px-2 py-1 rounded text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] transition text-left cursor-pointer"
                   >
                     <Presentation className="w-3 h-3 text-rose-400 shrink-0" />
                     <span className="truncate">PDF Slide Deck</span>
