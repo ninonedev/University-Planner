@@ -35,66 +35,59 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
   const isFiltered = activeSubjectFocus && activeSubjectFocus.toLowerCase() !== "all";
 
   return (
-    <div className="relative inline-block" ref={menuRef}>
+    <div className="relative inline-flex items-center" ref={menuRef}>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer shadow-sm ${
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen((prev) => !prev);
+        }}
+        className={`p-0.5 rounded transition cursor-pointer flex items-center justify-center ${
           isFiltered
-            ? "bg-amber-500/15 border-amber-500/40 text-amber-400 hover:bg-amber-500/20"
-            : "bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]"
+            ? "text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 ring-1 ring-amber-500/30"
+            : "text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
         }`}
-        title="Filter by subject"
+        title={isFiltered ? `Filtering: ${activeSubjectFocus} (click to change/clear)` : "Filter notes by course"}
       >
-        <Filter className={`w-3.5 h-3.5 ${isFiltered ? "text-amber-400" : "text-amber-500"}`} />
-        <span className="truncate max-w-[130px]">
-          {isFiltered ? activeSubjectFocus : "Filter"}
-        </span>
-        {isFiltered && (
-          <span
-            onClick={(e) => {
-              e.stopPropagation();
-              setSubjectFocus("all");
-            }}
-            className="ml-0.5 p-0.5 rounded hover:bg-amber-500/30 text-amber-300 transition"
-            title="Clear filter"
-          >
-            <X className="w-3 h-3" />
-          </span>
-        )}
+        <Filter className="w-3 h-3" />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 sm:left-0 sm:right-auto top-full mt-1.5 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-          <div className="flex items-center justify-between px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)] pb-1 mb-1">
-            <span>Filter by Course</span>
+        <div 
+          onClick={(e) => e.stopPropagation()} 
+          className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
+        >
+          <div className="flex items-center justify-between px-2 py-1 text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)] pb-1 mb-1">
+            <span>Filter Courses</span>
             {isFiltered && (
               <button
+                type="button"
                 onClick={() => {
                   setSubjectFocus("all");
                   setIsOpen(false);
                 }}
-                className="text-amber-400 hover:underline cursor-pointer lowercase font-sans text-xs"
+                className="text-amber-400 hover:underline cursor-pointer lowercase font-sans text-[10px]"
               >
-                Reset
+                Clear
               </button>
             )}
           </div>
 
-          <div className="max-h-60 overflow-y-auto space-y-0.5 scrollbar-thin">
+          <div className="max-h-48 overflow-y-auto space-y-0.5 scrollbar-thin text-xs">
             <button
+              type="button"
               onClick={() => {
                 setSubjectFocus("all");
                 setIsOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs text-left transition cursor-pointer ${
+              className={`w-full flex items-center justify-between px-2 py-1 rounded text-xs text-left transition cursor-pointer ${
                 !isFiltered
-                  ? "bg-amber-500/15 text-amber-400 font-semibold"
+                  ? "bg-amber-500/15 text-amber-400 font-medium"
                   : "text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
               }`}
             >
               <span>All Courses</span>
-              {!isFiltered && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+              {!isFiltered && <Check className="w-3 h-3 text-amber-400 shrink-0" />}
             </button>
 
             {availableSubjects.map((subject) => {
@@ -102,18 +95,19 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
               return (
                 <button
                   key={subject}
+                  type="button"
                   onClick={() => {
                     setSubjectFocus(selected ? "all" : subject);
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs text-left transition cursor-pointer truncate ${
+                  className={`w-full flex items-center justify-between px-2 py-1 rounded text-xs text-left transition cursor-pointer truncate ${
                     selected
-                      ? "bg-amber-500/15 text-amber-400 font-semibold"
+                      ? "bg-amber-500/15 text-amber-400 font-medium"
                       : "text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
                   }`}
                 >
                   <span className="truncate">{subject}</span>
-                  {selected && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0 ml-1.5" />}
+                  {selected && <Check className="w-3 h-3 text-amber-400 shrink-0 ml-1.5" />}
                 </button>
               );
             })}

@@ -2722,6 +2722,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         >
                           <FilePlus className="w-3 h-3" />
                         </button>
+                        <SubjectFilterBar availableSubjects={folders.map(f => f.name)} />
                         <NotesImportDropdown
                           onNoteCreated={handleNoteImported}
                           onOpenPdfModal={() => setIsPdfModalOpen(true)}
@@ -2731,6 +2732,22 @@ Active Content: ${activePage?.markdown || "None"}`;
 
 
 
+                    {isSubjectFiltered && (
+                      <div className="flex items-center justify-between mx-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-400">
+                        <span className="truncate font-medium">Filtered: {activeSubjectFocus}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSubjectFocus("all");
+                          }}
+                          className="ml-1 hover:text-amber-200 transition cursor-pointer"
+                          title="Clear filter"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    )}
                     {/* Folders List: Restricted to 3 visible items with scroll */}
                     <div className="max-h-[96px] overflow-y-auto space-y-0.5 pr-1 text-xs">
                       {scopedFolders.length === 0 && (
