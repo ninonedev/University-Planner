@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { X, Filter } from "lucide-react";
 
@@ -9,8 +10,13 @@ interface SubjectFilterBarProps {
 
 export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBarProps) {
   const { activeSubjectFocus, setSubjectFocus } = useWorkspace();
+  const [mounted, setMounted] = useState(false);
 
-  if (availableSubjects.length === 0) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || availableSubjects.length === 0) return null;
 
   return (
     <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-[var(--border-color)] bg-[var(--bg-app)]/80 backdrop-blur-sm overflow-x-auto select-none shrink-0 scrollbar-none text-xs">
