@@ -48,6 +48,7 @@ const BASE_FOLDER = "UniPlanner";
 const NOTES_DIR = `${BASE_FOLDER}/notes`;
 const VAULT_DIR = `${BASE_FOLDER}/vault`;
 const DATA_DIR = `${BASE_FOLDER}/data`;
+const BACKUPS_DIR = `${BASE_FOLDER}/backups`;
 const METADATA_FILE = `${DATA_DIR}/app_metadata.json`;
 
 // Detect if running inside the Tauri native runtime
@@ -62,12 +63,15 @@ export async function initFilesystem(): Promise<void> {
     const { exists, mkdir, BaseDirectory } = await import("@tauri-apps/plugin-fs");
     const docBase = BaseDirectory.Document;
 
-    for (const dir of [BASE_FOLDER, NOTES_DIR, VAULT_DIR, DATA_DIR]) {
+    for (const dir of [BASE_FOLDER, NOTES_DIR, VAULT_DIR, DATA_DIR, BACKUPS_DIR]) {
       const dirExists = await exists(dir, { baseDir: docBase });
       if (!dirExists) {
         await mkdir(dir, { baseDir: docBase, recursive: true });
       }
     }
+
+    // Trigger automated weekly silent background backup
+    runAutomatedWeeklyBackup().catch((e) => console.warn("Automated backup skipped or failed:", e));
   } catch (err) {
     console.error("Failed to initialize Tauri directories:", err);
   }
@@ -640,4 +644,82 @@ export async function getStorageEstimate(): Promise<StorageBreakdown> {
     quotaFormatted: "10 MB",
     percentage: Math.min((lsBytes / (10 * 1024 * 1024)) * 100, 100),
   };
+}
+
+// -------------------------------------------------------------
+// Automated Silent Weekly Backup (Native Tauri)
+// -------------------------------------------------------------
+const LAST_AUTO_BACKUP_KEY = "uni_planner_last_auto_backup_ts";
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<boolean> {
+  if (!isTauri() || typeof window === "undefined") return false;
+
+  const lastRun = parseInt(localStorage.getItem(LAST_AUTO_BACKUP_KEY) || "0", 10);
+  const now = Date.now();
+
+  if (!force && now - lastRun < SEVEN_DAYS_MS) {
+    return false;
+  }
+
+  try {
+    const { writeTextFile, writeFile, readDir, remove, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+    const JSZip = (await import("jszip")).default;
+    const zip = new JSZip();
+
+    // 1. Gather all data
+    const metadata = await loadAppMetadata();
+    const tasks = await loadLocalTasks();
+    const grades = await loadLocalGrades();
+    const decks = await loadDecks();
+    const notes = (await loadNoteFiles()) || [];
+
+    zip.file("app_metadata.json", JSON.stringify(metadata, null, 2));
+    zip.file("tasks.json", JSON.stringify(tasks || [], null, 2));
+    zip.file("grades.json", JSON.stringify(grades || [], null, 2));
+    zip.file("flashcards.json", JSON.stringify(decks || [], null, 2));
+
+    const notesFolder = zip.folder("notes");
+    if (notesFolder && Array.isArray(notes)) {
+      notes.forEach((note: any) => {
+        const fileName = `${note.id || "note"}.json`;
+        notesFolder.file(fileName, JSON.stringify(note, null, 2));
+      });
+    }
+
+    // 2. Generate zip binary
+    const zipContent = await zip.generateAsync({ type: "uint8array" });
+
+    // 3. Save to Documents/UniPlanner/backups/
+    const dateStr = new Date().toISOString().split("T")[0];
+    const backupFileName = `${BACKUPS_DIR}/backup_${dateStr}_${Date.now()}.zip`;
+
+    await writeFile(backupFileName, zipContent, {
+      baseDir: BaseDirectory.Document,
+    });
+
+    localStorage.setItem(LAST_AUTO_BACKUP_KEY, String(now));
+    console.log("[AutoBackup] Successfully created silent backup:", backupFileName);
+
+    // 4. Prune old backups (keep latest 4)
+    try {
+      const entries = await readDir(BACKUPS_DIR, { baseDir: BaseDirectory.Document });
+      const backupFiles = entries
+        .filter((e) => e.isFile && e.name.startsWith("backup_") && e.name.endsWith(".zip"))
+        .sort((a, b) => b.name.localeCompare(a.name));
+
+      if (backupFiles.length > 4) {
+        for (let i = 4; i < backupFiles.length; i++) {
+          await remove(`${BACKUPS_DIR}/${backupFiles[i].name}`, { baseDir: BaseDirectory.Document });
+        }
+      }
+    } catch (pruneErr) {
+      console.warn("[AutoBackup] Error pruning old backups:", pruneErr);
+    }
+
+    return true;
+  } catch (err) {
+    console.error("[AutoBackup] Failed to create silent backup:", err);
+    return false;
+  }
 }
