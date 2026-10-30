@@ -2716,13 +2716,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
                     </div>
 
-                    const isSubjectFiltered = Boolean(activeSubjectFocus && activeSubjectFocus.toLowerCase() !== "all");
-                    const scopedFolders = isSubjectFiltered
-                      ? folders.filter((f) => f.name.toLowerCase().includes(activeSubjectFocus.toLowerCase()))
-                      : folders;
-                    const scopedUnfiledPages = isSubjectFiltered
-                      ? pages.filter((p) => !p.folderId && p.title.toLowerCase().includes(activeSubjectFocus.toLowerCase()))
-                      : pages.filter((p) => !p.folderId);
+
 
                     {/* Folders List: Restricted to 3 visible items with scroll */}
                     <div className="max-h-[96px] overflow-y-auto space-y-0.5 pr-1 text-xs">
