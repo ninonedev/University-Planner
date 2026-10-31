@@ -563,23 +563,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [folders, setFolders] = useState<NoteFolder[]>([]);
 
 
-  // Re-load timetable schedule whenever activeWorkspace switches
-  useEffect(() => {
-    if (!activeWorkspace?.id) return;
-    try {
-      const key = getClassesStorageKey(activeWorkspace.id);
-      const saved = localStorage.getItem(key);
-      if (saved) {
-        setScheduleClasses(JSON.parse(saved));
-      } else {
-        // If switching to a fresh workspace, initialize with empty schedule
-        setScheduleClasses([]);
-      }
-    } catch (err) {
-      console.warn("Could not load workspace schedule:", err);
-      setScheduleClasses([]);
-    }
-  }, [activeWorkspace?.id]);
+
 
   const isSubjectFiltered = Boolean(activeSubjectFocus && activeSubjectFocus.toLowerCase() !== "all");
   const scopedFolders = useMemo(() => {
@@ -622,6 +606,41 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setChatMessages([]);
   }, [activePageId]);
   const [loaded, setLoaded] = useState(false);
+
+  // Re-load timetable schedule, tasks, and grades whenever activeWorkspace switches
+  useEffect(() => {
+    if (!activeWorkspace?.id || !loaded) return;
+
+    // Load schedule
+    try {
+      const key = getClassesStorageKey(activeWorkspace.id);
+      const saved = localStorage.getItem(key);
+      if (saved) {
+        setScheduleClasses(JSON.parse(saved));
+      } else {
+        setScheduleClasses([]);
+      }
+    } catch (err) {
+      console.warn("Could not load workspace schedule:", err);
+      setScheduleClasses([]);
+    }
+
+    // Load tasks for this workspace
+    loadLocalTasks(activeWorkspace.id).then((wsTasks) => {
+      setTasks(wsTasks || []);
+    }).catch((err) => {
+      console.warn("Could not load workspace tasks:", err);
+      setTasks([]);
+    });
+
+    // Load grades for this workspace
+    loadLocalGrades(activeWorkspace.id).then((wsGrades) => {
+      setCourseGrades(wsGrades || []);
+    }).catch((err) => {
+      console.warn("Could not load workspace grades:", err);
+      setCourseGrades([]);
+    });
+  }, [activeWorkspace?.id, loaded]);
 
   useEffect(() => {
     // Purge obsolete bulk data from localStorage (now permanently stored on disk)
@@ -1031,8 +1050,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setSaveStatus("saving");
 
     const timer = setTimeout(() => {
-      saveLocalTasks(tasks);
-      saveLocalGrades(courseGrades);
+      saveLocalTasks(tasks, activeWorkspace?.id);
+      saveLocalGrades(courseGrades, activeWorkspace?.id);
       saveStudySessions(studySessions);
       saveDecks(decks);
 
