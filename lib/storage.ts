@@ -320,11 +320,15 @@ export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
 // Tasks Storage
 // -------------------------------------------------------------
 
-export async function saveLocalTasks(tasks: any[]): Promise<void> {
+export async function saveLocalTasks(tasks: any[], workspaceId?: string): Promise<void> {
+  const isDefault = !workspaceId || workspaceId === "ws_default";
+  const fileName = isDefault ? "tasks.json" : `tasks_${workspaceId}.json`;
+  const storageKey = isDefault ? "uni_planner_tasks" : `uni_planner_tasks_${workspaceId}`;
+
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      await writeTextFile(`${DATA_DIR}/tasks.json`, JSON.stringify(tasks, null, 2), {
+      await writeTextFile(`${DATA_DIR}/${fileName}`, JSON.stringify(tasks, null, 2), {
         baseDir: BaseDirectory.Document,
       });
       return;
@@ -332,14 +336,18 @@ export async function saveLocalTasks(tasks: any[]): Promise<void> {
       console.warn("Tauri write failed for tasks, falling back to localStorage", e);
     }
   }
-  localStorage.setItem("uni_planner_tasks", JSON.stringify(tasks));
+  localStorage.setItem(storageKey, JSON.stringify(tasks));
 }
 
-export async function loadLocalTasks<T = any[]>(): Promise<T | null> {
+export async function loadLocalTasks<T = any[]>(workspaceId?: string): Promise<T | null> {
+  const isDefault = !workspaceId || workspaceId === "ws_default";
+  const fileName = isDefault ? "tasks.json" : `tasks_${workspaceId}.json`;
+  const storageKey = isDefault ? "uni_planner_tasks" : `uni_planner_tasks_${workspaceId}`;
+
   if (isTauri()) {
     try {
       const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const filePath = `${DATA_DIR}/tasks.json`;
+      const filePath = `${DATA_DIR}/${fileName}`;
       if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
         const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
         return JSON.parse(raw) as T;
@@ -348,7 +356,7 @@ export async function loadLocalTasks<T = any[]>(): Promise<T | null> {
       console.warn("Tauri read failed for tasks, falling back to localStorage", e);
     }
   }
-  const raw = localStorage.getItem("uni_planner_tasks");
+  const raw = localStorage.getItem(storageKey);
   return raw ? (JSON.parse(raw) as T) : null;
 }
 
@@ -356,11 +364,15 @@ export async function loadLocalTasks<T = any[]>(): Promise<T | null> {
 // Grades Storage
 // -------------------------------------------------------------
 
-export async function saveLocalGrades(grades: any[]): Promise<void> {
+export async function saveLocalGrades(grades: any[], workspaceId?: string): Promise<void> {
+  const isDefault = !workspaceId || workspaceId === "ws_default";
+  const fileName = isDefault ? "grades.json" : `grades_${workspaceId}.json`;
+  const storageKey = isDefault ? "uni_planner_grades" : `uni_planner_grades_${workspaceId}`;
+
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      await writeTextFile(`${DATA_DIR}/grades.json`, JSON.stringify(grades, null, 2), {
+      await writeTextFile(`${DATA_DIR}/${fileName}`, JSON.stringify(grades, null, 2), {
         baseDir: BaseDirectory.Document,
       });
       return;
@@ -368,14 +380,18 @@ export async function saveLocalGrades(grades: any[]): Promise<void> {
       console.warn("Tauri write failed for grades, falling back to localStorage", e);
     }
   }
-  localStorage.setItem("uni_planner_grades", JSON.stringify(grades));
+  localStorage.setItem(storageKey, JSON.stringify(grades));
 }
 
-export async function loadLocalGrades<T = any[]>(): Promise<T | null> {
+export async function loadLocalGrades<T = any[]>(workspaceId?: string): Promise<T | null> {
+  const isDefault = !workspaceId || workspaceId === "ws_default";
+  const fileName = isDefault ? "grades.json" : `grades_${workspaceId}.json`;
+  const storageKey = isDefault ? "uni_planner_grades" : `uni_planner_grades_${workspaceId}`;
+
   if (isTauri()) {
     try {
       const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const filePath = `${DATA_DIR}/grades.json`;
+      const filePath = `${DATA_DIR}/${fileName}`;
       if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
         const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
         return JSON.parse(raw) as T;
@@ -384,7 +400,7 @@ export async function loadLocalGrades<T = any[]>(): Promise<T | null> {
       console.warn("Tauri read failed for grades, falling back to localStorage", e);
     }
   }
-  const raw = localStorage.getItem("uni_planner_grades");
+  const raw = localStorage.getItem(storageKey);
   return raw ? (JSON.parse(raw) as T) : null;
 }
 
