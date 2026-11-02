@@ -10,6 +10,7 @@ export async function getBookByIdFromDB(id: string): Promise<StoredBook | null> 
 }
 
 export interface StoredBook {
+  workspaceId?: string;
   id: string;
   name: string;
   folderId: string; // folder ID or subject name
@@ -23,6 +24,7 @@ export interface StoredBook {
 }
 
 export interface CustomBookFolder {
+  workspaceId?: string;
   id: string;
   name: string;
   color: string;
@@ -80,12 +82,21 @@ function setTrashedMeta(meta: Record<string, string>): void {
   localStorage.setItem(TRASHED_META_KEY, JSON.stringify(meta));
 }
 
-export async function getAllBooksFromDB(): Promise<StoredBook[]> {
+export async function getAllBooksFromDB(workspaceId?: string): Promise<StoredBook[]> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly");
     const store = tx.objectStore(STORE_NAME);
     const req = store.getAll();
+    req.onsuccess = () => {
+      const all: StoredBook[] = req.result || [];
+      const targetWs = workspaceId || "ws_default";
+      const filtered = all.filter((b) => {
+        const itemWs = b.workspaceId || "ws_default";
+        return itemWs === targetWs;
+      });
+      resolve(filtered);
+    };
     req.onsuccess = () => {
       const books: StoredBook[] = req.result || [];
       const trashedMap = getTrashedMeta();
