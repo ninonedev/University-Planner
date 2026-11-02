@@ -618,14 +618,19 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setChatMessages([]);
   }, [activePageId]);
   const [loaded, setLoaded] = useState(false);
+  const isSwitchingWsRef = useRef<boolean>(false);
+  const hydratedWsIdRef = useRef<string | null>(null);
 
   // Re-load timetable schedule, tasks, grades, notes, and folders whenever activeWorkspace switches
   useEffect(() => {
     if (!activeWorkspace?.id || !loaded) return;
 
-    // 1. Load schedule
+    const targetWsId = activeWorkspace.id;
+    isSwitchingWsRef.current = true;
+
+    // 1. Load schedule synchronously
     try {
-      const key = getClassesStorageKey(activeWorkspace.id);
+      const key = getClassesStorageKey(targetWsId);
       const saved = localStorage.getItem(key);
       if (saved) {
         setScheduleClasses(JSON.parse(saved));
@@ -637,24 +642,27 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       setScheduleClasses([]);
     }
 
-    // 2. Load tasks
-    loadLocalTasks(activeWorkspace.id).then((wsTasks) => {
+    // Load all async workspace data in parallel and finalize atomically
+    Promise.all([
+      loadLocalTasks(targetWsId).catch((err) => {
+        console.warn("Could not load workspace tasks:", err);
+        return [];
+      }),
+      loadLocalGrades(targetWsId).catch((err) => {
+        console.warn("Could not load workspace grades:", err);
+        return [];
+      }),
+      loadNoteFiles<PageDoc[]>(targetWsId).catch((err) => {
+        console.warn("Could not load workspace notes:", err);
+        return [];
+      })
+    ]).then(([wsTasks, wsGrades, wsPages]) => {
+      // Abort applying state if the user switched workspaces again while loading
+      if (activeWorkspace.id !== targetWsId) return;
+
       setTasks(wsTasks || []);
-    }).catch((err) => {
-      console.warn("Could not load workspace tasks:", err);
-      setTasks([]);
-    });
-
-    // 3. Load grades
-    loadLocalGrades(activeWorkspace.id).then((wsGrades) => {
       setCourseGrades(wsGrades || []);
-    }).catch((err) => {
-      console.warn("Could not load workspace grades:", err);
-      setCourseGrades([]);
-    });
 
-    // 4. Load notes
-    loadNoteFiles<PageDoc[]>(activeWorkspace.id).then((wsPages) => {
       const loadedPages = wsPages || [];
       setPages(loadedPages);
       if (loadedPages.length > 0) {
@@ -662,23 +670,21 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       } else {
         setActivePageId("");
       }
-    }).catch((err) => {
-      console.warn("Could not load workspace notes:", err);
-      setPages([]);
-      setActivePageId("");
+
+      // Load synchronous workspace metadata
+      const wsFolders = loadWorkspaceFolders<NoteFolder[]>(targetWsId);
+      setFolders(wsFolders || []);
+
+      const wsTodos = loadWorkspaceQuickTodos<QuickTodoItem[]>(targetWsId);
+      setQuickTodos(wsTodos || []);
+
+      const wsExams = loadWorkspaceExamReadiness<ExamReadinessCourse[]>(targetWsId);
+      setExamReadiness(wsExams || []);
+
+      // Unlock auto-save
+      hydratedWsIdRef.current = targetWsId;
+      isSwitchingWsRef.current = false;
     });
-
-    // 5. Load note folders
-    const wsFolders = loadWorkspaceFolders<NoteFolder[]>(activeWorkspace.id);
-    setFolders(wsFolders || []);
-
-    // 6. Load quick todos
-    const wsTodos = loadWorkspaceQuickTodos<QuickTodoItem[]>(activeWorkspace.id);
-    setQuickTodos(wsTodos || []);
-
-    // 7. Load exam readiness
-    const wsExams = loadWorkspaceExamReadiness<ExamReadinessCourse[]>(activeWorkspace.id);
-    setExamReadiness(wsExams || []);
   }, [activeWorkspace?.id, loaded]);
 
   useEffect(() => {
@@ -1079,6 +1085,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setActivePageId(defaultPage.id);
       }
 
+      hydratedWsIdRef.current = activeWorkspace?.id || "ws_default";
       setLoaded(true);
     }
 
@@ -1086,7 +1093,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   }, []);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || isSwitchingWsRef.current) return;
+    if (activeWorkspace?.id && hydratedWsIdRef.current !== activeWorkspace.id) return;
     setSaveStatus("saving");
 
     const timer = setTimeout(() => {
