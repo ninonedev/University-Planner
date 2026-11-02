@@ -91,22 +91,16 @@ export async function getAllBooksFromDB(workspaceId?: string): Promise<StoredBoo
     req.onsuccess = () => {
       const all: StoredBook[] = req.result || [];
       const targetWs = workspaceId || "ws_default";
-      const filtered = all.filter((b) => {
-        const itemWs = b.workspaceId || "ws_default";
-        return itemWs === targetWs;
-      });
-      resolve(filtered);
-    };
-    req.onsuccess = () => {
-      const books: StoredBook[] = req.result || [];
       const trashedMap = getTrashedMeta();
-      const enriched = books.map((b) => {
-        if (trashedMap[b.id]) {
-          return { ...b, trashed: true, trashedAt: trashedMap[b.id] };
-        }
-        return { ...b, trashed: false };
-      });
-      resolve(enriched);
+      const filtered = all
+        .filter((b) => (b.workspaceId || "ws_default") === targetWs)
+        .map((b) => {
+          if (trashedMap[b.id]) {
+            return { ...b, trashed: true, trashedAt: trashedMap[b.id] };
+          }
+          return { ...b, trashed: false };
+        });
+      resolve(filtered);
     };
     req.onerror = () => reject(req.error);
   });

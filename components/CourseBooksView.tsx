@@ -45,6 +45,7 @@ import {
 interface CourseBooksViewProps {
   courses: string[];
   initialSubject?: string | null;
+  workspaceId?: string;
 }
 
 const PRESET_COLORS = [
@@ -541,8 +542,8 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   useEffect(() => {
     loadBooks();
-    setCustomFolders(getCustomFolders());
-  }, []);
+    setCustomFolders(getCustomFolders(workspaceId));
+  }, [workspaceId]);
 
   
   const handleToggleHideSubject = (subjectName: string, e: React.MouseEvent) => {
@@ -560,7 +561,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const loadBooks = async () => {
     setIsLoading(true);
     try {
-      const all = await getAllBooksFromDB();
+      const all = await getAllBooksFromDB(workspaceId);
       // backward compatibility migration
       const migrated = all.map((b: any) => ({
         ...b,
@@ -953,7 +954,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           : f
       );
       setCustomFolders(updated);
-      saveCustomFolders(updated);
+      saveCustomFolders(updated, workspaceId);
     } else {
       const newFolder: CustomBookFolder = {
         id: "cf-" + Date.now(),
@@ -964,7 +965,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       };
       const updated = [...customFolders, newFolder];
       setCustomFolders(updated);
-      saveCustomFolders(updated);
+      saveCustomFolders(updated, workspaceId);
       setSelectedFolderId(newFolder.id);
     }
 
@@ -980,7 +981,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       f.id === id ? { ...f, trashed: true } : f
     );
     setCustomFolders(updated);
-    saveCustomFolders(updated);
+    saveCustomFolders(updated, workspaceId);
     if (selectedFolderId === id) {
       setSelectedFolderId("all");
     }
@@ -993,7 +994,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       f.id === id ? { ...f, trashed: false } : f
     );
     setCustomFolders(updated);
-    saveCustomFolders(updated);
+    saveCustomFolders(updated, workspaceId);
   };
 
   const handlePermanentDeleteFolder = (id: string, e: React.MouseEvent) => {
@@ -1001,7 +1002,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     e.preventDefault();
     const updated = customFolders.filter((f) => f.id !== id);
     setCustomFolders(updated);
-    saveCustomFolders(updated);
+    saveCustomFolders(updated, workspaceId);
   };
 
   const handleEmptyRecycleBin = async () => {
@@ -1020,7 +1021,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     // Delete all trashed custom folders from storage
     const activeFoldersOnly = customFolders.filter((f) => !f.trashed);
     setCustomFolders(activeFoldersOnly);
-    saveCustomFolders(activeFoldersOnly);
+    saveCustomFolders(activeFoldersOnly, workspaceId);
   };
 
   const formatSize = (bytes: number) => {
