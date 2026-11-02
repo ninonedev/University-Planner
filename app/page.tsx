@@ -32,6 +32,10 @@ import {
   loadNoteFiles,
   saveWorkspaceFolders,
   loadWorkspaceFolders,
+  loadWorkspaceQuickTodos,
+  saveWorkspaceQuickTodos,
+  loadWorkspaceExamReadiness,
+  saveWorkspaceExamReadiness,
   deleteNoteFile,
   loadAppMetadata,
   saveAppMetadata,
@@ -667,6 +671,14 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     // 5. Load note folders
     const wsFolders = loadWorkspaceFolders<NoteFolder[]>(activeWorkspace.id);
     setFolders(wsFolders || []);
+
+    // 6. Load quick todos
+    const wsTodos = loadWorkspaceQuickTodos<QuickTodoItem[]>(activeWorkspace.id);
+    setQuickTodos(wsTodos || []);
+
+    // 7. Load exam readiness
+    const wsExams = loadWorkspaceExamReadiness<ExamReadinessCourse[]>(activeWorkspace.id);
+    setExamReadiness(wsExams || []);
   }, [activeWorkspace?.id, loaded]);
 
   useEffect(() => {
@@ -1084,6 +1096,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       saveDecks(decks);
 
       saveWorkspaceFolders(folders, activeWorkspace?.id);
+      saveWorkspaceQuickTodos(quickTodos, activeWorkspace?.id);
+      saveWorkspaceExamReadiness(examReadiness, activeWorkspace?.id);
       saveAppMetadata({
         folders,
         quickTodos,

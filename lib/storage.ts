@@ -912,3 +912,52 @@ export function loadWorkspaceFolders<T = any[]>(workspaceId?: string): T {
   }
   return [] as unknown as T;
 }
+
+// ==================== WORKSPACE-SCOPED TODOS & EXAMS ====================
+
+export function loadWorkspaceQuickTodos<T = any[]>(workspaceId?: string): T {
+  const targetWs = workspaceId || "ws_default";
+  try {
+    const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw) as T;
+  } catch (e) {
+    console.error("Failed to load workspace quick todos:", e);
+  }
+  return [] as unknown as T;
+}
+
+export function saveWorkspaceQuickTodos(todos: any[], workspaceId?: string): void {
+  const targetWs = workspaceId || "ws_default";
+  try {
+    const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
+    localStorage.setItem(key, JSON.stringify(todos));
+  } catch (e) {
+    console.error("Failed to save workspace quick todos:", e);
+  }
+}
+
+export function loadWorkspaceExamReadiness<T = any[]>(workspaceId?: string): T {
+  const targetWs = workspaceId || "ws_default";
+  try {
+    const key = targetWs === "ws_default" ? "uni_planner_exam_readiness" : `uni_planner_exam_readiness_${targetWs}`;
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed as T;
+    }
+  } catch (e) {
+    console.error("Failed to load workspace exam readiness:", e);
+  }
+  return [] as unknown as T;
+}
+
+export function saveWorkspaceExamReadiness(exams: any[], workspaceId?: string): void {
+  const targetWs = workspaceId || "ws_default";
+  try {
+    const key = targetWs === "ws_default" ? "uni_planner_exam_readiness" : `uni_planner_exam_readiness_${targetWs}`;
+    localStorage.setItem(key, JSON.stringify(exams));
+  } catch (e) {
+    console.error("Failed to save workspace exam readiness:", e);
+  }
+}
