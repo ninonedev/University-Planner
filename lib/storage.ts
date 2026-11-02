@@ -919,8 +919,8 @@ export function loadWorkspaceQuickTodos<T = any[]>(workspaceId?: string): T {
   const targetWs = workspaceId || "ws_default";
   try {
     const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
-    const raw = localStorage.getItem(key);
-    if (raw) return JSON.parse(raw) as T;
+    const raw = localStorage.getItem(key) || (targetWs === "ws_default" ? localStorage.getItem("uni_planner_ws_default_quick_todos") : null);
+    if (raw && raw !== "[]") return JSON.parse(raw) as T;
   } catch (e) {
     console.error("Failed to load workspace quick todos:", e);
   }
@@ -932,6 +932,9 @@ export function saveWorkspaceQuickTodos(todos: any[], workspaceId?: string): voi
   try {
     const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
     localStorage.setItem(key, JSON.stringify(todos));
+    if (targetWs === "ws_default") {
+      localStorage.setItem("uni_planner_ws_default_quick_todos", JSON.stringify(todos));
+    }
   } catch (e) {
     console.error("Failed to save workspace quick todos:", e);
   }
@@ -941,10 +944,10 @@ export function loadWorkspaceExamReadiness<T = any[]>(workspaceId?: string): T {
   const targetWs = workspaceId || "ws_default";
   try {
     const key = targetWs === "ws_default" ? "uni_planner_exam_readiness" : `uni_planner_exam_readiness_${targetWs}`;
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(key) || (targetWs === "ws_default" ? localStorage.getItem("uni_planner_ws_default_exam_readiness") : null);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed as T;
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as T;
     }
   } catch (e) {
     console.error("Failed to load workspace exam readiness:", e);
@@ -957,6 +960,9 @@ export function saveWorkspaceExamReadiness(exams: any[], workspaceId?: string): 
   try {
     const key = targetWs === "ws_default" ? "uni_planner_exam_readiness" : `uni_planner_exam_readiness_${targetWs}`;
     localStorage.setItem(key, JSON.stringify(exams));
+    if (targetWs === "ws_default") {
+      localStorage.setItem("uni_planner_ws_default_exam_readiness", JSON.stringify(exams));
+    }
   } catch (e) {
     console.error("Failed to save workspace exam readiness:", e);
   }
