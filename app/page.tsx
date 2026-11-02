@@ -1013,7 +1013,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setQuickTodos([]);
       }
 
-      const diskPages = await loadNoteFiles<PageDoc[]>();
+      const diskPages = await loadNoteFiles<PageDoc[]>(activeWorkspace?.id || "ws_default");
       if (meta.trashedExams) setTrashedExams(meta.trashedExams);
       if (meta.trashedFolders) setTrashedFolders(meta.trashedFolders);
       if (meta.trashedPages) setTrashedPages(meta.trashedPages);
