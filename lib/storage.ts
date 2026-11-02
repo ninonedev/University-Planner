@@ -883,9 +883,15 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
 // -------------------------------------------------------------
 export function saveWorkspaceFolders(folders: any[], workspaceId?: string): void {
   const targetWs = workspaceId || "ws_default";
-  const key = targetWs === "ws_default" ? "uni_planner_folders" : `uni_planner_folders_${targetWs}`;
   try {
-    localStorage.setItem(key, JSON.stringify(folders));
+    const json = JSON.stringify(folders);
+    if (targetWs === "ws_default") {
+      localStorage.setItem("uni_planner_folders", json);
+      localStorage.setItem("uni_planner_ws_default_folders", json);
+    } else {
+      localStorage.setItem(`uni_planner_folders_${targetWs}`, json);
+      localStorage.setItem(`uni_planner_${targetWs}_folders`, json);
+    }
   } catch (e) {
     console.error("Failed to save workspace folders:", e);
   }
@@ -893,10 +899,16 @@ export function saveWorkspaceFolders(folders: any[], workspaceId?: string): void
 
 export function loadWorkspaceFolders<T = any[]>(workspaceId?: string): T {
   const targetWs = workspaceId || "ws_default";
-  const key = targetWs === "ws_default" ? "uni_planner_folders" : `uni_planner_folders_${targetWs}`;
   try {
-    const raw = localStorage.getItem(key);
-    if (raw) return JSON.parse(raw) as T;
-  } catch {}
+    if (targetWs === "ws_default") {
+      const raw = localStorage.getItem("uni_planner_ws_default_folders") || localStorage.getItem("uni_planner_folders");
+      if (raw && raw !== "[]") return JSON.parse(raw) as T;
+    } else {
+      const raw = localStorage.getItem(`uni_planner_${targetWs}_folders`) || localStorage.getItem(`uni_planner_folders_${targetWs}`);
+      if (raw && raw !== "[]") return JSON.parse(raw) as T;
+    }
+  } catch (e) {
+    console.error("Failed to load workspace folders:", e);
+  }
   return [] as unknown as T;
 }
