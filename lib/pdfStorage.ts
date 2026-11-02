@@ -122,19 +122,25 @@ export async function deleteBookFromDB(id: string): Promise<void> {
   });
 }
 
-export function getCustomFolders(): CustomBookFolder[] {
+export function getCustomFolders(workspaceId?: string): CustomBookFolder[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem("uni_planner_book_custom_folders");
+    const key = !workspaceId || workspaceId === "ws_default"
+      ? "uni_planner_book_custom_folders"
+      : `uni_planner_book_custom_folders_${workspaceId}`;
+    const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 
-export function saveCustomFolders(folders: CustomBookFolder[]): void {
+export function saveCustomFolders(folders: CustomBookFolder[], workspaceId?: string): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem("uni_planner_book_custom_folders", JSON.stringify(folders));
+  const key = !workspaceId || workspaceId === "ws_default"
+    ? "uni_planner_book_custom_folders"
+    : `uni_planner_book_custom_folders_${workspaceId}`;
+  localStorage.setItem(key, JSON.stringify(folders));
 }
 
 export async function softDeleteBookFromDB(id: string): Promise<void> {
