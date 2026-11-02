@@ -201,7 +201,7 @@ export async function saveNoteFile(
   title: string,
   markdown: string,
   jsonContent: string,
-  extra?: { folderId?: string; color?: string; linkedTaskId?: string }
+  extra?: { folderId?: string; color?: string; linkedTaskId?: string; workspaceId?: string }
 ): Promise<void> {
   const notePayload = {
     id,
@@ -211,6 +211,7 @@ export async function saveNoteFile(
     folderId: extra?.folderId,
     color: extra?.color,
     linkedTaskId: extra?.linkedTaskId,
+    workspaceId: extra?.workspaceId || "ws_default",
     updatedAt: new Date().toISOString()
   };
 
@@ -263,7 +264,9 @@ export async function deleteNoteFile(id: string): Promise<void> {
   }
 }
 
-export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
+export async function loadNoteFiles<T = any[]>(workspaceId?: string): Promise<T | null> {
+  const targetWs = workspaceId || "ws_default";
+
   if (isTauri()) {
     try {
       const { readDir, readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
@@ -278,34 +281,18 @@ export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
           if (entry.isFile && entry.name.endsWith(".json")) {
             try {
               const content = await readTextFile(`${NOTES_DIR}/${entry.name}`, { baseDir: docBase });
-              loadedNotes.push(JSON.parse(content));
+              const note = JSON.parse(content);
+              const noteWs = note.workspaceId || "ws_default";
+              if (noteWs === targetWs) {
+                loadedNotes.push(note);
+              }
             } catch (err) {
               console.warn(`Failed to parse note file ${entry.name}`, err);
             }
           }
         }
 
-        if (loadedNotes.length > 0) {
-          return loadedNotes as T;
-        }
-      }
-
-      // One-time migration: If disk notes directory is empty, migrate legacy notes
-      const legacy = localStorage.getItem("uni_planner_pages");
-      if (legacy) {
-        try {
-          const parsed = JSON.parse(legacy);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            for (const item of parsed) {
-              if (item.id) {
-                await saveNoteFile(item.id, item.title || "", item.markdown || "", item.jsonContent || "");
-              }
-            }
-            return parsed as T;
-          }
-        } catch (e) {
-          console.warn("Legacy migration failed", e);
-        }
+        return loadedNotes as T;
       }
     } catch (e) {
       console.warn("Tauri loadNoteFiles failed, falling back to localStorage", e);
@@ -313,7 +300,15 @@ export async function loadNoteFiles<T = any[]>(): Promise<T | null> {
   }
 
   const raw = localStorage.getItem("uni_planner_pages");
-  return raw ? (JSON.parse(raw) as T) : null;
+  if (raw) {
+    try {
+      const all = JSON.parse(raw);
+      if (Array.isArray(all)) {
+        return all.filter((n: any) => (n.workspaceId || "ws_default") === targetWs) as T;
+      }
+    } catch {}
+  }
+  return [] as unknown as T;
 }
 
 // -------------------------------------------------------------
@@ -853,4 +848,27 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
     console.error("Failed to restore backup:", err);
     return false;
   }
+}
+
+// -------------------------------------------------------------
+// Workspace Folders Helper
+// -------------------------------------------------------------
+export function saveWorkspaceFolders(folders: any[], workspaceId?: string): void {
+  const targetWs = workspaceId || "ws_default";
+  const key = targetWs === "ws_default" ? "uni_planner_folders" : `uni_planner_folders_${targetWs}`;
+  try {
+    localStorage.setItem(key, JSON.stringify(folders));
+  } catch (e) {
+    console.error("Failed to save workspace folders:", e);
+  }
+}
+
+export function loadWorkspaceFolders<T = any[]>(workspaceId?: string): T {
+  const targetWs = workspaceId || "ws_default";
+  const key = targetWs === "ws_default" ? "uni_planner_folders" : `uni_planner_folders_${targetWs}`;
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw) as T;
+  } catch {}
+  return [] as unknown as T;
 }
