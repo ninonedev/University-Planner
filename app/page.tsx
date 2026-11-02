@@ -651,12 +651,12 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (loadedPages.length > 0) {
         setActivePageId(loadedPages[0].id);
       } else {
-        setActivePageId(null);
+        setActivePageId("");
       }
     }).catch((err) => {
       console.warn("Could not load workspace notes:", err);
       setPages([]);
-      setActivePageId(null);
+      setActivePageId("");
     });
 
     // 5. Load note folders

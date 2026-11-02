@@ -470,7 +470,7 @@ function ContinuousPdfViewer({
   );
 }
 
-export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initialSubject }) => {
+export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initialSubject, workspaceId }) => {
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
   const [hiddenSubjects, setHiddenSubjects] = useState<string[]>(() => {
