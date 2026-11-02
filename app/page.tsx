@@ -3325,6 +3325,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   )
                 )}
                 initialSubject={selectedBookSubject}
+                workspaceId={activeWorkspace?.id}
               />
             </div>
           )}
