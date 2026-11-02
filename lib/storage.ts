@@ -170,8 +170,8 @@ export function saveAppMetadata(partial: Partial<AppMetadata>): void {
   if (partial.trashedExams !== undefined) safeSetItem("uni_planner_trashed_exams", JSON.stringify(partial.trashedExams));
   if (partial.trashedSessions !== undefined) safeSetItem("uni_planner_trashed_sessions", JSON.stringify(partial.trashedSessions));
   if (partial.classes !== undefined) safeSetItem("uni_planner_classes", JSON.stringify(partial.classes));
-  if (partial.quickTodos !== undefined) safeSetItem("uni_planner_quick_todos", JSON.stringify(partial.quickTodos));
-  if (partial.examReadiness !== undefined) safeSetItem("uni_planner_exam_readiness", JSON.stringify(partial.examReadiness));
+  // quickTodos is strictly scoped per workspace
+  // examReadiness is strictly scoped per workspace
   if (partial.layout !== undefined) safeSetItem("uni_planner_layout", partial.layout);
   if (partial.theme !== undefined) safeSetItem("uni_planner_theme", partial.theme);
   if (partial.bookCustomFolders !== undefined) safeSetItem("uni_planner_book_custom_folders", JSON.stringify(partial.bookCustomFolders));
@@ -915,8 +915,19 @@ export function loadWorkspaceFolders<T = any[]>(workspaceId?: string): T {
 
 // ==================== WORKSPACE-SCOPED TODOS & EXAMS ====================
 
-export function loadWorkspaceQuickTodos<T = any[]>(workspaceId?: string): T {
+export async function loadWorkspaceQuickTodos<T = any[]>(workspaceId?: string): Promise<T> {
   const targetWs = workspaceId || "ws_default";
+  const filename = targetWs === "ws_default" ? "quick_todos.json" : `quick_todos_${targetWs}.json`;
+  
+  // 1. Try reading from physical disk via Tauri
+  if (isTauri()) {
+    try {
+      const data = await readDataFile<T>(filename);
+      if (data && Array.isArray(data)) return data;
+    } catch {}
+  }
+
+  // 2. Fallback to localStorage
   try {
     const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
     const raw = localStorage.getItem(key) || (targetWs === "ws_default" ? localStorage.getItem("uni_planner_ws_default_quick_todos") : null);
@@ -927,8 +938,20 @@ export function loadWorkspaceQuickTodos<T = any[]>(workspaceId?: string): T {
   return [] as unknown as T;
 }
 
-export function saveWorkspaceQuickTodos(todos: any[], workspaceId?: string): void {
+export async function saveWorkspaceQuickTodos(todos: any[], workspaceId?: string): Promise<void> {
   const targetWs = workspaceId || "ws_default";
+  const filename = targetWs === "ws_default" ? "quick_todos.json" : `quick_todos_${targetWs}.json`;
+
+  // 1. Save to physical disk
+  if (isTauri()) {
+    try {
+      await writeDataFile(filename, todos);
+    } catch (e) {
+      console.warn("Failed to write quick todos to disk:", e);
+    }
+  }
+
+  // 2. Mirror in localStorage
   try {
     const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
     localStorage.setItem(key, JSON.stringify(todos));
@@ -936,7 +959,7 @@ export function saveWorkspaceQuickTodos(todos: any[], workspaceId?: string): voi
       localStorage.setItem("uni_planner_ws_default_quick_todos", JSON.stringify(todos));
     }
   } catch (e) {
-    console.error("Failed to save workspace quick todos:", e);
+    console.error("Failed to save workspace quick todos to localStorage:", e);
   }
 }
 

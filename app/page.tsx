@@ -655,8 +655,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       loadNoteFiles<PageDoc[]>(targetWsId).catch((err) => {
         console.warn("Could not load workspace notes:", err);
         return [];
-      })
-    ]).then(([wsTasks, wsGrades, wsPages]) => {
+      }),
+      loadWorkspaceQuickTodos<QuickTodoItem[]>(targetWsId).catch(() => [])
+    ]).then(([wsTasks, wsGrades, wsPages, wsTodos]) => {
       // Abort applying state if the user switched workspaces again while loading
       if (activeWorkspace.id !== targetWsId) return;
 
@@ -675,7 +676,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       const wsFolders = loadWorkspaceFolders<NoteFolder[]>(targetWsId);
       setFolders(wsFolders || []);
 
-      const wsTodos = loadWorkspaceQuickTodos<QuickTodoItem[]>(targetWsId);
       setQuickTodos(wsTodos || []);
 
       const wsExams = loadWorkspaceExamReadiness<ExamReadinessCourse[]>(targetWsId);
@@ -1019,8 +1019,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
       const meta = await loadAppMetadata();
 
-      if (Array.isArray(meta.quickTodos)) {
-        setQuickTodos(meta.quickTodos);
+      const initialTodos = await loadWorkspaceQuickTodos<QuickTodoItem[]>(activeWorkspace?.id);
+      if (initialTodos && initialTodos.length > 0) {
+        setQuickTodos(initialTodos);
       } else if (!isInitialized) {
         setQuickTodos([
           { id: "t1", text: "Print lecture syllabus", done: true },
@@ -1108,11 +1109,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       saveWorkspaceExamReadiness(examReadiness, activeWorkspace?.id);
       saveAppMetadata({
         folders,
-        quickTodos,
         trashedPages,
         trashedFolders,
         trashedExams,
-        examReadiness,
         layout: plannerLayout,
       });
 
@@ -1158,15 +1157,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const handleDeleteQuickTodo = (id: string) => {
     setQuickTodos((prev) => {
       const next = prev.filter((t) => t.id !== id);
-      saveAppMetadata({
-        folders,
-        quickTodos: next,
-        trashedPages,
-        trashedFolders,
-        trashedExams,
-        examReadiness,
-        layout: plannerLayout,
-      });
+      saveWorkspaceQuickTodos(next, activeWorkspace?.id);
       return next;
     });
   };
