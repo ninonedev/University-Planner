@@ -30,6 +30,8 @@ import {
   loadLocalGrades, 
   saveNoteFile,
   loadNoteFiles,
+  saveWorkspaceFolders,
+  loadWorkspaceFolders,
   deleteNoteFile,
   loadAppMetadata,
   saveAppMetadata,
@@ -132,6 +134,7 @@ interface PageDoc {
   folderId?: string;
   color?: string;
   linkedTaskId?: string;
+  workspaceId?: string;
 }
 
 interface CourseGradeItem {
@@ -607,11 +610,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   }, [activePageId]);
   const [loaded, setLoaded] = useState(false);
 
-  // Re-load timetable schedule, tasks, and grades whenever activeWorkspace switches
+  // Re-load timetable schedule, tasks, grades, notes, and folders whenever activeWorkspace switches
   useEffect(() => {
     if (!activeWorkspace?.id || !loaded) return;
 
-    // Load schedule
+    // 1. Load schedule
     try {
       const key = getClassesStorageKey(activeWorkspace.id);
       const saved = localStorage.getItem(key);
@@ -625,7 +628,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       setScheduleClasses([]);
     }
 
-    // Load tasks for this workspace
+    // 2. Load tasks
     loadLocalTasks(activeWorkspace.id).then((wsTasks) => {
       setTasks(wsTasks || []);
     }).catch((err) => {
@@ -633,13 +636,32 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       setTasks([]);
     });
 
-    // Load grades for this workspace
+    // 3. Load grades
     loadLocalGrades(activeWorkspace.id).then((wsGrades) => {
       setCourseGrades(wsGrades || []);
     }).catch((err) => {
       console.warn("Could not load workspace grades:", err);
       setCourseGrades([]);
     });
+
+    // 4. Load notes
+    loadNoteFiles<PageDoc[]>(activeWorkspace.id).then((wsPages) => {
+      const loadedPages = wsPages || [];
+      setPages(loadedPages);
+      if (loadedPages.length > 0) {
+        setActivePageId(loadedPages[0].id);
+      } else {
+        setActivePageId(null);
+      }
+    }).catch((err) => {
+      console.warn("Could not load workspace notes:", err);
+      setPages([]);
+      setActivePageId(null);
+    });
+
+    // 5. Load note folders
+    const wsFolders = loadWorkspaceFolders<NoteFolder[]>(activeWorkspace.id);
+    setFolders(wsFolders || []);
   }, [activeWorkspace?.id, loaded]);
 
   useEffect(() => {
@@ -1055,6 +1077,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       saveStudySessions(studySessions);
       saveDecks(decks);
 
+      saveWorkspaceFolders(folders, activeWorkspace?.id);
       saveAppMetadata({
         folders,
         quickTodos,
@@ -1966,6 +1989,7 @@ Return JSON array with properties:
         folderId: targetFolderId,
         color: targetColor,
         linkedTaskId: targetLinkedTaskId,
+        workspaceId: activeWorkspace?.id,
       });
     }, 1000);
   };
