@@ -203,6 +203,34 @@ export async function saveNoteFile(
   jsonContent: string,
   extra?: { folderId?: string; color?: string; linkedTaskId?: string; workspaceId?: string }
 ): Promise<void> {
+  let finalWorkspaceId = extra?.workspaceId;
+
+  // If caller didn't pass workspaceId, inspect existing note so we never silently re-assign to default
+  if (!finalWorkspaceId) {
+    if (isTauri()) {
+      try {
+        const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+        const filePath = `${NOTES_DIR}/${id}.json`;
+        if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
+          const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.workspaceId) {
+            finalWorkspaceId = parsed.workspaceId;
+          }
+        }
+      } catch {}
+    }
+    if (!finalWorkspaceId) {
+      try {
+        const current = JSON.parse(localStorage.getItem("uni_planner_pages") || "[]");
+        const found = current.find((n: { id: string }) => n.id === id);
+        if (found && found.workspaceId) {
+          finalWorkspaceId = found.workspaceId;
+        }
+      } catch {}
+    }
+  }
+
   const notePayload = {
     id,
     title,
@@ -211,7 +239,7 @@ export async function saveNoteFile(
     folderId: extra?.folderId,
     color: extra?.color,
     linkedTaskId: extra?.linkedTaskId,
-    workspaceId: extra?.workspaceId || "ws_default",
+    workspaceId: finalWorkspaceId || "ws_default",
     updatedAt: new Date().toISOString()
   };
 

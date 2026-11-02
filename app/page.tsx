@@ -455,11 +455,16 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         color: chosenColor,
         markdown: templateMarkdown,
         jsonContent: "",
+        workspaceId: activeWorkspace?.id || "ws_default",
       };
       setActivePageId(newPage.id);
       setActiveTab("notes");
       try {
-        saveNoteFile(newPage.id, newPage.title, templateMarkdown, "");
+        saveNoteFile(newPage.id, newPage.title, templateMarkdown, "", {
+          folderId: targetFolderId,
+          color: chosenColor,
+          workspaceId: activeWorkspace?.id || "ws_default",
+        });
       } catch (e) {
         console.warn("Could not save note to file:", e);
       }
@@ -1038,6 +1043,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
                   folderId: dp.folderId,
                   color: dp.color || matched.color,
                   linkedTaskId: dp.linkedTaskId || matched.linkedTaskId,
+                  workspaceId: dp.workspaceId || activeWorkspace?.id || "ws_default",
                 });
               }
             }
@@ -1371,6 +1377,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           folderId: targetFolderId,
           color: target.color,
           linkedTaskId: target.linkedTaskId,
+          workspaceId: target.workspaceId || activeWorkspace?.id || "ws_default",
         });
       }
       return updated;
@@ -1392,7 +1399,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       jsonContent: "",
       markdown: "",
       folderId: folderId,
-      color: parentFolder ? parentFolder.color : "indigo"
+      color: parentFolder ? parentFolder.color : "indigo",
+      workspaceId: activeWorkspace?.id || "ws_default"
     };
 
     setPages((prev) => [...prev, newPage]);
@@ -1402,6 +1410,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       folderId: newPage.folderId,
       color: newPage.color,
       linkedTaskId: newPage.linkedTaskId,
+      workspaceId: activeWorkspace?.id || "ws_default",
     });
     return newPage;
   };
@@ -1430,7 +1439,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
     setActivePageId(newPage.id);
     setActiveTab("notes");
-    saveNoteFile(newPage.id, newPage.title, newPage.markdown, "");
+    saveNoteFile(newPage.id, newPage.title, newPage.markdown, "", {
+      workspaceId: activeWorkspace?.id || "ws_default",
+    });
     triggerInAppNotification("Note Linked", `Created dedicated note for "${task.title}".`, "info");
   };
 
@@ -1933,6 +1944,7 @@ Return JSON array with properties:
         folderId: activePage.folderId,
         color: activePage.color,
         linkedTaskId: activePage.linkedTaskId,
+        workspaceId: activePage.workspaceId || activeWorkspace?.id || "ws_default",
       }
     );
 
@@ -2043,6 +2055,7 @@ Return JSON array with properties:
         folderId: activePage.folderId,
         color: activePage.color,
         linkedTaskId: activePage.linkedTaskId,
+        workspaceId: activePage.workspaceId || activeWorkspace?.id || "ws_default",
       });
     }
   };
@@ -2175,7 +2188,9 @@ ${extractedText}`;
           );
         }
 
-        saveNoteFile(newPage.id, cleanName, response.text, "");
+        saveNoteFile(newPage.id, cleanName, response.text, "", {
+          workspaceId: activeWorkspace?.id || "ws_default",
+        });
         setIsPdfModalOpen(false);
         setPdfFile(null);
         triggerInAppNotification("PDF Processed", `Created study note from ${pdfFile.name}`, "info");
@@ -2298,7 +2313,10 @@ ${extractedText}`;
       await editorRef.current.loadMarkdown(markdownBody);
     }
 
-    saveNoteFile(newPage.id, noteTitle, markdownBody, "", { folderId: targetFolderId });
+    saveNoteFile(newPage.id, noteTitle, markdownBody, "", {
+      folderId: targetFolderId,
+      workspaceId: activeWorkspace?.id || "ws_default",
+    });
     triggerInAppNotification("Saved to Notebook", "Created \"" + noteTitle + "\" in AI Tutor Sessions", "info");
   };
 
