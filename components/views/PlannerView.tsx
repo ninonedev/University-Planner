@@ -13,13 +13,11 @@ import {
   List,
   CheckCircle2,
   Circle,
-  Sparkles,
   ArrowRight,
   Pin,
   X,
   Search,
-  BookOpen,
-  Layers
+  BookOpen
 } from "lucide-react";
 import { StoredBook, getAllBooksFromDB } from "@/lib/pdfStorage";
 
@@ -135,20 +133,20 @@ export default function PlannerView({
   const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
   const pickerRef = useRef<HTMLDivElement>(null);
 
-  // Load books from IndexedDB for pinning
   useEffect(() => {
     let mounted = true;
-    getAllBooksFromDB().then((books) => {
-      if (mounted) {
-        setLibraryBooks(books.filter((b) => !b.trashed));
-      }
-    }).catch(() => {});
+    getAllBooksFromDB()
+      .then((books) => {
+        if (mounted) {
+          setLibraryBooks(books.filter((b) => !b.trashed));
+        }
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
     };
   }, [activePickerTaskId]);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
@@ -212,20 +210,21 @@ export default function PlannerView({
     (p.title || "Untitled Note").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredBooks = libraryBooks.filter((b) =>
-    (b.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (b.folderId || "").toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredBooks = libraryBooks.filter(
+    (b) =>
+      (b.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (b.folderId || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
       {/* Top Glass Control Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-black/40 border border-white/[0.06] backdrop-blur-2xl shadow-xl relative overflow-hidden">
-        <div className="absolute -left-16 -top-16 w-36 h-36 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
+        <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Month & Year Navigation */}
         <div className="relative flex items-center gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/60 border border-white/[0.06] backdrop-blur-md">
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <button
               type="button"
               onClick={() => navigateMonth(-1)}
@@ -281,7 +280,7 @@ export default function PlannerView({
 
         {/* Right Controls: Course Filter & Layout Switcher */}
         <div className="relative flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/60 border border-white/[0.06] backdrop-blur-md">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <select
               value={courseFilter}
@@ -297,7 +296,7 @@ export default function PlannerView({
             </select>
           </div>
 
-          <div className="flex items-center p-1 rounded-2xl bg-black/60 border border-white/[0.06] backdrop-blur-md">
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setPlannerLayout("month")}
@@ -341,10 +340,10 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="p-3 sm:p-4 rounded-3xl bg-black/40 border border-white/[0.06] backdrop-blur-2xl shadow-xl hover:border-white/15 focus-within:border-emerald-500/30 transition-all duration-300"
+        className="p-3 sm:p-4 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-zinc-950/60 border border-white/[0.05] focus-within:border-white/20 transition-all">
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
             <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
             <input
               type="text"
@@ -360,17 +359,17 @@ export default function PlannerView({
             placeholder="Course tag (e.g. CHEM101)"
             value={newCourse}
             onChange={(e) => setNewCourse(e.target.value)}
-            className="md:w-44 px-3 py-2 rounded-2xl bg-zinc-950/60 border border-white/[0.05] text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
+            className="md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
           />
 
           <input
             type="date"
             value={newTaskDate}
             onChange={(e) => setNewTaskDate(e.target.value)}
-            className="md:w-36 px-3 py-2 rounded-2xl bg-zinc-950/60 border border-white/[0.05] text-xs text-zinc-300 outline-none focus:border-white/20 font-mono cursor-pointer"
+            className="md:w-36 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-zinc-300 outline-none focus:border-white/20 font-mono cursor-pointer"
           />
 
-          <div className="flex items-center p-1 rounded-2xl bg-black/60 border border-white/[0.06]">
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10">
             {(["low", "medium", "high"] as Priority[]).map((p) => (
               <button
                 key={p}
@@ -404,7 +403,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 1: MONTH CALENDAR GRID */}
       {plannerLayout === "month" && (
-        <div className="rounded-3xl bg-black/40 border border-white/[0.06] backdrop-blur-2xl shadow-xl overflow-hidden p-4 sm:p-5">
+        <div className="rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden p-4 sm:p-5">
           <div className="grid grid-cols-7 gap-2 pb-3 mb-2 border-b border-white/10 text-center">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
               <span key={dayName} className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
@@ -495,7 +494,7 @@ export default function PlannerView({
             return (
               <div
                 key={colPriority}
-                className="p-5 rounded-3xl bg-black/40 border border-white/[0.06] backdrop-blur-2xl shadow-xl flex flex-col"
+                className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-col"
               >
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
                   <h3 className={`text-xs font-mono uppercase font-bold tracking-wider ${colColor}`}>
@@ -526,8 +525,8 @@ export default function PlannerView({
                           key={task.id}
                           className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
                             task.done
-    ? "bg-black/30 border-white/[0.03] opacity-50"
-    : "bg-black/60 border-white/[0.06] hover:border-white/15 hover:bg-black/80 shadow-lg shadow-black/40"
+                              ? "bg-white/[0.015] border-white/5 opacity-60"
+                              : "bg-white/[0.03] border-white/10 hover:border-white/20 shadow-sm"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -543,12 +542,16 @@ export default function PlannerView({
                               )}
                             </button>
                             <div className="flex-1 min-w-0">
-                              <h4 className={`text-sm font-medium ${task.done ? "line-through text-zinc-500" : "text-white"}`}>
+                              <h4
+                                className={`text-sm font-medium ${
+                                  task.done ? "line-through text-zinc-500" : "text-white"
+                                }`}
+                              >
                                 {task.title}
                               </h4>
                               <div className="flex items-center gap-2 mt-2">
                                 {task.course && (
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-950/40 text-indigo-300 border border-indigo-500/25">
+                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                                     {task.course}
                                   </span>
                                 )}
@@ -557,23 +560,30 @@ export default function PlannerView({
                                 </span>
                               </div>
 
-                              {/* Pinned Elements in Board */}
                               {(linkedNotes.length > 0 || linkedBooks.length > 0) && (
                                 <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
                                   {linkedNotes.map((note) => (
                                     <span
                                       key={note.id}
-                                      onClick={() => handleJumpToPage?.(note.id)}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleJumpToPage?.(note.id);
+                                      }}
                                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
                                     >
                                       <FileText className="w-3 h-3 text-indigo-400" />
-                                      <span className="truncate max-w-[110px]">{note.title || "Untitled"}</span>
+                                      <span className="truncate max-w-[110px]">
+                                        {note.title || "Untitled"}
+                                      </span>
                                     </span>
                                   ))}
                                   {linkedBooks.map((book) => (
                                     <span
                                       key={book.id}
-                                      onClick={(e) => { e.stopPropagation(); openBookInViewer(book.id); }}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openBookInViewer(book.id);
+                                      }}
                                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
                                     >
                                       <BookOpen className="w-3 h-3 text-indigo-400" />
@@ -606,7 +616,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 3: STRUCTURED LIST */}
       {plannerLayout === "list" && (
-        <div className="p-6 rounded-3xl bg-black/40 border border-white/[0.06] backdrop-blur-2xl shadow-xl space-y-3 relative overflow-visible">
+        <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl space-y-3 relative overflow-visible">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <List className="w-4 h-4 text-emerald-400" />
@@ -639,8 +649,8 @@ export default function PlannerView({
                   key={task.id}
                   className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
                     task.done
-    ? "bg-black/30 border-white/[0.03] opacity-50"
-    : "bg-black/60 border-white/[0.06] hover:border-emerald-500/30 hover:bg-black/80 shadow-lg shadow-black/40"
+                      ? "bg-white/[0.015] border-white/5 opacity-60"
+                      : "bg-white/[0.03] border-white/10 hover:border-emerald-500/30 hover:bg-white/[0.04]"
                   }`}
                 >
                   <div className="flex items-start sm:items-center justify-between gap-3">
@@ -657,12 +667,16 @@ export default function PlannerView({
                         )}
                       </button>
                       <div className="min-w-0">
-                        <span className={`text-sm ${task.done ? "line-through text-zinc-500" : "text-white"}`}>
+                        <span
+                          className={`text-sm ${
+                            task.done ? "line-through text-zinc-500" : "text-white"
+                          }`}
+                        >
                           {task.title}
                         </span>
                         <div className="flex items-center gap-2 mt-1">
                           {task.course && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-950/40 text-indigo-300 border border-indigo-500/25">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                               {task.course}
                             </span>
                           )}
@@ -674,7 +688,11 @@ export default function PlannerView({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono uppercase font-bold ${priorityBadge(task.priority)}`}>
+                      <span
+                        className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono uppercase font-bold ${priorityBadge(
+                          task.priority
+                        )}`}
+                      >
                         {task.priority}
                       </span>
 
@@ -719,8 +737,8 @@ export default function PlannerView({
                               </button>
                             </div>
 
-                            {/* Dual Segmented Tabs: Notes vs Course Books */}
-                            <div className="flex items-center p-1 rounded-xl bg-black/60 border border-white/[0.06]">
+                            {/* Dual Segmented Tabs */}
+                            <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10">
                               <button
                                 type="button"
                                 onClick={() => setPickerTab("notes")}
@@ -737,34 +755,41 @@ export default function PlannerView({
                                 type="button"
                                 onClick={() => setPickerTab("books")}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-                                  pickerTab === "books" ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
+                                  pickerTab === "books"
+                                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
-                                <BookOpen className="w-3 h-3" />
+                                <BookOpen className="w-3 h-3 text-indigo-400" />
                                 <span>Books ({libraryBooks.length})</span>
                               </button>
                             </div>
 
-                            {/* Filter input */}
+                            {/* Search Input */}
                             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs">
                               <Search className="w-3 h-3 text-zinc-400 shrink-0" />
                               <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder={pickerTab === "notes" ? "Search notes..." : "Search books / PDFs..."}
+                                placeholder={
+                                  pickerTab === "notes"
+                                    ? "Search notes..."
+                                    : "Search books / PDFs..."
+                                }
                                 className="w-full bg-transparent text-white placeholder-zinc-500 outline-none text-xs"
                                 autoFocus
                               />
                             </div>
 
-                            {/* Items List */}
+                            {/* Content List */}
                             <div className="max-h-48 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
                               {pickerTab === "notes" ? (
                                 filteredPages.length === 0 ? (
                                   <div className="text-center py-4 text-[11px] text-zinc-500">
-                                    {pages.length === 0 ? "No notes found in workspace" : "No matching notes"}
+                                    {pages.length === 0
+                                      ? "No notes found in workspace"
+                                      : "No matching notes"}
                                   </div>
                                 ) : (
                                   filteredPages.map((page) => {
@@ -782,7 +807,9 @@ export default function PlannerView({
                                       >
                                         <div className="flex items-center gap-2 truncate">
                                           <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                                          <span className="truncate">{page.title || "Untitled Note"}</span>
+                                          <span className="truncate">
+                                            {page.title || "Untitled Note"}
+                                          </span>
                                         </div>
                                         <span
                                           className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
@@ -799,7 +826,9 @@ export default function PlannerView({
                                 )
                               ) : filteredBooks.length === 0 ? (
                                 <div className="text-center py-4 text-[11px] text-zinc-500">
-                                  {libraryBooks.length === 0 ? "No books found in Library" : "No matching books"}
+                                  {libraryBooks.length === 0
+                                    ? "No books found in Library"
+                                    : "No matching books"}
                                 </div>
                               ) : (
                                 filteredBooks.map((book) => {
@@ -810,7 +839,8 @@ export default function PlannerView({
                                       type="button"
                                       onClick={() => togglePinBook(task.id, book.id)}
                                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
-                                        isPinned ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                        isPinned
+                                          ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
                                           : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                       }`}
                                     >
@@ -819,13 +849,16 @@ export default function PlannerView({
                                         <div className="truncate min-w-0">
                                           <div className="truncate">{book.name}</div>
                                           {book.folderId && (
-                                            <div className="text-[10px] text-zinc-500 font-mono">{book.folderId}</div>
+                                            <div className="text-[10px] text-zinc-500 font-mono">
+                                              {book.folderId}
+                                            </div>
                                           )}
                                         </div>
                                       </div>
                                       <span
                                         className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
-                                          isPinned ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                          isPinned
+                                            ? "bg-indigo-500/30 text-indigo-200 font-bold"
                                             : "text-zinc-500"
                                         }`}
                                       >
@@ -851,7 +884,7 @@ export default function PlannerView({
                     </div>
                   </div>
 
-                  {/* Pinned Notes & Books List Below Task */}
+                  {/* Pinned Notes & Books Badges */}
                   {(linkedNotes.length > 0 || linkedBooks.length > 0) && (
                     <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
@@ -868,7 +901,10 @@ export default function PlannerView({
                           <FileText className="w-3 h-3 text-indigo-400" />
                           <button
                             type="button"
-                            onClick={() => handleJumpToPage?.(note.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleJumpToPage?.(note.id);
+                            }}
                             className="hover:underline truncate max-w-[150px] cursor-pointer text-left"
                             title="Open note in Notes view"
                           >
@@ -897,7 +933,10 @@ export default function PlannerView({
                           <BookOpen className="w-3 h-3 text-indigo-400" />
                           <button
                             type="button"
-                            onClick={(e) => { e.stopPropagation(); openBookInViewer(book.id); }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openBookInViewer(book.id);
+                            }}
                             className="hover:underline truncate max-w-[150px] cursor-pointer text-left"
                             title="Open book in Library viewer"
                           >
