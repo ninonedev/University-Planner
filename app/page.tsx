@@ -742,6 +742,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [folderModalMode, setFolderModalMode] = useState<"create" | "rename">("create");
+  const [confirmDeleteFolder, setConfirmDeleteFolder] = useState(false);
   const [targetFolderId, setTargetFolderId] = useState<string | null>(null);
   const [folderNameInput, setFolderNameInput] = useState("");
   const [folderColorInput, setFolderColorInput] = useState("indigo");
@@ -1229,6 +1230,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   // FOLDER MANAGEMENT MODAL
   const handleOpenCreateFolderModal = () => {
+    setConfirmDeleteFolder(false);
     setFolderModalMode("create");
     setFolderNameInput("");
     setFolderColorInput("indigo");
@@ -1237,6 +1239,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const handleOpenRenameFolderModal = (folder: NoteFolder, e: React.MouseEvent) => {
     e.stopPropagation();
+    setConfirmDeleteFolder(false);
     setFolderModalMode("rename");
     setTargetFolderId(folder.id);
     setFolderNameInput(folder.name);
@@ -1290,8 +1293,14 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setTrashedFolders((prev) => [folderToDelete, ...prev]);
     setTrashedPages((prev) => [...childPages, ...prev]);
 
-    setFolders((prev) => prev.filter((f) => f.id !== folderId));
-    setPages((prev) => prev.filter((p) => p.folderId !== folderId));
+    const updatedFolders = folders.filter((f) => f.id !== folderId);
+    const updatedPages = pages.filter((p) => p.folderId !== folderId);
+    setFolders(updatedFolders);
+    setPages(updatedPages);
+    try {
+      localStorage.setItem("uni_planner_folders", JSON.stringify(updatedFolders));
+      localStorage.setItem("uni_planner_pages", JSON.stringify(updatedPages));
+    } catch {}
 
     if (childPages.some((p) => p.id === activePageId)) {
       const remaining = pages.filter((p) => p.folderId !== folderId);
@@ -3491,16 +3500,23 @@ Active Content: ${activePage?.markdown || "None"}`;
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (!targetFolderId) return;
-                    if (window.confirm("Are you sure you want to delete this folder and move its notes to trash?")) {
-                      handleDeleteFolder(targetFolderId, e);
-                      setIsFolderModalOpen(false);
-                      setTargetFolderId(null);
+                    if (!confirmDeleteFolder) {
+                      setConfirmDeleteFolder(true);
+                      return;
                     }
+                    // Second click: perform the delete
+                    handleDeleteFolder(targetFolderId, e);
+                    setIsFolderModalOpen(false);
+                    setTargetFolderId(null);
+                    setConfirmDeleteFolder(false);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-medium cursor-pointer transition"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition border ${
+                    confirmDeleteFolder
+                      ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-500 animate-pulse"
+                      : "bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border-rose-500/30"
+                  }`}
                 >
-                  Delete Folder
+                  {confirmDeleteFolder ? "Click Again to Confirm" : "Delete Folder"}
                 </button>
               ) : <div />}
               <div className="flex gap-2">
