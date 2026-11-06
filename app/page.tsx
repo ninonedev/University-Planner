@@ -3353,7 +3353,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         </section>
 
         {/* Floating Mini Timer: visible when navigating other tabs while timer is running or elapsed */}
-        {hasMounted && activeTab !== "pomodoro" && (timerRunning || timerSeconds > 0) && (
+        {hasMounted && activeTab !== "pomodoro" && (timerRunning || (timerMode === "focus" ? timerSeconds !== focusMins * 60 : timerSeconds !== breakMins * 60)) && (
           <FloatingMiniTimer
             timerMode={timerMode}
             timerSeconds={timerSeconds}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, Pause, RotateCw, Maximize2, X } from "lucide-react";
+import { Play, Pause, RotateCw, Maximize2, Minimize2, Timer } from "lucide-react";
 
 interface FloatingMiniTimerProps {
   timerSeconds: number;
@@ -22,9 +22,7 @@ export default function FloatingMiniTimer({
   onReset,
   onOpenWorkspace,
 }: FloatingMiniTimerProps) {
-  const [isDismissed, setIsDismissed] = useState(false);
-
-  if (isDismissed) return null;
+  const [isMinimized, setIsMinimized] = useState(false);
 
   const mins = Math.floor(timerSeconds / 60);
   const secs = timerSeconds % 60;
@@ -35,10 +33,38 @@ export default function FloatingMiniTimer({
       ? "text-indigo-400 bg-indigo-500/10 border-indigo-500/20"
       : "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
 
+  // Collapsed Pill View
+  if (isMinimized) {
+    return (
+      <button
+        type="button"
+        onClick={() => setIsMinimized(false)}
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0f1015]/90 border border-white/15 text-zinc-300 shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl hover:border-indigo-500/40 hover:text-white transition-all duration-200 cursor-pointer group active:scale-95"
+        title="Click to expand Focus Timer"
+      >
+        <span className="relative flex h-2 w-2">
+          {timerRunning && (
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          )}
+          <span
+            className={`relative inline-flex rounded-full h-2 w-2 ${
+              timerRunning ? "bg-emerald-500" : "bg-amber-400"
+            }`}
+          />
+        </span>
+        <Timer className="w-3.5 h-3.5 text-indigo-400 group-hover:scale-110 transition-transform" />
+        <span className="font-mono text-xs font-semibold tabular-nums text-white">
+          {timeFormatted}
+        </span>
+      </button>
+    );
+  }
+
+  // Expanded Floating Bar View
   return (
-    <aside 
+    <aside
       aria-label="Floating Focus Timer"
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-[#0f1015]/85 border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-[#0f1015]/90 border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
     >
       {/* Play / Pause Toggle Button */}
       <button
@@ -60,7 +86,7 @@ export default function FloatingMiniTimer({
       </button>
 
       {/* Time Display & Mode / Course Label */}
-      <div 
+      <div
         onClick={onOpenWorkspace}
         className="flex flex-col cursor-pointer pr-1"
         title="Open Full Focus Timer Workspace"
@@ -83,7 +109,7 @@ export default function FloatingMiniTimer({
         </span>
       </div>
 
-      {/* Secondary Controls: Reset, Expand, and Dismiss */}
+      {/* Secondary Controls: Reset, Expand, and Minimize */}
       <div className="flex items-center gap-1 pl-1 border-l border-white/10">
         <button
           type="button"
@@ -105,11 +131,11 @@ export default function FloatingMiniTimer({
 
         <button
           type="button"
-          onClick={() => setIsDismissed(true)}
-          className="p-1.5 text-zinc-500 hover:text-zinc-300 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
-          title="Hide Mini Timer"
+          onClick={() => setIsMinimized(true)}
+          className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+          title="Collapse to Pill"
         >
-          <X className="w-3.5 h-3.5" />
+          <Minimize2 className="w-3.5 h-3.5" />
         </button>
       </div>
     </aside>
