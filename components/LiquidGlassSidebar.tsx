@@ -356,19 +356,7 @@ export default function LiquidGlassSidebar({
                                             {page.title || "Untitled Note"}
                                           </span>
                                         </div>
-                                        {onDeletePage && (
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              onDeletePage(page.id, e);
-                                            }}
-                                            className="opacity-0 group-hover/page:opacity-100 hover:text-rose-400 p-0.5 rounded transition shrink-0 cursor-pointer"
-                                            title="Move note to trash"
-                                          >
-                                            <Trash2 className="w-3 h-3" />
-                                          </button>
-                                        )}
+                                        
                                       </div>
                                     </div>
                                   );
@@ -504,19 +492,7 @@ export default function LiquidGlassSidebar({
                                             {page.title || "Untitled Note"}
                                           </span>
                                         </div>
-                                        {onDeletePage && (
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              onDeletePage(page.id, e);
-                                            }}
-                                            className="opacity-0 group-hover/page:opacity-100 hover:text-rose-400 p-0.5 rounded transition shrink-0 cursor-pointer"
-                                            title="Move note to trash"
-                                          >
-                                            <Trash2 className="w-3 h-3" />
-                                          </button>
-                                        )}
+                                        
                                       </div>
                                     </div>
                                   );
