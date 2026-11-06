@@ -571,7 +571,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
     // ----------------------------------------------------
   // ROOT PERSISTENT POMODORO ENGINE
-  // ----------------------------------------------------
   const [focusMins, setFocusMins] = useState<number>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_planner_pomodoro_focus");
@@ -586,47 +585,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       return saved ? parseInt(saved, 10) || 5 : 5;
     }
     return 5;
-  });
-
-  const [timerMode, setTimerMode] = useState<"focus" | "break">(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("uni_planner_pomodoro_state");
-        if (raw) return JSON.parse(raw).mode || "focus";
-      } catch {}
-    }
-    return "focus";
-  });
-
-  const [timerCourse, setTimerCourse] = useState<string>("General Study");
-
-  const [timerRunning, setTimerRunning] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("uni_planner_pomodoro_state");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.running && parsed.endTime) return parsed.endTime > Date.now();
-        }
-      } catch {}
-    }
-    return false;
-  });
-
-  const [timerSeconds, setTimerSeconds] = useState<number>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("uni_planner_pomodoro_state");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.running && parsed.endTime) {
-            return Math.max(0, Math.round((parsed.endTime - Date.now()) / 1000));
-          }
-          if (typeof parsed.secondsLeft === "number") return parsed.secondsLeft;
-        }
-      } catch {}
-    }
-    return 25 * 60;
   });
 
   const timerTargetEndRef = useRef<number | null>(null);
@@ -1046,7 +1004,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return () => window.removeEventListener("pomodoro-status-change", handleStatus);
   }, []);
 
-  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
+  
 
   const [newTitle, setNewTitle] = useState("");
   const [newCourse, setNewCourse] = useState("");
