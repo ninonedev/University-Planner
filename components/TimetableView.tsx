@@ -298,7 +298,7 @@ export default function TimetableView({
   return (
     <div className="space-y-4 w-full h-full min-h-0 animate-in fade-in duration-150 flex flex-col">
       {/* Top Header Card */}
-      <div className="p-4 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="relative z-30 p-4 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20 shadow-[0_0_15px_rgba(56,189,248,0.15)]">
             <Clock className="w-5 h-5" />
@@ -396,10 +396,10 @@ export default function TimetableView({
             {isCalendarMenuOpen && (
               <>
                 <div
-                  className="fixed inset-0 z-40"
+                  className="fixed inset-0 z-[90]"
                   onClick={() => setIsCalendarMenuOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-zinc-950/90 border border-white/15 shadow-2xl p-1.5 z-50 flex flex-col gap-1 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-zinc-950/95 border border-white/20 shadow-2xl p-1.5 z-[100] flex flex-col gap-1 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100">
                   <button
                     onClick={() => {
                       setIsCalendarMenuOpen(false);
@@ -821,9 +821,8 @@ export default function TimetableView({
                         }
                         setSelectedClass(null);
                       }}
-                      className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-sky-600/25 active:scale-95"
-                    >
-                      <BookOpen className="w-4 h-4 text-white" />
+                      className="w-full py-2.5 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 backdrop-blur-md active:scale-95">
+                  <BookOpen className="w-4 h-4 text-sky-400" />
                       <span>Open Course Books & PDFs</span>
                     </button>
 
