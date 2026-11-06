@@ -9,6 +9,7 @@ import NotesImportDropdown from "@/components/NotesImportDropdown";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
+import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
 import LectureWorkspace from "@/components/LectureWorkspace";
@@ -3100,66 +3101,21 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             {/* FOCUS TIMER WORKSPACE */}
             {activeTab === "pomodoro" && (
-              <div className="max-w-xl mx-auto py-8">
-                <PomodoroTimer
-                  courses={distinctCoursesOnly}
-                  initialCourse={distinctCoursesOnly[0] || "General Study"}
-                  onSessionComplete={(session) => {
-                    setStudySessions((prev) => [session, ...prev]);
-                    triggerInAppNotification(
-                      "Focus Session Complete",
-                      `Logged ${session.durationMinutes}m for ${session.course}`,
-                      "timer"
-                    );
-                  }}
-                  onNotify={(title, message, type) => triggerInAppNotification(title, message, type)}
-                  toLocalDateString={toLocalDateString}
-                />
-              </div>
-            )}
-
-            {/* FLASHCARDS WORKSPACE */}
-            {activeTab === "flashcards" && (
-              <FlashcardsWorkspace
-                decks={decks}
+              <FocusTimerWorkspace
                 courses={distinctCoursesOnly}
-                onStartReview={(deck) => {
-                  setActiveReviewDeck(deck);
-                  setReviewCardIndex(0);
-                  setIsFlipped(false);
+                initialCourse={distinctCoursesOnly[0] || "General Study"}
+                studySessions={studySessions}
+                onSessionComplete={(session) => {
+                  setStudySessions((prev) => [session, ...prev]);
+                  triggerInAppNotification(
+                    "Focus Session Complete",
+                    `Logged ${session.durationMinutes}m for ${session.course}`,
+                    "timer"
+                  );
                 }}
-                onCreateDeck={(title, course) => {
-                  const newDeck: FlashcardDeck = {
-                    id: crypto.randomUUID(),
-                    title,
-                    course,
-                    cards: [],
-                  };
-                  setDecks((prev) => [newDeck, ...prev]);
-                  triggerInAppNotification("Deck Created", `Created ${title}`, "info");
-                }}
-                onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
+                onNotify={(title, message, type) => triggerInAppNotification(title, message, type)}
+                toLocalDateString={toLocalDateString}
               />
-            )}
-
-            {/* FOCUS TIMER WORKSPACE */}
-            {activeTab === "pomodoro" && (
-              <div className="max-w-xl mx-auto py-8">
-                <PomodoroTimer
-                  courses={distinctCoursesOnly}
-                  initialCourse={distinctCoursesOnly[0] || "General Study"}
-                  onSessionComplete={(session) => {
-                    setStudySessions((prev) => [session, ...prev]);
-                    triggerInAppNotification(
-                      "Focus Session Complete",
-                      `Logged ${session.durationMinutes}m for ${session.course}`,
-                      "timer"
-                    );
-                  }}
-                  onNotify={(title, message, type) => triggerInAppNotification(title, message, type)}
-                  toLocalDateString={toLocalDateString}
-                />
-              </div>
             )}
 
             {/* FLASHCARDS WORKSPACE */}
