@@ -745,7 +745,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       }
     } catch {}
   }, []);
-  const [isNotesDropdownOpen, setIsNotesDropdownOpen] = useState(true);
+  const [isNotesDropdownOpen, setIsNotesDropdownOpen] = useState(false);
 
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [folderModalMode, setFolderModalMode] = useState<"create" | "rename">("create");
