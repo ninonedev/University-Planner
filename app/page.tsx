@@ -3059,16 +3059,6 @@ Active Content: ${activePage?.markdown || "None"}`;
           {/* Top Bar Header - Always stable & fixed on top across all tabs */}
           <div className="w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0">
             <div className="flex items-center gap-2.5">
-              {!isLeftSidebarOpen && (
-                <button
-                  onClick={() => setIsLeftSidebarOpen(true)}
-                  className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer border border-[var(--border-color)] shadow-sm"
-                  title="Open sidebar (⌘\)"
-                >
-                  <PanelLeft className="w-4 h-4 text-indigo-400" />
-                </button>
-              )}
-
               <div
                 title={saveStatus === "saving" ? "Saving changes..." : "All changes saved to disk"}
                 className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] transition-colors duration-200"
