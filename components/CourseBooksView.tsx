@@ -1014,7 +1014,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-indigo-500/25 transition cursor-pointer active:scale-95"
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
           >
             <Upload className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Upload PDF</span>
@@ -1025,7 +1025,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       {/* Main Glass Workspace Frame */}
       <div className="flex-1 flex gap-4 min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10">
         {/* Left Sidebar: Folder Tree & Subject Shelves */}
-        <div className="w-72 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0">
+        <div className="w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />
             <input
@@ -1088,9 +1088,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
   }`}
                       >
-                        <div className="flex items-center gap-2.5 truncate">
-                          <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                          <span className="truncate">{folder.name}</span>
+                        <div className="flex items-start gap-2.5 min-w-0 pr-1">
+                          <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
+                          <span className="text-left leading-snug break-words whitespace-normal font-medium">{folder.name}</span>
                         </div>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
                           {count}
@@ -1146,9 +1146,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
   }`}
                       >
-                        <div className="flex items-center gap-2.5 truncate">
-                          <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                          <span className="truncate">{folder.name}</span>
+                        <div className="flex items-start gap-2.5 min-w-0 pr-1">
+                          <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
+                          <span className="text-left leading-snug break-words whitespace-normal font-medium">{folder.name}</span>
                         </div>
 
                         <div className="relative z-30 flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
