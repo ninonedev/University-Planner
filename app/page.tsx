@@ -898,14 +898,43 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   useEffect(() => {
     try {
       const savedFocus = localStorage.getItem("uni_planner_pomodoro_focus");
+      let activeFocus = 25;
       if (savedFocus) {
         const parsed = parseInt(savedFocus, 10);
-        if (parsed) setFocusMins(parsed);
+        if (parsed && !isNaN(parsed)) {
+          activeFocus = parsed;
+          setFocusMins(parsed);
+        }
       }
       const savedBreak = localStorage.getItem("uni_planner_pomodoro_break");
+      let activeBreak = 5;
       if (savedBreak) {
         const parsed = parseInt(savedBreak, 10);
-        if (parsed) setBreakMins(parsed);
+        if (parsed && !isNaN(parsed)) {
+          activeBreak = parsed;
+          setBreakMins(parsed);
+        }
+      }
+
+      // Check saved timer state
+      const rawState = localStorage.getItem("uni_planner_pomodoro_state");
+      if (rawState) {
+        const parsedState = JSON.parse(rawState);
+        if (parsedState && typeof parsedState.secondsLeft === "number") {
+          // If timer is not running, ensure secondsLeft aligns with focus duration
+          if (!parsedState.running) {
+            const initialSec = (parsedState.mode || "focus") === "focus" ? activeFocus * 60 : activeBreak * 60;
+            setTimerSeconds(initialSec);
+          } else {
+            setTimerSeconds(parsedState.secondsLeft);
+            setTimerRunning(true);
+            if (parsedState.endTime) {
+              timerTargetEndRef.current = parsedState.endTime;
+            }
+          }
+        }
+      } else {
+        setTimerSeconds(activeFocus * 60);
       }
     } catch {}
   }, []);
@@ -945,7 +974,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const handleResetTimer = () => {
     setTimerRunning(false);
     timerTargetEndRef.current = null;
-    const initialSec = timerMode === "focus" ? focusMins * 60 : breakMins * 60;
+    const targetMins = timerMode === "focus" ? (focusMins || 25) : (breakMins || 5);
+    const initialSec = targetMins * 60;
     setTimerSeconds(initialSec);
     savePomodoroState(false, initialSec, timerMode, timerCourse);
   };
