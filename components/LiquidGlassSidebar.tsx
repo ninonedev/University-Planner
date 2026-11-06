@@ -121,18 +121,6 @@ export default function LiquidGlassSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
-  // Auto-expand folder of active page
-  useEffect(() => {
-    if (!activePageId) return;
-    const activePage = pages.find((p) => p.id === activePageId);
-    if (activePage) {
-      const parentFolderId = activePage.folderId || "unfiled_notes";
-      if (parentFolderId) {
-        setExpandedFolders((prev) => ({ ...prev, [parentFolderId]: true }));
-      }
-    }
-  }, [activePageId, pages, folders]);
-
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
     e.stopPropagation();
