@@ -18,6 +18,7 @@ import {
   ChevronDown,
   Sun,
   Moon,
+  FileText,
 } from "lucide-react";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import NotesHeaderActions from "@/components/NotesHeaderActions";
@@ -61,14 +62,15 @@ interface LiquidGlassSidebarProps {
   // Notes dropdown integration
   folders?: FolderItem[];
   pages?: PageItem[];
+  activePageId?: string;
   isNotesDropdownOpen?: boolean;
   setIsNotesDropdownOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   onSelectFolder?: (folderId: string) => void;
+  onSelectPage?: (pageId: string) => void;
   onCreatePageInFolder?: () => void;
   onCreateFolder?: () => void;
   onNoteImported?: (note: any) => void;
   onOpenPdfModal?: () => void;
-  onToggleFolderCollapse?: (folderId: string) => void;
   onRenameFolder?: (folder: any, e: React.MouseEvent) => void;
 }
 
@@ -100,9 +102,11 @@ export default function LiquidGlassSidebar({
   toggleTheme,
   folders = [],
   pages = [],
+  activePageId = "",
   isNotesDropdownOpen = true,
   setIsNotesDropdownOpen,
   onSelectFolder,
+  onSelectPage,
   onCreatePageInFolder,
   onCreateFolder,
   onNoteImported,
@@ -110,6 +114,15 @@ export default function LiquidGlassSidebar({
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+
+  const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpandedFolders((prev) => ({
+      ...prev,
+      [folderId]: !prev[folderId],
+    }));
+  };
 
   const navItems: { id: NavTab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: "planner", label: "Academic Planner", icon: Calendar },
@@ -214,7 +227,7 @@ export default function LiquidGlassSidebar({
                 )}
               </div>
 
-              {/* TREE BRANCH FOLDERS */}
+              {/* TREE BRANCH FOLDERS + NESTED NOTES */}
               {!collapsed && isNotes && isNotesDropdownOpen && (
                 <div className="pt-0.5 pb-2">
                   <div className="mb-1">
@@ -231,12 +244,13 @@ export default function LiquidGlassSidebar({
                     <div className="text-[11px] text-white/40 pl-6 py-1">No folders yet.</div>
                   ) : (
                     <div className="relative pl-1">
-                      {/* Vertical connector line aligned right under parent icon */}
+                      {/* Vertical continuous trunk line for folders */}
                       <div className="absolute left-[17px] top-0 bottom-3 w-[1.5px] bg-white/15" />
 
                       {folders.map((folder, index) => {
                         const folderPages = pages.filter((p) => p.folderId === folder.id);
-                        const isLast = index === folders.length - 1;
+                        const isExpanded = !!expandedFolders[folder.id];
+                        const isLastFolder = index === folders.length - 1;
                         const colorConf =
                           FOLDER_COLOR_MAP[folder.color?.toLowerCase() || ""] || {
                             bg: "bg-indigo-400",
@@ -244,57 +258,122 @@ export default function LiquidGlassSidebar({
                           };
 
                         return (
-                          <div
-                            key={folder.id}
-                            className="relative flex items-center group/item cursor-pointer"
-                            onClick={() => {
-                              if (onSelectFolder) {
-                                onSelectFolder(folder.id);
-                              } else {
-                                setActiveTab("notes");
-                              }
-                            }}
-                          >
-                            {/* Branch curve */}
-                            <div className="relative w-7 h-7 shrink-0 flex items-center">
-                              <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
-                              {isLast && (
-                                <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[rgba(18,18,22,1)]" />
-                              )}
-                            </div>
-
-                            {/* Folder label row */}
-                            <div className="flex-1 flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/10 transition group/row min-w-0">
-                              <div className="flex items-center gap-2 truncate min-w-0 pr-1">
-                                <span
-                                  className={`w-2 h-2 rounded-full shrink-0 ${colorConf.bg} ${colorConf.glow}`}
-                                />
-                                <span
-                                  className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition"
-                                  title={folder.name}
-                                >
-                                  {folder.name}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-1 shrink-0">
-                                <span className="text-[10px] font-mono text-white/40">
-                                  ({folderPages.length})
-                                </span>
-                                {onRenameFolder && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onRenameFolder(folder, e);
-                                    }}
-                                    className="opacity-0 group-hover/row:opacity-100 text-[10px] text-white/50 hover:text-white px-1 transition cursor-pointer"
-                                    title="Rename folder"
-                                  >
-                                    Edit
-                                  </button>
+                          <div key={folder.id} className="relative">
+                            {/* FOLDER ROW */}
+                            <div
+                              className="relative flex items-center group/item cursor-pointer"
+                              onClick={() => {
+                                setExpandedFolders((prev) => ({
+                                  ...prev,
+                                  [folder.id]: !prev[folder.id],
+                                }));
+                                if (onSelectFolder) onSelectFolder(folder.id);
+                              }}
+                            >
+                              {/* Branch curve into folder */}
+                              <div className="relative w-7 h-7 shrink-0 flex items-center">
+                                <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
+                                {isLastFolder && !isExpanded && (
+                                  <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[rgba(18,18,22,1)]" />
                                 )}
                               </div>
+
+                              {/* Folder label row */}
+                              <div className="flex-1 flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/10 transition group/row min-w-0">
+                                <div className="flex items-center gap-2 truncate min-w-0 pr-1">
+                                  <span
+                                    className={`w-2 h-2 rounded-full shrink-0 ${colorConf.bg} ${colorConf.glow}`}
+                                  />
+                                  <span
+                                    className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition"
+                                    title={folder.name}
+                                  >
+                                    {folder.name}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <span className="text-[10px] font-mono text-white/40">
+                                    ({folderPages.length})
+                                  </span>
+                                  {folderPages.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => toggleFolderExpand(folder.id, e)}
+                                      className="p-0.5 rounded text-white/40 hover:text-white transition cursor-pointer"
+                                      title={isExpanded ? "Collapse notes" : "Show notes"}
+                                    >
+                                      <ChevronDown
+                                        className={`w-3 h-3 transition-transform duration-200 ${
+                                          isExpanded ? "rotate-0" : "-rotate-90"
+                                        }`}
+                                      />
+                                    </button>
+                                  )}
+                                  {onRenameFolder && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onRenameFolder(folder, e);
+                                      }}
+                                      className="opacity-0 group-hover/row:opacity-100 text-[10px] text-white/50 hover:text-white px-1 transition cursor-pointer"
+                                      title="Rename folder"
+                                    >
+                                      Edit
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                             </div>
+
+                            {/* NESTED NOTE PAGES TREE */}
+                            {isExpanded && folderPages.length > 0 && (
+                              <div className="relative pl-7 space-y-0.5 mt-0.5 mb-1">
+                                {/* Sub-trunk line for notes */}
+                                <div className="absolute left-[33px] top-0 bottom-2.5 w-[1px] bg-white/10" />
+
+                                {folderPages.map((page, pageIdx) => {
+                                  const isLastPage = pageIdx === folderPages.length - 1;
+                                  const isSelectedPage = activePageId === page.id;
+
+                                  return (
+                                    <div
+                                      key={page.id}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveTab("notes");
+                                        if (onSelectPage) {
+                                          onSelectPage(page.id);
+                                        }
+                                      }}
+                                      className="relative flex items-center group/page cursor-pointer"
+                                    >
+                                      {/* Sub-branch curve into page */}
+                                      <div className="relative w-5 h-6 shrink-0 flex items-center">
+                                        <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
+                                        {isLastPage && (
+                                          <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[rgba(18,18,22,1)]" />
+                                        )}
+                                      </div>
+
+                                      <div
+                                        className={`flex-1 flex items-center gap-1.5 py-1 px-2 rounded-md text-[11px] truncate transition ${
+                                          isSelectedPage
+                                            ? "bg-indigo-500/20 text-indigo-200 font-medium border border-indigo-500/30"
+                                            : "text-white/60 hover:text-white hover:bg-white/5"
+                                        }`}
+                                      >
+                                        <FileText className="w-3 h-3 shrink-0 text-white/40" />
+                                        <span className="truncate" title={page.title || "Untitled Note"}>
+                                          {page.title || "Untitled Note"}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         );
                       })}

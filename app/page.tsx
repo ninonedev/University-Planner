@@ -2792,6 +2792,11 @@ Active Content: ${activePage?.markdown || "None"}`;
         folders={folders}
         pages={pages}
         isNotesDropdownOpen={isNotesDropdownOpen}
+        activePageId={activePageId}
+        onSelectPage={(pageId) => {
+          setActiveTab("notes");
+          setActivePageId(pageId);
+        }}
         onSelectFolder={(folderId) => {
           setActiveTab("notes");
           setTargetFolderId(folderId);
