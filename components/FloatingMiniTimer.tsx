@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, Pause, RotateCw, Maximize2, Minimize2, Timer } from "lucide-react";
+import { Play, Pause, RotateCw, ArrowUpRight, Minus, Timer } from "lucide-react";
 
 interface FloatingMiniTimerProps {
   timerSeconds: number;
@@ -88,7 +88,7 @@ export default function FloatingMiniTimer({
       {/* Time Display & Mode / Course Label */}
       <div
         onClick={onOpenWorkspace}
-        className="flex flex-col cursor-pointer pr-1"
+        className="flex flex-col cursor-pointer pr-1 hover:opacity-85 transition-opacity"
         title="Open Full Focus Timer Workspace"
       >
         <div className="flex items-center gap-2">
@@ -109,8 +109,8 @@ export default function FloatingMiniTimer({
         </span>
       </div>
 
-      {/* Secondary Controls: Reset, Expand, and Minimize */}
-      <div className="flex items-center gap-1 pl-1 border-l border-white/10">
+      {/* Secondary Controls: Reset, Open Workspace, Minimize */}
+      <div className="flex items-center gap-0.5 pl-1 border-l border-white/10">
         <button
           type="button"
           onClick={onReset}
@@ -126,16 +126,16 @@ export default function FloatingMiniTimer({
           className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
           title="Open Focus Workspace"
         >
-          <Maximize2 className="w-3.5 h-3.5" />
+          <ArrowUpRight className="w-4 h-4" />
         </button>
 
         <button
           type="button"
           onClick={() => setIsMinimized(true)}
           className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
-          title="Collapse to Pill"
+          title="Minimize to Pill"
         >
-          <Minimize2 className="w-3.5 h-3.5" />
+          <Minus className="w-3.5 h-3.5" />
         </button>
       </div>
     </aside>
