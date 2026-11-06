@@ -574,7 +574,7 @@ export default function PlannerView({
                                   {linkedBooks.map((book) => (
                                     <span
                                       key={book.id}
-                                      onClick={() => openBookInViewer(book.id)}
+                                      onClick={(e) => { e.stopPropagation(); openBookInViewer(book.id); }}
                                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
                                     >
                                       <BookOpen className="w-3 h-3 text-indigo-400" />
@@ -898,7 +898,7 @@ export default function PlannerView({
                           <BookOpen className="w-3 h-3 text-indigo-400" />
                           <button
                             type="button"
-                            onClick={() => openBookInViewer(book.id)}
+                            onClick={(e) => { e.stopPropagation(); openBookInViewer(book.id); }}
                             className="hover:underline truncate max-w-[150px] cursor-pointer text-left"
                             title="Open book in Library viewer"
                           >
