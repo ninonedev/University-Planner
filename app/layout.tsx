@@ -29,7 +29,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+
+        {/* Apple visionOS ambient light orbs for glass refraction */}
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden apple-ambient-orb opacity-40">
+          <div className="absolute -top-[20%] left-[10%] w-[600px] h-[600px] rounded-full bg-gradient-to-br from-amber-500/15 via-rose-500/10 to-transparent blur-[120px]" />
+          <div className="absolute top-[40%] -right-[15%] w-[700px] h-[700px] rounded-full bg-gradient-to-bl from-indigo-500/15 via-sky-500/10 to-transparent blur-[140px]" />
+          <div className="absolute -bottom-[20%] left-[25%] w-[800px] h-[600px] rounded-full bg-gradient-to-t from-emerald-500/10 via-teal-500/5 to-transparent blur-[160px]" />
+        </div>
+    {children}</body>
     </html>
   );
 }
