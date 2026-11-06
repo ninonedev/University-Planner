@@ -2738,7 +2738,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       <LiquidGlassSidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        openSettings={() => setIsAiSettingsOpen(true)}
+        openSettings={() => setIsSettingsModalOpen(true)}
         openSearch={() => setIsSearchOpen(true)}
         incompleteTodosCount={incompleteTodosCount}
         upcomingExamsCount={upcomingHighPriorityDeadlines.length}
