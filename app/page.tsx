@@ -2812,6 +2812,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         onOpenPdfModal={() => setIsPdfModalOpen(true)}
         onToggleFolderCollapse={handleToggleFolderCollapse}
         onRenameFolder={handleOpenRenameFolderModal}
+        onDeletePage={handleMoveToTrash}
       />
 
       {/* Main Content Area */}
