@@ -5,68 +5,76 @@ export interface CourseColorTheme {
   text: string;
   border: string;
   badgeBg: string;
+  glow: string;
 }
 
 export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   indigo: {
     name: "Indigo",
     dotHex: "#6366f1",
-    bg: "bg-indigo-500/15 hover:bg-indigo-500/25",
-    text: "text-indigo-600 dark:text-indigo-400",
-    border: "border-indigo-500/50 hover:border-indigo-500",
-    badgeBg: "bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40"
+    bg: "bg-gradient-to-br from-indigo-500/20 via-indigo-600/10 to-white/[0.03] hover:from-indigo-500/30 hover:via-indigo-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(99,102,241,0.18)]",
+    text: "text-indigo-300",
+    border: "border-indigo-400/40 hover:border-indigo-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-indigo-500/25 text-indigo-200 border-indigo-400/30 backdrop-blur-md",
+    glow: "rgba(99,102,241,0.25)",
   },
   violet: {
     name: "Violet",
     dotHex: "#a855f7",
-    bg: "bg-purple-500/15 hover:bg-purple-500/25",
-    text: "text-purple-600 dark:text-purple-400",
-    border: "border-purple-500/50 hover:border-purple-500",
-    badgeBg: "bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/40"
+    bg: "bg-gradient-to-br from-purple-500/20 via-purple-600/10 to-white/[0.03] hover:from-purple-500/30 hover:via-purple-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(168,85,247,0.18)]",
+    text: "text-purple-300",
+    border: "border-purple-400/40 hover:border-purple-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-purple-500/25 text-purple-200 border-purple-400/30 backdrop-blur-md",
+    glow: "rgba(168,85,247,0.25)",
   },
   rose: {
     name: "Rose",
     dotHex: "#f43f5e",
-    bg: "bg-rose-500/15 hover:bg-rose-500/25",
-    text: "text-rose-600 dark:text-rose-400",
-    border: "border-rose-500/50 hover:border-rose-500",
-    badgeBg: "bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40"
+    bg: "bg-gradient-to-br from-rose-500/20 via-rose-600/10 to-white/[0.03] hover:from-rose-500/30 hover:via-rose-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(244,63,94,0.18)]",
+    text: "text-rose-300",
+    border: "border-rose-400/40 hover:border-rose-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-rose-500/25 text-rose-200 border-rose-400/30 backdrop-blur-md",
+    glow: "rgba(244,63,94,0.25)",
   },
   amber: {
     name: "Amber",
     dotHex: "#f59e0b",
-    bg: "bg-amber-500/15 hover:bg-amber-500/25",
-    text: "text-amber-700 dark:text-amber-400",
-    border: "border-amber-500/50 hover:border-amber-500",
-    badgeBg: "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40"
+    bg: "bg-gradient-to-br from-amber-500/20 via-amber-600/10 to-white/[0.03] hover:from-amber-500/30 hover:via-amber-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(245,158,11,0.18)]",
+    text: "text-amber-300",
+    border: "border-amber-400/40 hover:border-amber-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-amber-500/25 text-amber-200 border-amber-400/30 backdrop-blur-md",
+    glow: "rgba(245,158,11,0.25)",
   },
   emerald: {
     name: "Emerald",
     dotHex: "#10b981",
-    bg: "bg-emerald-500/15 hover:bg-emerald-500/25",
-    text: "text-emerald-600 dark:text-emerald-400",
-    border: "border-emerald-500/50 hover:border-emerald-500",
-    badgeBg: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40"
+    bg: "bg-gradient-to-br from-emerald-500/20 via-emerald-600/10 to-white/[0.03] hover:from-emerald-500/30 hover:via-emerald-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(16,185,129,0.18)]",
+    text: "text-emerald-300",
+    border: "border-emerald-400/40 hover:border-emerald-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-emerald-500/25 text-emerald-200 border-emerald-400/30 backdrop-blur-md",
+    glow: "rgba(16,185,129,0.25)",
   },
   cyan: {
     name: "Cyan",
     dotHex: "#06b6d4",
-    bg: "bg-cyan-500/15 hover:bg-cyan-500/25",
-    text: "text-cyan-600 dark:text-cyan-400",
-    border: "border-cyan-500/50 hover:border-cyan-500",
-    badgeBg: "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40"
+    bg: "bg-gradient-to-br from-cyan-500/20 via-cyan-600/10 to-white/[0.03] hover:from-cyan-500/30 hover:via-cyan-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(6,182,212,0.18)]",
+    text: "text-cyan-300",
+    border: "border-cyan-400/40 hover:border-cyan-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-cyan-500/25 text-cyan-200 border-cyan-400/30 backdrop-blur-md",
+    glow: "rgba(6,182,212,0.25)",
   },
-  slate: {
-    name: "Slate",
-    dotHex: "#64748b",
-    bg: "bg-slate-500/15 hover:bg-slate-500/25",
-    text: "text-slate-600 dark:text-slate-400",
-    border: "border-slate-500/50 hover:border-slate-500",
-    badgeBg: "bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40"
-  }
+  sky: {
+    name: "Sky",
+    dotHex: "#0284c7",
+    bg: "bg-gradient-to-br from-sky-500/20 via-sky-600/10 to-white/[0.03] hover:from-sky-500/30 hover:via-sky-600/20 backdrop-blur-xl shadow-[0_4px_20px_rgba(2,132,199,0.18)]",
+    text: "text-sky-300",
+    border: "border-sky-400/40 hover:border-sky-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]",
+    badgeBg: "bg-sky-500/25 text-sky-200 border-sky-400/30 backdrop-blur-md",
+    glow: "rgba(2,132,199,0.25)",
+  },
 };
 
-const COLOR_KEYS = Object.keys(COURSE_PALETTES);
+const PALETTE_KEYS = Object.keys(COURSE_PALETTES);
 
 export function getSavedCourseColors(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -78,37 +86,32 @@ export function getSavedCourseColors(): Record<string, string> {
   }
 }
 
-export function saveCourseColor(courseKey: string, colorKey: string) {
-  const current = getSavedCourseColors();
-  current[courseKey] = colorKey;
-  localStorage.setItem("uni_planner_course_colors", JSON.stringify(current));
+export function saveCourseColor(courseKey: string, colorName: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const current = getSavedCourseColors();
+    current[courseKey] = colorName;
+    localStorage.setItem("uni_planner_course_colors", JSON.stringify(current));
+  } catch {}
 }
 
 export function getThemeForCourse(
-  courseTitleOrCode?: string, 
+  courseTitle: string,
   overrides?: Record<string, string>
 ): CourseColorTheme {
-  const safeOverrides = overrides || getSavedCourseColors() || {};
-  const key = (courseTitleOrCode || "").trim().toUpperCase();
+  const clean = (courseTitle || "").trim().toUpperCase();
+  const colors = overrides || getSavedCourseColors();
 
-  // Check manual override
-  if (key && safeOverrides[key] && COURSE_PALETTES[safeOverrides[key]]) {
-    return COURSE_PALETTES[safeOverrides[key]];
+  if (colors[clean] && COURSE_PALETTES[colors[clean]]) {
+    return COURSE_PALETTES[colors[clean]];
   }
 
-  // Fallback map for previous purple/blue mappings
-  if (key && safeOverrides[key] === "purple") return COURSE_PALETTES["violet"];
-  if (key && safeOverrides[key] === "blue") return COURSE_PALETTES["indigo"];
-
-  if (!key) {
-    return COURSE_PALETTES["indigo"];
-  }
-
-  // Deterministic color assignment matching the 7 folder colors
+  // Deterministic hash based on course name
   let hash = 0;
-  for (let i = 0; i < key.length; i++) {
-    hash = (hash << 5) - hash + key.charCodeAt(i);
+  for (let i = 0; i < clean.length; i++) {
+    hash = (hash << 5) - hash + clean.charCodeAt(i);
+    hash |= 0;
   }
-  const colorIndex = Math.abs(hash) % COLOR_KEYS.length;
-  return COURSE_PALETTES[COLOR_KEYS[colorIndex]];
+  const index = Math.abs(hash) % PALETTE_KEYS.length;
+  return COURSE_PALETTES[PALETTE_KEYS[index]];
 }
