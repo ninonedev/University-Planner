@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Play, Pause, RotateCw, Settings, BookOpen } from "lucide-react";
+import { Play, Pause, RotateCw, Settings, BookOpen, ChevronDown } from "lucide-react";
 
 interface StudySessionLog {
   id: string;
@@ -101,8 +101,8 @@ export default function PomodoroTimer({
               };
               onSessionComplete(session);
               onNotify(
-                "Focus Session Completed!",
-                `Logged ${focusMinsRef.current}m for ${timerCourse}. Take a break!`,
+                "Focus Session Completed",
+                `Logged ${focusMinsRef.current}m for ${timerCourse}. Take a break.`,
                 "timer"
               );
               setTimerMode("break");
@@ -111,7 +111,7 @@ export default function PomodoroTimer({
               setTimerMode("focus");
               onNotify(
                 "Break Finished",
-                "Ready to resume? Time for your next focus session.",
+                "Ready to resume focus session.",
                 "timer"
               );
               return focusMinsRef.current * 60;
@@ -142,93 +142,112 @@ export default function PomodoroTimer({
   const timeFormatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
   return (
-    <div className="w-full flex flex-col items-center select-none py-2 space-y-7">
-      {/* Top Segmented Mode Selector & Settings Button */}
+    <div className="w-full flex flex-col items-center select-none py-2 space-y-6">
+      {/* Top Segmented Mode Selector & Settings Toggle */}
       <div className="flex items-center gap-2">
-        <div className="inline-flex p-1 rounded-full bg-white/[0.04] border border-white/[0.06] backdrop-blur-md">
+        <div className="inline-flex p-1 rounded-full bg-white/[0.04] border border-white/[0.07] backdrop-blur-md">
           <button
             type="button"
             onClick={() => switchMode("focus")}
             className={`px-4 py-1.5 text-xs font-medium rounded-full transition-all duration-200 cursor-pointer ${
               timerMode === "focus"
-                ? "bg-indigo-500/20 text-indigo-300 shadow-[0_0_12px_rgba(99,102,241,0.25)] border border-indigo-400/30"
+                ? "bg-indigo-500/20 text-indigo-300 shadow-[0_0_12px_rgba(99,102,241,0.2)] border border-indigo-400/30"
                 : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             }`}
           >
-            🎯 Focus ({focusMins}m)
+            Focus ({focusMins}m)
           </button>
           <button
             type="button"
             onClick={() => switchMode("break")}
             className={`px-4 py-1.5 text-xs font-medium rounded-full transition-all duration-200 cursor-pointer ${
               timerMode === "break"
-                ? "bg-emerald-500/20 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.25)] border border-emerald-400/30"
+                ? "bg-emerald-500/20 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)] border border-emerald-400/30"
                 : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             }`}
           >
-            ☕ Break ({breakMins}m)
+            Break ({breakMins}m)
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => setShowSettings(!showSettings)}
-          className={`p-2 rounded-full border border-white/[0.06] bg-white/[0.03] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/[0.08] transition cursor-pointer ${
-            showSettings ? "text-amber-400 border-amber-400/30" : ""
+          className={`p-2 rounded-full border transition-all duration-150 cursor-pointer ${
+            showSettings
+              ? "bg-white/10 text-white border-white/20 shadow-sm"
+              : "bg-white/[0.03] border-white/[0.07] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/[0.06]"
           }`}
-          title="Timer Interval Settings"
+          title="Timer Preferences"
         >
           <Settings className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Settings Flyout Modal */}
+      {/* Seamless Frosted Settings Drawer */}
       {showSettings && (
-        <div className="w-full max-w-xs p-3.5 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl text-xs space-y-3 animate-in fade-in duration-150 shadow-xl">
-          <span className="font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider block">
-            Timer Preferences
-          </span>
+        <div className="w-full max-w-sm p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-200 space-y-3">
+          <div className="flex items-center justify-between pb-1 border-b border-white/[0.06]">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+              Interval Settings
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowSettings(false)}
+              className="text-[10px] text-[var(--text-muted)] hover:text-white transition cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] text-[var(--text-muted)] block mb-1">Focus Block</label>
-              <select
-                value={focusMins}
-                onChange={(e) => saveDurations(parseInt(e.target.value, 10), breakMins)}
-                className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500"
-              >
-                <option value={20}>20 mins</option>
-                <option value={25}>25 mins (Classic)</option>
-                <option value={30}>30 mins</option>
-                <option value={45}>45 mins</option>
-                <option value={50}>50 mins (Deep Work)</option>
-                <option value={60}>60 mins</option>
-                <option value={90}>90 mins</option>
-              </select>
+            <div className="space-y-1.5">
+              <label className="text-[11px] text-[var(--text-muted)] font-medium">Focus Duration</label>
+              <div className="relative">
+                <select
+                  value={focusMins}
+                  onChange={(e) => saveDurations(parseInt(e.target.value, 10), breakMins)}
+                  className="w-full appearance-none bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] focus:border-indigo-400/50 rounded-xl px-3 py-2 pr-7 text-xs text-[var(--text-main)] outline-none transition cursor-pointer"
+                >
+                  <option value={20} className="bg-[#14141a] text-white">20 minutes</option>
+                  <option value={25} className="bg-[#14141a] text-white">25 minutes</option>
+                  <option value={30} className="bg-[#14141a] text-white">30 minutes</option>
+                  <option value={45} className="bg-[#14141a] text-white">45 minutes</option>
+                  <option value={50} className="bg-[#14141a] text-white">50 minutes</option>
+                  <option value={60} className="bg-[#14141a] text-white">60 minutes</option>
+                  <option value={90} className="bg-[#14141a] text-white">90 minutes</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-white/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
-            <div>
-              <label className="text-[11px] text-[var(--text-muted)] block mb-1">Short Break</label>
-              <select
-                value={breakMins}
-                onChange={(e) => saveDurations(focusMins, parseInt(e.target.value, 10))}
-                className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500"
-              >
-                <option value={3}>3 mins</option>
-                <option value={5}>5 mins (Classic)</option>
-                <option value={10}>10 mins</option>
-                <option value={15}>15 mins</option>
-              </select>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] text-[var(--text-muted)] font-medium">Break Duration</label>
+              <div className="relative">
+                <select
+                  value={breakMins}
+                  onChange={(e) => saveDurations(focusMins, parseInt(e.target.value, 10))}
+                  className="w-full appearance-none bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] focus:border-emerald-400/50 rounded-xl px-3 py-2 pr-7 text-xs text-[var(--text-main)] outline-none transition cursor-pointer"
+                >
+                  <option value={3} className="bg-[#14141a] text-white">3 minutes</option>
+                  <option value={5} className="bg-[#14141a] text-white">5 minutes</option>
+                  <option value={10} className="bg-[#14141a] text-white">10 minutes</option>
+                  <option value={15} className="bg-[#14141a] text-white">15 minutes</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-white/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Main Countdown Digits */}
+      {/* Main Countdown Display */}
       <div className="flex flex-col items-center">
         <div className="text-6xl sm:text-7xl font-light tracking-tight font-mono text-[var(--text-main)] tabular-nums drop-shadow-sm select-none">
           {timeFormatted}
         </div>
-        <div className="text-[11px] font-mono tracking-widest uppercase text-[var(--text-muted)] mt-2">
-          {timerRunning ? (timerMode === "focus" ? "• Deep Focus in progress" : "• Break in progress") : "Paused"}
+        <div className="text-[10px] font-mono tracking-widest uppercase text-[var(--text-muted)] mt-2">
+          {timerRunning ? (timerMode === "focus" ? "Focusing" : "Break") : "Paused"}
         </div>
       </div>
 
@@ -242,7 +261,7 @@ export default function PomodoroTimer({
               ? "bg-amber-500/15 text-amber-300 border border-amber-400/30 hover:bg-amber-500/25 shadow-amber-500/10"
               : "bg-indigo-600 text-white hover:bg-indigo-500 hover:scale-105 shadow-indigo-600/30"
           }`}
-          title={timerRunning ? "Pause (Space)" : "Start (Space)"}
+          title={timerRunning ? "Pause" : "Start"}
         >
           {timerRunning ? (
             <Pause className="w-5 h-5 fill-current" />
@@ -262,13 +281,13 @@ export default function PomodoroTimer({
       </div>
 
       {/* Course Tag Selector Pill */}
-      <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06] hover:border-white/10 transition text-xs max-w-sm">
+      <div className="relative flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.07] hover:border-white/15 transition text-xs max-w-sm">
         <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
         <select
           value={timerCourse}
           onChange={(e) => setTimerCourse(e.target.value)}
-          className="bg-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] outline-none cursor-pointer text-xs truncate pr-1 font-medium"
-          title="Tag study session to an enrolled course"
+          className="bg-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] outline-none cursor-pointer text-xs truncate pr-4 font-medium appearance-none"
+          title="Tag study session to a course"
         >
           <option value="General Study" className="bg-[#121218] text-white">
             General Study
@@ -283,6 +302,7 @@ export default function PomodoroTimer({
             </option>
           ))}
         </select>
+        <ChevronDown className="w-3 h-3 text-white/30 absolute right-3 pointer-events-none" />
       </div>
     </div>
   );
