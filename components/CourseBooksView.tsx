@@ -498,6 +498,31 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>("1");
 
+  // Sync activeBookId when switching tabs or receiving open event
+  useEffect(() => {
+    const syncFromStorage = () => {
+      const storedId = localStorage.getItem("uni_planner_active_book_id");
+      if (storedId && storedId !== activeBookId) {
+        setActiveBookId(storedId);
+      }
+    };
+
+    const handleCustomOpen = (e: any) => {
+      const targetId = e.detail?.bookId || localStorage.getItem("uni_planner_active_book_id");
+      if (targetId) {
+        setActiveBookId(targetId);
+      }
+    };
+
+    syncFromStorage();
+    window.addEventListener("uni_planner_open_book", handleCustomOpen);
+    window.addEventListener("storage", syncFromStorage);
+    return () => {
+      window.removeEventListener("uni_planner_open_book", handleCustomOpen);
+      window.removeEventListener("storage", syncFromStorage);
+    };
+  }, [activeBookId]);
+
   // Load bookmark when activeBookId changes
   useEffect(() => {
     if (typeof window === "undefined") return;
