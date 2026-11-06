@@ -160,19 +160,34 @@ export default function LiquidGlassSidebar({
         collapsed ? "w-16" : "w-72"
       }`}
     >
-      {/* Collapse Toggle Button */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-5 z-40 flex items-center justify-center w-6 h-6 rounded-full bg-[#202025] text-white/80 border border-white/20 shadow hover:bg-[#2c2c33] transition cursor-pointer"
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      >
-        {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-      </button>
 
       {/* Header: Workspace Switcher */}
-      <div className="pb-2 border-b border-white/10 shrink-0 overflow-hidden">
-        <WorkspaceSwitcher />
-      </div>
+      {collapsed ? (
+        <div className="pb-2 border-b border-white/10 shrink-0 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            className="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            title="Expand sidebar"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="pb-2 border-b border-white/10 shrink-0 flex items-center justify-between gap-1 min-w-0">
+          <div className="flex-1 min-w-0">
+            <WorkspaceSwitcher />
+          </div>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+            title="Collapse sidebar"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Search Trigger */}
       {openSearch && (
