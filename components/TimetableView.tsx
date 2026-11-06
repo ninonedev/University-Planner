@@ -559,15 +559,28 @@ export default function TimetableView({
             >
               {/* Left Hour Ruler */}
               <div className="relative border-r border-white/5 pr-2 select-none">
-                {hoursList.map((timeLabel, idx) => (
-                  <div
-                    key={timeLabel}
-                    className="absolute text-[10px] font-mono text-zinc-500 -translate-y-2.5 right-2"
-                    style={{ top: `${idx * PIXELS_PER_HOUR}px` }}
-                  >
-                    {timeLabel}
-                  </div>
-                ))}
+                {hoursList.map((timeLabel, idx) => {
+                  const isFirst = idx === 0;
+                  const isLast = idx === hoursList.length - 1;
+
+                  return (
+                    <div
+                      key={timeLabel}
+                      className={`absolute text-[10px] font-mono text-zinc-400 font-medium right-2 select-none ${
+                        isFirst
+                          ? "top-1"
+                          : isLast
+                          ? "-translate-y-full mb-1"
+                          : "-translate-y-1/2"
+                      }`}
+                      style={{
+                        top: isFirst ? undefined : `${idx * PIXELS_PER_HOUR}px`,
+                      }}
+                    >
+                      {timeLabel}
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Day Columns */}
