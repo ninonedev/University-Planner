@@ -18,7 +18,7 @@ import {
   ChevronDown,
   Sun,
   Moon,
-  Folder,
+  Plus,
 } from "lucide-react";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import NotesHeaderActions from "@/components/NotesHeaderActions";
@@ -71,6 +71,21 @@ interface LiquidGlassSidebarProps {
   onToggleFolderCollapse?: (folderId: string) => void;
   onRenameFolder?: (folder: any, e: React.MouseEvent) => void;
 }
+
+const FOLDER_COLOR_MAP: Record<string, { bg: string; glow: string }> = {
+  emerald: { bg: "bg-emerald-400", glow: "shadow-[0_0_8px_rgba(52,211,153,0.6)]" },
+  green: { bg: "bg-emerald-400", glow: "shadow-[0_0_8px_rgba(52,211,153,0.6)]" },
+  teal: { bg: "bg-teal-400", glow: "shadow-[0_0_8px_rgba(45,212,191,0.6)]" },
+  blue: { bg: "bg-sky-400", glow: "shadow-[0_0_8px_rgba(56,189,248,0.6)]" },
+  indigo: { bg: "bg-indigo-400", glow: "shadow-[0_0_8px_rgba(129,140,248,0.6)]" },
+  purple: { bg: "bg-purple-400", glow: "shadow-[0_0_8px_rgba(192,132,252,0.6)]" },
+  violet: { bg: "bg-violet-400", glow: "shadow-[0_0_8px_rgba(167,139,250,0.6)]" },
+  pink: { bg: "bg-pink-400", glow: "shadow-[0_0_8px_rgba(244,114,182,0.6)]" },
+  rose: { bg: "bg-rose-400", glow: "shadow-[0_0_8px_rgba(251,113,133,0.6)]" },
+  orange: { bg: "bg-orange-400", glow: "shadow-[0_0_8px_rgba(251,146,60,0.6)]" },
+  amber: { bg: "bg-amber-400", glow: "shadow-[0_0_8px_rgba(251,191,36,0.6)]" },
+  yellow: { bg: "bg-yellow-400", glow: "shadow-[0_0_8px_rgba(250,204,21,0.6)]" },
+};
 
 export default function LiquidGlassSidebar({
   activeTab,
@@ -187,7 +202,7 @@ export default function LiquidGlassSidebar({
                       e.stopPropagation();
                       setIsNotesDropdownOpen((prev) => !prev);
                     }}
-                    className="p-1 rounded hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer"
+                    className="p-1 rounded hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer ml-auto"
                     title={isNotesDropdownOpen ? "Collapse folders" : "Expand folders"}
                   >
                     <ChevronDown
@@ -199,47 +214,85 @@ export default function LiquidGlassSidebar({
                 )}
               </div>
 
-              {/* Notes Folder Dropdown */}
+              {/* TREE BRANCH CURVED FOLDER LIST */}
               {!collapsed && isNotes && isNotesDropdownOpen && (
-                <div className="pl-2 pr-1 pt-1 pb-2 rounded-xl bg-black/30 border border-white/10 space-y-2 mt-1">
-                  <NotesHeaderActions
-                    availableSubjects={folders.map((f) => f.name)}
-                    onCreatePage={() => onCreatePageInFolder && onCreatePageInFolder()}
-                    onCreateFolder={() => onCreateFolder && onCreateFolder()}
-                    onNoteCreated={(note) => onNoteImported && onNoteImported(note)}
-                    onOpenPdfModal={() => onOpenPdfModal && onOpenPdfModal()}
-                  />
+                <div className="pt-1 pb-2 space-y-1">
+                  {/* Subtle Action Toolbar */}
+                  <div className="px-2">
+                    <NotesHeaderActions
+                      availableSubjects={folders.map((f) => f.name)}
+                      onCreatePage={() => onCreatePageInFolder && onCreatePageInFolder()}
+                      onCreateFolder={() => onCreateFolder && onCreateFolder()}
+                      onNoteCreated={(note) => onNoteImported && onNoteImported(note)}
+                      onOpenPdfModal={() => onOpenPdfModal && onOpenPdfModal()}
+                    />
+                  </div>
 
-                  <div className="max-h-32 overflow-y-auto space-y-0.5 pr-1 text-xs custom-scrollbar">
-                    {folders.length === 0 ? (
-                      <div className="text-[10px] text-white/40 px-2 py-1">No folders yet.</div>
-                    ) : (
-                      folders.map((folder) => {
+                  {folders.length === 0 ? (
+                    <div className="text-[11px] text-white/40 pl-7 py-1">No folders yet.</div>
+                  ) : (
+                    <div className="relative pl-4 space-y-0.5">
+                      {/* Vertical continuous trunk line extending down from the parent */}
+                      <div className="absolute left-[17px] top-0 bottom-3 w-[1.5px] bg-white/15" />
+
+                      {folders.map((folder, index) => {
                         const folderPages = pages.filter((p) => p.folderId === folder.id);
+                        const isLast = index === folders.length - 1;
+                        const colorConf =
+                          FOLDER_COLOR_MAP[folder.color?.toLowerCase() || ""] || {
+                            bg: "bg-indigo-400",
+                            glow: "shadow-[0_0_8px_rgba(129,140,248,0.5)]",
+                          };
+
                         return (
                           <div
                             key={folder.id}
+                            className="relative flex items-center group cursor-pointer"
                             onClick={() => onToggleFolderCollapse && onToggleFolderCollapse(folder.id)}
-                            className="group flex items-center justify-between px-2 py-1 rounded-lg text-xs cursor-pointer hover:bg-white/10 text-white/80 transition"
                           >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <Folder className="w-3 h-3 text-indigo-400 shrink-0" />
-                              <span className="truncate text-[11px]">{folder.name}</span>
-                              <span className="text-[9px] font-mono text-white/40">({folderPages.length})</span>
+                            {/* Branch connector curve */}
+                            <div className="relative w-4 h-6 shrink-0 flex items-center">
+                              {/* Curved branch elbow */}
+                              <div className="absolute left-0.5 top-0 w-3 h-3 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-md" />
+                              {/* Mask lower line on the final element to cap the trunk cleanly */}
+                              {isLast && (
+                                <div className="absolute left-0.5 top-3 w-[2px] h-3 bg-[rgba(18,18,22,1)]" />
+                              )}
                             </div>
-                            {onRenameFolder && (
-                              <button
-                                onClick={(e) => onRenameFolder(folder, e)}
-                                className="opacity-0 group-hover:opacity-100 text-[10px] text-white/50 hover:text-white px-1"
-                              >
-                                Edit
-                              </button>
-                            )}
+
+                            {/* Folder row item */}
+                            <div className="flex-1 flex items-center justify-between py-1 px-2 rounded-lg hover:bg-white/10 transition group/row">
+                              <div className="flex items-center gap-2 truncate min-w-0">
+                                {/* Glowing colored dot */}
+                                <span
+                                  className={`w-2 h-2 rounded-full shrink-0 ${colorConf.bg} ${colorConf.glow}`}
+                                />
+                                <span className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition">
+                                  {folder.name}
+                                </span>
+                                <span className="text-[10px] font-mono text-white/30">
+                                  ({folderPages.length})
+                                </span>
+                              </div>
+
+                              {onRenameFolder && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onRenameFolder(folder, e);
+                                  }}
+                                  className="opacity-0 group-hover/row:opacity-100 text-[10px] text-white/40 hover:text-white px-1 transition cursor-pointer"
+                                  title="Edit folder"
+                                >
+                                  Edit
+                                </button>
+                              )}
+                            </div>
                           </div>
                         );
-                      })
-                    )}
-                  </div>
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
