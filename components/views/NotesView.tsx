@@ -225,9 +225,9 @@ export default function NotesView({
           <button
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition-all duration-150 active:scale-95 cursor-pointer shadow-sm shadow-indigo-600/30"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-50 transition-all duration-150 active:scale-95 cursor-pointer"
           >
-            {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
+            {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-indigo-400" />}
             <span>Flashcards</span>
           </button>
 
@@ -242,6 +242,15 @@ export default function NotesView({
             <span className="hidden sm:inline">Export</span>
           </button>
 
+          <button
+            onClick={openHistory}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
+            title="Version History"
+          >
+            <History className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="hidden sm:inline">History</span>
+          </button>
+
           {onDeleteActiveNote && activePage && (
             <button
               onClick={() => onDeleteActiveNote(activePage.id)}
@@ -252,15 +261,6 @@ export default function NotesView({
               <span className="hidden sm:inline">Delete</span>
             </button>
           )}
-
-          <button
-            onClick={openHistory}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
-            title="Version History"
-          >
-            <History className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">History</span>
-          </button>
 
           <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
 
