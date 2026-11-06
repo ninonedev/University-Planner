@@ -547,7 +547,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 3: STRUCTURED LIST */}
       {plannerLayout === "list" && (
-        <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl space-y-3">
+        <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl space-y-3 relative overflow-visible">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <List className="w-4 h-4 text-emerald-400" />
@@ -637,7 +637,7 @@ export default function PlannerView({
                         {isPickerOpen && (
                           <div
                             ref={pickerRef}
-                            className="absolute right-0 top-full mt-2 w-72 p-3 rounded-2xl bg-zinc-950/95 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 animate-in fade-in zoom-in-95 duration-150"
+                            className="absolute right-0 bottom-full mb-2 w-72 p-3 rounded-2xl bg-zinc-950/95 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 animate-in fade-in zoom-in-95 duration-150"
                           >
                             <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                               <span className="text-xs font-semibold text-white flex items-center gap-1.5">
