@@ -310,7 +310,7 @@ export default function NotesView({
                 <select
                   value={activePage?.folderId || ""}
                   onChange={(e) => activePage && handleMovePageToFolder(activePage.id, e.target.value || undefined)}
-                  className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[180px] truncate py-0.5"
+                  className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[130px] truncate py-0.5"
                 >
                   <option value="" className="bg-zinc-900 text-white">
                     No Folder
@@ -329,11 +329,9 @@ export default function NotesView({
                 <select
                   value={activePage?.linkedTaskId || ""}
                   onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
-                  className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[200px] truncate py-0.5"
+                  className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[130px] truncate py-0.5"
                 >
-                  <option value="" className="bg-zinc-900 text-white">
-                    Unlinked Course
-                  </option>
+                  <option value="" className="bg-zinc-900 text-white">No Course</option>
                   {tasks.map((t) => (
                     <option key={t.id} value={t.id} className="bg-zinc-900 text-white">
                       {t.course ? `[${t.course}] ` : ""}{t.title}
