@@ -3328,8 +3328,41 @@ Active Content: ${activePage?.markdown || "None"}`;
                 />
               )}
             </div>
+
+            {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
+            {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} />}
+
+            {/* TAB 5: TASKS & DEADLINES PRIMARY DASHBOARD */}
+            {activeTab === "todos" && (
+              <TodosView
+                quickTodos={quickTodos}
+                filteredQuickTodos={filteredQuickTodos}
+                incompleteTodosCount={incompleteTodosCount}
+                todoFilter={todoFilter}
+                setTodoFilter={setTodoFilter}
+                newTodoInput={newTodoInput}
+                setNewTodoInput={setNewTodoInput}
+                handleAddQuickTodo={handleAddQuickTodo}
+                handleToggleQuickTodo={handleToggleQuickTodo}
+                handleDeleteQuickTodo={handleDeleteQuickTodo}
+                handlePromoteTodoToPlanner={handlePromoteTodoToPlanner}
+                handleClearCompletedTodos={handleClearCompletedTodos}
+              />
+            )}
           </div>
         </section>
+
+        {/* Floating Mini Timer: visible when navigating other tabs while timer is running or elapsed */}
+        {hasMounted && activeTab !== "pomodoro" && (timerRunning || timerSeconds > 0) && (
+          <FloatingMiniTimer
+            timerMode={timerMode}
+            timerSeconds={timerSeconds}
+            timerRunning={timerRunning}
+            onToggleRunning={handleToggleTimerRunning}
+            onReset={handleResetTimer}
+            onOpenFullPomodoro={() => setActiveTab("pomodoro")}
+          />
+        )}
 
         {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
