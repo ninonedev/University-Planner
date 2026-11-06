@@ -526,8 +526,8 @@ export default function PlannerView({
                           key={task.id}
                           className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
                             task.done
-                              ? "bg-white/[0.015] border-white/5 opacity-60"
-                              : "bg-white/[0.03] border-white/10 hover:border-white/20 shadow-sm"
+    ? "bg-black/30 border-white/[0.03] opacity-50"
+    : "bg-black/60 border-white/[0.06] hover:border-white/15 hover:bg-black/80 shadow-lg shadow-black/40"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -548,7 +548,7 @@ export default function PlannerView({
                               </h4>
                               <div className="flex items-center gap-2 mt-2">
                                 {task.course && (
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-950/40 text-indigo-300 border border-indigo-500/25">
                                     {task.course}
                                   </span>
                                 )}
@@ -639,8 +639,8 @@ export default function PlannerView({
                   key={task.id}
                   className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
                     task.done
-                      ? "bg-white/[0.015] border-white/5 opacity-60"
-                      : "bg-white/[0.03] border-white/10 hover:border-emerald-500/30 hover:bg-white/[0.04]"
+    ? "bg-black/30 border-white/[0.03] opacity-50"
+    : "bg-black/60 border-white/[0.06] hover:border-emerald-500/30 hover:bg-black/80 shadow-lg shadow-black/40"
                   }`}
                 >
                   <div className="flex items-start sm:items-center justify-between gap-3">
@@ -662,7 +662,7 @@ export default function PlannerView({
                         </span>
                         <div className="flex items-center gap-2 mt-1">
                           {task.course && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-950/40 text-indigo-300 border border-indigo-500/25">
                               {task.course}
                             </span>
                           )}
