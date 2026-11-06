@@ -595,6 +595,17 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [trashedFolders, setTrashedFolders] = useState<NoteFolder[]>([]);
   const [trashedExams, setTrashedExams] = useState<ExamReadinessCourse[]>([]);
   const [trashedBooks, setTrashedBooks] = useState<StoredBook[]>([]);
+  const [trashedDecks, setTrashedDecks] = useState<FlashcardDeck[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("uni_planner_trashed_decks");
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  });
   const [trashedSessions, setTrashedSessions] = useState<ParsedClassSession[]>(() => {
     if (typeof window !== "undefined") {
       try {
@@ -1319,9 +1330,30 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     triggerInAppNotification("Folder Deleted Permanently", "Folder and notes removed.", "info");
   };
 
+  const handleTrashDeck = (deckId: string) => {
+    const deckToTrash = decks.find((d) => d.id === deckId);
+    if (!deckToTrash) return;
+    setDecks((prev) => prev.filter((d) => d.id !== deckId));
+    setTrashedDecks((prev) => [deckToTrash, ...prev]);
+    triggerInAppNotification("Deck Moved to Trash", `"${deckToTrash.title}" moved to trash.`, "info");
+  };
+
+  const handleRestoreDeck = (deck: FlashcardDeck) => {
+    setTrashedDecks((prev) => prev.filter((d) => d.id !== deck.id));
+    setDecks((prev) => [deck, ...prev]);
+    triggerInAppNotification("Deck Restored", `"${deck.title}" restored to Flashcards.`, "info");
+  };
+
+  const handlePermanentDeleteDeck = (deckId: string) => {
+    setTrashedDecks((prev) => prev.filter((d) => d.id !== deckId));
+    triggerInAppNotification("Permanently Deleted", "Deck permanently removed.", "info");
+  };
+
   const handleEmptyAllTrash = async () => {
     // 1. Immediately wipe trashed sessions
     setTrashedSessions([]);
+      setTrashedDecks([]);
+      localStorage.removeItem("uni_planner_trashed_decks");
     try {
       localStorage.removeItem("uni_planner_trashed_sessions");
       safeSetLocalStorage("uni_planner_trashed_sessions", "[]");
@@ -2710,6 +2742,14 @@ Active Content: ${activePage?.markdown || "None"}`;
 
   useEffect(() => {
     try {
+      localStorage.setItem("uni_planner_trashed_decks", JSON.stringify(trashedDecks));
+    } catch (e) {
+      console.error("Failed to save trashed decks:", e);
+    }
+  }, [trashedDecks]);
+
+  useEffect(() => {
+    try {
       const saved = localStorage.getItem("uni_planner_trashed_sessions");
       if (saved) {
         setTrashedSessions(JSON.parse(saved));
@@ -2731,6 +2771,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     (trashedFolders?.length || 0) +
     (trashedExams?.length || 0) +
     (trashedBooks?.length || 0) +
+    (trashedDecks?.length || 0) +
     (trashedSessions?.length || 0);
   const totalTrashCount = safeTrashedCount;
 
@@ -3171,10 +3212,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   );
                   triggerInAppNotification("Card Deleted", "Card removed from deck.", "info");
                 }}
-                onDeleteDeck={(deckId) => {
-                  setDecks((prev) => prev.filter((d) => d.id !== deckId));
-                  triggerInAppNotification("Deck Deleted", "Deck removed.", "info");
-                }}
+                onDeleteDeck={(deckId) => handleTrashDeck(deckId)}
               />
             )}
 
@@ -3508,6 +3546,58 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
               ) : (
                 <>
+                  {trashedDecks.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
+                          <Layers className="w-3.5 h-3.5" />
+                          <span>Flashcard Decks</span>
+                        </div>
+                        <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                          {trashedDecks.length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {trashedDecks.map((deck) => (
+                          <div
+                            key={deck.id}
+                            className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition"
+                          >
+                            <div className="flex items-center gap-2.5 truncate">
+                              <Layers className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                              <span className="truncate text-white font-medium">{deck.title}</span>
+                              <span className="text-[10px] text-[#71717A] font-mono">
+                                ({deck.cards?.length || 0} {(deck.cards?.length || 0) === 1 ? "card" : "cards"})
+                              </span>
+                              {deck.course && (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 truncate max-w-[120px]">
+                                  {deck.course}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => handleRestoreDeck(deck)}
+                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1.5 cursor-pointer text-xs font-medium"
+                                title="Restore Deck"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                onClick={() => handlePermanentDeleteDeck(deck.id)}
+                                className="p-1.5 text-[#71717A] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                                title="Delete Permanently"
+                              >
+                                <Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {trashedFolders.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between px-1">
