@@ -1,6 +1,6 @@
-import { purgeWorkspaceData } from "@/lib/storage";
 "use client";
 
+import { purgeWorkspaceData } from "@/lib/storage";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Workspace, WorkspaceContextType } from "@/types/workspace";
 import { initWorkspaces } from "@/lib/workspaceStorage";

@@ -631,7 +631,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     // Issue 3: Reset stale course filters and subject focus across semester boundaries
     setCourseFilter("ALL");
     if (typeof setSubjectFocus === "function") {
-      setSubjectFocus(null);
+      setSubjectFocus("all");
     }
 
     // 1. Load schedule synchronously
