@@ -18,8 +18,10 @@ import {
   Pin,
   X,
   Search,
-  ExternalLink
+  BookOpen,
+  Layers
 } from "lucide-react";
+import { StoredBook, getAllBooksFromDB } from "@/lib/pdfStorage";
 
 export type Priority = "high" | "medium" | "low";
 
@@ -36,6 +38,7 @@ export interface Task {
   priority: Priority;
   done: boolean;
   linkedNoteIds?: string[];
+  linkedBookIds?: string[];
   attachments?: TaskAttachment[];
 }
 
@@ -83,8 +86,8 @@ interface PlannerViewProps {
   toLocalDateString: (d: Date) => string;
   onDropDay: (dateStr: string) => void;
   toggleTask: (taskId: string) => void;
-  handleAttachFileToTask?: (taskId: string, file: File) => void;
   handleJumpToPage?: (pageId: string) => void;
+  handleOpenBook?: (bookId: string) => void;
   pages?: PageDoc[];
   activeTaskMenuId?: string | null;
   setActiveTaskMenuId?: React.Dispatch<React.SetStateAction<string | null>>;
@@ -122,14 +125,30 @@ export default function PlannerView({
   onDropDay,
   toggleTask,
   handleJumpToPage,
+  handleOpenBook,
   pages = [],
   handleDeleteTask,
 }: PlannerViewProps) {
   const [activePickerTaskId, setActivePickerTaskId] = useState<string | null>(null);
+  const [pickerTab, setPickerTab] = useState<"notes" | "books">("notes");
   const [searchQuery, setSearchQuery] = useState("");
+  const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
   const pickerRef = useRef<HTMLDivElement>(null);
 
-  // Close note picker on outside click
+  // Load books from IndexedDB for pinning
+  useEffect(() => {
+    let mounted = true;
+    getAllBooksFromDB().then((books) => {
+      if (mounted) {
+        setLibraryBooks(books.filter((b) => !b.trashed));
+      }
+    }).catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [activePickerTaskId]);
+
+  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
@@ -141,7 +160,7 @@ export default function PlannerView({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const togglePinNoteToTask = (taskId: string, noteId: string) => {
+  const togglePinNote = (taskId: string, noteId: string) => {
     setTasks((prev) =>
       prev.map((t) => {
         if (t.id !== taskId) return t;
@@ -152,6 +171,29 @@ export default function PlannerView({
         return { ...t, linkedNoteIds: next };
       })
     );
+  };
+
+  const togglePinBook = (taskId: string, bookId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId) return t;
+        const current = t.linkedBookIds || [];
+        const next = current.includes(bookId)
+          ? current.filter((id) => id !== bookId)
+          : [...current, bookId];
+        return { ...t, linkedBookIds: next };
+      })
+    );
+  };
+
+  const openBookInViewer = (bookId: string) => {
+    if (handleOpenBook) {
+      handleOpenBook(bookId);
+    } else {
+      localStorage.setItem("uni_planner_active_book_id", bookId);
+      window.location.hash = "#coursebooks";
+      window.dispatchEvent(new Event("hashchange"));
+    }
   };
 
   const priorityBadge = (p: Priority) => {
@@ -171,8 +213,13 @@ export default function PlannerView({
     (p.title || "Untitled Note").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const filteredBooks = libraryBooks.filter((b) =>
+    (b.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (b.folderId || "").toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="space-y-6 w-full max-w-6xl mx-auto pb-16 select-none animate-in fade-in duration-200">
+    <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
       {/* Top Glass Control Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
         <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -235,7 +282,6 @@ export default function PlannerView({
 
         {/* Right Controls: Course Filter & Layout Switcher */}
         <div className="relative flex flex-wrap items-center gap-3">
-          {/* Course Filter Dropdown */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <select
@@ -252,7 +298,6 @@ export default function PlannerView({
             </select>
           </div>
 
-          {/* Layout Segmented Control */}
           <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <button
               type="button"
@@ -473,6 +518,10 @@ export default function PlannerView({
                         .map((id) => pages.find((p) => p.id === id))
                         .filter(Boolean) as PageDoc[];
 
+                      const linkedBooks = (task.linkedBookIds || [])
+                        .map((id) => libraryBooks.find((b) => b.id === id))
+                        .filter(Boolean) as StoredBook[];
+
                       return (
                         <div
                           key={task.id}
@@ -509,7 +558,8 @@ export default function PlannerView({
                                 </span>
                               </div>
 
-                              {linkedNotes.length > 0 && (
+                              {/* Pinned Elements in Board */}
+                              {(linkedNotes.length > 0 || linkedBooks.length > 0) && (
                                 <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
                                   {linkedNotes.map((note) => (
                                     <span
@@ -518,7 +568,17 @@ export default function PlannerView({
                                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
                                     >
                                       <FileText className="w-3 h-3 text-indigo-400" />
-                                      <span className="truncate max-w-[120px]">{note.title || "Untitled"}</span>
+                                      <span className="truncate max-w-[110px]">{note.title || "Untitled"}</span>
+                                    </span>
+                                  ))}
+                                  {linkedBooks.map((book) => (
+                                    <span
+                                      key={book.id}
+                                      onClick={() => openBookInViewer(book.id)}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 hover:underline cursor-pointer"
+                                    >
+                                      <BookOpen className="w-3 h-3 text-emerald-400" />
+                                      <span className="truncate max-w-[110px]">{book.name}</span>
                                     </span>
                                   ))}
                                 </div>
@@ -569,6 +629,12 @@ export default function PlannerView({
                 .map((id) => pages.find((p) => p.id === id))
                 .filter(Boolean) as PageDoc[];
 
+              const linkedBooks = (task.linkedBookIds || [])
+                .map((id) => libraryBooks.find((b) => b.id === id))
+                .filter(Boolean) as StoredBook[];
+
+              const totalPinned = linkedNotes.length + linkedBooks.length;
+
               return (
                 <div
                   key={task.id}
@@ -613,7 +679,7 @@ export default function PlannerView({
                         {task.priority}
                       </span>
 
-                      {/* Pin Existing Note Trigger & Dropdown */}
+                      {/* Unified Pin Picker Button */}
                       <div className="relative">
                         <button
                           type="button"
@@ -622,27 +688,28 @@ export default function PlannerView({
                             setSearchQuery("");
                           }}
                           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 border ${
-                            isPickerOpen || linkedNotes.length > 0
+                            isPickerOpen || totalPinned > 0
                               ? "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"
                               : "bg-white/[0.02] hover:bg-white/[0.06] border-white/5 text-zinc-400 hover:text-white"
                           }`}
-                          title="Pin existing notes from this app"
+                          title="Pin notes or whole books from your library"
                         >
                           <Pin className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline text-[11px]">
-                            {linkedNotes.length > 0 ? `${linkedNotes.length} Pinned` : "Pin Note"}
+                            {totalPinned > 0 ? `${totalPinned} Pinned` : "Pin Note / Book"}
                           </span>
                         </button>
 
+                        {/* Floating Dual-Tab Picker Dropdown (Rendered Upward) */}
                         {isPickerOpen && (
                           <div
                             ref={pickerRef}
-                            className="absolute right-0 bottom-full mb-2 w-72 p-3 rounded-2xl bg-zinc-950/95 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 animate-in fade-in zoom-in-95 duration-150"
+                            className="absolute right-0 bottom-full mb-2 w-80 p-3 rounded-2xl bg-zinc-950/95 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 animate-in fade-in zoom-in-95 duration-150"
                           >
                             <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                               <span className="text-xs font-semibold text-white flex items-center gap-1.5">
                                 <Pin className="w-3.5 h-3.5 text-indigo-400" />
-                                Pin Existing Notes
+                                Pin Existing Material
                               </span>
                               <button
                                 type="button"
@@ -653,45 +720,116 @@ export default function PlannerView({
                               </button>
                             </div>
 
+                            {/* Dual Segmented Tabs: Notes vs Course Books */}
+                            <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10">
+                              <button
+                                type="button"
+                                onClick={() => setPickerTab("notes")}
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                                  pickerTab === "notes"
+                                    ? "bg-indigo-600 text-white shadow-sm"
+                                    : "text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                <FileText className="w-3 h-3" />
+                                <span>Notes ({pages.length})</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPickerTab("books")}
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                                  pickerTab === "books"
+                                    ? "bg-emerald-600 text-white shadow-sm"
+                                    : "text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                <BookOpen className="w-3 h-3" />
+                                <span>Books ({libraryBooks.length})</span>
+                              </button>
+                            </div>
+
+                            {/* Filter input */}
                             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs">
                               <Search className="w-3 h-3 text-zinc-400 shrink-0" />
                               <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search existing notes..."
+                                placeholder={pickerTab === "notes" ? "Search notes..." : "Search books / PDFs..."}
                                 className="w-full bg-transparent text-white placeholder-zinc-500 outline-none text-xs"
                                 autoFocus
                               />
                             </div>
 
+                            {/* Items List */}
                             <div className="max-h-48 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                              {filteredPages.length === 0 ? (
+                              {pickerTab === "notes" ? (
+                                filteredPages.length === 0 ? (
+                                  <div className="text-center py-4 text-[11px] text-zinc-500">
+                                    {pages.length === 0 ? "No notes found in workspace" : "No matching notes"}
+                                  </div>
+                                ) : (
+                                  filteredPages.map((page) => {
+                                    const isPinned = (task.linkedNoteIds || []).includes(page.id);
+                                    return (
+                                      <button
+                                        key={page.id}
+                                        type="button"
+                                        onClick={() => togglePinNote(task.id, page.id)}
+                                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
+                                          isPinned
+                                            ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                            : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
+                                        }`}
+                                      >
+                                        <div className="flex items-center gap-2 truncate">
+                                          <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                          <span className="truncate">{page.title || "Untitled Note"}</span>
+                                        </div>
+                                        <span
+                                          className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                            isPinned
+                                              ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                              : "text-zinc-500"
+                                          }`}
+                                        >
+                                          {isPinned ? "Pinned" : "Pin"}
+                                        </span>
+                                      </button>
+                                    );
+                                  })
+                                )
+                              ) : filteredBooks.length === 0 ? (
                                 <div className="text-center py-4 text-[11px] text-zinc-500">
-                                  {pages.length === 0 ? "No notes found in workspace" : "No matching notes"}
+                                  {libraryBooks.length === 0 ? "No books found in Library" : "No matching books"}
                                 </div>
                               ) : (
-                                filteredPages.map((page) => {
-                                  const isPinned = (task.linkedNoteIds || []).includes(page.id);
+                                filteredBooks.map((book) => {
+                                  const isPinned = (task.linkedBookIds || []).includes(book.id);
                                   return (
                                     <button
-                                      key={page.id}
+                                      key={book.id}
                                       type="button"
-                                      onClick={() => togglePinNoteToTask(task.id, page.id)}
+                                      onClick={() => togglePinBook(task.id, book.id)}
                                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                         isPinned
-                                          ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                          ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-200"
                                           : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                       }`}
                                     >
                                       <div className="flex items-center gap-2 truncate">
-                                        <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                                        <span className="truncate">{page.title || "Untitled Note"}</span>
+                                        <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                        <div className="truncate min-w-0">
+                                          <div className="truncate">{book.name}</div>
+                                          {book.folderId && (
+                                            <div className="text-[10px] text-zinc-500 font-mono">{book.folderId}</div>
+                                          )}
+                                        </div>
                                       </div>
                                       <span
-                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
                                           isPinned
-                                            ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                            ? "bg-emerald-500/30 text-emerald-200 font-bold"
                                             : "text-zinc-500"
                                         }`}
                                       >
@@ -717,13 +855,15 @@ export default function PlannerView({
                     </div>
                   </div>
 
-                  {/* Pinned Notes List Below Task */}
-                  {linkedNotes.length > 0 && (
+                  {/* Pinned Notes & Books List Below Task */}
+                  {(linkedNotes.length > 0 || linkedBooks.length > 0) && (
                     <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
                         <Pin className="w-3 h-3 text-indigo-400" />
-                        Pinned Notes:
+                        Pinned:
                       </span>
+
+                      {/* Pinned Notes */}
                       {linkedNotes.map((note) => (
                         <div
                           key={note.id}
@@ -742,10 +882,39 @@ export default function PlannerView({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              togglePinNoteToTask(task.id, note.id);
+                              togglePinNote(task.id, note.id);
                             }}
                             className="text-zinc-500 hover:text-rose-400 p-0.5 rounded cursor-pointer transition"
                             title="Unpin note"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+
+                      {/* Pinned Books */}
+                      {linkedBooks.map((book) => (
+                        <div
+                          key={book.id}
+                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-emerald-500/10 border border-emerald-500/20 hover:border-emerald-500/40 text-emerald-300 transition"
+                        >
+                          <BookOpen className="w-3 h-3 text-emerald-400" />
+                          <button
+                            type="button"
+                            onClick={() => openBookInViewer(book.id)}
+                            className="hover:underline truncate max-w-[150px] cursor-pointer text-left"
+                            title="Open book in Library viewer"
+                          >
+                            {book.name}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              togglePinBook(task.id, book.id);
+                            }}
+                            className="text-zinc-500 hover:text-rose-400 p-0.5 rounded cursor-pointer transition"
+                            title="Unpin book"
                           >
                             <X className="w-3 h-3" />
                           </button>
