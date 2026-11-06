@@ -2955,6 +2955,8 @@ Active Content: ${activePage?.markdown || "None"}`;
       case "todos": return { label: "Tasks", icon: ListTodo, color: "text-teal-400" };
       case "timetable": return { label: "Timetable", icon: Calendar, color: "text-sky-400" };
       case "coursebooks": return { label: "Library", icon: FileText, color: "text-purple-400" };
+      case "pomodoro": return { label: "Focus Timer", icon: Clock, color: "text-rose-400" };
+      case "flashcards": return { label: "Flashcards", icon: Layers, color: "text-indigo-400" };
       default: return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
     }
   }, [activeTab]);
