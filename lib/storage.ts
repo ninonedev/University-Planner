@@ -917,41 +917,53 @@ export function loadWorkspaceFolders<T = any[]>(workspaceId?: string): T {
 
 export async function loadWorkspaceQuickTodos<T = any[]>(workspaceId?: string): Promise<T> {
   const targetWs = workspaceId || "ws_default";
-  const filename = targetWs === "ws_default" ? "quick_todos.json" : `quick_todos_${targetWs}.json`;
-  
-  // 1. Try reading from physical disk via Tauri
+  const fileName = targetWs === "ws_default" ? "quick_todos.json" : `quick_todos_${targetWs}.json`;
+  const filePath = `${DATA_DIR}/${fileName}`;
+
   if (isTauri()) {
     try {
-      const data = await readDataFile<T>(filename);
-      if (data && Array.isArray(data)) return data;
-    } catch {}
+      const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const fileExists = await exists(filePath, { baseDir: BaseDirectory.Document });
+      if (fileExists) {
+        const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
+        if (raw && raw.trim().length > 0) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed as T;
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to read quick todos from disk:", e);
+    }
   }
 
-  // 2. Fallback to localStorage
+  // Fallback to localStorage
   try {
     const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
     const raw = localStorage.getItem(key) || (targetWs === "ws_default" ? localStorage.getItem("uni_planner_ws_default_quick_todos") : null);
     if (raw && raw !== "[]") return JSON.parse(raw) as T;
   } catch (e) {
-    console.error("Failed to load workspace quick todos:", e);
+    console.error("Failed to load workspace quick todos from localStorage:", e);
   }
   return [] as unknown as T;
 }
 
 export async function saveWorkspaceQuickTodos(todos: any[], workspaceId?: string): Promise<void> {
   const targetWs = workspaceId || "ws_default";
-  const filename = targetWs === "ws_default" ? "quick_todos.json" : `quick_todos_${targetWs}.json`;
+  const fileName = targetWs === "ws_default" ? "quick_todos.json" : `quick_todos_${targetWs}.json`;
+  const filePath = `${DATA_DIR}/${fileName}`;
 
-  // 1. Save to physical disk
   if (isTauri()) {
     try {
-      await writeDataFile(filename, todos);
+      const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      await writeTextFile(filePath, JSON.stringify(todos, null, 2), {
+        baseDir: BaseDirectory.Document,
+      });
     } catch (e) {
       console.warn("Failed to write quick todos to disk:", e);
     }
   }
 
-  // 2. Mirror in localStorage
+  // Mirror in localStorage
   try {
     const key = targetWs === "ws_default" ? "uni_planner_quick_todos" : `uni_planner_quick_todos_${targetWs}`;
     localStorage.setItem(key, JSON.stringify(todos));

@@ -1131,7 +1131,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [tasks, plannerLayout, pages, folders, quickTodos, trashedPages, trashedFolders, trashedExams, examReadiness, courseGrades, studySessions, decks, loaded]);
+  }, [tasks, plannerLayout, pages, folders, quickTodos, trashedPages, trashedFolders, trashedExams, examReadiness, courseGrades, studySessions, decks, loaded, activeWorkspace?.id]);
 
   // Isolated into PomodoroTimer component
 
