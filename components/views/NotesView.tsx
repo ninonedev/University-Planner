@@ -221,7 +221,7 @@ export default function NotesView({
       <header className="flex flex-wrap justify-between items-center gap-2 shrink-0">
         <div className="flex items-center gap-2" />
 
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md shadow-sm">
+        <div className="flex items-center p-1 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl shadow-lg">
           <button
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
@@ -231,9 +231,12 @@ export default function NotesView({
             <span>Flashcards</span>
           </button>
 
+          <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
+
           <button
             onClick={handleExportMarkdown}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs text-zinc-300 hover:text-white backdrop-blur-md transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
+            title="Export Markdown"
           >
             <Download className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">Export</span>
@@ -242,7 +245,7 @@ export default function NotesView({
           {onDeleteActiveNote && activePage && (
             <button
               onClick={() => onDeleteActiveNote(activePage.id)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-xs text-rose-400 backdrop-blur-md transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-rose-500/10 text-xs text-zinc-400 hover:text-rose-400 transition-all duration-150 active:scale-95 cursor-pointer"
               title="Delete Note"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -252,22 +255,25 @@ export default function NotesView({
 
           <button
             onClick={openHistory}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs text-zinc-300 hover:text-white backdrop-blur-md transition cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
+            title="Version History"
           >
             <History className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">History</span>
           </button>
+
+          <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
 
           <button
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 active:scale-95 cursor-pointer ${
               rightPanelOpen
                 ? "bg-white/10 text-white"
-                : "text-zinc-400 hover:text-white hover:bg-white/5"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"
             }`}
-            title="Toggle Utilities Sidebar"
+            title="Toggle Outline"
           >
-            <Bookmark className="w-3.5 h-3.5" />
+            <Bookmark className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">Outline</span>
             <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
           </button>
