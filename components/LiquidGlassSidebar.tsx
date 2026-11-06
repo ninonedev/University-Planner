@@ -120,6 +120,19 @@ export default function LiquidGlassSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
+  // Auto-expand folder of active page
+  useEffect(() => {
+    if (!activePageId) return;
+    const activePage = pages.find((p) => p.id === activePageId);
+    if (activePage) {
+      const parentFolderId = activePage.folderId || (folders.length > 0 ? folders[0].id : null);
+      if (parentFolderId) {
+        setExpandedFolders((prev) => ({ ...prev, [parentFolderId]: true }));
+      }
+    }
+  }, [activePageId, pages, folders]);
+
+
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setExpandedFolders((prev) => ({
@@ -276,6 +289,7 @@ export default function LiquidGlassSidebar({
                                   [folder.id]: !prev[folder.id],
                                 }));
                                 if (onSelectFolder) onSelectFolder(folder.id);
+                                setExpandedFolders((prev) => ({ ...prev, [folder.id]: true }));
                               }}
                             >
                               {/* Branch curve into folder */}
