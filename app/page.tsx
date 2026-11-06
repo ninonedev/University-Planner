@@ -2806,7 +2806,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           }
         }}
         setIsNotesDropdownOpen={setIsNotesDropdownOpen}
-        onCreatePageInFolder={() => handleCreatePageInFolder()}
+        onCreatePageInFolder={() => handleCreatePageInFolder(targetFolderId || (folders.length > 0 ? folders[0].id : undefined))}
         onCreateFolder={() => handleOpenCreateFolderModal()}
         onNoteImported={handleNoteImported}
         onOpenPdfModal={() => setIsPdfModalOpen(true)}

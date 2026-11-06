@@ -242,6 +242,28 @@ export default function LiquidGlassSidebar({
                     />
                   </div>
 
+                  
+                  {/* Unfiled Pages if any */}
+                  {pages.filter((p) => !p.folderId).length > 0 && (
+                    <div className="relative pl-1 mb-1">
+                      <div className="text-[10px] font-mono text-white/40 px-2 py-0.5 uppercase tracking-wider">Unfiled Notes</div>
+                      {pages.filter((p) => !p.folderId).map((page) => (
+                        <div
+                          key={page.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveTab("notes");
+                            if (onSelectPage) onSelectPage(page.id);
+                          }}
+                          className={"flex items-center gap-2 py-1 px-2.5 rounded-lg text-xs cursor-pointer truncate transition " + (activePageId === page.id ? "bg-indigo-500/20 text-indigo-200 font-medium" : "text-white/70 hover:text-white hover:bg-white/10")}
+                        >
+                          <FileText className="w-3 h-3 text-white/40 shrink-0" />
+                          <span className="truncate">{page.title || "Untitled Note"}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   {folders.length === 0 ? (
                     <div className="text-[11px] text-white/40 pl-6 py-1">No folders yet.</div>
                   ) : (
