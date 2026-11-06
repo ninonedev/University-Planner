@@ -3405,7 +3405,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             </div>
 
             {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
-            {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} />}
+            {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} studySessions={studySessions} />}
 
             {/* TAB 5: TASKS & DEADLINES PRIMARY DASHBOARD */}
             {activeTab === "todos" && (
