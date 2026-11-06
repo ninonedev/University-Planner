@@ -26,6 +26,7 @@ import {
   Paperclip,
   Bookmark,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import type { EditorHandle } from "@/components/Editor";
@@ -87,6 +88,7 @@ interface NotesViewProps {
   handleGenerateFlashcardsFromNote: () => void;
   generatingDeck: boolean;
   handleExportMarkdown: () => void;
+  onDeleteActiveNote?: (pageId: string) => void;
   handleUpdatePageTitle: (title: string) => void;
   handleSendChatMessage: (msg: string) => void;
   loaded: boolean;
@@ -137,6 +139,7 @@ export default function NotesView({
   handleGenerateFlashcardsFromNote,
   generatingDeck,
   handleExportMarkdown,
+  onDeleteActiveNote,
   handleUpdatePageTitle,
   handleSendChatMessage,
   loaded,
@@ -243,6 +246,17 @@ export default function NotesView({
             <Download className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">Export</span>
           </button>
+
+          {onDeleteActiveNote && activePage && (
+            <button
+              onClick={() => onDeleteActiveNote(activePage.id)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-rose-500/10 border border-[var(--border-color)] hover:border-rose-500/30 text-xs text-rose-400 transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
+              title="Delete Note"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Delete</span>
+            </button>
+          )}
 
           <button
             onClick={openHistory}

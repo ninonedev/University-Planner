@@ -3044,6 +3044,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 handleGenerateFlashcardsFromNote={() => setIsFlashcardConfigOpen(true)}
                 generatingDeck={generatingDeck}
                 handleExportMarkdown={handleExportMarkdown}
+                onDeleteActiveNote={(id) => handleMoveToTrash(id, { stopPropagation: () => {} } as any)}
                 handleUpdatePageTitle={handleUpdatePageTitle}
                 handleSendChatMessage={handleSendChatMessage}
                 loaded={loaded}
@@ -3481,20 +3482,36 @@ Active Content: ${activePage?.markdown || "None"}`;
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-color)]">
-              <button
-                type="button"
-                onClick={() => setIsFolderModalOpen(false)}
-                className="px-3 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-[var(--text-main)] text-xs cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className={`px-4 py-1.5 rounded-lg btn-accent text-xs font-semibold cursor-pointer shadow-md`}
-              >
-                {folderModalMode === "create" ? "Create Folder" : "Save Changes"}
-              </button>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-color)]">
+              {folderModalMode === "rename" && targetFolderId ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm("Are you sure you want to delete this folder and move its notes to trash?")) {
+                      handleDeleteFolder(targetFolderId);
+                      setIsFolderModalOpen(false);
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-medium cursor-pointer transition"
+                >
+                  Delete Folder
+                </button>
+              ) : <div />}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsFolderModalOpen(false)}
+                  className="px-3 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-[var(--text-main)] text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={`px-4 py-1.5 rounded-lg btn-accent text-xs font-semibold cursor-pointer shadow-md`}
+                >
+                  {folderModalMode === "create" ? "Create Folder" : "Save Changes"}
+                </button>
+              </div>
             </div>
           </form>
         </div>
