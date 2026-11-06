@@ -564,39 +564,176 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     document.documentElement.setAttribute("data-theme", initial);
   }, []);
 
-    // Global Background Pomodoro Monitor
-  useEffect(() => {
-    const interval = setInterval(() => {
+    
+
+    // ----------------------------------------------------
+  
+
+    // ----------------------------------------------------
+  // ROOT PERSISTENT POMODORO ENGINE
+  // ----------------------------------------------------
+  const [focusMins, setFocusMins] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_planner_pomodoro_focus");
+      return saved ? parseInt(saved, 10) || 25 : 25;
+    }
+    return 25;
+  });
+
+  const [breakMins, setBreakMins] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_planner_pomodoro_break");
+      return saved ? parseInt(saved, 10) || 5 : 5;
+    }
+    return 5;
+  });
+
+  const [timerMode, setTimerMode] = useState<"focus" | "break">(() => {
+    if (typeof window !== "undefined") {
       try {
         const raw = localStorage.getItem("uni_planner_pomodoro_state");
-        if (!raw) return;
-        const state = JSON.parse(raw);
-        if (state.running && state.endTime && Date.now() >= state.endTime) {
-          state.running = false;
-          if (state.mode === "focus") {
-            const duration = parseInt(localStorage.getItem("uni_planner_pomodoro_focus") || "25", 10);
-            const session = {
-              id: "session-" + Date.now(),
-              course: state.course || "General Study",
-              durationMinutes: duration,
-              date: toLocalDateString(new Date()),
-            };
-            setStudySessions((prev) => [session, ...prev]);
-            triggerInAppNotification("Focus Session Completed", "Logged focus block for " + (state.course || "General Study") + ".", "timer");
-            state.mode = "break";
-            state.secondsLeft = parseInt(localStorage.getItem("uni_planner_pomodoro_break") || "5", 10) * 60;
-          } else {
-            triggerInAppNotification("Break Finished", "Ready to start your next study block.", "timer");
-            state.mode = "focus";
-            state.secondsLeft = parseInt(localStorage.getItem("uni_planner_pomodoro_focus") || "25", 10) * 60;
-          }
-          delete state.endTime;
-          localStorage.setItem("uni_planner_pomodoro_state", JSON.stringify(state));
+        if (raw) return JSON.parse(raw).mode || "focus";
+      } catch {}
+    }
+    return "focus";
+  });
+
+  const [timerCourse, setTimerCourse] = useState<string>("General Study");
+
+  const [timerRunning, setTimerRunning] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("uni_planner_pomodoro_state");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.running && parsed.endTime) return parsed.endTime > Date.now();
         }
       } catch {}
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [toLocalDateString]);
+    }
+    return false;
+  });
+
+  const [timerSeconds, setTimerSeconds] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("uni_planner_pomodoro_state");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.running && parsed.endTime) {
+            return Math.max(0, Math.round((parsed.endTime - Date.now()) / 1000));
+          }
+          if (typeof parsed.secondsLeft === "number") return parsed.secondsLeft;
+        }
+      } catch {}
+    }
+    return 25 * 60;
+  });
+
+  const timerTargetEndRef = useRef<number | null>(null);
+
+  const savePomodoroState = (running: boolean, secs: number, mode: "focus" | "break", course: string) => {
+    try {
+      localStorage.setItem(
+        "uni_planner_pomodoro_state",
+        JSON.stringify({
+          running,
+          mode,
+          secondsLeft: secs,
+          endTime: running ? Date.now() + secs * 1000 : null,
+          course,
+        })
+      );
+    } catch {}
+  };
+
+  const handleToggleTimerRunning = () => {
+    setTimerRunning((prev) => {
+      const next = !prev;
+      if (next) {
+        timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
+        savePomodoroState(true, timerSeconds, timerMode, timerCourse);
+      } else {
+        timerTargetEndRef.current = null;
+        savePomodoroState(false, timerSeconds, timerMode, timerCourse);
+      }
+      return next;
+    });
+  };
+
+  const handleResetTimer = () => {
+    setTimerRunning(false);
+    timerTargetEndRef.current = null;
+    const initialSec = timerMode === "focus" ? focusMins * 60 : breakMins * 60;
+    setTimerSeconds(initialSec);
+    savePomodoroState(false, initialSec, timerMode, timerCourse);
+  };
+
+  const handleModeChange = (mode: "focus" | "break") => {
+    setTimerRunning(false);
+    timerTargetEndRef.current = null;
+    setTimerMode(mode);
+    const initialSec = mode === "focus" ? focusMins * 60 : breakMins * 60;
+    setTimerSeconds(initialSec);
+    savePomodoroState(false, initialSec, mode, timerCourse);
+  };
+
+  const handleDurationsChange = (newFocus: number, newBreak: number) => {
+    setFocusMins(newFocus);
+    setBreakMins(newBreak);
+    try {
+      localStorage.setItem("uni_planner_pomodoro_focus", String(newFocus));
+      localStorage.setItem("uni_planner_pomodoro_break", String(newBreak));
+    } catch {}
+    if (!timerRunning) {
+      const initialSec = timerMode === "focus" ? newFocus * 60 : newBreak * 60;
+      setTimerSeconds(initialSec);
+      savePomodoroState(false, initialSec, timerMode, timerCourse);
+    }
+  };
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (timerRunning) {
+      if (!timerTargetEndRef.current) {
+        timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
+      }
+      interval = setInterval(() => {
+        if (!timerTargetEndRef.current) return;
+        const left = Math.max(0, Math.round((timerTargetEndRef.current - Date.now()) / 1000));
+        setTimerSeconds(left);
+
+        if (left <= 0) {
+          setTimerRunning(false);
+          timerTargetEndRef.current = null;
+          if (timerMode === "focus") {
+            const completedSession = {
+              id: "session-" + Date.now(),
+              course: timerCourse,
+              durationMinutes: focusMins,
+              date: toLocalDateString(new Date()),
+            };
+            setStudySessions((prev) => [completedSession, ...prev]);
+            triggerInAppNotification(
+              "Focus Session Complete",
+              "Logged " + focusMins + "m for " + timerCourse,
+              "timer"
+            );
+            setTimerMode("break");
+            setTimerSeconds(breakMins * 60);
+            savePomodoroState(false, breakMins * 60, "break", timerCourse);
+          } else {
+            triggerInAppNotification("Break Finished", "Ready to start your next study block.", "timer");
+            setTimerMode("focus");
+            setTimerSeconds(focusMins * 60);
+            savePomodoroState(false, focusMins * 60, "focus", timerCourse);
+          }
+        }
+      }, 500);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [timerRunning, timerMode, timerCourse, focusMins, breakMins, toLocalDateString]);
 
   const handleApplyTheme = (themeName: "dark" | "creme" | "white") => {
     setCurrentTheme(themeName);
@@ -3204,18 +3341,19 @@ Active Content: ${activePage?.markdown || "None"}`;
             {activeTab === "pomodoro" && (
               <FocusTimerWorkspace
                 courses={distinctCoursesOnly}
-                initialCourse={distinctCoursesOnly[0] || "General Study"}
                 studySessions={studySessions}
-                onSessionComplete={(session) => {
-                  setStudySessions((prev) => [session, ...prev]);
-                  triggerInAppNotification(
-                    "Focus Session Complete",
-                    `Logged ${session.durationMinutes}m for ${session.course}`,
-                    "timer"
-                  );
-                }}
-                onNotify={(title, message, type) => triggerInAppNotification(title, message, type)}
                 toLocalDateString={toLocalDateString}
+                timerCourse={timerCourse}
+                onCourseChange={setTimerCourse}
+                timerMode={timerMode}
+                onModeChange={handleModeChange}
+                timerRunning={timerRunning}
+                onToggleRunning={handleToggleTimerRunning}
+                timerSeconds={timerSeconds}
+                onReset={handleResetTimer}
+                focusMins={focusMins}
+                breakMins={breakMins}
+                onDurationsChange={handleDurationsChange}
               />
             )}
 
