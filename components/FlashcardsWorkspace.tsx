@@ -10,7 +10,6 @@ import {
   CheckCircle,
   X,
   Trash2,
-  Edit3,
 } from "lucide-react";
 import { FlashcardDeck, Flashcard } from "@/lib/storage";
 
@@ -20,7 +19,7 @@ interface FlashcardsWorkspaceProps {
   onStartReview: (deck: FlashcardDeck) => void;
   onCreateDeck: (title: string, course: string) => void;
   onOpenDeckConfig: () => void;
-  onAddCardToDeck: (deckId: string, front: string, back: string) => void;
+  onAddCardToDeck: (deckId: string, question: string, answer: string) => void;
   onDeleteCardFromDeck: (deckId: string, cardId: string) => void;
   onDeleteDeck?: (deckId: string) => void;
 }
@@ -41,8 +40,8 @@ export default function FlashcardsWorkspace({
 
   // Card Management Modal State
   const [managingDeckId, setManagingDeckId] = useState<string | null>(null);
-  const [cardFront, setCardFront] = useState("");
-  const [cardBack, setCardBack] = useState("");
+  const [cardQuestion, setCardQuestion] = useState("");
+  const [cardAnswer, setCardAnswer] = useState("");
 
   const activeDeck = decks.find((d) => d.id === managingDeckId);
 
@@ -56,10 +55,10 @@ export default function FlashcardsWorkspace({
 
   const handleAddCard = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!managingDeckId || !cardFront.trim() || !cardBack.trim()) return;
-    onAddCardToDeck(managingDeckId, cardFront.trim(), cardBack.trim());
-    setCardFront("");
-    setCardBack("");
+    if (!managingDeckId || !cardQuestion.trim() || !cardAnswer.trim()) return;
+    onAddCardToDeck(managingDeckId, cardQuestion.trim(), cardAnswer.trim());
+    setCardQuestion("");
+    setCardAnswer("");
   };
 
   const totalCards = decks.reduce((acc, d) => acc + (d.cards?.length || 0), 0);
@@ -259,24 +258,24 @@ export default function FlashcardsWorkspace({
                 <div className="space-y-2">
                   <textarea
                     rows={2}
-                    placeholder="Front (Question, term, prompt)..."
-                    value={cardFront}
-                    onChange={(e) => setCardFront(e.target.value)}
+                    placeholder="Question, prompt, or term..."
+                    value={cardQuestion}
+                    onChange={(e) => setCardQuestion(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500 resize-none"
                     autoFocus
                   />
                   <textarea
                     rows={2}
-                    placeholder="Back (Answer, definition, explanation)..."
-                    value={cardBack}
-                    onChange={(e) => setCardBack(e.target.value)}
+                    placeholder="Answer, definition, or explanation..."
+                    value={cardAnswer}
+                    onChange={(e) => setCardAnswer(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500 resize-none"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    disabled={!cardFront.trim() || !cardBack.trim()}
+                    disabled={!cardQuestion.trim() || !cardAnswer.trim()}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-semibold transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -293,7 +292,7 @@ export default function FlashcardsWorkspace({
 
                 {!activeDeck.cards || activeDeck.cards.length === 0 ? (
                   <p className="text-xs text-[var(--text-muted)] text-center py-4">
-                    No cards added yet. Write a prompt and answer above to add the first card!
+                    No cards added yet. Write a question and answer above to add the first card!
                   </p>
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar">
@@ -305,11 +304,11 @@ export default function FlashcardsWorkspace({
                         <div className="space-y-1 flex-1 min-w-0">
                           <p className="font-medium text-[var(--text-main)] leading-snug">
                             <span className="text-[10px] font-mono text-indigo-400 mr-1.5">Q:</span>
-                            {card.front}
+                            {card.question}
                           </p>
                           <p className="text-[var(--text-muted)] text-[11px] leading-snug">
                             <span className="text-[10px] font-mono text-emerald-400 mr-1.5">A:</span>
-                            {card.back}
+                            {card.answer}
                           </p>
                         </div>
                         <button

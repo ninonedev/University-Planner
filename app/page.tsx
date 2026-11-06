@@ -3139,14 +3139,17 @@ Active Content: ${activePage?.markdown || "None"}`;
                   triggerInAppNotification("Deck Created", `Created ${title}`, "info");
                 }}
                 onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
-                onAddCardToDeck={(deckId, front, back) => {
+                onAddCardToDeck={(deckId, question, answer) => {
                   setDecks((prev) =>
                     prev.map((deck) => {
                       if (deck.id !== deckId) return deck;
-                      const newCard = {
+                      const newCard: Flashcard = {
                         id: crypto.randomUUID(),
-                        front,
-                        back,
+                        question,
+                        answer,
+                        easeFactor: 2.5,
+                        intervalDays: 0,
+                        nextReviewDate: toLocalDateString(new Date()),
                       };
                       return {
                         ...deck,
