@@ -628,6 +628,12 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const targetWsId = activeWorkspace.id;
     isSwitchingWsRef.current = true;
 
+    // Issue 3: Reset stale course filters and subject focus across semester boundaries
+    setCourseFilter("ALL");
+    if (typeof setSubjectFocus === "function") {
+      setSubjectFocus(null);
+    }
+
     // 1. Load schedule synchronously
     try {
       const key = getClassesStorageKey(targetWsId);
@@ -668,8 +674,21 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       setPages(loadedPages);
       if (loadedPages.length > 0) {
         setActivePageId(loadedPages[0].id);
+        // Issue 3: Force editor instance to rehydrate markdown for first page if ref is mounted
+        try {
+          if (editorRef.current && typeof (editorRef.current as any).loadMarkdown === "function") {
+            (editorRef.current as any).loadMarkdown(loadedPages[0].markdown || "");
+          }
+        } catch (e) {
+          console.warn("Could not force-hydrate editor markdown:", e);
+        }
       } else {
         setActivePageId("");
+        try {
+          if (editorRef.current && typeof (editorRef.current as any).loadMarkdown === "function") {
+            (editorRef.current as any).loadMarkdown("");
+          }
+        } catch (_) {}
       }
 
       // Load synchronous workspace metadata
