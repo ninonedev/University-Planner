@@ -363,7 +363,7 @@ export default function NotesView({
             </div>
 
             {/* Permanent Action Strip: Templates Menu & Quick AI Buttons */}
-            <div className="flex flex-wrap items-center gap-2 py-1 relative z-20">
+            <div className="flex flex-wrap items-center gap-2 py-1 relative z-50">
               <div className="relative inline-block">
                 <button
                   type="button"
@@ -378,10 +378,10 @@ export default function NotesView({
                 {templateMenuOpen && (
                   <>
                     <div
-                      className="fixed inset-0 z-20"
+                      className="fixed inset-0 z-40"
                       onClick={() => setTemplateMenuOpen(false)}
                     />
-                    <div className="absolute left-0 mt-1.5 w-72 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl p-2 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-0 mt-1.5 w-72 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
                       
                       {TEMPLATES.map((tmpl) => {
                         const Icon = tmpl.icon;
@@ -428,10 +428,10 @@ export default function NotesView({
                 {aiMenuOpen && (
                   <>
                     <div
-                      className="fixed inset-0 z-20"
+                      className="fixed inset-0 z-40"
                       onClick={() => setAiMenuOpen(false)}
                     />
-                    <div className="absolute left-0 mt-1.5 w-72 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl p-2 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-0 mt-1.5 w-72 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
                       
 
                       <button
