@@ -10,6 +10,7 @@ import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
+import FloatingMiniTimer from "@/components/FloatingMiniTimer";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
 import LectureWorkspace from "@/components/LectureWorkspace";
@@ -3317,6 +3318,19 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onDurationsChange={handleDurationsChange}
               />
             </div>
+
+            {/* Floating Mini Timer Widget on other workspaces */}
+            {activeTab !== "pomodoro" && (timerRunning || timerSeconds < (timerMode === "focus" ? focusMins * 60 : breakMins * 60)) && (
+              <FloatingMiniTimer
+                timerSeconds={timerSeconds}
+                timerRunning={timerRunning}
+                timerMode={timerMode}
+                timerCourse={timerCourse}
+                onToggleRunning={handleToggleTimerRunning}
+                onReset={handleResetTimer}
+                onOpenWorkspace={() => setActiveTab("pomodoro")}
+              />
+            )}
 
             {/* FLASHCARDS WORKSPACE */}
             {activeTab === "flashcards" && (
