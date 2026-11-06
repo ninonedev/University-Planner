@@ -58,10 +58,8 @@ export default function FocusTimerWorkspace({
       {/* Main Grid: Centered Timer + Companion Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Pomodoro Core Engine */}
-        <div className="lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-60" />
-          
-          <div className="w-full max-w-sm">
+        <div className="lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl liquid-glass-panel relative overflow-hidden">
+          <div className="w-full">
             <PomodoroTimer
               courses={courses}
               initialCourse={initialCourse}
