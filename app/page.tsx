@@ -2740,6 +2740,8 @@ Active Content: ${activePage?.markdown || "None"}`;
         setActiveTab={setActiveTab}
         openSettings={() => setIsSettingsModalOpen(true)}
         openSearch={() => setIsSearchOpen(true)}
+        openTrash={() => setIsTrashOpen(true)}
+        trashCount={totalTrashCount}
         incompleteTodosCount={incompleteTodosCount}
         upcomingExamsCount={upcomingHighPriorityDeadlines.length}
         theme={currentTheme}

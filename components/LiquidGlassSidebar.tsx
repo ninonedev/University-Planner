@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Search,
   Settings,
+  Trash2,
   Sun,
   Moon,
   GraduationCap
@@ -25,6 +26,8 @@ interface LiquidGlassSidebarProps {
   setActiveTab: (tab: any) => void;
   openSettings?: () => void;
   openSearch?: () => void;
+  openTrash?: () => void;
+  trashCount?: number;
   incompleteTodosCount?: number;
   upcomingExamsCount?: number;
   theme?: string;
@@ -36,6 +39,8 @@ export function LiquidGlassSidebar({
   setActiveTab,
   openSettings,
   openSearch,
+  openTrash,
+  trashCount = 0,
   incompleteTodosCount = 0,
   upcomingExamsCount = 0,
   theme = "dark",
@@ -236,6 +241,34 @@ export function LiquidGlassSidebar({
 
       {/* Bottom Controls: Theme Toggle & Settings & User Profile */}
       <div className="pt-2 mt-auto border-t border-white/10 space-y-1">
+        {/* Trash Bin Button */}
+        {openTrash && (
+          <button
+            onClick={openTrash}
+            title={collapsed ? `Trash (${trashCount})` : undefined}
+            className={`relative flex items-center w-full gap-3 rounded-xl transition text-white/60 hover:text-rose-400 liquid-glass-hover cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs"
+            }`}
+          >
+            <div className="relative">
+              <Trash2 className="w-4 h-4 shrink-0" />
+              {collapsed && trashCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500" />
+              )}
+            </div>
+            {!collapsed && (
+              <div className="flex items-center justify-between w-full">
+                <span>Trash</span>
+                {trashCount > 0 && (
+                  <span className="px-1.5 py-0.5 text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold">
+                    {trashCount}
+                  </span>
+                )}
+              </div>
+            )}
+          </button>
+        )}
+
         {/* Settings Button */}
         {openSettings && (
           <button
