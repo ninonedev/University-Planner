@@ -1369,6 +1369,21 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     });
   };
 
+    const handleToggleQuickTodoPinNote = (todoId: string, noteId: string) => {
+    setQuickTodos((prev) => {
+      const next = prev.map((t) => {
+        if (t.id !== todoId) return t;
+        const currentPins = t.linkedNoteIds || [];
+        const nextPins = currentPins.includes(noteId)
+          ? currentPins.filter((id) => id !== noteId)
+          : [...currentPins, noteId];
+        return { ...t, linkedNoteIds: nextPins };
+      });
+      saveWorkspaceQuickTodos(next, activeWorkspace?.id);
+      return next;
+    });
+  };
+
   const handlePromoteTodoToPlanner = (todo: QuickTodoItem) => {
     const newTask: Task = {
       id: Date.now().toString(),
@@ -3422,6 +3437,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                 handleDeleteQuickTodo={handleDeleteQuickTodo}
                 handlePromoteTodoToPlanner={handlePromoteTodoToPlanner}
                 handleClearCompletedTodos={handleClearCompletedTodos}
+                pages={pages}
+                onTogglePinNote={handleToggleQuickTodoPinNote}
+                handleJumpToPage={handleJumpToPage}
               />
             )}
 

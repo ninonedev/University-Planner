@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Plus,
   Calendar,
@@ -9,9 +9,12 @@ import {
   Circle,
   ListTodo,
   Sparkles,
-  CheckCheck,
-  Clock,
-  ArrowRight
+  ArrowRight,
+  Pin,
+  X,
+  FileText,
+  Search,
+  ExternalLink
 } from "lucide-react";
 
 export interface QuickTodoItem {
@@ -19,6 +22,14 @@ export interface QuickTodoItem {
   text: string;
   done: boolean;
   createdAt?: string;
+  linkedNoteIds?: string[];
+}
+
+export interface PageDoc {
+  id: string;
+  title: string;
+  color?: string;
+  [key: string]: any;
 }
 
 interface TodosViewProps {
@@ -34,6 +45,9 @@ interface TodosViewProps {
   handleDeleteQuickTodo: (id: string) => void;
   handlePromoteTodoToPlanner: (todo: QuickTodoItem) => void;
   handleClearCompletedTodos: () => void;
+  pages?: PageDoc[];
+  onTogglePinNote?: (todoId: string, noteId: string) => void;
+  handleJumpToPage?: (pageId: string) => void;
 }
 
 export default function TodosView({
@@ -49,19 +63,42 @@ export default function TodosView({
   handleDeleteQuickTodo,
   handlePromoteTodoToPlanner,
   handleClearCompletedTodos,
+  pages = [],
+  onTogglePinNote,
+  handleJumpToPage,
 }: TodosViewProps) {
+  const [activePickerTodoId, setActivePickerTodoId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const pickerRef = useRef<HTMLDivElement>(null);
+
   const completedCount = quickTodos.filter((t) => t.done).length;
   const progressPercent =
     quickTodos.length > 0
       ? Math.round((completedCount / quickTodos.length) * 100)
       : 0;
 
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
+        setActivePickerTodoId(null);
+        setSearchQuery("");
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredPages = pages.filter((p) =>
+    (p.title || "Untitled Note").toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none animate-in fade-in duration-200">
       {/* Liquid Glass Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
         <div className="absolute -right-16 -top-16 w-52 h-52 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-        
+
         <div className="relative space-y-1">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-teal-500/15 border border-teal-500/30 text-teal-400">
@@ -115,7 +152,6 @@ export default function TodosView({
 
       {/* Controls: Filter Pills & Progress Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/10 backdrop-blur-xl">
-        {/* Filter Segmented Control */}
         <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto">
           <button
             type="button"
@@ -152,7 +188,6 @@ export default function TodosView({
           </button>
         </div>
 
-        {/* Completion Progress Gauge */}
         <div className="flex items-center gap-3 text-xs font-mono text-zinc-400">
           <span className="text-zinc-300 font-semibold">{progressPercent}%</span>
           <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
@@ -181,66 +216,211 @@ export default function TodosView({
             </p>
           </div>
         ) : (
-          filteredQuickTodos.map((todo) => (
-            <div
-              key={todo.id}
-              className={`group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
-                todo.done
-                  ? "bg-white/[0.015] border-white/5 opacity-60 hover:opacity-85"
-                  : "bg-white/[0.03] border-white/10 hover:border-teal-500/30 hover:bg-white/[0.04] shadow-sm"
-              }`}
-            >
-              {/* Task Title & Custom Check Toggle */}
+          filteredQuickTodos.map((todo) => {
+            const linkedNotes = (todo.linkedNoteIds || [])
+              .map((id) => pages.find((p) => p.id === id))
+              .filter(Boolean) as PageDoc[];
+
+            const isPickerOpen = activePickerTodoId === todo.id;
+
+            return (
               <div
-                onClick={() => handleToggleQuickTodo(todo.id)}
-                className="flex items-center gap-3.5 flex-1 min-w-0 pr-3 cursor-pointer select-none"
+                key={todo.id}
+                className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
+                  todo.done
+                    ? "bg-white/[0.015] border-white/5 opacity-60 hover:opacity-85"
+                    : "bg-white/[0.03] border-white/10 hover:border-teal-500/30 hover:bg-white/[0.04] shadow-sm"
+                }`}
               >
-                <button
-                  type="button"
-                  aria-label={todo.done ? "Mark as incomplete" : "Mark as complete"}
-                  className="shrink-0 transition-transform active:scale-90"
-                >
-                  {todo.done ? (
-                    <CheckCircle2 className="w-5 h-5 text-teal-400 transition-colors" />
-                  ) : (
-                    <Circle className="w-5 h-5 text-zinc-500 group-hover:text-teal-400 transition-colors" />
-                  )}
-                </button>
+                {/* Main Task Row */}
+                <div className="flex items-start sm:items-center justify-between gap-3">
+                  <div
+                    onClick={() => handleToggleQuickTodo(todo.id)}
+                    className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0 cursor-pointer select-none"
+                  >
+                    <button
+                      type="button"
+                      aria-label={todo.done ? "Mark as incomplete" : "Mark as complete"}
+                      className="mt-0.5 sm:mt-0 shrink-0 transition-transform active:scale-90 cursor-pointer"
+                    >
+                      {todo.done ? (
+                        <CheckCircle2 className="w-5 h-5 text-teal-400 transition-colors" />
+                      ) : (
+                        <Circle className="w-5 h-5 text-zinc-500 hover:text-teal-400 transition-colors" />
+                      )}
+                    </button>
 
-                <span
-                  className={`text-sm break-words transition-all ${
-                    todo.done
-                      ? "line-through text-zinc-500"
-                      : "text-zinc-200 group-hover:text-white"
-                  }`}
-                >
-                  {todo.text}
-                </span>
+                    <span
+                      className={`text-sm break-words transition-all ${
+                        todo.done
+                          ? "line-through text-zinc-500"
+                          : "text-zinc-200 hover:text-white"
+                      }`}
+                    >
+                      {todo.text}
+                    </span>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    {/* Pin Note Button */}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivePickerTodoId(isPickerOpen ? null : todo.id);
+                          setSearchQuery("");
+                        }}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 border ${
+                          isPickerOpen || linkedNotes.length > 0
+                            ? "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"
+                            : "bg-white/[0.02] hover:bg-white/[0.06] border-white/5 text-zinc-400 hover:text-zinc-200"
+                        }`}
+                        title="Pin existing notes to this task"
+                      >
+                        <Pin className="w-3.5 h-3.5" />
+                        <span className="hidden md:inline text-[11px]">
+                          {linkedNotes.length > 0 ? `${linkedNotes.length} Pinned` : "Pin Note"}
+                        </span>
+                      </button>
+
+                      {/* Dropdown Floating Note Picker */}
+                      {isPickerOpen && (
+                        <div
+                          ref={pickerRef}
+                          className="absolute right-0 top-full mt-2 w-72 p-3 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
+                            <span className="text-xs font-semibold text-white flex items-center gap-1.5">
+                              <Pin className="w-3.5 h-3.5 text-indigo-400" />
+                              Pin Existing Notes
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setActivePickerTodoId(null)}
+                              className="text-zinc-400 hover:text-white p-0.5"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          {/* Quick Search */}
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs">
+                            <Search className="w-3 h-3 text-zinc-400 shrink-0" />
+                            <input
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              placeholder="Search notes..."
+                              className="w-full bg-transparent text-white placeholder-zinc-500 outline-none text-xs"
+                              autoFocus
+                            />
+                          </div>
+
+                          {/* Notes List */}
+                          <div className="max-h-48 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                            {filteredPages.length === 0 ? (
+                              <div className="text-center py-4 text-[11px] text-zinc-500">
+                                {pages.length === 0 ? "No notes found in workspace" : "No matching notes"}
+                              </div>
+                            ) : (
+                              filteredPages.map((page) => {
+                                const isPinned = (todo.linkedNoteIds || []).includes(page.id);
+                                return (
+                                  <button
+                                    key={page.id}
+                                    type="button"
+                                    onClick={() => onTogglePinNote?.(todo.id, page.id)}
+                                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
+                                      isPinned
+                                        ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                        : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-2 truncate">
+                                      <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                      <span className="truncate">{page.title || "Untitled Note"}</span>
+                                    </div>
+                                    <span
+                                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                        isPinned
+                                          ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                          : "text-zinc-500"
+                                      }`}
+                                    >
+                                      {isPinned ? "Pinned" : "Pin"}
+                                    </span>
+                                  </button>
+                                );
+                              })
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Add To Planner */}
+                    <button
+                      type="button"
+                      onClick={() => handlePromoteTodoToPlanner(todo)}
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-teal-500/30 text-teal-300 text-xs transition cursor-pointer backdrop-blur-md active:scale-95"
+                      title="Schedule on Academic Planner"
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline font-medium text-[11px]">Add to Planner</span>
+                    </button>
+
+                    {/* Delete Task */}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuickTodo(todo.id)}
+                      className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer active:scale-95"
+                      title="Delete task"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Pinned Notes Inside the Task */}
+                {linkedNotes.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+                      <Pin className="w-3 h-3 text-indigo-400" />
+                      Pinned Notes:
+                    </span>
+                    {linkedNotes.map((note) => (
+                      <div
+                        key={note.id}
+                        className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 border border-indigo-500/20 hover:border-indigo-500/40 text-indigo-300 transition"
+                      >
+                        <FileText className="w-3 h-3 text-indigo-400" />
+                        <button
+                          type="button"
+                          onClick={() => handleJumpToPage?.(note.id)}
+                          className="hover:underline truncate max-w-[150px] cursor-pointer text-left"
+                          title="Open note in Notes view"
+                        >
+                          {note.title || "Untitled Note"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onTogglePinNote?.(todo.id, note.id);
+                          }}
+                          className="text-zinc-500 hover:text-rose-400 p-0.5 rounded cursor-pointer transition"
+                          title="Unpin note"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handlePromoteTodoToPlanner(todo)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-teal-500/30 text-teal-300 text-xs transition cursor-pointer backdrop-blur-md active:scale-95"
-                  title="Schedule on Academic Planner"
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline font-medium">Add to Planner</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDeleteQuickTodo(todo.id)}
-                  className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer active:scale-95"
-                  title="Delete task"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>
