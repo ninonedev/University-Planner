@@ -10,6 +10,7 @@ import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import PomodoroTimer from "@/components/PomodoroTimer";
+import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import MoodleSyncModal from "@/components/MoodleSyncModal";
@@ -282,7 +283,7 @@ const NotesView = dynamic(() => import("@/components/views/NotesView"), { ssr: f
 const PlannerView = dynamic(() => import("@/components/views/PlannerView"), { ssr: false });
 const TimetableView = dynamic(() => import("@/components/TimetableView"), { ssr: false });
 const CourseBooksView = dynamic(() => import("@/components/CourseBooksView").then(m => m.CourseBooksView), { ssr: false });
-import { LiquidGlassSidebar } from "@/components/LiquidGlassSidebar";
+import LiquidGlassSidebar from "@/components/LiquidGlassSidebar";
 
 function InnerUniPlanner() {
   const { activeWorkspace, activeSubjectFocus, setSubjectFocus } = useWorkspace();
@@ -327,7 +328,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   
 
   const [settingsTab, setSettingsTab] = useState<"appearance" | "data" | "ai" | "shortcuts" | "trash" | "about">("appearance");
-  const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks">("planner");
+  const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
 
   // === Restored Timetable, Books & Sync State ===
   const [scheduleClasses, setScheduleClasses] = useState<ParsedClassSession[]>(() => {
@@ -2746,6 +2747,16 @@ Active Content: ${activePage?.markdown || "None"}`;
         upcomingExamsCount={upcomingHighPriorityDeadlines.length}
         theme={currentTheme}
         toggleTheme={() => handleApplyTheme(currentTheme === "dark" ? "white" : "dark")}
+        folders={folders}
+        pages={pages}
+        isNotesDropdownOpen={isNotesDropdownOpen}
+        setIsNotesDropdownOpen={setIsNotesDropdownOpen}
+        onCreatePageInFolder={() => handleCreatePageInFolder()}
+        onCreateFolder={() => handleOpenCreateFolderModal()}
+        onNoteImported={handleNoteImported}
+        onOpenPdfModal={() => setIsPdfModalOpen(true)}
+        onToggleFolderCollapse={handleToggleFolderCollapse}
+        onRenameFolder={handleOpenRenameFolderModal}
       />
 
       {/* Main Content Area */}
@@ -3084,6 +3095,94 @@ Active Content: ${activePage?.markdown || "None"}`;
                 setNewTopicText={setNewTopicText}
                 syncExamsFromCalendar={syncExamsFromCalendar}
                 triggerInAppNotification={triggerInAppNotification}
+              />
+            )}
+
+            {/* FOCUS TIMER WORKSPACE */}
+            {activeTab === "pomodoro" && (
+              <div className="max-w-xl mx-auto py-8">
+                <PomodoroTimer
+                  courses={distinctCoursesOnly}
+                  initialCourse={distinctCoursesOnly[0] || "General Study"}
+                  onSessionComplete={(session) => {
+                    setStudySessions((prev) => [session, ...prev]);
+                    triggerInAppNotification(
+                      "Focus Session Complete",
+                      `Logged ${session.durationMinutes}m for ${session.course}`,
+                      "timer"
+                    );
+                  }}
+                  onNotify={(title, message, type) => triggerInAppNotification(title, message, type)}
+                  toLocalDateString={toLocalDateString}
+                />
+              </div>
+            )}
+
+            {/* FLASHCARDS WORKSPACE */}
+            {activeTab === "flashcards" && (
+              <FlashcardsWorkspace
+                decks={decks}
+                courses={distinctCoursesOnly}
+                onStartReview={(deck) => {
+                  setActiveReviewDeck(deck);
+                  setReviewCardIndex(0);
+                  setIsFlipped(false);
+                }}
+                onCreateDeck={(title, course) => {
+                  const newDeck: FlashcardDeck = {
+                    id: crypto.randomUUID(),
+                    title,
+                    course,
+                    cards: [],
+                  };
+                  setDecks((prev) => [newDeck, ...prev]);
+                  triggerInAppNotification("Deck Created", `Created ${title}`, "info");
+                }}
+                onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
+              />
+            )}
+
+            {/* FOCUS TIMER WORKSPACE */}
+            {activeTab === "pomodoro" && (
+              <div className="max-w-xl mx-auto py-8">
+                <PomodoroTimer
+                  courses={distinctCoursesOnly}
+                  initialCourse={distinctCoursesOnly[0] || "General Study"}
+                  onSessionComplete={(session) => {
+                    setStudySessions((prev) => [session, ...prev]);
+                    triggerInAppNotification(
+                      "Focus Session Complete",
+                      `Logged ${session.durationMinutes}m for ${session.course}`,
+                      "timer"
+                    );
+                  }}
+                  onNotify={(title, message, type) => triggerInAppNotification(title, message, type)}
+                  toLocalDateString={toLocalDateString}
+                />
+              </div>
+            )}
+
+            {/* FLASHCARDS WORKSPACE */}
+            {activeTab === "flashcards" && (
+              <FlashcardsWorkspace
+                decks={decks}
+                courses={distinctCoursesOnly}
+                onStartReview={(deck) => {
+                  setActiveReviewDeck(deck);
+                  setReviewCardIndex(0);
+                  setIsFlipped(false);
+                }}
+                onCreateDeck={(name, course) => {
+                  const newDeck: FlashcardDeck = {
+                    id: crypto.randomUUID(),
+                    title,
+                    course,
+                    cards: [],
+                  };
+                  setDecks((prev) => [newDeck, ...prev]);
+                  triggerInAppNotification("Deck Created", `Created ${name}`, "info");
+                }}
+                onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
               />
             )}
 
