@@ -885,21 +885,29 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
 
   // ROOT PERSISTENT POMODORO ENGINE
-  const [focusMins, setFocusMins] = useState<number>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("uni_planner_pomodoro_focus");
-      return saved ? parseInt(saved, 10) || 25 : 25;
-    }
-    return 25;
-  });
+    const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
-  const [breakMins, setBreakMins] = useState<number>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("uni_planner_pomodoro_break");
-      return saved ? parseInt(saved, 10) || 5 : 5;
-    }
-    return 5;
-  });
+  const [focusMins, setFocusMins] = useState<number>(25);
+  const [breakMins, setBreakMins] = useState<number>(5);
+
+  // Sync client-persisted durations after mount to prevent SSR hydration mismatch
+  useEffect(() => {
+    try {
+      const savedFocus = localStorage.getItem("uni_planner_pomodoro_focus");
+      if (savedFocus) {
+        const parsed = parseInt(savedFocus, 10);
+        if (parsed) setFocusMins(parsed);
+      }
+      const savedBreak = localStorage.getItem("uni_planner_pomodoro_break");
+      if (savedBreak) {
+        const parsed = parseInt(savedBreak, 10);
+        if (parsed) setBreakMins(parsed);
+      }
+    } catch {}
+  }, []);
 
   const timerTargetEndRef = useRef<number | null>(null);
 
@@ -3299,187 +3307,26 @@ Active Content: ${activePage?.markdown || "None"}`;
               />
             )}
 
-            {/* FOCUS TIMER WORKSPACE (Persistently mounted to keep timer running) */}
+            {/* FOCUS TIMER WORKSPACE (Persistently mounted, client-only to prevent hydration mismatch) */}
             <div className={activeTab === "pomodoro" ? "contents" : "hidden"}>
-              <FocusTimerWorkspace
-                courses={distinctCoursesOnly}
-                studySessions={studySessions}
-                toLocalDateString={toLocalDateString}
-                timerCourse={timerCourse}
-                onCourseChange={setTimerCourse}
-                timerMode={timerMode}
-                onModeChange={handleModeChange}
-                timerRunning={timerRunning}
-                onToggleRunning={handleToggleTimerRunning}
-                timerSeconds={timerSeconds}
-                onReset={handleResetTimer}
-                focusMins={focusMins}
-                breakMins={breakMins}
-                onDurationsChange={handleDurationsChange}
-              />
-            </div>
-
-            {/* Floating Mini Timer Widget on other workspaces */}
-            {activeTab !== "pomodoro" && (timerRunning || timerSeconds < (timerMode === "focus" ? focusMins * 60 : breakMins * 60)) && (
-              <FloatingMiniTimer
-                timerSeconds={timerSeconds}
-                timerRunning={timerRunning}
-                timerMode={timerMode}
-                timerCourse={timerCourse}
-                onToggleRunning={handleToggleTimerRunning}
-                onReset={handleResetTimer}
-                onOpenWorkspace={() => setActiveTab("pomodoro")}
-              />
-            )}
-
-            {/* FLASHCARDS WORKSPACE */}
-            {activeTab === "flashcards" && (
-              <FlashcardsWorkspace
-                decks={decks}
-                courses={distinctCoursesOnly}
-                onStartReview={(deck) => {
-                  setActiveReviewDeck(deck);
-                  setReviewCardIndex(0);
-                  setIsFlipped(false);
-                }}
-                onCreateDeck={(title, course) => {
-                  const newDeck: FlashcardDeck = {
-                    id: crypto.randomUUID(),
-                    title,
-                    course,
-                    cards: [],
-                  };
-                  setDecks((prev) => [newDeck, ...prev]);
-                  triggerInAppNotification("Deck Created", `Created ${title}`, "info");
-                }}
-                onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
-                onAddCardToDeck={(deckId, question, answer) => {
-                  setDecks((prev) =>
-                    prev.map((deck) => {
-                      if (deck.id !== deckId) return deck;
-                      const newCard: Flashcard = {
-                        id: crypto.randomUUID(),
-                        question,
-                        answer,
-                        easeFactor: 2.5,
-                        intervalDays: 0,
-                        nextReviewDate: toLocalDateString(new Date()),
-                      };
-                      return {
-                        ...deck,
-                        cards: [...(deck.cards || []), newCard],
-                      };
-                    })
-                  );
-                  triggerInAppNotification("Card Added", "Saved new card to deck.", "info");
-                }}
-                onDeleteCardFromDeck={(deckId, cardId) => {
-                  setDecks((prev) =>
-                    prev.map((deck) => {
-                      if (deck.id !== deckId) return deck;
-                      return {
-                        ...deck,
-                        cards: (deck.cards || []).filter((c) => c.id !== cardId),
-                      };
-                    })
-                  );
-                  triggerInAppNotification("Card Deleted", "Card removed from deck.", "info");
-                }}
-                onDeleteDeck={(deckId) => handleTrashDeck(deckId)}
-              />
-            )}
-
-            {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
-            {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} />}
-
-            {/* TAB 5: TasksS PRIMARY DASHBOARD */}
-            {activeTab === "todos" && (
-              <TodosView
-                quickTodos={quickTodos}
-                filteredQuickTodos={filteredQuickTodos}
-                incompleteTodosCount={incompleteTodosCount}
-                todoFilter={todoFilter}
-                setTodoFilter={setTodoFilter}
-                newTodoInput={newTodoInput}
-                setNewTodoInput={setNewTodoInput}
-                handleAddQuickTodo={handleAddQuickTodo}
-                handleToggleQuickTodo={handleToggleQuickTodo}
-                handleDeleteQuickTodo={handleDeleteQuickTodo}
-                handlePromoteTodoToPlanner={handlePromoteTodoToPlanner}
-                handleClearCompletedTodos={handleClearCompletedTodos}
-              />
-            )}</div>
-        </section>
-
-        {/* AI Tutor Right Sidebar */}
-        {isRightSidebarOpen && (
-          <section className="w-80 bg-[var(--bg-surface)] border-l border-[var(--border-color)] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
-            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <GeminiIcon className="w-4 h-4 shrink-0 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
-                <select
-                  value={currentAiProvider}
-                  onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
-                  className="text-xs font-semibold bg-transparent border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[var(--text-main)] hover:border-indigo-500/50 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
-                  title="Switch AI Engine"
-                >
-                  <option value="gemini" className="bg-[var(--bg-card)] text-[var(--text-main)]">Gemini Flash</option>
-                  <option value="openai" className="bg-[var(--bg-card)] text-[var(--text-main)]">ChatGPT (4o-mini)</option>
-                  <option value="anthropic" className="bg-[var(--bg-card)] text-[var(--text-main)]">Claude Haiku</option>
-                  <option value="grok" className="bg-[var(--bg-card)] text-[var(--text-main)]">xAI Grok 2</option>
-                  <option value="custom" className="bg-[var(--bg-card)] text-[var(--text-main)]">Custom / Local</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleSaveChatAsNote}
-                  disabled={chatMessages.length === 0}
-                  className={`p-1 rounded transition cursor-pointer ${
-                    chatMessages.length === 0
-                      ? "opacity-30 cursor-not-allowed text-[var(--text-muted)]"
-                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-indigo-400"
-                  }`}
-                  title="Save conversation as notebook note"
-                >
-                  <BookMarked className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleStartNewChat}
-                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-                  title="New conversation"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isHistoryViewOpen) {
-                      if (chatMessages.length > 0) {
-                        saveOrUpdateSession(chatMessages);
-                      }
-                      setChatSessions(loadChatSessions());
-                    }
-                    setIsHistoryViewOpen((prev) => !prev);
-                  }}
-                  className={`p-1 rounded transition cursor-pointer ${
-                    isHistoryViewOpen 
-                      ? "bg-indigo-500/20 text-indigo-400" 
-                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                  }`}
-                  title="Conversation history"
-                >
-                  <Clock className="w-4 h-4" />
-                </button>
-                <button 
-                  onClick={() => setIsRightSidebarOpen(false)} 
-                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-                  title="Collapse assistant (⌘J)"
-                >
-                  <PanelRightClose className="w-4 h-4" />
-                </button>
-              </div>
+              {hasMounted && (
+                <FocusTimerWorkspace
+                  courses={distinctCoursesOnly}
+                  studySessions={studySessions}
+                  toLocalDateString={toLocalDateString}
+                  timerCourse={timerCourse}
+                  onCourseChange={setTimerCourse}
+                  timerMode={timerMode}
+                  onModeChange={handleModeChange}
+                  timerRunning={timerRunning}
+                  onToggleRunning={handleToggleTimerRunning}
+                  timerSeconds={timerSeconds}
+                  onReset={handleResetTimer}
+                  focusMins={focusMins}
+                  breakMins={breakMins}
+                  onDurationsChange={handleDurationsChange}
+                />
+              )}
             </div>
 
             {/* Conversation History Drawer */}
