@@ -3328,6 +3328,79 @@ Active Content: ${activePage?.markdown || "None"}`;
                 />
               )}
             </div>
+          </div>
+        </section>
+
+        {/* AI Tutor Right Sidebar */}
+        {isRightSidebarOpen && (
+          <section className="w-80 bg-[var(--bg-surface)] border-l border-[var(--border-color)] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <GeminiIcon className="w-4 h-4 shrink-0 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
+                <select
+                  value={currentAiProvider}
+                  onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
+                  className="text-xs font-semibold bg-transparent border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[var(--text-main)] hover:border-indigo-500/50 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
+                  title="Switch AI Engine"
+                >
+                  <option value="gemini" className="bg-[var(--bg-card)] text-[var(--text-main)]">Gemini Flash</option>
+                  <option value="openai" className="bg-[var(--bg-card)] text-[var(--text-main)]">ChatGPT (4o-mini)</option>
+                  <option value="anthropic" className="bg-[var(--bg-card)] text-[var(--text-main)]">Claude Haiku</option>
+                  <option value="grok" className="bg-[var(--bg-card)] text-[var(--text-main)]">xAI Grok 2</option>
+                  <option value="custom" className="bg-[var(--bg-card)] text-[var(--text-main)]">Custom / Local</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleSaveChatAsNote}
+                  disabled={chatMessages.length === 0}
+                  className={`p-1 rounded transition cursor-pointer ${
+                    chatMessages.length === 0
+                      ? "opacity-30 cursor-not-allowed text-[var(--text-muted)]"
+                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-indigo-400"
+                  }`}
+                  title="Save conversation as notebook note"
+                >
+                  <BookMarked className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStartNewChat}
+                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+                  title="New conversation"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isHistoryViewOpen) {
+                      if (chatMessages.length > 0) {
+                        saveOrUpdateSession(chatMessages);
+                      }
+                      setChatSessions(loadChatSessions());
+                    }
+                    setIsHistoryViewOpen((prev) => !prev);
+                  }}
+                  className={`p-1 rounded transition cursor-pointer ${
+                    isHistoryViewOpen 
+                      ? "bg-indigo-500/20 text-indigo-400" 
+                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  }`}
+                  title="Conversation history"
+                >
+                  <Clock className="w-4 h-4" />
+                </button>
+                <button 
+                  onClick={() => setIsRightSidebarOpen(false)} 
+                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+                  title="Collapse assistant (⌘J)"
+                >
+                  <PanelRightClose className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
 
             {/* Conversation History Drawer */}
             {isHistoryViewOpen ? (
