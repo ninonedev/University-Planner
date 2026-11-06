@@ -2,6 +2,7 @@
 
 import { downloadICSFile, generateICSContent } from "@/lib/icsExporter";
 import { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { BookOpen, Clock, MapPin, Globe, ChevronLeft, ChevronRight, ChevronDown, 
   X, User, Calendar as CalendarIcon, ArrowRight, FileText, Sparkles, Radio , Plus, Download, Trash2 } from "lucide-react";
 import { ParsedClassSession } from "@/lib/icsParser";
@@ -640,8 +641,7 @@ export default function TimetableView({
       </div>
 
       {/* Pop-up Course Detail Modal */}
-      {selectedClass && (() => {
-        const rawCourseName = (selectedClass.title || selectedClass.course).trim();
+      {typeof document !== "undefined" && selectedClass && createPortal((() => {const rawCourseName = (selectedClass.title || selectedClass.course).trim();
         const currentTheme = getThemeForCourse(rawCourseName, courseColors);
 
         return (
@@ -807,7 +807,7 @@ export default function TimetableView({
             </div>
           </div>
         );
-      })()}
+      })(), document.body)}
     
       {/* Create Session Modal */}
       {isAddModalOpen && (
@@ -931,8 +931,8 @@ export default function TimetableView({
 
     
       {/* Interactive ICS Export Dialog */}
-      {isExportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+      {typeof document !== "undefined" && isExportModalOpen && createPortal(
+<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div 
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-5 space-y-4"
@@ -1029,8 +1029,7 @@ export default function TimetableView({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
 
 </div>
   );
