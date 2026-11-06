@@ -1490,6 +1490,57 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     triggerInAppNotification("Deck Moved to Trash", `"${deckToTrash.title}" moved to trash.`, "info");
   };
 
+  const handleCreateDeck = (title: string, course: string) => {
+    const newDeck: FlashcardDeck = {
+      id: "deck_" + Date.now(),
+      title,
+      course,
+      cards: [],
+    };
+    setDecks((prev) => [newDeck, ...prev]);
+    triggerInAppNotification("Deck Created", `Deck "${title}" is ready.`, "info");
+  };
+
+  const handleStartReview = (deck: FlashcardDeck) => {
+    if (!deck.cards || deck.cards.length === 0) {
+      triggerInAppNotification("Deck Empty", "Add some flashcards to this deck before reviewing.", "info");
+      return;
+    }
+    setActiveReviewDeck(deck);
+    setReviewCardIndex(0);
+    setIsFlipped(false);
+  };
+
+  const handleAddCardToDeck = (deckId: string, question: string, answer: string) => {
+    const newCard: Flashcard = {
+      id: "card_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+      question,
+      answer,
+      easeFactor: 2.5,
+      intervalDays: 1,
+      nextReviewDate: toLocalDateString(new Date()),
+    };
+    setDecks((prev) =>
+      prev.map((d) =>
+        d.id === deckId
+          ? { ...d, cards: [...d.cards, newCard] }
+          : d
+      )
+    );
+    triggerInAppNotification("Card Added", "New flashcard added to deck.", "info");
+  };
+
+  const handleDeleteCardFromDeck = (deckId: string, cardId: string) => {
+    setDecks((prev) =>
+      prev.map((d) =>
+        d.id === deckId
+          ? { ...d, cards: d.cards.filter((c) => c.id !== cardId) }
+          : d
+      )
+    );
+    triggerInAppNotification("Card Deleted", "Card removed from deck.", "info");
+  };
+
   const handleRestoreDeck = (deck: FlashcardDeck) => {
     setTrashedDecks((prev) => prev.filter((d) => d.id !== deck.id));
     setDecks((prev) => [deck, ...prev]);
@@ -3347,6 +3398,20 @@ Active Content: ${activePage?.markdown || "None"}`;
                 handleDeleteQuickTodo={handleDeleteQuickTodo}
                 handlePromoteTodoToPlanner={handlePromoteTodoToPlanner}
                 handleClearCompletedTodos={handleClearCompletedTodos}
+              />
+            )}
+
+            {/* TAB: FLASHCARDS & ACTIVE RECALL */}
+            {activeTab === "flashcards" && (
+              <FlashcardsWorkspace
+                decks={decks}
+                courses={distinctCoursesOnly}
+                onStartReview={handleStartReview}
+                onCreateDeck={handleCreateDeck}
+                onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
+                onAddCardToDeck={handleAddCardToDeck}
+                onDeleteCardFromDeck={handleDeleteCardFromDeck}
+                onDeleteDeck={handleTrashDeck}
               />
             )}
           </div>
