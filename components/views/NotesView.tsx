@@ -219,21 +219,13 @@ export default function NotesView({
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3">
       {/* Top Header Controls */}
       <header className="flex flex-wrap justify-between items-center gap-2 shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-medium text-zinc-500 font-mono tracking-wider">DOCUMENTS</span>
-          <span className="text-xs text-white/15">/</span>
-          <span className="text-xs font-medium text-white truncate max-w-[200px]">
-            {activePage?.title || "Untitled Page"}
-          </span>
-        </div>
+        <div className="flex items-center gap-2" />
 
-        <div className="flex items-center gap-2">
-          
-
-        <button
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md shadow-sm">
+          <button
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition-all duration-150 active:scale-95 cursor-pointer shadow-sm shadow-indigo-600/30"
           >
             {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
             <span>Flashcards</span>
@@ -268,10 +260,10 @@ export default function NotesView({
 
           <button
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition-all duration-150 active:scale-95 cursor-pointer shadow-sm text-xs ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 active:scale-95 cursor-pointer ${
               rightPanelOpen
-                ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-400 font-medium"
-                : "bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-zinc-300 hover:text-white backdrop-blur-md"
+                ? "bg-white/10 text-white"
+                : "text-zinc-400 hover:text-white hover:bg-white/5"
             }`}
             title="Toggle Utilities Sidebar"
           >
@@ -380,9 +372,7 @@ export default function NotesView({
                       onClick={() => setTemplateMenuOpen(false)}
                     />
                     <div className="absolute left-0 mt-1.5 w-72 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl p-2 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500 px-2 py-1">
-                        Insert Template
-                      </div>
+                      
                       {TEMPLATES.map((tmpl) => {
                         const Icon = tmpl.icon;
                         return (
@@ -432,9 +422,7 @@ export default function NotesView({
                       onClick={() => setAiMenuOpen(false)}
                     />
                     <div className="absolute left-0 mt-1.5 w-72 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl p-2 z-30 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500 px-2 py-1">
-                        Generate with AI
-                      </div>
+                      
 
                       <button
                         type="button"
