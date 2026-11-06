@@ -564,6 +564,40 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     document.documentElement.setAttribute("data-theme", initial);
   }, []);
 
+    // Global Background Pomodoro Monitor
+  useEffect(() => {
+    const interval = setInterval(() => {
+      try {
+        const raw = localStorage.getItem("uni_planner_pomodoro_state");
+        if (!raw) return;
+        const state = JSON.parse(raw);
+        if (state.running && state.endTime && Date.now() >= state.endTime) {
+          state.running = false;
+          if (state.mode === "focus") {
+            const duration = parseInt(localStorage.getItem("uni_planner_pomodoro_focus") || "25", 10);
+            const session = {
+              id: "session-" + Date.now(),
+              course: state.course || "General Study",
+              durationMinutes: duration,
+              date: toLocalDateString(new Date()),
+            };
+            setStudySessions((prev) => [session, ...prev]);
+            triggerInAppNotification("Focus Session Completed", "Logged focus block for " + (state.course || "General Study") + ".", "timer");
+            state.mode = "break";
+            state.secondsLeft = parseInt(localStorage.getItem("uni_planner_pomodoro_break") || "5", 10) * 60;
+          } else {
+            triggerInAppNotification("Break Finished", "Ready to start your next study block.", "timer");
+            state.mode = "focus";
+            state.secondsLeft = parseInt(localStorage.getItem("uni_planner_pomodoro_focus") || "25", 10) * 60;
+          }
+          delete state.endTime;
+          localStorage.setItem("uni_planner_pomodoro_state", JSON.stringify(state));
+        }
+      } catch {}
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [toLocalDateString]);
+
   const handleApplyTheme = (themeName: "dark" | "creme" | "white") => {
     setCurrentTheme(themeName);
     safeSetLocalStorage("uni_planner_theme", themeName);
