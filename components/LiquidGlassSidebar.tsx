@@ -71,6 +71,7 @@ interface LiquidGlassSidebarProps {
   onCreateFolder?: () => void;
   onNoteImported?: (note: any) => void;
   onOpenPdfModal?: () => void;
+  onToggleFolderCollapse?: (folderId: string) => void;
   onRenameFolder?: (folder: any, e: React.MouseEvent) => void;
 }
 
@@ -111,6 +112,7 @@ export default function LiquidGlassSidebar({
   onCreateFolder,
   onNoteImported,
   onOpenPdfModal,
+  onToggleFolderCollapse,
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
@@ -179,7 +181,7 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Nav items list */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1 py-1 custom-scrollbar">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1 pt-1 pb-16 custom-scrollbar">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
