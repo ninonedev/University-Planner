@@ -3298,8 +3298,8 @@ Active Content: ${activePage?.markdown || "None"}`;
               />
             )}
 
-            {/* FOCUS TIMER WORKSPACE */}
-            {activeTab === "pomodoro" && (
+            {/* FOCUS TIMER WORKSPACE (Persistently mounted to keep timer running) */}
+            <div className={activeTab === "pomodoro" ? "contents" : "hidden"}>
               <FocusTimerWorkspace
                 courses={distinctCoursesOnly}
                 studySessions={studySessions}
@@ -3316,7 +3316,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 breakMins={breakMins}
                 onDurationsChange={handleDurationsChange}
               />
-            )}
+            </div>
 
             {/* FLASHCARDS WORKSPACE */}
             {activeTab === "flashcards" && (
