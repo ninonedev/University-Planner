@@ -114,7 +114,7 @@ export default function NotesHeaderActions({
   const handleMouseLeaveImport = () => {
     hoverTimeoutRef.current = setTimeout(() => {
       setImportHovered(false);
-    }, 120);
+    }, 150);
   };
 
   return (
@@ -245,10 +245,11 @@ export default function NotesHeaderActions({
           )}
         </button>
 
+        {/* Action Menu: Opens to the right of the sidebar button into the main workspace */}
         {actionsOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute right-0 top-full mt-1.5 w-52 bg-[#18181b] backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/40 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-150"
+            className="absolute left-full top-0 ml-2 w-52 bg-[#18181b] backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/40 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
           >
             <button
               type="button"
@@ -280,7 +281,7 @@ export default function NotesHeaderActions({
 
             <div className="border-t border-[var(--border-color)]/60 my-1 mx-1" />
 
-            {/* Hover Trigger for Import Submenu */}
+            {/* Hover Trigger for Import File */}
             <div
               className="relative"
               onMouseEnter={handleMouseEnterImport}
@@ -302,12 +303,12 @@ export default function NotesHeaderActions({
                 <ChevronRight className="w-3.5 h-3.5 text-[#777]" />
               </div>
 
-              {/* Seamless Hover Flyout Submenu */}
+              {/* Submenu Flies to the Right smoothly */}
               {importHovered && (
                 <div
                   onMouseEnter={handleMouseEnterImport}
                   onMouseLeave={handleMouseLeaveImport}
-                  className="absolute right-full top-0 mr-1.5 w-48 bg-[#18181b] backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/40 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
+                  className="absolute left-full top-0 ml-1.5 w-48 bg-[#18181b] backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-2xl ring-1 ring-black/40 p-1.5 z-50 text-xs space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
                 >
                   <button
                     type="button"
