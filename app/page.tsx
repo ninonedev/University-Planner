@@ -4393,10 +4393,10 @@ Active Content: ${activePage?.markdown || "None"}`;
 
             {/* Comprehensive Settings Modal */}
       {isSettingsModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-3xl h-[560px] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-6 z-50 animate-in fade-in duration-200">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl h-[700px] max-h-[90vh] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Left Sidebar Navigation */}
-            <div className="w-56 border-r border-[var(--border-color)] bg-[var(--bg-surface)]/60 p-3 flex flex-col justify-between shrink-0">
+            <div className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-surface)]/60 p-4 flex flex-col justify-between shrink-0">
               <div className="space-y-1">
                 <div className="px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                   Settings
