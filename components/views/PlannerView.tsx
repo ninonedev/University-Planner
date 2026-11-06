@@ -187,12 +187,11 @@ export default function PlannerView({
   };
 
   const openBookInViewer = (bookId: string) => {
+    localStorage.setItem("uni_planner_active_book_id", bookId);
     if (handleOpenBook) {
       handleOpenBook(bookId);
     } else {
-      localStorage.setItem("uni_planner_active_book_id", bookId);
-      window.location.hash = "#coursebooks";
-      window.dispatchEvent(new Event("hashchange"));
+      window.dispatchEvent(new CustomEvent("uni_planner_open_book", { detail: { bookId } }));
     }
   };
 

@@ -2452,6 +2452,14 @@ Return JSON array with properties:
     }, 150);
   };
 
+    const handleOpenBook = (bookId: string) => {
+    localStorage.setItem("uni_planner_active_book_id", bookId);
+    setActiveTab("coursebooks");
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("uni_planner_open_book", { detail: { bookId } }));
+    }, 50);
+  };
+
   const handleJumpToPage = (pageId: string) => {
     setActivePageId(pageId);
     setActiveTab("notes");
@@ -3232,6 +3240,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {/* TAB 1: ACADEMIC PLANNER */}
             {activeTab === "planner" && (
               <PlannerView
+                handleOpenBook={handleOpenBook}
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}
                 navigateMonth={navigateMonth}
