@@ -702,34 +702,46 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
   }
 
   try {
-    const { writeTextFile, writeFile, readDir, remove, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+    const { writeTextFile, writeFile, readDir, readTextFile, remove, BaseDirectory } = await import("@tauri-apps/plugin-fs");
     const JSZip = (await import("jszip")).default;
     const zip = new JSZip();
 
-    // 1. Gather all data
-    const metadata = await loadAppMetadata();
-    const tasks = await loadLocalTasks();
-    const grades = await loadLocalGrades();
-    const decks = await loadDecks();
-    const notes = (await loadNoteFiles()) || [];
+    // 1. Pack workspaces configuration
+    const workspacesJson = localStorage.getItem("uni_planner_workspaces") || "[]";
+    zip.file("workspaces.json", workspacesJson);
 
-    zip.file("app_metadata.json", JSON.stringify(metadata, null, 2));
-    zip.file("tasks.json", JSON.stringify(tasks || [], null, 2));
-    zip.file("grades.json", JSON.stringify(grades || [], null, 2));
-    zip.file("flashcards.json", JSON.stringify(decks || [], null, 2));
-
-    const notesFolder = zip.folder("notes");
-    if (notesFolder && Array.isArray(notes)) {
-      notes.forEach((note: any) => {
-        const fileName = `${note.id || "note"}.json`;
-        notesFolder.file(fileName, JSON.stringify(note, null, 2));
-      });
+    // 2. Package ALL data files from Documents/UniPlanner/data/ (tasks, grades, quick_todos for all workspaces)
+    const dataFolder = zip.folder("data");
+    try {
+      const dataEntries = await readDir(DATA_DIR, { baseDir: BaseDirectory.Document });
+      for (const entry of dataEntries) {
+        if (entry.isFile && entry.name.endsWith(".json")) {
+          const raw = await readTextFile(`${DATA_DIR}/${entry.name}`, { baseDir: BaseDirectory.Document });
+          dataFolder?.file(entry.name, raw);
+        }
+      }
+    } catch (e) {
+      console.warn("[AutoBackup] Could not read all data directory entries:", e);
     }
 
-    // 2. Generate zip binary
+    // 3. Package all notes from Documents/UniPlanner/notes/
+    const notesFolder = zip.folder("notes");
+    try {
+      const noteEntries = await readDir(NOTES_DIR, { baseDir: BaseDirectory.Document });
+      for (const entry of noteEntries) {
+        if (entry.isFile && entry.name.endsWith(".json")) {
+          const raw = await readTextFile(`${NOTES_DIR}/${entry.name}`, { baseDir: BaseDirectory.Document });
+          notesFolder?.file(entry.name, raw);
+        }
+      }
+    } catch (e) {
+      console.warn("[AutoBackup] Could not read all note entries:", e);
+    }
+
+    // 4. Generate zip binary
     const zipContent = await zip.generateAsync({ type: "uint8array" });
 
-    // 3. Save to Documents/UniPlanner/backups/
+    // 5. Save to Documents/UniPlanner/backups/
     const dateStr = new Date().toISOString().split("T")[0];
     const backupFileName = `${BACKUPS_DIR}/backup_${dateStr}_${Date.now()}.zip`;
 
@@ -738,9 +750,9 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
     });
 
     localStorage.setItem(LAST_AUTO_BACKUP_KEY, String(now));
-    console.log("[AutoBackup] Successfully created silent backup:", backupFileName);
+    console.log("[AutoBackup] Successfully created comprehensive multi-workspace backup:", backupFileName);
 
-    // 4. Prune old backups (keep latest 4)
+    // 6. Prune old backups (keep latest 4)
     try {
       const entries = await readDir(BACKUPS_DIR, { baseDir: BaseDirectory.Document });
       const backupFiles = entries
@@ -758,7 +770,7 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
 
     return true;
   } catch (err) {
-    console.error("[AutoBackup] Failed to create silent backup:", err);
+    console.error("[AutoBackup] Failed to create backup:", err);
     return false;
   }
 }
@@ -813,67 +825,61 @@ export async function listAvailableBackups(): Promise<BackupEntry[]> {
 export async function restoreFromBackupFile(filename: string): Promise<boolean> {
   if (!isTauri() || typeof window === "undefined") return false;
   try {
-    const { readFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+    const { readFile, writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
     const JSZip = (await import("jszip")).default;
     const fileBytes = await readFile(`${BACKUPS_DIR}/${filename}`, { baseDir: BaseDirectory.Document });
     const zip = await JSZip.loadAsync(fileBytes);
 
-    const metaFile = zip.file("app_metadata.json");
-    if (metaFile) {
-      const metaText = await metaFile.async("text");
-      const metadata = JSON.parse(metaText);
-      await saveAppMetadata(metadata);
+    // 1. Restore Workspaces definitions
+    const wsFile = zip.file("workspaces.json");
+    if (wsFile) {
+      const wsText = await wsFile.async("text");
+      localStorage.setItem("uni_planner_workspaces", wsText);
     }
 
-    const tasksFile = zip.file("tasks.json");
-    if (tasksFile) {
-      const tasksText = await tasksFile.async("text");
-      const tasks = JSON.parse(tasksText);
-      await saveLocalTasks(tasks);
-    }
-
-    const gradesFile = zip.file("grades.json");
-    if (gradesFile) {
-      const gradesText = await gradesFile.async("text");
-      const grades = JSON.parse(gradesText);
-      await saveLocalGrades(grades);
-    }
-
-    const flashcardsFile = zip.file("flashcards.json");
-    if (flashcardsFile) {
-      const fcText = await flashcardsFile.async("text");
-      const decks = JSON.parse(fcText);
-      await saveDecks(decks);
-    }
-
-    const notesFolder = zip.folder("notes");
-    if (notesFolder) {
-      const noteEntries = Object.keys(zip.files).filter(k => k.startsWith("notes/") && k.endsWith(".json"));
-      for (const k of noteEntries) {
-        const nFile = zip.file(k);
-        if (nFile) {
-          const nText = await nFile.async("text");
-          const noteObj = JSON.parse(nText);
-          if (noteObj && noteObj.id) {
-            await saveNoteFile(
-              noteObj.id,
-              noteObj.title || "Untitled Note",
-              noteObj.markdown || "",
-              noteObj.jsonContent || "",
-              {
-                folderId: noteObj.folderId,
-                color: noteObj.color,
-                linkedTaskId: noteObj.linkedTaskId
-              }
-            );
-          }
-        }
+    // 2. Restore all data/ files (handles all semesters/workspaces)
+    const dataZip = zip.folder("data");
+    if (dataZip) {
+      const files = Object.keys(zip.files).filter((p) => p.startsWith("data/") && p.endsWith(".json"));
+      for (const p of files) {
+        const fileName = p.replace("data/", "");
+        const content = await zip.files[p].async("text");
+        await writeTextFile(`${DATA_DIR}/${fileName}`, content, { baseDir: BaseDirectory.Document });
+      }
+    } else {
+      // Backward compatibility with legacy single-workspace backups
+      const metaFile = zip.file("app_metadata.json");
+      if (metaFile) {
+        const metaText = await metaFile.async("text");
+        await writeTextFile(METADATA_FILE, metaText, { baseDir: BaseDirectory.Document });
+      }
+      const tasksFile = zip.file("tasks.json");
+      if (tasksFile) {
+        const tasksText = await tasksFile.async("text");
+        await writeTextFile(`${DATA_DIR}/tasks.json`, tasksText, { baseDir: BaseDirectory.Document });
+      }
+      const gradesFile = zip.file("grades.json");
+      if (gradesFile) {
+        const gradesText = await gradesFile.async("text");
+        await writeTextFile(`${DATA_DIR}/grades.json`, gradesText, { baseDir: BaseDirectory.Document });
       }
     }
 
+    // 3. Restore notes
+    const notesZip = zip.folder("notes");
+    if (notesZip) {
+      const noteFiles = Object.keys(zip.files).filter((p) => p.startsWith("notes/") && p.endsWith(".json"));
+      for (const p of noteFiles) {
+        const fileName = p.replace("notes/", "");
+        const content = await zip.files[p].async("text");
+        await writeTextFile(`${NOTES_DIR}/${fileName}`, content, { baseDir: BaseDirectory.Document });
+      }
+    }
+
+    console.log("[Restore] Successfully restored multi-workspace backup:", filename);
     return true;
   } catch (err) {
-    console.error("Failed to restore backup:", err);
+    console.error("[Restore] Failed to restore backup:", err);
     return false;
   }
 }
@@ -1000,5 +1006,90 @@ export function saveWorkspaceExamReadiness(exams: any[], workspaceId?: string): 
     }
   } catch (e) {
     console.error("Failed to save workspace exam readiness:", e);
+  }
+}
+
+// -------------------------------------------------------------
+// Workspace Purge / Cleanup Routine
+// -------------------------------------------------------------
+export async function purgeWorkspaceData(workspaceId: string): Promise<void> {
+  if (!workspaceId || workspaceId === "ws_default") return;
+
+  // 1. Remove disk files via Tauri
+  if (isTauri()) {
+    try {
+      const { remove, exists, readDir, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+      const filesToRemove = [
+        `${DATA_DIR}/tasks_${workspaceId}.json`,
+        `${DATA_DIR}/grades_${workspaceId}.json`,
+        `${DATA_DIR}/quick_todos_${workspaceId}.json`
+      ];
+
+      for (const f of filesToRemove) {
+        if (await exists(f, { baseDir: BaseDirectory.Document })) {
+          await remove(f, { baseDir: BaseDirectory.Document });
+        }
+      }
+
+      // Remove notes tagged with this workspace in NOTES_DIR
+      try {
+        const noteFiles = await readDir(NOTES_DIR, { baseDir: BaseDirectory.Document });
+        for (const file of noteFiles) {
+          if (file.isFile && file.name.endsWith(".json")) {
+            const path = `${NOTES_DIR}/${file.name}`;
+            try {
+              const { readTextFile } = await import("@tauri-apps/plugin-fs");
+              const raw = await readTextFile(path, { baseDir: BaseDirectory.Document });
+              const note = JSON.parse(raw);
+              if (note.workspaceId === workspaceId) {
+                await remove(path, { baseDir: BaseDirectory.Document });
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+    } catch (e) {
+      console.warn("Failed to delete workspace files from disk:", e);
+    }
+  }
+
+  // 2. Remove Books in IndexedDB for this workspace
+  try {
+    if (typeof window !== "undefined" && window.indexedDB) {
+      const openReq = window.indexedDB.open("UniPlannerBooksDB", 1);
+      openReq.onsuccess = () => {
+        const db = openReq.result;
+        const tx = db.transaction("books", "readwrite");
+        const store = tx.objectStore("books");
+        const getAllReq = store.getAll();
+        getAllReq.onsuccess = () => {
+          const books = getAllReq.result || [];
+          for (const b of books) {
+            if (b.workspaceId === workspaceId) {
+              store.delete(b.id);
+            }
+          }
+        };
+      };
+    }
+  } catch (e) {
+    console.warn("Failed to delete workspace books from IndexedDB:", e);
+  }
+
+  // 3. Clear all workspace-scoped localStorage keys
+  if (typeof window !== "undefined") {
+    const keysToRemove = [
+      `uni_planner_classes_${workspaceId}`,
+      `uni_planner_folders_${workspaceId}`,
+      `uni_planner_${workspaceId}_folders`,
+      `uni_planner_tasks_${workspaceId}`,
+      `uni_planner_grades_${workspaceId}`,
+      `uni_planner_quick_todos_${workspaceId}`,
+      `uni_planner_exam_readiness_${workspaceId}`,
+      `uni_planner_book_custom_folders_${workspaceId}`,
+      `uni_planner_trashed_books_meta_${workspaceId}`
+    ];
+
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
   }
 }

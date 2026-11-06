@@ -1011,7 +1011,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     const trashedBooks = books.filter((b) => b.trashed);
     for (const b of trashedBooks) {
       try {
-        await deleteBookFromDB(b.id);
+        await deleteBookFromDB(b.id, workspaceId);
       } catch (err) {
         console.error("Failed to delete book:", b.id, err);
       }

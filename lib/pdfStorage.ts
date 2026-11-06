@@ -65,21 +65,24 @@ export async function saveBookToDB(book: StoredBook): Promise<void> {
   });
 }
 
-const TRASHED_META_KEY = "uni_planner_trashed_books_meta";
+function getTrashMetaKey(workspaceId?: string): string {
+  const targetWs = workspaceId || "ws_default";
+  return targetWs === "ws_default" ? "uni_planner_trashed_books_meta" : `uni_planner_trashed_books_meta_${targetWs}`;
+}
 
-function getTrashedMeta(): Record<string, string> {
+function getTrashedMeta(workspaceId?: string): Record<string, string> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(TRASHED_META_KEY);
+    const raw = localStorage.getItem(getTrashMetaKey(workspaceId));
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
 }
 
-function setTrashedMeta(meta: Record<string, string>): void {
+function setTrashedMeta(meta: Record<string, string>, workspaceId?: string): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(TRASHED_META_KEY, JSON.stringify(meta));
+  localStorage.setItem(getTrashMetaKey(workspaceId), JSON.stringify(meta));
 }
 
 export async function getAllBooksFromDB(workspaceId?: string): Promise<StoredBook[]> {
@@ -91,7 +94,7 @@ export async function getAllBooksFromDB(workspaceId?: string): Promise<StoredBoo
     req.onsuccess = () => {
       const all: StoredBook[] = req.result || [];
       const targetWs = workspaceId || "ws_default";
-      const trashedMap = getTrashedMeta();
+      const trashedMap = getTrashedMeta(targetWs);
       const filtered = all
         .filter((b) => (b.workspaceId || "ws_default") === targetWs)
         .map((b) => {
@@ -106,11 +109,11 @@ export async function getAllBooksFromDB(workspaceId?: string): Promise<StoredBoo
   });
 }
 
-export async function deleteBookFromDB(id: string): Promise<void> {
-  const meta = getTrashedMeta();
+export async function deleteBookFromDB(id: string, workspaceId?: string): Promise<void> {
+  const meta = getTrashedMeta(workspaceId);
   if (meta[id]) {
     delete meta[id];
-    setTrashedMeta(meta);
+    setTrashedMeta(meta, workspaceId);
   }
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -143,14 +146,14 @@ export function saveCustomFolders(folders: CustomBookFolder[], workspaceId?: str
   localStorage.setItem(key, JSON.stringify(folders));
 }
 
-export async function softDeleteBookFromDB(id: string): Promise<void> {
-  const meta = getTrashedMeta();
+export async function softDeleteBookFromDB(id: string, workspaceId?: string): Promise<void> {
+  const meta = getTrashedMeta(workspaceId);
   meta[id] = new Date().toISOString();
-  setTrashedMeta(meta);
+  setTrashedMeta(meta, workspaceId);
 }
 
-export async function restoreBookFromDB(id: string): Promise<void> {
-  const meta = getTrashedMeta();
+export async function restoreBookFromDB(id: string, workspaceId?: string): Promise<void> {
+  const meta = getTrashedMeta(workspaceId);
   delete meta[id];
-  setTrashedMeta(meta);
+  setTrashedMeta(meta, workspaceId);
 }

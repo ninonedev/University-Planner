@@ -1,3 +1,4 @@
+import { purgeWorkspaceData } from "@/lib/storage";
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
@@ -63,7 +64,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const deleteWorkspace = (workspaceId: string) => {
+  const deleteWorkspace = async (workspaceId: string) => {
     if (workspaces.length <= 1) return;
     const remaining = workspaces.filter((w) => w.id !== workspaceId);
     const nextActive = remaining[0]?.id || "ws_default";
@@ -73,6 +74,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined") {
       localStorage.setItem("uni_planner_workspaces", JSON.stringify(remaining));
       localStorage.setItem("uni_planner_active_workspace_id", nextActive);
+    }
+    // Issue 5: Purge disk files, IndexedDB books, and localStorage for the deleted workspace
+    try {
+      await purgeWorkspaceData(workspaceId);
+    } catch (err) {
+      console.error("Error during workspace data cleanup:", err);
     }
   };
 
