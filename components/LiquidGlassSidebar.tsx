@@ -2,23 +2,24 @@
 
 import React, { useEffect,  useState } from "react";
 import {
-  Calendar,
-  BookOpen,
-  GraduationCap,
   BarChart2,
+  BookOpen,
+  Calendar,
   CheckSquare,
-  Clock,
-  Library,
-  Layers,
-  Search,
-  Settings,
-  Trash2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  Sun,
-  Moon,
+  Clock,
   FileText,
+  GraduationCap,
+  Inbox,
+  Layers,
+  Library,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  Trash2,
 } from "lucide-react";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import NotesHeaderActions from "@/components/NotesHeaderActions";
@@ -125,7 +126,7 @@ export default function LiquidGlassSidebar({
     if (!activePageId) return;
     const activePage = pages.find((p) => p.id === activePageId);
     if (activePage) {
-      const parentFolderId = activePage.folderId || (folders.length > 0 ? folders[0].id : null);
+      const parentFolderId = activePage.folderId || "unfiled_notes";
       if (parentFolderId) {
         setExpandedFolders((prev) => ({ ...prev, [parentFolderId]: true }));
       }
@@ -265,11 +266,122 @@ export default function LiquidGlassSidebar({
                       {/* Vertical continuous trunk line for folders */}
                       <div className="absolute left-[17px] top-0 bottom-3 w-[1.5px] bg-white/15" />
 
+                      {/* Quick / Unfiled Notes Folder */}
+                      {(() => {
+                        const unfiled = pages.filter((p) => !p.folderId);
+                        if (unfiled.length === 0) return null;
+                        const isExpanded = !!expandedFolders["unfiled_notes"];
+
+                        return (
+                          <div className="relative">
+                            <div className="relative flex items-center group/row py-0.5">
+                              {/* Trunk line curve */}
+                              <div className="relative w-7 h-7 shrink-0 flex items-center justify-center">
+                                <div className="absolute left-[13px] top-0 w-2.5 h-3.5 border-b border-l border-white/20 rounded-bl-[5px]" />
+                              </div>
+
+                              <div
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedFolders((prev) => ({ ...prev, unfiled_notes: !prev.unfiled_notes }));
+                                  if (unfiled.length > 0 && onSelectPage) {
+                                    setActiveTab("notes");
+                                    onSelectPage(unfiled[0].id);
+                                  }
+                                }}
+                                className="flex-1 flex items-center justify-between py-1 px-2 rounded-lg text-xs cursor-pointer transition hover:bg-white/5"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <div className="w-2 h-2 rounded-full bg-slate-400 shrink-0 shadow-[0_0_6px_rgba(148,163,184,0.4)]" />
+                                  <span className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition">
+                                    Quick Notes
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <span className="text-[10px] font-mono text-white/40">
+                                    ({unfiled.length})
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setExpandedFolders((prev) => ({ ...prev, unfiled_notes: !prev.unfiled_notes }));
+                                    }}
+                                    className="p-0.5 rounded text-white/40 hover:text-white transition cursor-pointer"
+                                  >
+                                    <ChevronDown
+                                      className={`w-3 h-3 transition-transform duration-200 ${
+                                        isExpanded ? "rotate-0" : "-rotate-90"
+                                      }`}
+                                    />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Unfiled notes branch */}
+                            {isExpanded && (
+                              <div className="relative pl-7 space-y-0.5 mt-0.5 mb-1">
+                                <div className="absolute left-[33px] top-0 bottom-2.5 w-[1px] bg-white/10" />
+                                {unfiled.map((page, pageIdx) => {
+                                  const isLastPage = pageIdx === unfiled.length - 1;
+                                  const isSelectedPage = activePageId === page.id;
+
+                                  return (
+                                    <div
+                                      key={page.id}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveTab("notes");
+                                        if (onSelectPage) onSelectPage(page.id);
+                                      }}
+                                      className="relative flex items-center group/page cursor-pointer"
+                                    >
+                                      <div className="relative w-5 h-6 shrink-0 flex items-center">
+                                        <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
+                                        {isLastPage && (
+                                          <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[rgba(18,18,22,1)]" />
+                                        )}
+                                      </div>
+                                      <div
+                                        className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2 rounded-md text-[11px] min-w-0 transition ${
+                                          isSelectedPage
+                                            ? "bg-indigo-500/20 text-indigo-200 font-medium border border-indigo-500/30"
+                                            : "text-white/60 hover:text-white hover:bg-white/5"
+                                        }`}
+                                      >
+                                        <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
+                                          <FileText className="w-3 h-3 shrink-0 text-white/40" />
+                                          <span className="truncate" title={page.title || "Untitled Note"}>
+                                            {page.title || "Untitled Note"}
+                                          </span>
+                                        </div>
+                                        {onDeletePage && (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              onDeletePage(page.id, e);
+                                            }}
+                                            className="opacity-0 group-hover/page:opacity-100 hover:text-rose-400 p-0.5 rounded transition shrink-0 cursor-pointer"
+                                            title="Move note to trash"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+
                       {folders.map((folder, index) => {
-                        const isFirstFolder = index === 0;
-                            const folderPages = pages.filter(
-                              (p) => p.folderId === folder.id || (isFirstFolder && !p.folderId)
-                            );
+                        const folderPages = pages.filter((p) => p.folderId === folder.id);
                         const isExpanded = !!expandedFolders[folder.id];
                         const isLastFolder = index === folders.length - 1;
                         const colorConf =
@@ -380,16 +492,31 @@ export default function LiquidGlassSidebar({
                                       </div>
 
                                       <div
-                                        className={`flex-1 flex items-center gap-1.5 py-1 px-2 rounded-md text-[11px] truncate transition ${
+                                        className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2 rounded-md text-[11px] min-w-0 transition ${
                                           isSelectedPage
                                             ? "bg-indigo-500/20 text-indigo-200 font-medium border border-indigo-500/30"
                                             : "text-white/60 hover:text-white hover:bg-white/5"
                                         }`}
                                       >
-                                        <FileText className="w-3 h-3 shrink-0 text-white/40" />
-                                        <span className="truncate" title={page.title || "Untitled Note"}>
-                                          {page.title || "Untitled Note"}
-                                        </span>
+                                        <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
+                                          <FileText className="w-3 h-3 shrink-0 text-white/40" />
+                                          <span className="truncate" title={page.title || "Untitled Note"}>
+                                            {page.title || "Untitled Note"}
+                                          </span>
+                                        </div>
+                                        {onDeletePage && (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              onDeletePage(page.id, e);
+                                            }}
+                                            className="opacity-0 group-hover/page:opacity-100 hover:text-rose-400 p-0.5 rounded transition shrink-0 cursor-pointer"
+                                            title="Move note to trash"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                          </button>
+                                        )}
                                       </div>
                                     </div>
                                   );
