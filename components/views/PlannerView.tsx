@@ -1,16 +1,25 @@
-import React from "react";
+"use client";
+
+import React, { useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   Filter,
   FileText,
   Plus,
-  ExternalLink,
   Paperclip,
   MoreVertical,
   Link2,
   FilePlus,
   Trash2,
+  Calendar,
+  Kanban,
+  List,
+  CheckCircle2,
+  Circle,
+  Sparkles,
+  Layers,
+  ArrowRight
 } from "lucide-react";
 import { getSwatch } from "@/components/views/NotesView";
 
@@ -127,445 +136,302 @@ export default function PlannerView({
   handleDeleteTask,
   priorityColor,
 }: PlannerViewProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const activeTaskForUpload = useRef<string | null>(null);
+
+  const priorityBadge = (p: Priority) => {
+    switch (p) {
+      case "high":
+        return "bg-rose-500/10 border-rose-500/30 text-rose-400";
+      case "medium":
+        return "bg-amber-500/10 border-amber-500/30 text-amber-400";
+      case "low":
+        return "bg-emerald-500/10 border-emerald-500/30 text-emerald-400";
+      default:
+        return "bg-white/5 border-white/10 text-zinc-400";
+    }
+  };
+
   return (
-    <div className="space-y-6 w-full [contain:layout_paint]">
-      <header className="flex flex-wrap justify-between items-center gap-4 bg-[var(--bg-card)] border border-[var(--border-color)] p-4 rounded-xl shadow-sm">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigateMonth(-1)}
-            className="p-1.5 rounded-md bg-[var(--bg-card)] hover:bg-[#333] text-[#AAA] hover:text-[var(--text-main)] transition cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+    <div className="space-y-6 w-full max-w-6xl mx-auto pb-16 select-none animate-in fade-in duration-200">
+      {/* Hidden File Input for Task Attachments */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file && activeTaskForUpload.current) {
+            handleAttachFileToTask(activeTaskForUpload.current, file);
+          }
+          if (fileInputRef.current) fileInputRef.current.value = "";
+        }}
+      />
 
-          <select
-            value={selectedDate.getMonth()}
-            onChange={(e) => {
-              const next = new Date(selectedDate);
-              next.setMonth(Number(e.target.value));
-              setSelectedDate(next);
-            }}
-            className="bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-sm font-semibold rounded-md px-3 py-1.5 outline-none cursor-pointer"
-          >
-            {MONTH_NAMES.map((m, idx) => (
-              <option key={m} value={idx}>
-                {m}
-              </option>
-            ))}
-          </select>
+      {/* Top Glass Control Bar: Month Navigation, Filters, and Layout Switcher */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
+        <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          <select
-            value={selectedDate.getFullYear()}
-            onChange={(e) => {
-              const next = new Date(selectedDate);
-              next.setFullYear(Number(e.target.value));
-              setSelectedDate(next);
-            }}
-            className="bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-sm font-semibold rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
-          >
-            {availableYears.map((yr) => (
-              <option key={yr} value={yr}>
-                {yr}
-              </option>
-            ))}
-          </select>
+        {/* Month & Year Navigation */}
+        <div className="relative flex items-center gap-3">
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => navigateMonth(-1)}
+              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              title="Previous Month"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateMonth(1)}
+              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              title="Next Month"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
 
-          <button
-            onClick={() => navigateMonth(1)}
-            className="p-1.5 rounded-md bg-[var(--bg-card)] hover:bg-[#333] text-[#AAA] hover:text-[var(--text-main)] transition cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedDate.getMonth()}
+              onChange={(e) => {
+                const d = new Date(selectedDate);
+                d.setMonth(parseInt(e.target.value));
+                setSelectedDate(d);
+              }}
+              className="bg-black/30 hover:bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none cursor-pointer backdrop-blur-md"
+            >
+              {MONTH_NAMES.map((m, idx) => (
+                <option key={m} value={idx} className="bg-zinc-900 text-white">
+                  {m}
+                </option>
+              ))}
+            </select>
 
-          <button
-            type="button"
-            onClick={() => setSelectedDate(new Date())}
-            className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-sm transition cursor-pointer active:scale-95"
-            title="Jump to current date"
-          >
-            Today
-          </button>
+            <select
+              value={selectedDate.getFullYear()}
+              onChange={(e) => {
+                const d = new Date(selectedDate);
+                d.setFullYear(parseInt(e.target.value));
+                setSelectedDate(d);
+              }}
+              className="bg-black/30 hover:bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-mono font-semibold text-white outline-none cursor-pointer backdrop-blur-md"
+            >
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr} className="bg-zinc-900 text-white">
+                  {yr}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 bg-[var(--bg-card)] border border-[#333] px-2.5 py-1 rounded-md text-xs">
-            <Filter className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+        {/* Right Controls: Course Filter & Layout Switcher */}
+        <div className="relative flex flex-wrap items-center gap-3">
+          {/* Course Filter Dropdown */}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+            <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <select
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="bg-transparent text-[var(--text-main)] text-xs outline-none cursor-pointer"
+              className="bg-transparent text-xs text-zinc-300 font-medium outline-none cursor-pointer"
             >
+              <option value="all" className="bg-zinc-900 text-white">All Courses</option>
               {distinctCourses.map((c) => (
-                <option key={c} value={c} className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                  {c === "ALL" ? "All Courses" : c}
+                <option key={c} value={c} className="bg-zinc-900 text-white">
+                  {c}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="flex items-center bg-[var(--bg-card)] border border-[#333] rounded-lg p-0.5 text-xs">
+          {/* Layout Segmented Control */}
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <button
-              onClick={() => setPlannerLayout("board")}
-              className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${
-                plannerLayout === "board" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"
-              }`}
-            >
-              Week
-            </button>
-            <button
+              type="button"
               onClick={() => setPlannerLayout("month")}
-              className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${
-                plannerLayout === "month" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                plannerLayout === "month"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              Month
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Month</span>
             </button>
             <button
-              onClick={() => setPlannerLayout("list")}
-              className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${
-                plannerLayout === "list" ? "bg-indigo-600 text-white" : "text-[#888] hover:text-white"
+              type="button"
+              onClick={() => setPlannerLayout("board")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                plannerLayout === "board"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              All Tasks
+              <Kanban className="w-3.5 h-3.5" />
+              <span>Board</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlannerLayout("list")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                plannerLayout === "list"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>List</span>
             </button>
           </div>
-
-          <button
-            onClick={() => setIsSyllabusOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-medium text-white transition cursor-pointer"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Import Syllabus</span>
-          </button>
         </div>
-      </header>
+      </div>
 
-      {/* Task Add Form */}
+      {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="flex flex-wrap gap-2.5 p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl w-full shadow-sm"
+        className="p-3 sm:p-4 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
       >
-        <div className="relative">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          {/* Title Input */}
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
+            <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
+            <input
+              type="text"
+              placeholder="Schedule an academic task, assignment, or reading..."
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none font-sans"
+            />
+          </div>
+
+          {/* Course Selector */}
           <input
             type="text"
-            list="available-courses-list"
-            placeholder="Subject (optional)"
+            placeholder="Course tag (e.g. CHEM101)"
             value={newCourse}
             onChange={(e) => setNewCourse(e.target.value)}
-            className="w-36 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500 placeholder:text-[var(--text-muted)]"
+            className="md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
           />
-          <datalist id="available-courses-list">
-            {Array.from(
-              new Set([
-                ...folders.map((f) => f.name.toUpperCase()),
-                ...tasks.map((t) => t.course).filter((c) => Boolean(c) && !c.includes("GENERAL")),
-              ])
-            ).map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </datalist>
-        </div>
-        <input
-          type="text"
-          placeholder="Assignment or task title..."
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          className="flex-1 min-w-[200px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500"
-        />
-        <select
-          value={newPriority}
-          onChange={(e) => setNewPriority(e.target.value as Priority)}
-          className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer"
-        >
-          <option value="high">High Priority</option>
-          <option value="medium">Medium Priority</option>
-          <option value="low">Low Priority</option>
-        </select>
-        <input
-          type="date"
-          value={newTaskDate}
-          onChange={(e) => setNewTaskDate(e.target.value)}
-          className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-main)] outline-none cursor-pointer"
-        />
-        <button
-          type="submit"
-          className="flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" /> Add Task
-        </button>
-      </form>
 
-      {/* Week Kanban */}
-      {plannerLayout === "board" && (
-        <div className="grid grid-flow-col auto-cols-[minmax(210px,1fr)] xl:auto-cols-[minmax(230px,1fr)] gap-3.5 w-full overflow-x-auto pb-4">
-          {currentWeekDays.map((dayDate) => {
-            const dateStr = toLocalDateString(dayDate);
-            const dayTasks = visibleTasks.filter((t) => t.date === dateStr);
-            const isToday = toLocalDateString(new Date()) === dateStr;
+          {/* Date Picker */}
+          <input
+            type="date"
+            value={newTaskDate}
+            onChange={(e) => setNewTaskDate(e.target.value)}
+            className="md:w-36 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-zinc-300 outline-none focus:border-white/20 font-mono cursor-pointer"
+          />
 
-            return (
-              <div
-                key={dateStr}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => onDropDay(dateStr)}
-                className={`border rounded-xl p-3 flex flex-col min-h-[390px] transition ${
-                  isToday
-                    ? "bg-[var(--bg-surface)] border-indigo-500/60 shadow-sm ring-2 ring-indigo-500/20"
-                    : "bg-[var(--bg-surface)] border-[var(--border-color)]"
+          {/* Priority Pill Picker */}
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10">
+            {(["low", "medium", "high"] as Priority[]).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setNewPriority(p)}
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                  newPriority === p
+                    ? p === "high"
+                      ? "bg-rose-500/30 text-rose-300 border border-rose-500/50"
+                      : p === "medium"
+                      ? "bg-amber-500/30 text-amber-300 border border-amber-500/50"
+                      : "bg-emerald-500/30 text-emerald-300 border border-emerald-500/50"
+                    : "text-zinc-500 hover:text-zinc-300"
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 mb-3">
-                  <div>
-                    <span className="text-xs font-semibold block text-[var(--text-main)]">
-                      {dayDate.toLocaleDateString("en-US", { weekday: "short" })}
-                    </span>
-                    <span className="text-[10px] text-[var(--text-muted)]">
-                      {dayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface-hover)] text-[var(--text-muted)] border border-[var(--border-color)]">
-                    {dayTasks.length}
-                  </span>
-                </div>
-
-                <div className="space-y-2.5 flex-1 overflow-y-auto">
-                  {dayTasks.map((task) => {
-                    const linkedNotes = pages.filter((p) => (task.linkedNoteIds || []).includes(p.id));
-
-                    return (
-                      <div
-                        id={`task-card-${task.id}`}
-                        key={task.id}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          const file = e.dataTransfer.files?.[0];
-                          if (file) handleAttachFileToTask(task.id, file);
-                        }}
-                        className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-2.5 space-y-2 transition group shadow-sm"
-                      >
-                        <div className="flex items-start gap-2">
-                          <input
-                            type="checkbox"
-                            checked={task.done}
-                            onChange={() => toggleTask(task.id)}
-                            className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-3.5 h-3.5 cursor-pointer mt-0.5"
-                          />
-                          <span
-                            className={`text-xs leading-snug flex-1 ${
-                              task.done ? "line-through text-[#666]" : "text-[var(--text-main)]"
-                            }`}
-                          >
-                            {task.title}
-                          </span>
-                        </div>
-
-                        {/* Explicit Linked Lecture Notes Chips */}
-                        {linkedNotes.length > 0 && (
-                          <div className="space-y-1 pt-0.5">
-                            {linkedNotes.map((note) => {
-                              const noteSwatch = getSwatch(note.color);
-
-                              return (
-                                <button
-                                  key={note.id}
-                                  onClick={() => handleJumpToPage(note.id)}
-                                  className="w-full flex items-center justify-between gap-1 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-[10px] px-2 py-0.5 rounded text-left transition cursor-pointer truncate"
-                                >
-                                  <div className="flex items-center gap-1.5 truncate">
-                                    <span className={`w-1.5 h-1.5 rounded-full ${noteSwatch.bg} shrink-0`} />
-                                    <span className="truncate">{note.title}</span>
-                                  </div>
-                                  <ExternalLink className="w-2.5 h-2.5 shrink-0 text-[var(--text-muted)]" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {/* Attached Rubric / PDF files */}
-                        {task.attachments && task.attachments.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {task.attachments.map((att, idx) => (
-                              <div
-                                key={idx}
-                                className="flex items-center gap-1 bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] text-[9px] px-1.5 py-0.5 rounded truncate max-w-full"
-                                title={att.name}
-                              >
-                                <Paperclip className="w-2.5 h-2.5 shrink-0" />
-                                <span className="truncate">{att.name}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Task Actions Footer */}
-                        <div className="pt-1.5 border-t border-[var(--border-color)] space-y-1.5">
-                          <div className="flex items-start justify-between gap-1.5">
-                            <div className="flex-1 min-w-0">
-                              {task.course && task.course.trim().toUpperCase() !== "GENERAL" ? (
-                                <span
-                                  className="inline-block text-[9.5px] leading-snug bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-mono font-medium break-words whitespace-normal"
-                                  title={task.course}
-                                >
-                                  {task.course}
-                                </span>
-                              ) : null}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveTaskMenuId((prev) => (prev === task.id ? null : task.id));
-                              }}
-                              className={`p-1 rounded-md shrink-0 transition cursor-pointer ${
-                                activeTaskMenuId === task.id
-                                  ? "bg-[var(--bg-surface-hover)] text-[var(--text-main)]"
-                                  : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-                              }`}
-                              title="Task Options"
-                            >
-                              <MoreVertical className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Action drawer */}
-                          {activeTaskMenuId === task.id && (
-                            <div
-                              className="mt-2 pt-2 border-t border-dashed border-[var(--border-color)] space-y-1.5"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="flex items-center justify-around gap-1 bg-[var(--bg-surface)] p-1.5 rounded-lg text-xs">
-                                <button
-                                  onClick={() => {
-                                    setActiveTaskMenuId(null);
-                                    setLinkingTask(task);
-                                  }}
-                                  className="p-1.5 rounded hover:bg-[var(--bg-card)] text-indigo-600 dark:text-indigo-400 transition cursor-pointer"
-                                  title="Link Lecture Notes"
-                                >
-                                  <Link2 className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setActiveTaskMenuId(null);
-                                    handleCreateNoteForTask(task);
-                                  }}
-                                  className="p-1.5 rounded hover:bg-[var(--bg-card)] text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
-                                  title="Create New Note for Task"
-                                >
-                                  <FilePlus className="w-3.5 h-3.5" />
-                                </button>
-                                <label
-                                  className="p-1.5 rounded hover:bg-[var(--bg-card)] text-sky-600 dark:text-sky-400 transition cursor-pointer"
-                                  title="Attach PDF / Rubric"
-                                >
-                                  <Paperclip className="w-3.5 h-3.5" />
-                                  <input
-                                    type="file"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                      setActiveTaskMenuId(null);
-                                      const file = e.target.files?.[0];
-                                      if (file) handleAttachFileToTask(task.id, file);
-                                    }}
-                                  />
-                                </label>
-                                <button
-                                  onClick={() => {
-                                    setActiveTaskMenuId(null);
-                                    handleDeleteTask(task.id);
-                                  }}
-                                  className="p-1.5 rounded hover:bg-rose-500/10 text-rose-500 transition cursor-pointer"
-                                  title="Delete Task"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-
-                              <div className="pt-1.5 flex items-center justify-between gap-1.5 text-[10px] px-1 border-t border-[var(--border-color)]">
-                                <span className="text-[var(--text-muted)] text-[10px] font-medium shrink-0">
-                                  Subject:
-                                </span>
-                                <input
-                                  type="text"
-                                  list={`sub-list-${task.id}`}
-                                  placeholder="None (click or type)"
-                                  value={task.course === "GENERAL" ? "" : task.course || ""}
-                                  onChange={(e) => {
-                                    const val = e.target.value.toUpperCase();
-                                    setTasks((prev) =>
-                                      prev.map((t) => (t.id === task.id ? { ...t, course: val } : t))
-                                    );
-                                  }}
-                                  className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-0.5 text-[10px] text-[var(--text-main)] outline-none focus:border-indigo-500"
-                                />
-                                <datalist id={`sub-list-${task.id}`}>
-                                  {Array.from(new Set(folders.map((f) => f.name.toUpperCase()))).map((subj) => (
-                                    <option key={subj} value={subj} />
-                                  ))}
-                                </datalist>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Month View */}
-      {plannerLayout === "month" && (
-        <div className="border border-[var(--border-color)] rounded-xl overflow-hidden bg-[#1B1B1B] w-full shadow-md">
-          <div className="grid grid-cols-7 border-b border-[var(--border-color)] text-center text-xs font-semibold text-[#888] py-2.5 bg-[var(--bg-card)]">
-            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-              <div key={d}>{d}</div>
+                {p}
+              </button>
             ))}
           </div>
-          <div className="grid grid-cols-7">
-            {monthGridDays.map((d, idx) => {
-              const dStr = toLocalDateString(d);
-              const dayTasks = visibleTasks.filter((t) => t.date === dStr);
-              const isSelectedMonth = d.getMonth() === selectedDate.getMonth();
-              const isToday = toLocalDateString(new Date()) === dStr;
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={!newTitle.trim()}
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+          >
+            <span>Add Event</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </form>
+
+      {/* VIEW MODE 1: MONTH CALENDAR GRID */}
+      {plannerLayout === "month" && (
+        <div className="rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden p-4 sm:p-5">
+          {/* Day Header Names */}
+          <div className="grid grid-cols-7 gap-2 pb-3 mb-2 border-b border-white/10 text-center">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
+              <span key={dayName} className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                {dayName}
+              </span>
+            ))}
+          </div>
+
+          {/* Month Calendar Cells */}
+          <div className="grid grid-cols-7 gap-2">
+            {monthGridDays.map((d) => {
+              const dateStr = toLocalDateString(d);
+              const isToday = toLocalDateString(new Date()) === dateStr;
+              const isCurrentMonth = d.getMonth() === selectedDate.getMonth();
+              const dayTasks = visibleTasks.filter((t) => t.date === dateStr);
 
               return (
                 <div
-                  key={idx}
-                  onClick={() => {
-                    setSelectedDate(d);
-                    setNewTaskDate(dStr);
-                  }}
-                  className={`min-h-[110px] p-2.5 border-b border-r border-[var(--border-color)] transition flex flex-col justify-between hover:bg-[var(--bg-card)] cursor-pointer ${
-                    !isSelectedMonth ? "bg-[var(--bg-card)] opacity-35" : "bg-[#1B1B1B]"
-                  } ${isToday ? "ring-1 ring-inset ring-indigo-500/80 bg-[#1D1D24]" : ""}`}
+                  key={dateStr}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => onDropDay(dateStr)}
+                  className={`min-h-[105px] p-2 rounded-2xl border transition-all flex flex-col justify-between ${
+                    isToday
+                      ? "bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+                      : isCurrentMonth
+                      ? "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]"
+                      : "bg-black/20 border-white/[0.02] opacity-40"
+                  }`}
                 >
-                  <span
-                    className={`text-xs font-mono px-1.5 py-0.5 rounded w-max ${
-                      isToday ? "bg-indigo-600 text-white font-bold" : "text-[var(--text-main)]"
-                    }`}
-                  >
-                    {d.getDate()}
-                  </span>
-                  <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`text-xs font-mono font-bold ${
+                        isToday ? "text-emerald-400 font-extrabold" : "text-zinc-400"
+                      }`}
+                    >
+                      {d.getDate()}
+                    </span>
+                    {dayTasks.length > 0 && (
+                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/5 text-zinc-400 border border-white/5">
+                        {dayTasks.length}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Tasks inside cell */}
+                  <div className="space-y-1 my-1 overflow-y-auto max-h-[75px] scrollbar-none">
                     {dayTasks.slice(0, 3).map((t) => (
                       <div
                         key={t.id}
-                        className="truncate text-[9px] px-1.5 py-0.5 rounded bg-[var(--bg-card)] text-[var(--text-main)] border border-[var(--border-color)]"
+                        draggable
+                        onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
+                        onClick={() => toggleTask(t.id)}
+                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-pointer transition-all flex items-center justify-between gap-1 ${
+                          t.done
+                            ? "bg-white/[0.01] border-white/5 line-through text-zinc-500"
+                            : `${priorityBadge(t.priority)} hover:scale-[1.02]`
+                        }`}
+                        title={`${t.course ? `[${t.course}] ` : ""}${t.title}`}
                       >
-                        {t.title}
+                        <span className="truncate">{t.title}</span>
                       </div>
                     ))}
+                    {dayTasks.length > 3 && (
+                      <div className="text-[10px] text-zinc-500 font-mono text-center">
+                        +{dayTasks.length - 3} more
+                      </div>
+                    )}
                   </div>
+
+                  <div className="h-1" />
                 </div>
               );
             })}
@@ -573,83 +439,178 @@ export default function PlannerView({
         </div>
       )}
 
-      {/* All Tasks List */}
+      {/* VIEW MODE 2: KANBAN BOARD */}
+      {plannerLayout === "board" && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {(["low", "medium", "high"] as Priority[]).map((colPriority) => {
+            const colTasks = visibleTasks.filter((t) => t.priority === colPriority);
+            const colColor =
+              colPriority === "high"
+                ? "border-rose-500/20 text-rose-400"
+                : colPriority === "medium"
+                ? "border-amber-500/20 text-amber-400"
+                : "border-emerald-500/20 text-emerald-400";
+
+            return (
+              <div
+                key={colPriority}
+                className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-col"
+              >
+                <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                  <h3 className={`text-xs font-mono uppercase font-bold tracking-wider ${colColor}`}>
+                    {colPriority} Priority
+                  </h3>
+                  <span className="text-xs font-mono text-zinc-400 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
+                    {colTasks.length}
+                  </span>
+                </div>
+
+                <div className="space-y-3 flex-1 overflow-y-auto">
+                  {colTasks.length === 0 ? (
+                    <div className="text-center py-12 text-xs text-zinc-500 border border-dashed border-white/5 rounded-2xl">
+                      No {colPriority} tasks scheduled
+                    </div>
+                  ) : (
+                    colTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
+                          task.done
+                            ? "bg-white/[0.015] border-white/5 opacity-60"
+                            : "bg-white/[0.03] border-white/10 hover:border-white/20 shadow-sm"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleTask(task.id)}
+                            className="mt-0.5 transition-transform active:scale-90"
+                          >
+                            {task.done ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                            ) : (
+                              <Circle className="w-4 h-4 text-zinc-500 hover:text-emerald-400 transition-colors" />
+                            )}
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <h4 className={`text-sm font-medium ${task.done ? "line-through text-zinc-500" : "text-white"}`}>
+                              {task.title}
+                            </h4>
+                            <div className="flex items-center gap-2 mt-2">
+                              {task.course && (
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                  {task.course}
+                                </span>
+                              )}
+                              <span className="text-[11px] font-mono text-zinc-400">
+                                {task.date}
+                              </span>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTask(task.id)}
+                            className="text-zinc-500 hover:text-rose-400 p-1 transition cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* VIEW MODE 3: STRUCTURED LIST */}
       {plannerLayout === "list" && (
-        <div className="space-y-2.5 w-full">
+        <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <List className="w-4 h-4 text-emerald-400" />
+              All Scheduled Events & Tasks
+            </h3>
+            <span className="text-xs font-mono text-zinc-400">
+              {visibleTasks.length} Total
+            </span>
+          </div>
+
           {visibleTasks.length === 0 ? (
-            <div className="text-center py-12 text-xs text-[#666] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
-              No tasks found. Add a task above to populate your workspace!
+            <div className="text-center py-16 text-xs text-zinc-500">
+              No tasks found. Use the quick entry bar above to schedule your coursework.
             </div>
           ) : (
-            visibleTasks.map((task) => {
-              const linkedNotes = pages.filter((p) => (task.linkedNoteIds || []).includes(p.id));
-
-              return (
-                <div
-                  key={task.id}
-                  className="flex items-center justify-between p-3.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--border-color)] transition w-full shadow-sm"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <input
-                      type="checkbox"
-                      checked={task.done}
-                      onChange={() => toggleTask(task.id)}
-                      className="rounded border-[#444] bg-[#2A2A2A] text-indigo-500 w-4 h-4 cursor-pointer"
-                    />
-                    <div>
-                      <span
-                        className={`text-sm ${task.done ? "line-through text-[#666]" : "text-[var(--text-main)]"}`}
-                      >
-                        {task.title}
-                      </span>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] bg-[#2E2836] text-purple-300 px-1.5 py-0.5 rounded font-mono font-medium">
+            visibleTasks.map((task) => (
+              <div
+                key={task.id}
+                className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                  task.done
+                    ? "bg-white/[0.015] border-white/5 opacity-60"
+                    : "bg-white/[0.03] border-white/10 hover:border-emerald-500/30 hover:bg-white/[0.04]"
+                }`}
+              >
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleTask(task.id)}
+                    className="shrink-0 transition-transform active:scale-90"
+                  >
+                    {task.done ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-zinc-500 hover:text-emerald-400 transition-colors" />
+                    )}
+                  </button>
+                  <div className="min-w-0">
+                    <span className={`text-sm ${task.done ? "line-through text-zinc-500" : "text-white"}`}>
+                      {task.title}
+                    </span>
+                    <div className="flex items-center gap-2 mt-1">
+                      {task.course && (
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                           {task.course}
                         </span>
-                        <span
-                          className={`text-[9px] uppercase font-mono px-1.5 py-0.5 rounded border ${priorityColor(
-                            task.priority
-                          )}`}
-                        >
-                          {task.priority}
-                        </span>
-                        <span className="text-[10px] text-[#888] font-mono">{task.date}</span>
-
-                        {linkedNotes.length > 0 && (
-                          <span className="flex items-center gap-1 text-[10px] text-indigo-400 font-mono">
-                            <FileText className="w-2.5 h-2.5" />
-                            <span>{linkedNotes.length} notes linked</span>
-                          </span>
-                        )}
-                      </div>
+                      )}
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        {task.date}
+                      </span>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setLinkingTask(task)}
-                      className="text-[#777] hover:text-indigo-400 p-1.5 cursor-pointer"
-                      title="Connect Notes"
-                    >
-                      <Link2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleCreateNoteForTask(task)}
-                      className="text-[#777] hover:text-emerald-400 p-1.5 cursor-pointer"
-                      title="Create note for this task"
-                    >
-                      <FilePlus className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteTask(task.id)}
-                      className="text-[#666] hover:text-red-400 p-1.5 transition cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
                 </div>
-              );
-            })
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono uppercase font-bold ${priorityBadge(task.priority)}`}>
+                    {task.priority}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      activeTaskForUpload.current = task.id;
+                      fileInputRef.current?.click();
+                    }}
+                    className="p-1.5 text-zinc-400 hover:text-white transition cursor-pointer"
+                    title="Attach File"
+                  >
+                    <Paperclip className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteTask(task.id)}
+                    className="p-1.5 text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
           )}
         </div>
       )}
