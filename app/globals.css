@@ -329,3 +329,60 @@ body {
   margin-top: 1rem !important;
   margin-bottom: 0.4rem !important;
 }
+
+/* =========================================================
+   LIQUID GLASS DESIGN SYSTEM (Optimized for WebKit & GPU)
+   ========================================================= */
+
+.liquid-glass-sidebar {
+  background: rgba(22, 21, 24, 0.62);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 
+    0 24px 48px -12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: width;
+}
+
+/* Light / dark adaptive glass pill */
+.liquid-glass-active {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.liquid-glass-hover:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.liquid-glass-input {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.liquid-glass-input:focus-within {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.liquid-toggle-btn {
+  background: #ffffff;
+  color: #111114;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease;
+}
+.liquid-toggle-btn:hover {
+  transform: scale(1.08);
+  background: #f3f3f5;
+}
