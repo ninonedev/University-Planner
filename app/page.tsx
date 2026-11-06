@@ -2792,6 +2792,14 @@ Active Content: ${activePage?.markdown || "None"}`;
         folders={folders}
         pages={pages}
         isNotesDropdownOpen={isNotesDropdownOpen}
+        onSelectFolder={(folderId) => {
+          setActiveTab("notes");
+          setTargetFolderId(folderId);
+          const folderPages = pages.filter((p) => p.folderId === folderId);
+          if (folderPages.length > 0) {
+            setActivePageId(folderPages[0].id);
+          }
+        }}
         setIsNotesDropdownOpen={setIsNotesDropdownOpen}
         onCreatePageInFolder={() => handleCreatePageInFolder()}
         onCreateFolder={() => handleOpenCreateFolderModal()}
