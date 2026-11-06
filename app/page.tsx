@@ -3358,9 +3358,10 @@ Active Content: ${activePage?.markdown || "None"}`;
             timerMode={timerMode}
             timerSeconds={timerSeconds}
             timerRunning={timerRunning}
+            timerCourse={timerCourse}
             onToggleRunning={handleToggleTimerRunning}
             onReset={handleResetTimer}
-            onOpenFullPomodoro={() => setActiveTab("pomodoro")}
+            onOpenWorkspace={() => setActiveTab("pomodoro")}
           />
         )}
 
