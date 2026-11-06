@@ -217,84 +217,88 @@ export default function NotesView({
 
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3">
-      {/* Top Header Controls */}
-      <header className="flex flex-wrap justify-between items-center gap-2 shrink-0">
-        <div className="flex items-center gap-2" />
-
-        <div className="flex items-center p-1 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl shadow-lg">
-          <button
-            onClick={() => handleGenerateFlashcardsFromNote()}
-            disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-50 transition-all duration-150 active:scale-95 cursor-pointer"
-          >
-            {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-indigo-400" />}
-            <span>Flashcards</span>
-          </button>
-
-          <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
-
-          <button
-            onClick={handleExportMarkdown}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
-            title="Export Markdown"
-          >
-            <Download className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Export</span>
-          </button>
-
-          <button
-            onClick={openHistory}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
-            title="Version History"
-          >
-            <History className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">History</span>
-          </button>
-
-          {onDeleteActiveNote && activePage && (
-            <button
-              onClick={() => onDeleteActiveNote(activePage.id)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-rose-500/10 text-xs text-zinc-400 hover:text-rose-400 transition-all duration-150 active:scale-95 cursor-pointer"
-              title="Delete Note"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Delete</span>
-            </button>
-          )}
-
-          <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
-
-          <button
-            onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 active:scale-95 cursor-pointer ${
-              rightPanelOpen
-                ? "bg-white/10 text-white"
-                : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"
-            }`}
-            title="Toggle Outline"
-          >
-            <Bookmark className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Outline</span>
-            <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
-          </button>
-        </div>
-      </header>
 
       {/* Main Workspace Frame */}
       <div className="flex-1 flex min-h-0 w-full gap-3 overflow-hidden">
         {/* Document Column */}
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1">
-          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-3 sm:px-6 py-4 flex-1 rounded-3xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-2xl shadow-xl">
-            {/* Title Block */}
-            <div className="flex items-center gap-3 pt-2">
-              <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(activePage?.color).bg} shrink-0 ring-4 ring-indigo-500/10`} />
-              <input
-                type="text"
-                value={activePage?.title || ""}
-                onChange={(e) => handleUpdatePageTitle(e.target.value)}
-                placeholder="Untitled Page"
-                className="w-full bg-transparent text-3xl font-extrabold tracking-tight text-white outline-none placeholder:text-zinc-600"
-              />
+          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-2.5 pb-16 px-3 sm:px-5 py-3 flex-1 rounded-3xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-2xl shadow-xl">
+            {/* Integrated Top Header: Title + Action Dock */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(activePage?.color).bg} shrink-0 ring-4 ring-indigo-500/10`} />
+                <input
+                  type="text"
+                  value={activePage?.title || ""}
+                  onChange={(e) => handleUpdatePageTitle(e.target.value)}
+                  placeholder="Untitled Page"
+                  className="w-full bg-transparent text-2xl sm:text-3xl font-extrabold tracking-tight text-white outline-none placeholder:text-zinc-600 truncate"
+                />
+              </div>
+
+              {/* Seamless Glass Action Dock */}
+              <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl shadow-lg shrink-0 self-end sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => handleGenerateFlashcardsFromNote()}
+                  disabled={generatingDeck}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-50 transition-all duration-150 active:scale-95 cursor-pointer"
+                >
+                  {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-indigo-400" />}
+                  <span>Flashcards</span>
+                </button>
+
+                <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
+
+                <button
+                  type="button"
+                  onClick={handleExportMarkdown}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
+                  title="Export Markdown"
+                >
+                  <Download className="w-3.5 h-3.5 text-indigo-400" />
+                  <span className="hidden sm:inline">Export</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={openHistory}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-zinc-400 hover:text-zinc-200 transition-all duration-150 active:scale-95 cursor-pointer"
+                  title="Version History"
+                >
+                  <History className="w-3.5 h-3.5 text-indigo-400" />
+                  <span className="hidden sm:inline">History</span>
+                </button>
+
+                {onDeleteActiveNote && activePage && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteActiveNote(activePage.id)}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-rose-500/10 text-xs text-zinc-400 hover:text-rose-400 transition-all duration-150 active:scale-95 cursor-pointer"
+                    title="Delete Note"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Delete</span>
+                  </button>
+                )}
+
+                <div className="w-[1px] h-3.5 bg-white/10 mx-1" />
+
+                <button
+                  type="button"
+                  onClick={() => setRightPanelOpen(!rightPanelOpen)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 active:scale-95 cursor-pointer ${
+                    rightPanelOpen
+                      ? "bg-white/10 text-white"
+                      : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"
+                  }`}
+                  title="Toggle Outline"
+                >
+                  <Bookmark className="w-3.5 h-3.5 text-indigo-400" />
+                  <span className="hidden sm:inline">Outline</span>
+                  <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
+                </button>
+              </div>
             </div>
 
             {/* Sleek Inline Metadata Tag Row */}
