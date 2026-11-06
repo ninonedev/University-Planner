@@ -1,8 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
-import { Layers, Plus, Play, Sparkles, BookOpen, CheckCircle } from "lucide-react";
-import { FlashcardDeck } from "@/lib/storage";
+import {
+  Layers,
+  Plus,
+  Play,
+  Sparkles,
+  BookOpen,
+  CheckCircle,
+  X,
+  Trash2,
+  Edit3,
+} from "lucide-react";
+import { FlashcardDeck, Flashcard } from "@/lib/storage";
 
 interface FlashcardsWorkspaceProps {
   decks: FlashcardDeck[];
@@ -10,6 +20,9 @@ interface FlashcardsWorkspaceProps {
   onStartReview: (deck: FlashcardDeck) => void;
   onCreateDeck: (title: string, course: string) => void;
   onOpenDeckConfig: () => void;
+  onAddCardToDeck: (deckId: string, front: string, back: string) => void;
+  onDeleteCardFromDeck: (deckId: string, cardId: string) => void;
+  onDeleteDeck?: (deckId: string) => void;
 }
 
 export default function FlashcardsWorkspace({
@@ -18,17 +31,35 @@ export default function FlashcardsWorkspace({
   onStartReview,
   onCreateDeck,
   onOpenDeckConfig,
+  onAddCardToDeck,
+  onDeleteCardFromDeck,
+  onDeleteDeck,
 }: FlashcardsWorkspaceProps) {
   const [newDeckTitle, setNewDeckTitle] = useState("");
   const [selectedCourse, setSelectedCourse] = useState(courses[0] || "General");
-  const [isAdding, setIsAdding] = useState(false);
+  const [isAddingDeck, setIsAddingDeck] = useState(false);
 
-  const handleCreate = (e: React.FormEvent) => {
+  // Card Management Modal State
+  const [managingDeckId, setManagingDeckId] = useState<string | null>(null);
+  const [cardFront, setCardFront] = useState("");
+  const [cardBack, setCardBack] = useState("");
+
+  const activeDeck = decks.find((d) => d.id === managingDeckId);
+
+  const handleCreateDeck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDeckTitle.trim()) return;
     onCreateDeck(newDeckTitle.trim(), selectedCourse);
     setNewDeckTitle("");
-    setIsAdding(false);
+    setIsAddingDeck(false);
+  };
+
+  const handleAddCard = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!managingDeckId || !cardFront.trim() || !cardBack.trim()) return;
+    onAddCardToDeck(managingDeckId, cardFront.trim(), cardBack.trim());
+    setCardFront("");
+    setCardBack("");
   };
 
   const totalCards = decks.reduce((acc, d) => acc + (d.cards?.length || 0), 0);
@@ -43,7 +74,7 @@ export default function FlashcardsWorkspace({
             <h2 className="text-lg font-bold text-[var(--text-main)]">Flashcards & Active Recall</h2>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            Review spaced repetition decks, test conceptual mastery, and retain key exam topics.
+            Review spaced repetition decks, create cards manually, or generate decks from lecture notes.
           </p>
         </div>
 
@@ -56,7 +87,7 @@ export default function FlashcardsWorkspace({
             <span>Generate with AI</span>
           </button>
           <button
-            onClick={() => setIsAdding((prev) => !prev)}
+            onClick={() => setIsAddingDeck((prev) => !prev)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -83,9 +114,9 @@ export default function FlashcardsWorkspace({
         </div>
       </div>
 
-      {/* Inline Create Form */}
-      {isAdding && (
-        <form onSubmit={handleCreate} className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+      {/* Inline Create Deck Form */}
+      {isAddingDeck && (
+        <form onSubmit={handleCreateDeck} className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
           <h3 className="text-xs font-semibold text-[var(--text-main)]">Create New Deck</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -109,7 +140,7 @@ export default function FlashcardsWorkspace({
           <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
-              onClick={() => setIsAdding(false)}
+              onClick={() => setIsAddingDeck(false)}
               className="px-3 py-1.5 rounded-lg text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
             >
               Cancel
@@ -131,38 +162,180 @@ export default function FlashcardsWorkspace({
           <BookOpen className="w-8 h-8 text-[var(--text-muted)] mx-auto opacity-50" />
           <h3 className="text-sm font-semibold text-[var(--text-main)]">No Flashcard Decks Yet</h3>
           <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
-            Create your first deck manually or generate one with AI from your lecture notes.
+            Create your first deck above or generate one with AI from your lecture notes.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {decks.map((deck) => (
-            <div
-              key={deck.id}
-              className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-indigo-500/40 transition flex flex-col justify-between space-y-4 shadow-sm"
-            >
+          {decks.map((deck) => {
+            const cardCount = deck.cards?.length || 0;
+            return (
+              <div
+                key={deck.id}
+                className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-indigo-500/40 transition flex flex-col justify-between space-y-4 shadow-sm"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    {deck.course ? (
+                      <span className="text-[10px] font-semibold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full truncate">
+                        {deck.course}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-[var(--text-muted)]">General</span>
+                    )}
+
+                    {onDeleteDeck && (
+                      <button
+                        onClick={() => onDeleteDeck(deck.id)}
+                        className="text-[var(--text-muted)] hover:text-rose-400 p-1 rounded transition cursor-pointer"
+                        title="Delete deck"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <h4 className="text-sm font-bold text-[var(--text-main)] leading-snug">{deck.title}</h4>
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                    {cardCount} {cardCount === 1 ? "card" : "cards"}
+                  </p>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-[var(--border-color)]/60">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => onStartReview(deck)}
+                      disabled={cardCount === 0}
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>Review</span>
+                    </button>
+
+                    <button
+                      onClick={() => setManagingDeckId(deck.id)}
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Add Cards</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Manage Cards Modal */}
+      {activeDeck && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 border-b border-[var(--border-color)]">
               <div>
-                {deck.course && (
-                  <span className="text-[10px] font-semibold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full inline-block mb-2">
-                    {deck.course}
-                  </span>
-                )}
-                <h4 className="text-sm font-bold text-[var(--text-main)] leading-snug">{deck.title}</h4>
-                <p className="text-xs text-[var(--text-muted)] mt-1">
-                  {deck.cards?.length || 0} {(deck.cards?.length || 0) === 1 ? "card" : "cards"}
+                <h3 className="text-sm font-bold text-[var(--text-main)]">
+                  Manage Cards: {activeDeck.title}
+                </h3>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {activeDeck.cards?.length || 0} total cards in this deck
                 </p>
               </div>
-
               <button
-                onClick={() => onStartReview(deck)}
-                disabled={!deck.cards || deck.cards.length === 0}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--bg-surface-hover)] hover:bg-indigo-600 hover:text-white border border-[var(--border-color)] text-xs font-semibold text-[var(--text-main)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => setManagingDeckId(null)}
+                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] transition cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Start Review</span>
+                <X className="w-4 h-4" />
               </button>
             </div>
-          ))}
+
+            {/* Modal Body */}
+            <div className="p-4 overflow-y-auto space-y-5 flex-1 custom-scrollbar">
+              {/* Add Card Form */}
+              <form onSubmit={handleAddCard} className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
+                <span className="text-xs font-semibold text-[var(--text-main)] block">
+                  Add New Card
+                </span>
+                <div className="space-y-2">
+                  <textarea
+                    rows={2}
+                    placeholder="Front (Question, term, prompt)..."
+                    value={cardFront}
+                    onChange={(e) => setCardFront(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500 resize-none"
+                    autoFocus
+                  />
+                  <textarea
+                    rows={2}
+                    placeholder="Back (Answer, definition, explanation)..."
+                    value={cardBack}
+                    onChange={(e) => setCardBack(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500 resize-none"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={!cardFront.trim() || !cardBack.trim()}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-semibold transition cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add to Deck</span>
+                  </button>
+                </div>
+              </form>
+
+              {/* Existing Cards List */}
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+                  Current Cards ({activeDeck.cards?.length || 0})
+                </span>
+
+                {!activeDeck.cards || activeDeck.cards.length === 0 ? (
+                  <p className="text-xs text-[var(--text-muted)] text-center py-4">
+                    No cards added yet. Write a prompt and answer above to add the first card!
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar">
+                    {activeDeck.cards.map((card, idx) => (
+                      <div
+                        key={card.id || idx}
+                        className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]/70 flex items-start justify-between gap-3 text-xs"
+                      >
+                        <div className="space-y-1 flex-1 min-w-0">
+                          <p className="font-medium text-[var(--text-main)] leading-snug">
+                            <span className="text-[10px] font-mono text-indigo-400 mr-1.5">Q:</span>
+                            {card.front}
+                          </p>
+                          <p className="text-[var(--text-muted)] text-[11px] leading-snug">
+                            <span className="text-[10px] font-mono text-emerald-400 mr-1.5">A:</span>
+                            {card.back}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => onDeleteCardFromDeck(activeDeck.id, card.id)}
+                          className="text-[var(--text-muted)] hover:text-rose-400 p-1 rounded transition cursor-pointer shrink-0"
+                          title="Delete card"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-3 bg-[var(--bg-surface)] border-t border-[var(--border-color)] flex justify-end">
+              <button
+                onClick={() => setManagingDeckId(null)}
+                className="px-4 py-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

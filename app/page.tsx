@@ -3139,6 +3139,39 @@ Active Content: ${activePage?.markdown || "None"}`;
                   triggerInAppNotification("Deck Created", `Created ${title}`, "info");
                 }}
                 onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
+                onAddCardToDeck={(deckId, front, back) => {
+                  setDecks((prev) =>
+                    prev.map((deck) => {
+                      if (deck.id !== deckId) return deck;
+                      const newCard = {
+                        id: crypto.randomUUID(),
+                        front,
+                        back,
+                      };
+                      return {
+                        ...deck,
+                        cards: [...(deck.cards || []), newCard],
+                      };
+                    })
+                  );
+                  triggerInAppNotification("Card Added", "Saved new card to deck.", "info");
+                }}
+                onDeleteCardFromDeck={(deckId, cardId) => {
+                  setDecks((prev) =>
+                    prev.map((deck) => {
+                      if (deck.id !== deckId) return deck;
+                      return {
+                        ...deck,
+                        cards: (deck.cards || []).filter((c) => c.id !== cardId),
+                      };
+                    })
+                  );
+                  triggerInAppNotification("Card Deleted", "Card removed from deck.", "info");
+                }}
+                onDeleteDeck={(deckId) => {
+                  setDecks((prev) => prev.filter((d) => d.id !== deckId));
+                  triggerInAppNotification("Deck Deleted", "Deck removed.", "info");
+                }}
               />
             )}
 
