@@ -274,29 +274,37 @@ export default function LiquidGlassSidebar({
 
                         return (
                           <div className="relative">
-                            <div className="relative flex items-center group/row py-0.5">
-                              {/* Trunk line curve */}
-                              <div className="relative w-7 h-7 shrink-0 flex items-center justify-center">
-                                <div className="absolute left-[13px] top-0 w-2.5 h-3.5 border-b border-l border-white/20 rounded-bl-[5px]" />
+                            {/* FOLDER ROW */}
+                            <div
+                              className="relative flex items-center group/item cursor-pointer"
+                              onClick={() => {
+                                setExpandedFolders((prev) => ({
+                                  ...prev,
+                                  unfiled_notes: !prev.unfiled_notes,
+                                }));
+                                if (unfiled.length > 0 && onSelectPage) {
+                                  setActiveTab("notes");
+                                  onSelectPage(unfiled[0].id);
+                                }
+                              }}
+                            >
+                              {/* Branch curve into folder */}
+                              <div className="relative w-7 h-7 shrink-0 flex items-center">
+                                <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
                               </div>
 
-                              <div
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setExpandedFolders((prev) => ({ ...prev, unfiled_notes: !prev.unfiled_notes }));
-                                  if (unfiled.length > 0 && onSelectPage) {
-                                    setActiveTab("notes");
-                                    onSelectPage(unfiled[0].id);
-                                  }
-                                }}
-                                className="flex-1 flex items-center justify-between py-1 px-2 rounded-lg text-xs cursor-pointer transition hover:bg-white/5"
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <div className="w-2 h-2 rounded-full bg-slate-400 shrink-0 shadow-[0_0_6px_rgba(148,163,184,0.4)]" />
-                                  <span className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition">
+                              {/* Folder label row */}
+                              <div className="flex-1 flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/10 transition group/row min-w-0">
+                                <div className="flex items-center gap-2 truncate min-w-0 pr-1">
+                                  <span className="w-2 h-2 rounded-full shrink-0 bg-slate-400 shadow-[0_0_8px_rgba(148,163,184,0.5)]" />
+                                  <span
+                                    className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition"
+                                    title="Quick Notes"
+                                  >
                                     Quick Notes
                                   </span>
                                 </div>
+
                                 <div className="flex items-center gap-1 shrink-0">
                                   <span className="text-[10px] font-mono text-white/40">
                                     ({unfiled.length})
@@ -305,9 +313,13 @@ export default function LiquidGlassSidebar({
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      setExpandedFolders((prev) => ({ ...prev, unfiled_notes: !prev.unfiled_notes }));
+                                      setExpandedFolders((prev) => ({
+                                        ...prev,
+                                        unfiled_notes: !prev.unfiled_notes,
+                                      }));
                                     }}
                                     className="p-0.5 rounded text-white/40 hover:text-white transition cursor-pointer"
+                                    title={isExpanded ? "Collapse notes" : "Show notes"}
                                   >
                                     <ChevronDown
                                       className={`w-3 h-3 transition-transform duration-200 ${
@@ -315,6 +327,8 @@ export default function LiquidGlassSidebar({
                                       }`}
                                     />
                                   </button>
+                                  {/* Invisible spacer matching the Edit button width on course folders */}
+                                  <div className="w-[28px] shrink-0" aria-hidden="true" />
                                 </div>
                               </div>
                             </div>
@@ -356,7 +370,6 @@ export default function LiquidGlassSidebar({
                                             {page.title || "Untitled Note"}
                                           </span>
                                         </div>
-                                        
                                       </div>
                                     </div>
                                   );
@@ -366,7 +379,6 @@ export default function LiquidGlassSidebar({
                           </div>
                         );
                       })()}
-
 
                       {folders.map((folder, index) => {
                         const folderPages = pages.filter((p) => p.folderId === folder.id);
