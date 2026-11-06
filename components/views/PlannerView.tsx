@@ -525,8 +525,8 @@ export default function PlannerView({
                           key={task.id}
                           className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
                             task.done
-                              ? "bg-white/[0.015] border-white/5 opacity-60"
-                              : "bg-white/[0.03] border-white/10 hover:border-white/20 shadow-sm"
+    ? "bg-black/25 border-white/[0.03] opacity-50"
+    : "bg-black/45 border-white/[0.07] hover:border-white/15 hover:bg-black/60 shadow-md shadow-black/30"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -649,8 +649,8 @@ export default function PlannerView({
                   key={task.id}
                   className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
                     task.done
-                      ? "bg-white/[0.015] border-white/5 opacity-60"
-                      : "bg-white/[0.03] border-white/10 hover:border-emerald-500/30 hover:bg-white/[0.04]"
+    ? "bg-black/25 border-white/[0.03] opacity-50"
+    : "bg-black/45 border-white/[0.07] hover:border-emerald-500/30 hover:bg-black/60 shadow-md shadow-black/30"
                   }`}
                 >
                   <div className="flex items-start sm:items-center justify-between gap-3">
