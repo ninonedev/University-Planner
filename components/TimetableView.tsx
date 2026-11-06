@@ -40,8 +40,7 @@ interface TimetableViewProps {
 }
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const GRID_START_HOUR = 8;
-const GRID_END_HOUR = 20;
+// Dynamic hour bounds derived per schedule
 const PIXELS_PER_HOUR = 116;
 
 function getMonday(d: Date): Date {
@@ -201,13 +200,33 @@ export default function TimetableView({
 
   const todayStr = formatDateStr(new Date());
 
+  
+  // Automatically expand grid hours if there are early morning or late night sessions
+  const { gridStartHour, gridEndHour } = useMemo(() => {
+    let minH = 8;
+    let maxH = 20;
+
+    for (const c of classes) {
+      if (typeof c.startMinutes === "number" && !isNaN(c.startMinutes)) {
+        const h = Math.floor(c.startMinutes / 60);
+        if (h < minH) minH = Math.max(0, h);
+      }
+      if (typeof c.endMinutes === "number" && !isNaN(c.endMinutes)) {
+        const h = Math.ceil(c.endMinutes / 60);
+        if (h > maxH) maxH = Math.min(24, h);
+      }
+    }
+
+    return { gridStartHour: minH, gridEndHour: maxH };
+  }, [classes]);
+
   const hoursList = useMemo(() => {
     const hours = [];
-    for (let h = GRID_START_HOUR; h <= GRID_END_HOUR; h++) {
+    for (let h = gridStartHour; h <= gridEndHour; h++) {
       hours.push(`${String(h).padStart(2, "0")}:00`);
     }
     return hours;
-  }, []);
+  }, [gridStartHour, gridEndHour]);
 
   // Live ticker for current time
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
@@ -554,7 +573,7 @@ export default function TimetableView({
                 gridTemplateColumns: showWeekends
                   ? "64px repeat(7, minmax(0, 1fr))"
                   : "64px repeat(5, minmax(0, 1fr))",
-                height: `${(GRID_END_HOUR - GRID_START_HOUR) * PIXELS_PER_HOUR}px`,
+                height: `${(gridEndHour - gridStartHour) * PIXELS_PER_HOUR}px`,
               }}
             >
               {/* Left Hour Ruler */}
@@ -611,7 +630,7 @@ export default function TimetableView({
                     }`}
                   >
                     {/* Hour divider lines */}
-                    {Array.from({ length: GRID_END_HOUR - GRID_START_HOUR }).map((_, idx) => (
+                    {Array.from({ length: gridEndHour - gridStartHour }).map((_, idx) => (
                       <div
                         key={idx}
                         className="absolute w-full border-t border-white/[0.04] pointer-events-none"
@@ -622,8 +641,8 @@ export default function TimetableView({
                     {/* Edge-to-edge Live Current Time Indicator */}
                     {isToday && (() => {
                       const nowMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
-                      const gridStartMinutes = GRID_START_HOUR * 60;
-                      const gridEndMinutes = GRID_END_HOUR * 60;
+                      const gridStartMinutes = gridStartHour * 60;
+                      const gridEndMinutes = gridEndHour * 60;
                       if (nowMinutes < gridStartMinutes || nowMinutes > gridEndMinutes) return null;
                       const timeTopPixels = ((nowMinutes - gridStartMinutes) / 60) * PIXELS_PER_HOUR;
 
@@ -641,7 +660,7 @@ export default function TimetableView({
 
                     {/* Class Session Cards with Glass styling */}
                     {dayClasses.map((cls) => {
-                      const topMinutes = Math.max(0, cls.startMinutes - GRID_START_HOUR * 60);
+                      const topMinutes = Math.max(0, cls.startMinutes - gridStartHour * 60);
                       const durationMinutes = Math.max(25, cls.endMinutes - cls.startMinutes);
                       const topPixels = (topMinutes / 60) * PIXELS_PER_HOUR;
                       const heightPixels = Math.max(78, (durationMinutes / 60) * PIXELS_PER_HOUR - 6);
