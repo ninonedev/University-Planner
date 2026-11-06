@@ -1279,8 +1279,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     );
   };
 
-  const handleDeleteFolder = (folderId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteFolder = (folderId: string, e?: React.SyntheticEvent) => {
+    if (e && typeof e.stopPropagation === "function") {
+      e.stopPropagation();
+    }
     const folderToDelete = folders.find((f) => f.id === folderId);
     if (!folderToDelete) return;
 
@@ -3486,10 +3488,14 @@ Active Content: ${activePage?.markdown || "None"}`;
               {folderModalMode === "rename" && targetFolderId ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    if (confirm("Are you sure you want to delete this folder and move its notes to trash?")) {
-                      handleDeleteFolder(targetFolderId);
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!targetFolderId) return;
+                    if (window.confirm("Are you sure you want to delete this folder and move its notes to trash?")) {
+                      handleDeleteFolder(targetFolderId, e);
                       setIsFolderModalOpen(false);
+                      setTargetFolderId(null);
                     }
                   }}
                   className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-medium cursor-pointer transition"
