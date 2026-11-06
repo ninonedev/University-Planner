@@ -53,7 +53,7 @@ export function LiquidGlassSidebar({
   ];
 
   const workspaceNavItems = [
-    { id: "books", label: "Course Books", icon: BookOpen },
+    { id: "coursebooks", label: "Course Books", icon: BookOpen },
     { id: "notes", label: "Study Notes", icon: FileText },
     { id: "flashcards", label: "Flashcards", icon: Layers },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
