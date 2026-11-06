@@ -871,6 +871,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [activeExamPlan, setActiveExamPlan] = useState<{ title: string; course: string; content: string } | null>(null);
 
   const [timerSeconds, setTimerSeconds] = useState(25 * 60);
+  const [showFloatingTimer, setShowFloatingTimer] = useState(false);
   const [timerRunning, setTimerRunning] = useState(false);
   useEffect(() => {
     const handleStatus = (e: any) => {
@@ -927,6 +928,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleToggleTimerRunning = () => {
+    setShowFloatingTimer(true);
     setTimerRunning((prev) => {
       const next = !prev;
       if (next) {
@@ -3418,7 +3420,7 @@ Active Content: ${activePage?.markdown || "None"}`;
         </section>
 
         {/* Floating Mini Timer: visible when navigating other tabs while timer is running or elapsed */}
-        {hasMounted && activeTab !== "pomodoro" && (timerRunning || (timerMode === "focus" ? timerSeconds !== focusMins * 60 : timerSeconds !== breakMins * 60)) && (
+        {hasMounted && activeTab !== "pomodoro" && (showFloatingTimer || timerRunning || (timerMode === "focus" ? timerSeconds !== focusMins * 60 : timerSeconds !== breakMins * 60)) && (
           <FloatingMiniTimer
             timerMode={timerMode}
             timerSeconds={timerSeconds}
@@ -3427,6 +3429,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             onToggleRunning={handleToggleTimerRunning}
             onReset={handleResetTimer}
             onOpenWorkspace={() => setActiveTab("pomodoro")}
+            onClose={() => setShowFloatingTimer(false)}
           />
         )}
 

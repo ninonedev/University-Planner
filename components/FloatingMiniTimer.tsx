@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, Pause, RotateCw, ArrowUpRight, Minus, Timer } from "lucide-react";
+import { Play, Pause, RotateCw, ArrowUpRight, Minus, Timer, X } from "lucide-react";
 
 interface FloatingMiniTimerProps {
   timerSeconds: number;
@@ -11,6 +11,7 @@ interface FloatingMiniTimerProps {
   onToggleRunning: () => void;
   onReset: () => void;
   onOpenWorkspace: () => void;
+  onClose?: () => void;
 }
 
 export default function FloatingMiniTimer({
@@ -21,6 +22,7 @@ export default function FloatingMiniTimer({
   onToggleRunning,
   onReset,
   onOpenWorkspace,
+  onClose,
 }: FloatingMiniTimerProps) {
   const [isMinimized, setIsMinimized] = useState(false);
 
