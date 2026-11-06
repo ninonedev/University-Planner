@@ -3172,7 +3172,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   setReviewCardIndex(0);
                   setIsFlipped(false);
                 }}
-                onCreateDeck={(name, course) => {
+                onCreateDeck={(title, course) => {
                   const newDeck: FlashcardDeck = {
                     id: crypto.randomUUID(),
                     title,
@@ -3180,7 +3180,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     cards: [],
                   };
                   setDecks((prev) => [newDeck, ...prev]);
-                  triggerInAppNotification("Deck Created", `Created ${name}`, "info");
+                  triggerInAppNotification("Deck Created", `Created ${title}`, "info");
                 }}
                 onOpenDeckConfig={() => setIsFlashcardConfigOpen(true)}
               />
