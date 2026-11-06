@@ -110,27 +110,27 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`fixed left-3 top-3 bottom-3 z-40 transition-all duration-300 ease-in-out flex flex-col liquid-glass-panel rounded-3xl p-3 select-none text-[var(--text-main)] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out liquid-glass-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 ${
         collapsed ? "w-16" : "w-64"
       }`}
     >
       {/* Collapse Toggle Button */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3.5 top-6 z-50 flex items-center justify-center w-7 h-7 rounded-full bg-white text-zinc-900 border border-zinc-200 shadow-md hover:bg-zinc-100 transition cursor-pointer"
+        className="absolute -right-3 top-5 z-40 flex items-center justify-center w-6 h-6 rounded-full bg-[#202025] text-white/80 border border-white/20 shadow hover:bg-[#2c2c33] transition cursor-pointer"
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
-        {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
       </button>
 
       {/* Header: Workspace Switcher */}
-      <div className="pb-3 border-b border-white/10 shrink-0">
+      <div className="pb-2.5 border-b border-white/10 shrink-0 overflow-hidden">
         <WorkspaceSwitcher />
       </div>
 
       {/* Search Trigger */}
       {openSearch && (
-        <div className="pt-3 pb-2 shrink-0">
+        <div className="pt-2.5 pb-2 shrink-0">
           <button
             onClick={openSearch}
             className={`flex items-center w-full gap-2.5 px-2.5 py-1.5 rounded-xl text-xs text-white/70 hover:text-white liquid-glass-hover transition cursor-pointer ${
@@ -151,7 +151,7 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Nav items list */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1 py-2 custom-scrollbar">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1 py-1 custom-scrollbar">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -161,8 +161,8 @@ export default function LiquidGlassSidebar({
             <div key={item.id} className="space-y-1">
               <div
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
-                  collapsed ? "justify-center px-2" : ""
+                className={`group relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                  collapsed ? "justify-center px-1.5" : ""
                 } ${
                   isActive
                     ? "liquid-glass-active text-white font-semibold"
@@ -176,12 +176,11 @@ export default function LiquidGlassSidebar({
                 )}
 
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-1.5 py-0.2 text-[10px] font-mono rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                  <span className="px-1.5 py-0.2 text-[10px] font-mono rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
                     {item.badge}
                   </span>
                 )}
 
-                {/* Collapsible toggle for Lecture Notes */}
                 {!collapsed && isNotes && setIsNotesDropdownOpen && (
                   <button
                     onClick={(e) => {
@@ -202,7 +201,7 @@ export default function LiquidGlassSidebar({
 
               {/* Notes Folder Dropdown */}
               {!collapsed && isNotes && isNotesDropdownOpen && (
-                <div className="pl-3 pr-1 pt-1 pb-2 rounded-xl bg-black/20 border border-white/5 space-y-2 mt-1">
+                <div className="pl-2 pr-1 pt-1 pb-2 rounded-xl bg-black/30 border border-white/10 space-y-2 mt-1">
                   <NotesHeaderActions
                     availableSubjects={folders.map((f) => f.name)}
                     onCreatePage={() => onCreatePageInFolder && onCreatePageInFolder()}
@@ -211,7 +210,7 @@ export default function LiquidGlassSidebar({
                     onOpenPdfModal={() => onOpenPdfModal && onOpenPdfModal()}
                   />
 
-                  <div className="max-h-28 overflow-y-auto space-y-0.5 pr-1 text-xs custom-scrollbar">
+                  <div className="max-h-32 overflow-y-auto space-y-0.5 pr-1 text-xs custom-scrollbar">
                     {folders.length === 0 ? (
                       <div className="text-[10px] text-white/40 px-2 py-1">No folders yet.</div>
                     ) : (
@@ -254,8 +253,8 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openTrash}
             title={collapsed ? `Trash (${trashCount})` : undefined}
-            className={`relative flex items-center w-full gap-3 rounded-xl transition text-white/60 hover:text-rose-400 liquid-glass-hover cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs"
+            className={`relative flex items-center w-full gap-2.5 rounded-xl transition text-white/60 hover:text-rose-400 liquid-glass-hover cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-2.5 py-1.5 text-xs"
             }`}
           >
             <div className="relative">
@@ -280,8 +279,8 @@ export default function LiquidGlassSidebar({
         {openSettings && (
           <button
             onClick={openSettings}
-            className={`flex items-center w-full gap-3 rounded-xl transition text-white/60 hover:text-white liquid-glass-hover cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs"
+            className={`flex items-center w-full gap-2.5 rounded-xl transition text-white/60 hover:text-white liquid-glass-hover cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-2.5 py-1.5 text-xs"
             }`}
           >
             <Settings className="w-4 h-4 shrink-0" />
@@ -292,8 +291,8 @@ export default function LiquidGlassSidebar({
         {toggleTheme && (
           <button
             onClick={toggleTheme}
-            className={`flex items-center w-full gap-3 rounded-xl transition text-white/60 hover:text-white liquid-glass-hover cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs"
+            className={`flex items-center w-full gap-2.5 rounded-xl transition text-white/60 hover:text-white liquid-glass-hover cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-2.5 py-1.5 text-xs"
             }`}
           >
             {theme === "white" ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
