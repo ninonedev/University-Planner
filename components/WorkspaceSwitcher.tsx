@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Plus, Check, Trash2, Edit3, Sparkles } from "lucide-react";
+import { ChevronDown, Plus, Check, Trash2, Edit3, Sparkles , GraduationCap } from "lucide-react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 export default function WorkspaceSwitcher() {
@@ -31,7 +31,7 @@ export default function WorkspaceSwitcher() {
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    createWorkspace(newTitle.trim(), "🎓");
+    createWorkspace(newTitle.trim(), "academic");
     setNewTitle("");
     setIsCreating(false);
     setIsOpen(false);
@@ -52,7 +52,7 @@ export default function WorkspaceSwitcher() {
         className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--bg-app)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition group"
       >
         <div className="flex items-center gap-2 truncate">
-          <span className="text-sm select-none shrink-0">{activeWorkspace.icon || "🎓"}</span>
+          <div className="w-5 h-5 rounded-md bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center shrink-0 text-indigo-400"><GraduationCap className="w-3 h-3" /></div>
           <span className="truncate">{activeWorkspace.name}</span>
         </div>
         <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-transform duration-150 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
@@ -98,7 +98,7 @@ export default function WorkspaceSwitcher() {
                 ) : (
                   <>
                     <div className="flex items-center gap-2 truncate">
-                      <span className="text-xs">{ws.icon || "🎓"}</span>
+                      <div className="w-4 h-4 rounded bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-indigo-400"><GraduationCap className="w-2.5 h-2.5" /></div>
                       <span className="truncate">{ws.name}</span>
                     </div>
 

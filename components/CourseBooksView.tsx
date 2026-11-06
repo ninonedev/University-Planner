@@ -4,7 +4,7 @@ if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 }
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Folder as FolderIcon } from "lucide-react";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
@@ -536,7 +536,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [folderNameInput, setFolderNameInput] = useState("");
   const [folderColorInput, setFolderColorInput] = useState("Indigo");
-  const [folderEmojiInput, setFolderEmojiInput] = useState("📚");
+  const [folderEmojiInput, setFolderEmojiInput] = useState("folder");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -588,7 +588,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         id,
         name: clean,
         color: "Indigo",
-        icon: "🎓",
+        icon: "folder",
         isTimetableSubject: true
       });
     });
@@ -960,7 +960,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         id: "cf-" + Date.now(),
         name: trimmed,
         color: folderColorInput,
-        icon: folderEmojiInput || "📁",
+        icon: folderEmojiInput || "folder",
         isTimetableSubject: false
       };
       const updated = [...customFolders, newFolder];
@@ -1049,7 +1049,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               setEditingFolderId(null);
               setFolderNameInput("");
               setFolderColorInput("Indigo");
-              setFolderEmojiInput("📁");
+              setFolderEmojiInput("folder");
               setIsFolderModalOpen(true);
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-xs font-medium rounded-lg transition cursor-pointer"
@@ -1144,7 +1144,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate">
-                          <span className="text-sm">{folder.icon || "🎓"}</span>
+                          <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                           <span className="truncate">{folder.name}</span>
                         </div>
                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-muted)]">
@@ -1167,7 +1167,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     setEditingFolderId(null);
                     setFolderNameInput("");
                     setFolderColorInput("Indigo");
-                    setFolderEmojiInput("📁");
+                    setFolderEmojiInput("folder");
                     setIsFolderModalOpen(true);
                   }}
                   className="text-[11px] text-indigo-400 hover:text-indigo-300 transition cursor-pointer"
@@ -1201,7 +1201,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate">
-                          <span className="text-sm">{folder.icon || "📁"}</span>
+                          <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                           <span className="truncate">{folder.name}</span>
                         </div>
 
@@ -1217,7 +1217,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               setEditingFolderId(folder.id);
                               setFolderNameInput(folder.name);
                               setFolderColorInput(folder.color || "Indigo");
-                              setFolderEmojiInput(folder.icon || "📁");
+                              setFolderEmojiInput(folder.icon || "folder");
                               setIsFolderModalOpen(true);
                             }}
                             className="p-1 rounded text-[var(--text-muted)] hover:text-indigo-300 hover:bg-[var(--bg-surface-hover)] transition"
@@ -1313,7 +1313,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     >
                       {allFolders.map((folder) => (
                         <option key={folder.id} value={folder.id} className="bg-[var(--bg-card)] text-[var(--text-main)]">
-                          📁 {folder.name}
+                          {folder.name}
                         </option>
                       ))}
                     </select>
@@ -1457,7 +1457,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             <div className="flex-1 flex flex-col">
               <div className="flex items-center justify-between pb-3 border-b border-[#242428]">
                 <div className="flex items-center gap-2">
-                  <span className="text-base">{activeFolder ? activeFolder.icon : "📚"}</span>
+                  <FolderIcon className="w-4 h-4 text-indigo-400" />
                   <span className="text-xs font-bold text-[var(--text-main)]">
                     {activeFolder ? activeFolder.name : "All Documents"}
                   </span>
@@ -1538,7 +1538,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-surface)] border border-rose-500/20 text-[var(--text-main)] shadow-sm"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="text-base shrink-0">{folder.icon || "📁"}</span>
+                              <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                               <span className="text-xs font-semibold text-[var(--text-main)] truncate">{folder.name}</span>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
@@ -1616,7 +1616,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               {book.name}
                             </h4>
                             <span className="text-[10px] text-[var(--text-muted)] font-mono flex items-center gap-1 mt-0.5">
-                              <span>{folder?.icon || "📁"}</span>
+                              <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                               <span className="truncate">{folder?.name || "General"}</span>
                             </span>
                           </div>
@@ -1679,7 +1679,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 onClick={() => setIsFolderModalOpen(false)}
                 className="text-[var(--text-muted)] hover:text-[var(--text-main)] transition"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -1698,20 +1698,16 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               <div>
                 <label className="block text-[var(--text-muted)] font-medium mb-1">Emoji Icon</label>
                 <div className="flex items-center gap-2">
-                  {["📁", "🧪", "📐", "💻", "📝", "📊", "🎯"].map((emoji) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      onClick={() => setFolderEmojiInput(emoji)}
-                      className={`text-base p-1.5 rounded-lg border transition cursor-pointer ${
-                        folderEmojiInput === emoji
-                          ? "bg-indigo-500/20 border-indigo-500 ring-2 ring-indigo-500/30"
-                          : "bg-[var(--bg-surface)] border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)]"
-                      }`}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
+                  {["general", "lectures", "labs", "exams", "readings"].map((tag) => (
+      <button
+        key={tag}
+        type="button"
+        onClick={() => setFolderEmojiInput(tag)}
+        className={"px-2.5 py-1 text-xs font-mono font-medium rounded-lg border transition capitalize cursor-pointer " + (folderEmojiInput === tag ? "bg-indigo-600/30 text-indigo-300 border-indigo-500/50" : "bg-white/5 border-white/10 text-zinc-400 hover:text-white")}
+      >
+        {tag}
+      </button>
+    ))}
                 </div>
               </div>
 

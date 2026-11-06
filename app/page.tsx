@@ -2592,9 +2592,9 @@ ${extractedText}`;
     chatMessages.forEach((msg) => {
       if (msg.role === "user") {
         const quoteText = msg.text.trim().split("\n").join("\n> ");
-        markdownBody += "### 💡 Question\n> " + quoteText + "\n\n";
+        markdownBody += "### Question\n> " + quoteText + "\n\n";
       } else {
-        markdownBody += "### 🎓 Tutor Explanation\n" + msg.text.trim() + "\n\n---\n\n";
+        markdownBody += "### Tutor Explanation\n" + msg.text.trim() + "\n\n---\n\n";
       }
     });
 
@@ -4254,7 +4254,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onClick={() => setIsFlashcardConfigOpen(false)}
                 className="p-1 rounded-md text-stone-400 hover:text-stone-200 transition"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -5250,7 +5250,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onClick={() => setShowHistoryModal(false)}
                 className="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 text-sm font-semibold p-1"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
             

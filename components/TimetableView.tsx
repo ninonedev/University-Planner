@@ -949,7 +949,7 @@ export default function TimetableView({
                 onClick={() => setIsExportModalOpen(false)}
                 className="p-1 rounded-md text-stone-400 hover:text-stone-200 hover:bg-white/5 transition"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 

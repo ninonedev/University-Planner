@@ -238,7 +238,7 @@ export default function GradesView({
 
               <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-1">
                 <span className="text-[11px] text-[#777] uppercase font-mono tracking-wider">Confidence</span>
-                <div className="text-2xl font-bold text-indigo-400 font-mono">★ {avgConf}</div>
+                <div className="text-2xl font-bold text-indigo-400 font-mono">{avgConf} <span className="text-xs text-zinc-500 font-sans font-normal">/ 5</span></div>
                 <span className="text-[11px] text-[#666]">Readiness avg</span>
               </div>
 
