@@ -575,9 +575,9 @@ export default function PlannerView({
                                     <span
                                       key={book.id}
                                       onClick={() => openBookInViewer(book.id)}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
                                     >
-                                      <BookOpen className="w-3 h-3 text-emerald-400" />
+                                      <BookOpen className="w-3 h-3 text-indigo-400" />
                                       <span className="truncate max-w-[110px]">{book.name}</span>
                                     </span>
                                   ))}
@@ -738,8 +738,7 @@ export default function PlannerView({
                                 type="button"
                                 onClick={() => setPickerTab("books")}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-                                  pickerTab === "books"
-                                    ? "bg-emerald-600 text-white shadow-sm"
+                                  pickerTab === "books" ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
@@ -812,13 +811,12 @@ export default function PlannerView({
                                       type="button"
                                       onClick={() => togglePinBook(task.id, book.id)}
                                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
-                                        isPinned
-                                          ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-200"
+                                        isPinned ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
                                           : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                       }`}
                                     >
                                       <div className="flex items-center gap-2 truncate">
-                                        <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                        <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                                         <div className="truncate min-w-0">
                                           <div className="truncate">{book.name}</div>
                                           {book.folderId && (
@@ -828,8 +826,7 @@ export default function PlannerView({
                                       </div>
                                       <span
                                         className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
-                                          isPinned
-                                            ? "bg-emerald-500/30 text-emerald-200 font-bold"
+                                          isPinned ? "bg-indigo-500/30 text-indigo-200 font-bold"
                                             : "text-zinc-500"
                                         }`}
                                       >
@@ -896,9 +893,9 @@ export default function PlannerView({
                       {linkedBooks.map((book) => (
                         <div
                           key={book.id}
-                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-emerald-500/10 border border-emerald-500/20 hover:border-emerald-500/40 text-emerald-300 transition"
+                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 border border-indigo-500/25 hover:border-indigo-500/45 text-indigo-300 transition"
                         >
-                          <BookOpen className="w-3 h-3 text-emerald-400" />
+                          <BookOpen className="w-3 h-3 text-indigo-400" />
                           <button
                             type="button"
                             onClick={() => openBookInViewer(book.id)}

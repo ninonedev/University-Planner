@@ -148,7 +148,7 @@ export default function LiquidGlassSidebar({
     { id: "grades", label: "Grades & Exam Readiness", icon: GraduationCap, badge: upcomingExamsCount },
     { id: "timetable", label: "Timetable", icon: Clock },
     { id: "todos", label: "Tasks / Deadlines", icon: CheckSquare, badge: incompleteTodosCount },
-    { id: "coursebooks", label: "Course Books", icon: Library },
+    { id: "coursebooks", label: "Library", icon: Library },
     { id: "pomodoro", label: "Focus Timer", icon: Clock },
     { id: "flashcards", label: "Flashcards & Active Recall", icon: Layers },
     { id: "analytics", label: "Analytics", icon: BarChart2 },

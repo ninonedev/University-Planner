@@ -1036,7 +1036,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-indigo-400" />
-            Course Books & PDF Library
+            Library
           </h1>
           <p className="text-xs text-[#888] pt-1">
             Dedicated workspace for your timetable subjects, lecture slides, and custom folders.
