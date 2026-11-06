@@ -22,42 +22,51 @@ body {
 
 :root,
 [data-theme="dark"] {
-  --bg-app: #181818;
-  --bg-sidebar: #1E1E1E;
-  --bg-surface: #242426;
-  --bg-surface-hover: #2E2E32;
-  --bg-card: #202022;
-  --border-color: #333336;
-  --border-subtle: #28282A;
+  --bg-app: #0d0d11;
+  --bg-sidebar: rgba(15, 15, 20, 0.82);
+  --bg-surface: #17171e;
+  --bg-surface-hover: #22222b;
+  --bg-card: #131318;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.04);
   --text-main: #EDEDED;
-  --text-muted: #8E8E93;
-  --badge-bg: #27272A;
+  --text-muted: #8E8E98;
+  --badge-bg: #1c1c24;
+  --glass-bg: rgba(15, 15, 20, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 [data-theme="creme"] {
-  --bg-app: #F5EFEB;
-  --bg-sidebar: #ECE4DC;
-  --bg-surface: #E3D9CE;
-  --bg-surface-hover: #D7CBBF;
-  --bg-card: #FAF6F0;
-  --border-color: #D3C6B6;
-  --border-subtle: #DECFC0;
+  --bg-app: #ECE5DC;
+  --bg-sidebar: rgba(245, 239, 235, 0.82);
+  --bg-surface: #DFD5C8;
+  --bg-surface-hover: #D5C9BB;
+  --bg-card: #F7F3EE;
+  --border-color: rgba(180, 165, 150, 0.35);
+  --border-subtle: rgba(180, 165, 150, 0.2);
   --text-main: #2C2621;
   --text-muted: #796C60;
   --badge-bg: #DFD5C8;
+  --glass-bg: rgba(247, 243, 238, 0.85);
+  --glass-border: rgba(180, 165, 150, 0.35);
+  --glass-shadow: 0 16px 36px -8px rgba(100, 80, 60, 0.12), 0 0 0 1px rgba(180, 165, 150, 0.2);
 }
 
 [data-theme="white"] {
-  --bg-app: #F8F9FA;
-  --bg-sidebar: #F0F2F5;
-  --bg-surface: #E4E7EB;
-  --bg-surface-hover: #D9DDE2;
+  --bg-app: #EDF0F4;
+  --bg-sidebar: rgba(255, 255, 255, 0.82);
+  --bg-surface: #E2E6EC;
+  --bg-surface-hover: #D5DBE3;
   --bg-card: #FFFFFF;
-  --border-color: #D1D5DB;
-  --border-subtle: #E5E7EB;
+  --border-color: rgba(0, 0, 0, 0.09);
+  --border-subtle: rgba(0, 0, 0, 0.04);
   --text-main: #111827;
   --text-muted: #6B7280;
   --badge-bg: #E5E7EB;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
 /* Theme typography overrides */
@@ -414,11 +423,11 @@ body {
 
 /* Liquid Glass Sidebar System */
 .liquid-glass-panel {
-  background: rgba(18, 18, 22, 0.85);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  background: var(--glass-bg, rgba(15, 15, 20, 0.82));
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  box-shadow: var(--glass-shadow, 0 16px 40px -8px rgba(0, 0, 0, 0.7));
 }
 
 .liquid-glass-hover:hover {
