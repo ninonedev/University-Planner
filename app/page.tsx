@@ -4832,70 +4832,120 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-card)]">
               {/* Header */}
               <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
-                <h3 className="font-semibold text-sm text-[var(--text-main)] capitalize">
-                  {settingsTab === "overview" && "App Overview & System Status"}
-                  {settingsTab === "overview" && (
+                <h3 className="font-semibold text-sm text-white capitalize">
+                  {settingsTab === "overview" && "Workspace Overview"}
+                  {settingsTab === "ai" && "AI Tutor & Models Configuration"}
+                  {settingsTab === "data" && "Workspace Data & Backups"}
+                  {settingsTab === "shortcuts" && "Keyboard Shortcuts Hub"}
+                  {settingsTab === "trash" && "Trash Management"}
+                  {settingsTab === "about" && "About Uni Planner"}
+                </h3>
+                <button
+                  onClick={() => setIsSettingsModalOpen(false)}
+                  className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-white">
+                {settingsTab === "overview" && (
                   <div className="space-y-6 animate-in fade-in duration-150">
-                    {/* Brand Banner Card */}
+                    {/* Welcome Banner Card */}
                     <div className="p-5 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl relative overflow-hidden flex items-center justify-between shadow-xl">
                       <div className="space-y-1.5 z-10">
                         <div className="flex items-center gap-2">
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                            v2.4 Production
+                            Workspace Ready
                           </span>
                           <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-mono">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            Engine Healthy
+                            Local Vault Active
                           </span>
                         </div>
-                        <h2 className="text-xl font-bold text-white tracking-tight">Uni Planner Professional</h2>
+                        <h2 className="text-xl font-bold text-white tracking-tight">Academic Command Center</h2>
                         <p className="text-xs text-zinc-400 max-w-lg leading-relaxed">
-                          Local-first desktop architecture engineered for high-throughput academic planning, Markdown note-taking, and active recall.
+                          All notes, schedules, and active recall decks are encrypted and stored locally on your Mac.
                         </p>
                       </div>
-                      <div className="w-14 h-14 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner">
-                        <Compass className="w-7 h-7" />
+                      <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner">
+                        <Compass className="w-6 h-6" />
                       </div>
                     </div>
 
-                    {/* System Telemetry & Storage Invariants */}
+                    {/* Workspace Metrics */}
                     <div className="space-y-2">
-                      <div className="text-xs font-semibold text-zinc-300 px-1">System Telemetry</div>
+                      <div className="text-xs font-semibold text-zinc-300 px-1">Study Metrics</div>
                       <div className="grid grid-cols-3 gap-3">
-                        <div className="p-3.5 rounded-xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase font-mono text-zinc-400">Database Engine</div>
-                          <div className="text-xs font-bold text-white">IndexedDB Vault</div>
-                          <div className="text-[10px] text-zinc-500 font-mono">Persistent Binary Store</div>
+                        <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
+                          <div className="text-[10px] uppercase font-mono text-zinc-400">Total Notes</div>
+                          <div className="text-xl font-bold text-white font-mono">{pages.length}</div>
+                          <div className="text-[10px] text-zinc-500">Lecture notes in vault</div>
                         </div>
 
-                        <div className="p-3.5 rounded-xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase font-mono text-zinc-400">UI Aesthetic</div>
-                          <div className="text-xs font-bold text-indigo-300">Obsidian Glass</div>
-                          <div className="text-[10px] text-zinc-500 font-mono">visionOS Design System</div>
+                        <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
+                          <div className="text-[10px] uppercase font-mono text-zinc-400">Scheduled Classes</div>
+                          <div className="text-xl font-bold text-indigo-300 font-mono">{classes.length}</div>
+                          <div className="text-[10px] text-zinc-500">Synced timetable sessions</div>
                         </div>
 
-                        <div className="p-3.5 rounded-xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase font-mono text-zinc-400">Active Storage</div>
-                          <div className="text-xs font-bold text-emerald-400">Metadata Pruned</div>
-                          <div className="text-[10px] text-zinc-500 font-mono">Zero Quota Violations</div>
+                        <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
+                          <div className="text-[10px] uppercase font-mono text-zinc-400">Privacy & Storage</div>
+                          <div className="text-xl font-bold text-emerald-400">100% Local</div>
+                          <div className="text-[10px] text-zinc-500">Zero cloud telemetry</div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Quick Access Modules */}
+                    {/* Typography Style Preference */}
+                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
+                      <div>
+                        <div className="font-semibold text-sm text-white">Reading & Typography Mode</div>
+                        <p className="text-xs text-zinc-400">Select the typography font pairing used for reading and editing notes.</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setFontMode("sans")}
+                          className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                            fontMode === "sans"
+                              ? "apple-liquid-glass-active border-indigo-500/50 text-white font-semibold shadow-md"
+                              : "apple-liquid-glass border-white/5 text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          <div className="text-xs font-semibold font-sans">Clean Sans-Serif</div>
+                          <div className="text-[11px] text-zinc-400 font-normal">Modern, balanced UI typography for fast note taking.</div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFontMode("serif")}
+                          className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                            fontMode === "serif"
+                              ? "apple-liquid-glass-active border-indigo-500/50 text-white font-semibold shadow-md"
+                              : "apple-liquid-glass border-white/5 text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          <div className="text-xs font-semibold font-serif">Editorial Serif</div>
+                          <div className="text-[11px] text-zinc-400 font-normal">Book and paper typography optimized for long study sessions.</div>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Fast Jump Modules */}
                     <div className="space-y-2">
-                      <div className="text-xs font-semibold text-zinc-300 px-1">Quick Configuration</div>
+                      <div className="text-xs font-semibold text-zinc-300 px-1">Quick Navigation</div>
                       <div className="grid grid-cols-3 gap-3">
                         <button
                           onClick={() => setSettingsTab("ai")}
                           className="p-3.5 rounded-xl apple-liquid-glass hover:apple-liquid-glass-active border border-white/10 text-left transition cursor-pointer group space-y-1"
                         >
                           <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
-                            <span className="text-xs font-semibold">AI & Models</span>
+                            <span className="text-xs font-semibold">AI Assistant</span>
                             <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
                           </div>
-                          <p className="text-[10px] text-zinc-400 leading-normal">
-                            Configure Claude, OpenAI, and Gemini API inference keys.
+                          <p className="text-[10px] text-zinc-400">
+                            Configure Claude, OpenAI, and Gemini API keys.
                           </p>
                         </button>
 
@@ -4904,11 +4954,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                           className="p-3.5 rounded-xl apple-liquid-glass hover:apple-liquid-glass-active border border-white/10 text-left transition cursor-pointer group space-y-1"
                         >
                           <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
-                            <span className="text-xs font-semibold">Data & Backups</span>
+                            <span className="text-xs font-semibold">Data Backups</span>
                             <HardDrive className="w-3.5 h-3.5 text-indigo-400" />
                           </div>
-                          <p className="text-[10px] text-zinc-400 leading-normal">
-                            Manage automated weekly zip snapshots and JSON vaults.
+                          <p className="text-[10px] text-zinc-400">
+                            Export your workspace as a zip archive snapshot.
                           </p>
                         </button>
 
@@ -4920,38 +4970,15 @@ Active Content: ${activePage?.markdown || "None"}`;
                             <span className="text-xs font-semibold">Shortcuts</span>
                             <Keyboard className="w-3.5 h-3.5 text-indigo-400" />
                           </div>
-                          <p className="text-[10px] text-zinc-400 leading-normal">
-                            Global hotkeys, command palette, and modal triggers.
+                          <p className="text-[10px] text-zinc-400">
+                            View keyboard navigation and quick commands.
                           </p>
                         </button>
                       </div>
                     </div>
-
-                    {/* Architecture & Build Specs */}
-                    <div className="p-4 rounded-xl border border-white/5 bg-white/[0.02] flex items-center justify-between text-zinc-500 font-mono text-[10px]">
-                      <span>Target: macOS (Apple Silicon / Web Hybrid)</span>
-                      <span>Next.js 15 • React 19 • Tailwind CSS</span>
-                      <span>Build ID: 2026.11-PRO</span>
-                    </div>
                   </div>
                 )}
 
-                {settingsTab === "ai" && "AI Tutor & Models Configuration"}
-                  {settingsTab === "data" && "Workspace Data & Backups"}
-                  {settingsTab === "shortcuts" && "Keyboard Shortcuts Hub"}
-                  {settingsTab === "trash" && "Trash Management"}
-                  {settingsTab === "about" && "About Uni Planner"}
-                </h3>
-                <button
-                  onClick={() => setIsSettingsModalOpen(false)}
-                  className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Body */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-[var(--text-main)]">
                 {settingsTab === "ai" && (
                   <div className="space-y-4">
                     <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] space-y-4 shadow-sm">
