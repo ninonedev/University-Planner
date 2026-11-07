@@ -51,7 +51,8 @@ export const COLOR_SWATCHES = [
 ];
 
 export const getSwatch = (colorName?: string) => {
-  return COLOR_SWATCHES.find((s) => s.name === colorName) || COLOR_SWATCHES[0];
+  const normalized = (colorName || "").toLowerCase().trim();
+  return COLOR_SWATCHES.find((s) => s.name === normalized) || COLOR_SWATCHES[0];
 };
 
 export interface PageDoc {
