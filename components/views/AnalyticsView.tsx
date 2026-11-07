@@ -5,15 +5,12 @@ import {
   Flame,
   Clock,
   CheckCircle2,
-  TrendingUp,
   Calendar,
-  Layers,
   Sparkles,
   BarChart3,
   BookOpen,
   Zap,
   Target,
-  ArrowUpRight
 } from "lucide-react";
 
 export interface StudySessionItem {
@@ -41,12 +38,12 @@ interface AnalyticsViewProps {
 }
 
 const COURSE_PALETTE = [
-  { bar: "from-indigo-500 to-cyan-400", text: "text-indigo-400", badge: "bg-indigo-500/10 border-indigo-500/20" },
-  { bar: "from-emerald-500 to-teal-400", text: "text-emerald-400", badge: "bg-emerald-500/10 border-emerald-500/20" },
-  { bar: "from-amber-500 to-orange-400", text: "text-amber-400", badge: "bg-amber-500/10 border-amber-500/20" },
-  { bar: "from-rose-500 to-pink-500", text: "text-rose-400", badge: "bg-rose-500/10 border-rose-500/20" },
-  { bar: "from-purple-500 to-indigo-500", text: "text-purple-400", badge: "bg-purple-500/10 border-purple-500/20" },
-  { bar: "from-sky-500 to-blue-600", text: "text-sky-400", badge: "bg-sky-500/10 border-sky-500/20" },
+  { bar: "from-indigo-500 to-cyan-400", text: "text-indigo-400", badge: "bg-indigo-500/10 border-indigo-400/30" },
+  { bar: "from-emerald-500 to-teal-400", text: "text-emerald-400", badge: "bg-emerald-500/10 border-emerald-400/30" },
+  { bar: "from-amber-500 to-orange-400", text: "text-amber-400", badge: "bg-amber-500/10 border-amber-400/30" },
+  { bar: "from-rose-500 to-pink-500", text: "text-rose-400", badge: "bg-rose-500/10 border-rose-400/30" },
+  { bar: "from-purple-500 to-indigo-500", text: "text-purple-400", badge: "bg-purple-500/10 border-purple-400/30" },
+  { bar: "from-sky-500 to-blue-600", text: "text-sky-400", badge: "bg-sky-500/10 border-sky-400/30" },
 ];
 
 export default function AnalyticsView({ analyticsData, studySessions = [] }: AnalyticsViewProps) {
@@ -128,46 +125,49 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-12 select-none animate-in fade-in duration-200">
       {/* Top Header & Range Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white/[0.03] dark:bg-white/[0.02] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
-        <div className="absolute -right-16 -top-16 w-56 h-56 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
+        <div className="absolute -right-16 -top-16 w-56 h-56 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="relative space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 shadow-[0_0_12px_rgba(99,102,241,0.25)]">
               <BarChart3 className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-main)]">
+            <h1 className="text-xl font-bold tracking-tight text-white">
               Focus & Productivity Insights
             </h1>
           </div>
-          <p className="text-xs text-[var(--text-muted,#888)] pl-9">
+          <p className="text-xs text-zinc-400 pl-10">
             Real-time analytics synthesized from your Pomodoro focus intervals and active study blocks.
           </p>
         </div>
 
-        {/* Liquid Glass Filter Pills */}
-        <div className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto">
-          {(["7d", "30d", "all"] as const).map((range) => (
-            <button
-              key={range}
-              type="button"
-              onClick={() => setTimeRange(range)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
-                timeRange === range
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30 scale-[1.02]"
-                  : "text-zinc-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              {range === "7d" ? "Last 7 Days" : range === "30d" ? "Past 30 Days" : "All Time"}
-            </button>
-          ))}
+        {/* Liquid Glass Filter Segmented Pill */}
+        <div className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto shadow-inner">
+          {(["7d", "30d", "all"] as const).map((range) => {
+            const isActive = timeRange === range;
+            return (
+              <button
+                key={range}
+                type="button"
+                onClick={() => setTimeRange(range)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? "apple-liquid-glass-active text-indigo-300 shadow-md"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                {range === "7d" ? "Last 7 Days" : range === "30d" ? "Past 30 Days" : "All Time"}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Hero Stat Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Time */}
-        <div className="relative p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl shadow-lg hover:border-indigo-500/30 transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all duration-300" />
+        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Study Time</span>
             <Clock className="w-4 h-4 text-indigo-400" />
@@ -184,8 +184,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         </div>
 
         {/* Blocks Completed */}
-        <div className="relative p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl shadow-lg hover:border-emerald-500/30 transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all duration-300" />
+        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Pomodoro Blocks</span>
             <Zap className="w-4 h-4 text-emerald-400" />
@@ -200,8 +200,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         </div>
 
         {/* Active Days / Streak */}
-        <div className="relative p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl shadow-lg hover:border-amber-500/30 transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all duration-300" />
+        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Active Days</span>
             <Flame className="w-4 h-4 text-amber-400" />
@@ -216,8 +216,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         </div>
 
         {/* Focus Efficiency */}
-        <div className="relative p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl shadow-lg hover:border-purple-500/30 transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all duration-300" />
+        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Average Session</span>
             <Target className="w-4 h-4 text-purple-400" />
@@ -237,12 +237,12 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         </div>
       </div>
 
-      {/* Interactive Middle Row: 7-Day Activity Rhythm & Course Breakdown */}
+      {/* Middle Row: 7-Day Rhythm Visualizer & Course Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: 7-Day Rhythm Visualizer */}
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-col justify-between">
+        <div className="apple-liquid-panel lg:col-span-5 p-6 rounded-3xl flex flex-col justify-between shadow-xl">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1.5">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-indigo-400" />
                 7-Day Study Rhythm
@@ -264,7 +264,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
                   <span className="text-[10px] font-mono font-medium text-zinc-400 group-hover:text-indigo-300 transition-colors">
                     {day.minutes > 0 ? `${day.minutes}m` : "-"}
                   </span>
-                  <div className="w-full bg-white/[0.04] rounded-xl h-full flex items-end p-1 border border-white/5 overflow-hidden">
+                  <div className="w-full bg-black/40 rounded-xl h-full flex items-end p-1 border border-white/5 overflow-hidden shadow-inner">
                     <div
                       className={`w-full rounded-lg transition-all duration-500 ${
                         day.minutes > 0
@@ -290,9 +290,9 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         </div>
 
         {/* Right Column: Course Distribution Breakdown */}
-        <div className="lg:col-span-7 p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-col justify-between">
+        <div className="apple-liquid-panel lg:col-span-7 p-6 rounded-3xl flex flex-col justify-between shadow-xl">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1.5">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-cyan-400" />
                 Course Time Allocation
@@ -308,7 +308,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
 
           <div className="mt-5 space-y-4">
             {currentStats.courseBreakdown.length === 0 ? (
-              <div className="text-center py-10 px-4 rounded-2xl bg-white/[0.02] border border-white/5">
+              <div className="text-center py-10 px-4 rounded-2xl apple-liquid-glass">
                 <Sparkles className="w-6 h-6 text-indigo-400/60 mx-auto mb-2" />
                 <p className="text-xs text-zinc-400">No focus sprints recorded for this duration.</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -328,7 +328,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
                     <div className="flex justify-between items-center text-xs">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono font-semibold uppercase ${palette.badge} ${palette.text}`}
+                          className={`px-2.5 py-0.5 rounded-lg border text-[10px] font-mono font-semibold uppercase ${palette.badge} ${palette.text}`}
                         >
                           {item.course}
                         </span>
@@ -339,7 +339,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
                       </span>
                     </div>
 
-                    <div className="w-full bg-white/[0.04] h-2.5 rounded-full overflow-hidden border border-white/5 p-0.5">
+                    <div className="w-full bg-black/40 h-2.5 rounded-full overflow-hidden border border-white/5 p-0.5 shadow-inner">
                       <div
                         className={`bg-gradient-to-r ${palette.bar} h-full rounded-full transition-all duration-500 shadow-sm`}
                         style={{ width: `${Math.max(4, pct)}%` }}
@@ -354,7 +354,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
       </div>
 
       {/* Bottom Section: Recent Logged Sessions */}
-      <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl">
+      <div className="apple-liquid-panel p-6 rounded-3xl shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -366,7 +366,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         </div>
 
         {studySessions.length === 0 ? (
-          <div className="text-center py-6 text-xs text-zinc-500">
+          <div className="text-center py-6 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
             Sessions completed in Focus Timer automatically record here with timestamp, course, and duration.
           </div>
         ) : (
@@ -374,15 +374,15 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
             {studySessions.slice(0, 8).map((session, i) => (
               <div
                 key={session.id || i}
-                className="p-3.5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-white/15 transition-all duration-200 flex flex-col justify-between"
+                className="apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all duration-200"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-zinc-500">{session.date}</span>
-                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="text-[10px] font-mono text-zinc-400">{session.date}</span>
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                     +{session.durationMinutes}m
                   </span>
                 </div>
-                <div className="mt-2 text-xs font-semibold text-white truncate" title={session.course}>
+                <div className="mt-2.5 text-xs font-semibold text-white truncate" title={session.course}>
                   {session.course || "General Study"}
                 </div>
               </div>
