@@ -85,6 +85,7 @@ interface NotesViewProps {
   tasks: TaskItem[];
   handleMovePageToFolder: (pageId: string, folderId?: string) => void;
   setColorPickerTarget: (target: { id: string; type: "page" | "folder" }) => void;
+  onUpdateColor?: (color: string) => void;
   handleAssignActiveNoteToTask: (taskId: string) => void;
   handleGenerateFlashcardsFromNote: () => void;
   generatingDeck: boolean;
@@ -136,6 +137,7 @@ export default function NotesView({
   tasks,
   handleMovePageToFolder,
   setColorPickerTarget,
+  onUpdateColor,
   handleAssignActiveNoteToTask,
   handleGenerateFlashcardsFromNote,
   generatingDeck,
@@ -230,119 +232,53 @@ export default function NotesView({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleGenerateFlashcardsFromNote()}
-            disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 disabled:opacity-50 text-xs font-semibold text-indigo-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
-          >
-            {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-indigo-400" />}
-            <span>Flashcards</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleExportMarkdown}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Export</span>
-          </button>
-
-          {onDeleteActiveNote && activePage && (
-            <button
-              type="button"
-              onClick={() => onDeleteActiveNote(activePage.id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-medium text-rose-400 hover:text-rose-300 transition-all duration-150 active:scale-95 cursor-pointer"
-              title="Delete Note"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Delete</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={openHistory}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer"
-          >
-            <History className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">History</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer text-xs ${
-              rightPanelOpen
-                ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-                : "apple-liquid-pill text-zinc-300 hover:text-white"
-            }`}
-            title="Toggle Utilities Sidebar"
-          >
-            <Bookmark className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Outline</span>
-            <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
-          </button>
-        </div>
-      </header>
-
-      {/* Main Workspace Frame */}
-      <div className="flex-1 flex min-h-0 w-full gap-3 overflow-hidden">
-        {/* Document Column */}
-        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1 custom-scrollbar">
-          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-2 sm:px-4 flex-1">
-            {/* Title Block */}
-            <div className="flex items-center gap-3 pt-2">
-              <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(activePage?.color).bg} shrink-0 ring-4 ring-indigo-500/10 shadow-sm`} />
-              <input
-                type="text"
-                value={activePage?.title || ""}
-                onChange={(e) => handleUpdatePageTitle(e.target.value)}
-                placeholder="Untitled Page"
-                className="w-full bg-transparent text-3xl font-extrabold tracking-tight text-white outline-none placeholder:text-zinc-600"
-              />
-            </div>
-
-            {/* Metadata & Controls Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/10 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Folder Selector Pill */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition">
-                  <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                  <select
-                    value={activePage?.folderId || ""}
-                    onChange={(e) => activePage && handleMovePageToFolder(activePage.id, e.target.value || undefined)}
-                    className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[130px] truncate py-0.5"
-                  >
-                    <option value="" className="bg-zinc-900 text-white">No Folder</option>
-                    {folders.map((f) => (
-                      <option key={f.id} value={f.id} className="bg-zinc-900 text-white">
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Color Swatch Picker */}
-                <div className="relative inline-block">
+          <div className="relative inline-block">
                   <button
                     type="button"
-                    data-color-picker-trigger="true"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (activePage) {
-                        // modal disabled in favor of inline popover
-                        setColorMenuOpen(!colorMenuOpen);
-                      }
+                      setColorMenuOpen(!colorMenuOpen);
                     }}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs text-zinc-300 hover:text-white transition cursor-pointer"
                     title="Change Note Color"
                   >
                     <Palette className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                     <span className="capitalize">{activePage?.color || "Indigo"}</span>
-                    <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg} ring-2 ring-white/10`} />
+                    <span className={`w-2.5 h-2.5 rounded-full ${getSwatch(activePage?.color).bg} ring-2 ring-white/10`} />
                   </button>
+
+                  {colorMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setColorMenuOpen(false)} />
+                      <div className="absolute left-0 mt-2 w-56 rounded-2xl apple-liquid-panel shadow-2xl p-2.5 z-50 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100 border border-white/10">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold px-1.5 mb-2">
+                          Accent Color
+                        </div>
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {COLOR_SWATCHES.map((swatch) => (
+                            <button
+                              key={swatch.name}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (onUpdateColor) {
+                                  onUpdateColor(swatch.name);
+                                } else if (activePage) {
+                                  setColorPickerTarget({ id: activePage.id, type: "page" });
+                                }
+                                setColorMenuOpen(false);
+                              }}
+                              className="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-white/10 transition cursor-pointer group"
+                            >
+                              <span className={`w-5 h-5 rounded-full ${swatch.bg} shadow-md group-hover:scale-110 transition-transform ${activePage?.color === swatch.name ? "ring-2 ring-white" : ""}`} />
+                              <span className="text-[9px] font-mono text-zinc-400 group-hover:text-white capitalize">{swatch.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
 
                   {colorMenuOpen && (
                     <>

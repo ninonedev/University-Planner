@@ -3350,6 +3350,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 tasks={tasks}
                 handleMovePageToFolder={handleMovePageToFolder}
                 setColorPickerTarget={setColorPickerTarget}
+                onUpdateColor={(colorName) => { if (activePage?.id) handleChangeColor(activePage.id, "page", colorName); }}
                 handleAssignActiveNoteToTask={handleAssignActiveNoteToTask}
                 handleGenerateFlashcardsFromNote={() => setIsFlashcardConfigOpen(true)}
                 generatingDeck={generatingDeck}
