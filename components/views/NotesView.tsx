@@ -156,6 +156,7 @@ export default function NotesView({
   const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
+  const [colorMenuOpen, setColorMenuOpen] = useState(false);
 
   const openHistory = async () => {
     if (!activePage) return;
@@ -323,14 +324,55 @@ export default function NotesView({
                 </div>
 
                 {/* Color Swatch Picker */}
-                <button
-                  type="button"
-                  onClick={() => activePage && setColorPickerTarget({ id: activePage.id, type: "page" })}
-                  className="p-1.5 rounded-xl apple-liquid-pill text-zinc-400 hover:text-white transition cursor-pointer"
-                  title="Change Color Badge"
-                >
-                  <Palette className="w-3.5 h-3.5" />
-                </button>
+                <div className="relative inline-block">
+                  <button
+                    type="button"
+                    data-color-picker-trigger="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (activePage) {
+                        setColorPickerTarget({ id: activePage.id, type: "page" });
+                        setColorMenuOpen(!colorMenuOpen);
+                      }
+                    }}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs text-zinc-300 hover:text-white transition cursor-pointer"
+                    title="Change Note Color"
+                  >
+                    <Palette className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <span className="capitalize">{activePage?.color || "Indigo"}</span>
+                    <span className={`w-2 h-2 rounded-full ${getSwatch(activePage?.color).bg} ring-2 ring-white/10`} />
+                  </button>
+
+                  {colorMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setColorMenuOpen(false)} />
+                      <div className="absolute left-0 mt-2 w-52 rounded-2xl apple-liquid-panel shadow-2xl p-2.5 z-50 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100 border border-white/10">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold px-1.5 mb-1.5">
+                          Select Accent
+                        </div>
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {COLOR_SWATCHES.map((swatch) => (
+                            <button
+                              key={swatch.name}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (activePage) {
+                                  setColorPickerTarget({ id: activePage.id, type: "page" });
+                                }
+                                setColorMenuOpen(false);
+                              }}
+                              className="flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-white/10 transition cursor-pointer group"
+                            >
+                              <span className={`w-5 h-5 rounded-full ${swatch.bg} shadow-md group-hover:scale-110 transition-transform`} />
+                              <span className="text-[9px] font-mono text-zinc-400 group-hover:text-white capitalize">{swatch.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
 
                 {/* Task / Course Link Pill */}
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition">
