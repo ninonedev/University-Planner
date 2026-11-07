@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect,  useState } from "react";
+import React, { useState } from "react";
 import {
   BarChart2,
   BookOpen,
@@ -12,7 +12,6 @@ import {
   Clock,
   FileText,
   GraduationCap,
-  Inbox,
   Layers,
   Library,
   Moon,
@@ -114,13 +113,10 @@ export default function LiquidGlassSidebar({
   onCreateFolder,
   onNoteImported,
   onOpenPdfModal,
-  onToggleFolderCollapse,
   onRenameFolder,
-  onDeletePage,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
-
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -144,32 +140,31 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out liquid-glass-panel rounded-2xl p-2.5 select-none text-[var(--text-main)] z-30 ${
-        collapsed ? "w-16" : "w-72"
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
+        collapsed ? "w-16" : "w-80"
       }`}
     >
-
       {/* Header: Workspace Switcher */}
       {collapsed ? (
-        <div className="pb-2 border-b border-white/10 shrink-0 flex justify-center">
+        <div className="pb-2.5 border-b border-white/10 shrink-0 flex justify-center">
           <button
             type="button"
             onClick={() => setCollapsed(false)}
-            className="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
             title="Expand sidebar"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       ) : (
-        <div className="pb-2 border-b border-white/10 shrink-0 flex items-center justify-between gap-1 min-w-0">
+        <div className="pb-2.5 border-b border-white/10 shrink-0 flex items-center justify-between gap-1 min-w-0">
           <div className="flex-1 min-w-0">
             <WorkspaceSwitcher />
           </div>
           <button
             type="button"
             onClick={() => setCollapsed(true)}
-            className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
             title="Collapse sidebar"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -179,18 +174,18 @@ export default function LiquidGlassSidebar({
 
       {/* Search Trigger */}
       {openSearch && (
-        <div className="pt-2 pb-1.5 shrink-0">
+        <div className="pt-2.5 pb-2 shrink-0">
           <button
             onClick={openSearch}
-            className={`flex items-center w-full gap-2.5 px-2.5 py-1.5 rounded-xl text-xs text-white/70 hover:text-white liquid-glass-hover transition cursor-pointer ${
-              collapsed ? "justify-center" : ""
+            className={`flex items-center w-full gap-2.5 px-3 py-2 rounded-2xl text-xs text-zinc-300 hover:text-white apple-liquid-pill transition cursor-pointer hover:border-white/25 active:scale-[0.98] ${
+              collapsed ? "justify-center px-1.5" : ""
             }`}
           >
-            <Search className="w-4 h-4 shrink-0 text-white/50" />
+            <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             {!collapsed && (
               <div className="flex items-center justify-between w-full">
-                <span>Quick Search</span>
-                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-white/10 rounded border border-white/10 text-white/60">
+                <span className="font-medium">Quick Search</span>
+                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/40 rounded-lg border border-white/10 text-zinc-400 shadow-sm">
                   ⌘K
                 </kbd>
               </div>
@@ -200,32 +195,36 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Nav items list */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1 pt-1 pb-16 custom-scrollbar">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar pr-0.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           const isNotes = item.id === "notes";
 
           return (
-            <div key={item.id} className="space-y-0.5">
+            <div key={item.id} className="space-y-1">
               <div
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                className={`group relative flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-medium transition-all duration-150 cursor-pointer ${
                   collapsed ? "justify-center px-1.5" : ""
                 } ${
                   isActive
-                    ? "liquid-glass-active text-white font-semibold"
-                    : "text-white/70 hover:text-white liquid-glass-hover"
+                    ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                    : "text-zinc-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-indigo-300" : "text-white/60"}`} />
+                <Icon
+                  className={`w-4 h-4 shrink-0 transition-colors ${
+                    isActive ? "text-indigo-300 drop-shadow-[0_0_8px_rgba(129,140,248,0.5)]" : "text-zinc-400 group-hover:text-white"
+                  }`}
+                />
 
                 {!collapsed && (
-                  <span className="flex-1 truncate tracking-tight">{item.label}</span>
+                  <span className="flex-1 truncate tracking-tight text-left">{item.label}</span>
                 )}
 
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-1.5 py-0.2 text-[10px] font-mono rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                  <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 shadow-[0_0_8px_rgba(99,102,241,0.2)]">
                     {item.badge}
                   </span>
                 )}
@@ -236,7 +235,7 @@ export default function LiquidGlassSidebar({
                       e.stopPropagation();
                       setIsNotesDropdownOpen((prev) => !prev);
                     }}
-                    className="p-1 rounded hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer ml-auto"
+                    className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer ml-auto"
                     title={isNotesDropdownOpen ? "Collapse folders" : "Expand folders"}
                   >
                     <ChevronDown
@@ -250,8 +249,8 @@ export default function LiquidGlassSidebar({
 
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
               {!collapsed && isNotes && isNotesDropdownOpen && (
-                <div className="pt-0.5 pb-2">
-                  <div className="mb-1">
+                <div className="pt-1 pb-2 pl-1">
+                  <div className="mb-2">
                     <NotesHeaderActions
                       availableSubjects={folders.map((f) => f.name)}
                       onCreatePage={() => onCreatePageInFolder && onCreatePageInFolder()}
@@ -261,13 +260,12 @@ export default function LiquidGlassSidebar({
                     />
                   </div>
 
-                  
                   {folders.length === 0 ? (
-                    <div className="text-[11px] text-white/40 pl-6 py-1">No folders yet.</div>
+                    <div className="text-[11px] text-zinc-500 pl-6 py-1">No folders yet.</div>
                   ) : (
                     <div className="relative pl-1">
                       {/* Vertical continuous trunk line for folders */}
-                      <div className="absolute left-[17px] top-0 bottom-3 w-[1.5px] bg-white/15" />
+                      <div className="absolute left-[17px] top-0 bottom-3 w-[1.5px] bg-white/10" />
 
                       {/* Quick / Unfiled Notes Folder */}
                       {(() => {
@@ -291,17 +289,15 @@ export default function LiquidGlassSidebar({
                                 }
                               }}
                             >
-                              {/* Branch curve into folder */}
                               <div className="relative w-7 h-7 shrink-0 flex items-center">
                                 <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
                               </div>
 
-                              {/* Folder label row */}
-                              <div className="flex-1 flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/10 transition group/row min-w-0">
+                              <div className="flex-1 flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-white/[0.06] transition group/row min-w-0">
                                 <div className="flex items-center gap-2 truncate min-w-0 pr-1">
                                   <span className="w-2 h-2 rounded-full shrink-0 bg-slate-400 shadow-[0_0_8px_rgba(148,163,184,0.5)]" />
                                   <span
-                                    className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition"
+                                    className="truncate text-xs font-normal text-zinc-300 group-hover/row:text-white transition"
                                     title="Quick Notes"
                                   >
                                     Quick Notes
@@ -309,7 +305,7 @@ export default function LiquidGlassSidebar({
                                 </div>
 
                                 <div className="flex items-center gap-1 shrink-0">
-                                  <span className="text-[10px] font-mono text-white/40">
+                                  <span className="text-[10px] font-mono text-zinc-500">
                                     ({unfiled.length})
                                   </span>
                                   <button
@@ -321,7 +317,7 @@ export default function LiquidGlassSidebar({
                                         unfiled_notes: !prev.unfiled_notes,
                                       }));
                                     }}
-                                    className="p-0.5 rounded text-white/40 hover:text-white transition cursor-pointer"
+                                    className="p-1 rounded-lg text-zinc-400 hover:text-white transition cursor-pointer"
                                     title={isExpanded ? "Collapse notes" : "Show notes"}
                                   >
                                     <ChevronDown
@@ -330,7 +326,6 @@ export default function LiquidGlassSidebar({
                                       }`}
                                     />
                                   </button>
-                                  {/* Invisible spacer matching the Edit button width on course folders */}
                                   <div className="w-[28px] shrink-0" aria-hidden="true" />
                                 </div>
                               </div>
@@ -357,18 +352,18 @@ export default function LiquidGlassSidebar({
                                       <div className="relative w-5 h-6 shrink-0 flex items-center">
                                         <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
                                         {isLastPage && (
-                                          <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[rgba(18,18,22,1)]" />
+                                          <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[#0d0d11]" />
                                         )}
                                       </div>
                                       <div
-                                        className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2 rounded-md text-[11px] min-w-0 transition ${
+                                        className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2.5 rounded-xl text-[11px] min-w-0 transition ${
                                           isSelectedPage
-                                            ? "bg-indigo-500/20 text-indigo-200 font-medium border border-indigo-500/30"
-                                            : "text-white/60 hover:text-white hover:bg-white/5"
+                                            ? "apple-liquid-glass-active text-indigo-200 font-medium"
+                                            : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
                                         }`}
                                       >
                                         <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
-                                          <FileText className="w-3 h-3 shrink-0 text-white/40" />
+                                          <FileText className="w-3 h-3 shrink-0 text-zinc-500" />
                                           <span className="truncate" title={page.title || "Untitled Note"}>
                                             {page.title || "Untitled Note"}
                                           </span>
@@ -407,22 +402,20 @@ export default function LiquidGlassSidebar({
                                 setExpandedFolders((prev) => ({ ...prev, [folder.id]: true }));
                               }}
                             >
-                              {/* Branch curve into folder */}
                               <div className="relative w-7 h-7 shrink-0 flex items-center">
                                 <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
                                 {isLastFolder && !isExpanded && (
-                                  <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[rgba(18,18,22,1)]" />
+                                  <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[#0d0d11]" />
                                 )}
                               </div>
 
-                              {/* Folder label row */}
-                              <div className="flex-1 flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/10 transition group/row min-w-0">
+                              <div className="flex-1 flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-white/[0.06] transition group/row min-w-0">
                                 <div className="flex items-center gap-2 truncate min-w-0 pr-1">
                                   <span
                                     className={`w-2 h-2 rounded-full shrink-0 ${colorConf.bg} ${colorConf.glow}`}
                                   />
                                   <span
-                                    className="truncate text-xs font-normal text-white/80 group-hover/row:text-white transition"
+                                    className="truncate text-xs font-normal text-zinc-300 group-hover/row:text-white transition"
                                     title={folder.name}
                                   >
                                     {folder.name}
@@ -430,14 +423,14 @@ export default function LiquidGlassSidebar({
                                 </div>
 
                                 <div className="flex items-center gap-1 shrink-0">
-                                  <span className="text-[10px] font-mono text-white/40">
+                                  <span className="text-[10px] font-mono text-zinc-500">
                                     ({folderPages.length})
                                   </span>
                                   {folderPages.length > 0 && (
                                     <button
                                       type="button"
                                       onClick={(e) => toggleFolderExpand(folder.id, e)}
-                                      className="p-0.5 rounded text-white/40 hover:text-white transition cursor-pointer"
+                                      className="p-1 rounded-lg text-zinc-400 hover:text-white transition cursor-pointer"
                                       title={isExpanded ? "Collapse notes" : "Show notes"}
                                     >
                                       <ChevronDown
@@ -454,7 +447,7 @@ export default function LiquidGlassSidebar({
                                         e.stopPropagation();
                                         onRenameFolder(folder, e);
                                       }}
-                                      className="opacity-0 group-hover/row:opacity-100 text-[10px] text-white/50 hover:text-white px-1 transition cursor-pointer"
+                                      className="opacity-0 group-hover/row:opacity-100 text-[10px] text-zinc-400 hover:text-white px-1.5 py-0.5 rounded-md hover:bg-white/10 transition cursor-pointer"
                                       title="Rename folder"
                                     >
                                       Edit
@@ -467,7 +460,6 @@ export default function LiquidGlassSidebar({
                             {/* NESTED NOTE PAGES TREE */}
                             {isExpanded && folderPages.length > 0 && (
                               <div className="relative pl-7 space-y-0.5 mt-0.5 mb-1">
-                                {/* Sub-trunk line for notes */}
                                 <div className="absolute left-[33px] top-0 bottom-2.5 w-[1px] bg-white/10" />
 
                                 {folderPages.map((page, pageIdx) => {
@@ -486,28 +478,26 @@ export default function LiquidGlassSidebar({
                                       }}
                                       className="relative flex items-center group/page cursor-pointer"
                                     >
-                                      {/* Sub-branch curve into page */}
                                       <div className="relative w-5 h-6 shrink-0 flex items-center">
                                         <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
                                         {isLastPage && (
-                                          <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[rgba(18,18,22,1)]" />
+                                          <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[#0d0d11]" />
                                         )}
                                       </div>
 
                                       <div
-                                        className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2 rounded-md text-[11px] min-w-0 transition ${
+                                        className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2.5 rounded-xl text-[11px] min-w-0 transition ${
                                           isSelectedPage
-                                            ? "bg-indigo-500/20 text-indigo-200 font-medium border border-indigo-500/30"
-                                            : "text-white/60 hover:text-white hover:bg-white/5"
+                                            ? "apple-liquid-glass-active text-indigo-200 font-medium"
+                                            : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
                                         }`}
                                       >
                                         <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
-                                          <FileText className="w-3 h-3 shrink-0 text-white/40" />
+                                          <FileText className="w-3 h-3 shrink-0 text-zinc-500" />
                                           <span className="truncate" title={page.title || "Untitled Note"}>
                                             {page.title || "Untitled Note"}
                                           </span>
                                         </div>
-                                        
                                       </div>
                                     </div>
                                   );
@@ -527,13 +517,13 @@ export default function LiquidGlassSidebar({
       </nav>
 
       {/* Bottom Controls */}
-      <div className="pt-2 mt-auto border-t border-white/10 space-y-1 shrink-0">
+      <div className="pt-2.5 mt-auto border-t border-white/10 space-y-1 shrink-0">
         {openTrash && (
           <button
             onClick={openTrash}
             title={collapsed ? `Trash (${trashCount})` : undefined}
-            className={`relative flex items-center w-full gap-2.5 rounded-xl transition text-white/60 hover:text-rose-400 liquid-glass-hover cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-2.5 py-1.5 text-xs"
+            className={`relative flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
             <div className="relative">
@@ -546,7 +536,7 @@ export default function LiquidGlassSidebar({
               <div className="flex items-center justify-between w-full">
                 <span>Trash</span>
                 {trashCount > 0 && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold">
+                  <span className="px-2 py-0.5 text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold shadow-[0_0_8px_rgba(244,63,94,0.2)]">
                     {trashCount}
                   </span>
                 )}
@@ -558,8 +548,8 @@ export default function LiquidGlassSidebar({
         {openSettings && (
           <button
             onClick={openSettings}
-            className={`flex items-center w-full gap-2.5 rounded-xl transition text-white/60 hover:text-white liquid-glass-hover cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-2.5 py-1.5 text-xs"
+            className={`flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
             <Settings className="w-4 h-4 shrink-0" />
@@ -570,8 +560,8 @@ export default function LiquidGlassSidebar({
         {toggleTheme && (
           <button
             onClick={toggleTheme}
-            className={`flex items-center w-full gap-2.5 rounded-xl transition text-white/60 hover:text-white liquid-glass-hover cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-2.5 py-1.5 text-xs"
+            className={`flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
             {theme === "white" ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
