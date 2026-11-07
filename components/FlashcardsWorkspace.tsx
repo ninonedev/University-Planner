@@ -64,30 +64,32 @@ export default function FlashcardsWorkspace({
   const totalCards = decks.reduce((acc, d) => acc + (d.cards?.length || 0), 0);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto py-2">
-      {/* Header banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-sm">
+    <div className="space-y-6 max-w-5xl mx-auto py-2 select-none animate-in fade-in duration-150">
+      {/* Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative overflow-hidden">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-lg font-bold text-[var(--text-main)]">Flashcards & Active Recall</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 shadow-[0_0_12px_rgba(99,102,241,0.25)]">
+              <Layers className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-white">Flashcards & Active Recall</h2>
           </div>
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-xs text-zinc-400 pl-10">
             Review spaced repetition decks, create cards manually, or generate decks from lecture notes.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={onOpenDeckConfig}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-medium transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-indigo-200 border-indigo-400/30 text-xs font-semibold hover:border-indigo-400/50 hover:text-white transition cursor-pointer active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
             <span>Generate with AI</span>
           </button>
           <button
             onClick={() => setIsAddingDeck((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Deck</span>
@@ -95,44 +97,59 @@ export default function FlashcardsWorkspace({
         </div>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
-          <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block">Decks</span>
-          <span className="text-xl font-bold text-[var(--text-main)] mt-1 block">{decks.length}</span>
+      {/* Quick Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="p-4 rounded-2xl apple-liquid-glass">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+            Decks
+          </span>
+          <span className="text-2xl font-bold text-white mt-1.5 block tracking-tight">
+            {decks.length}
+          </span>
         </div>
-        <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
-          <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block">Total Flashcards</span>
-          <span className="text-xl font-bold text-[var(--text-main)] mt-1 block">{totalCards}</span>
+        <div className="p-4 rounded-2xl apple-liquid-glass">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+            Total Flashcards
+          </span>
+          <span className="text-2xl font-bold text-white mt-1.5 block tracking-tight">
+            {totalCards}
+          </span>
         </div>
-        <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
-          <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block">Spaced Recall Engine</span>
-          <span className="text-xs font-semibold text-emerald-400 mt-2 flex items-center gap-1">
-            <CheckCircle className="w-3.5 h-3.5" /> Active
+        <div className="p-4 rounded-2xl apple-liquid-glass">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+            Spaced Recall Engine
+          </span>
+          <span className="text-xs font-semibold text-emerald-400 mt-2.5 flex items-center gap-1.5">
+            <CheckCircle className="w-3.5 h-3.5" /> Active & Optimized
           </span>
         </div>
       </div>
 
       {/* Inline Create Deck Form */}
       {isAddingDeck && (
-        <form onSubmit={handleCreateDeck} className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
-          <h3 className="text-xs font-semibold text-[var(--text-main)]">Create New Deck</h3>
+        <form
+          onSubmit={handleCreateDeck}
+          className="p-5 rounded-2xl apple-liquid-panel space-y-3.5 animate-in fade-in zoom-in-95 duration-100 shadow-xl"
+        >
+          <h3 className="text-xs font-semibold text-white">Create New Deck</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               placeholder="e.g. Inorganic Chemistry Reactions"
               value={newDeckTitle}
               onChange={(e) => setNewDeckTitle(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50"
               autoFocus
             />
             <select
               value={selectedCourse}
               onChange={(e) => setSelectedCourse(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white bg-[#121217] focus:outline-none focus:border-indigo-400/50"
             >
               {courses.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c} className="bg-[#121217] text-white">
+                  {c}
+                </option>
               ))}
             </select>
           </div>
@@ -140,14 +157,14 @@ export default function FlashcardsWorkspace({
             <button
               type="button"
               onClick={() => setIsAddingDeck(false)}
-              className="px-3 py-1.5 rounded-lg text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl text-xs text-zinc-400 hover:text-white transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!newDeckTitle.trim()}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
+              className="px-4 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 text-xs font-semibold transition cursor-pointer disabled:opacity-40"
             >
               Save Deck
             </button>
@@ -157,10 +174,10 @@ export default function FlashcardsWorkspace({
 
       {/* Decks Grid */}
       {decks.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] space-y-3">
-          <BookOpen className="w-8 h-8 text-[var(--text-muted)] mx-auto opacity-50" />
-          <h3 className="text-sm font-semibold text-[var(--text-main)]">No Flashcard Decks Yet</h3>
-          <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
+        <div className="p-12 text-center rounded-3xl apple-liquid-panel space-y-3">
+          <BookOpen className="w-8 h-8 text-zinc-500 mx-auto" />
+          <h3 className="text-sm font-semibold text-white">No Flashcard Decks Yet</h3>
+          <p className="text-xs text-zinc-400 max-w-sm mx-auto">
             Create your first deck above or generate one with AI from your lecture notes.
           </p>
         </div>
@@ -171,22 +188,22 @@ export default function FlashcardsWorkspace({
             return (
               <div
                 key={deck.id}
-                className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-indigo-500/40 transition flex flex-col justify-between space-y-4 shadow-sm"
+                className="p-5 rounded-2xl apple-liquid-glass hover:scale-[1.012] transition-all duration-200 flex flex-col justify-between space-y-4 cursor-default"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
                     {deck.course ? (
-                      <span className="text-[10px] font-semibold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full truncate">
+                      <span className="text-[10px] font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-400/30 px-2.5 py-0.5 rounded-full truncate shadow-[0_0_8px_rgba(99,102,241,0.2)]">
                         {deck.course}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-[var(--text-muted)]">General</span>
+                      <span className="text-[10px] text-zinc-400 font-mono">General</span>
                     )}
 
                     {onDeleteDeck && (
                       <button
                         onClick={() => onDeleteDeck(deck.id)}
-                        className="text-[var(--text-muted)] hover:text-rose-400 p-1 rounded transition cursor-pointer"
+                        className="text-zinc-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/15 transition cursor-pointer"
                         title="Delete deck"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -194,26 +211,28 @@ export default function FlashcardsWorkspace({
                     )}
                   </div>
 
-                  <h4 className="text-sm font-bold text-[var(--text-main)] leading-snug">{deck.title}</h4>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                  <h4 className="text-sm font-semibold text-white leading-snug drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                    {deck.title}
+                  </h4>
+                  <p className="text-[11px] text-zinc-400 font-mono mt-1">
                     {cardCount} {cardCount === 1 ? "card" : "cards"}
                   </p>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-[var(--border-color)]/60">
+                <div className="space-y-2 pt-3 border-t border-white/[0.08]">
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => onStartReview(deck)}
                       disabled={cardCount === 0}
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl apple-liquid-glass-active text-white text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shadow-md"
                     >
-                      <Play className="w-3 h-3 fill-current" />
+                      <Play className="w-3 h-3 fill-current text-indigo-300" />
                       <span>Review</span>
                     </button>
 
                     <button
                       onClick={() => setManagingDeckId(deck.id)}
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl apple-liquid-pill hover:border-white/20 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer active:scale-95"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Add Cards</span>
@@ -228,21 +247,21 @@ export default function FlashcardsWorkspace({
 
       {/* Manage Cards Modal */}
       {activeDeck && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="apple-liquid-panel rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 border border-white/10">
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[var(--border-color)]">
+            <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div>
-                <h3 className="text-sm font-bold text-[var(--text-main)]">
+                <h3 className="text-sm font-bold text-white">
                   Manage Cards: {activeDeck.title}
                 </h3>
-                <p className="text-[11px] text-[var(--text-muted)]">
+                <p className="text-[11px] text-zinc-400 font-mono mt-0.5">
                   {activeDeck.cards?.length || 0} total cards in this deck
                 </p>
               </div>
               <button
                 onClick={() => setManagingDeckId(null)}
-                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] transition cursor-pointer"
+                className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -251,8 +270,11 @@ export default function FlashcardsWorkspace({
             {/* Modal Body */}
             <div className="p-4 overflow-y-auto space-y-5 flex-1 custom-scrollbar">
               {/* Add Card Form */}
-              <form onSubmit={handleAddCard} className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] space-y-3">
-                <span className="text-xs font-semibold text-[var(--text-main)] block">
+              <form
+                onSubmit={handleAddCard}
+                className="p-3.5 rounded-2xl apple-liquid-glass space-y-3"
+              >
+                <span className="text-xs font-semibold text-white block">
                   Add New Card
                 </span>
                 <div className="space-y-2">
@@ -261,7 +283,7 @@ export default function FlashcardsWorkspace({
                     placeholder="Question, prompt, or term..."
                     value={cardQuestion}
                     onChange={(e) => setCardQuestion(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500 resize-none"
+                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50 resize-none"
                     autoFocus
                   />
                   <textarea
@@ -269,14 +291,14 @@ export default function FlashcardsWorkspace({
                     placeholder="Answer, definition, or explanation..."
                     value={cardAnswer}
                     onChange={(e) => setCardAnswer(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-xs text-[var(--text-main)] focus:outline-none focus:border-indigo-500 resize-none"
+                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50 resize-none"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
                     disabled={!cardQuestion.trim() || !cardAnswer.trim()}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-semibold transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 disabled:opacity-40 text-xs font-semibold transition cursor-pointer active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add to Deck</span>
@@ -286,12 +308,12 @@ export default function FlashcardsWorkspace({
 
               {/* Existing Cards List */}
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block font-mono">
                   Current Cards ({activeDeck.cards?.length || 0})
                 </span>
 
                 {!activeDeck.cards || activeDeck.cards.length === 0 ? (
-                  <p className="text-xs text-[var(--text-muted)] text-center py-4">
+                  <p className="text-xs text-zinc-500 text-center py-4">
                     No cards added yet. Write a question and answer above to add the first card!
                   </p>
                 ) : (
@@ -299,21 +321,21 @@ export default function FlashcardsWorkspace({
                     {activeDeck.cards.map((card, idx) => (
                       <div
                         key={card.id || idx}
-                        className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]/70 flex items-start justify-between gap-3 text-xs"
+                        className="p-3.5 rounded-2xl apple-liquid-glass flex items-start justify-between gap-3 text-xs"
                       >
                         <div className="space-y-1 flex-1 min-w-0">
-                          <p className="font-medium text-[var(--text-main)] leading-snug">
-                            <span className="text-[10px] font-mono text-indigo-400 mr-1.5">Q:</span>
+                          <p className="font-medium text-white leading-snug">
+                            <span className="text-[10px] font-mono text-indigo-300 mr-1.5">Q:</span>
                             {card.question}
                           </p>
-                          <p className="text-[var(--text-muted)] text-[11px] leading-snug">
+                          <p className="text-zinc-400 text-[11px] leading-snug">
                             <span className="text-[10px] font-mono text-emerald-400 mr-1.5">A:</span>
                             {card.answer}
                           </p>
                         </div>
                         <button
                           onClick={() => onDeleteCardFromDeck(activeDeck.id, card.id)}
-                          className="text-[var(--text-muted)] hover:text-rose-400 p-1 rounded transition cursor-pointer shrink-0"
+                          className="text-zinc-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/15 transition cursor-pointer shrink-0"
                           title="Delete card"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -326,10 +348,10 @@ export default function FlashcardsWorkspace({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3 bg-[var(--bg-surface)] border-t border-[var(--border-color)] flex justify-end">
+            <div className="p-3.5 apple-liquid-panel border-t border-white/10 flex justify-end">
               <button
                 onClick={() => setManagingDeckId(null)}
-                className="px-4 py-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition cursor-pointer"
+                className="px-4 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer active:scale-95"
               >
                 Done
               </button>
