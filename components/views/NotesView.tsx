@@ -35,7 +35,7 @@ import type { EditorHandle } from "@/components/Editor";
 const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
   ssr: false,
   loading: () => (
-    <div className="flex items-center justify-center h-64 text-xs text-zinc-400 font-mono">
+    <div className="flex items-center justify-center h-64 text-xs text-[var(--text-muted)]">
       Loading Document Editor...
     </div>
   ),
@@ -48,7 +48,7 @@ export const COLOR_SWATCHES = [
   { name: "amber", label: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/50" },
   { name: "emerald", label: "Emerald", bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500/50" },
   { name: "cyan", label: "Cyan", bg: "bg-cyan-500", text: "text-cyan-400", border: "border-cyan-500/50" },
-  { name: "slate", label: "Slate", bg: "bg-zinc-500", text: "text-zinc-400", border: "border-zinc-500/50" },
+  { name: "slate", label: "Slate", bg: "bg-zinc-500", text: "text-[var(--text-muted)]", border: "border-zinc-500/50" },
 ];
 
 export const getSwatch = (colorName?: string) => {
@@ -84,7 +84,7 @@ interface OutlineItem {
 }
 
 interface NotesViewProps {
-  pages: PageDoc[];
+  pages?: PageDoc[];
   activePageId: string | null;
   folders: FolderItem[];
   tasks: TaskItem[];
@@ -316,9 +316,9 @@ export default function NotesView({
 
       {/* Main Glass Workspace Frame — Exact match to Library & Timetable */}
       <div className="flex-1 flex gap-4 min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10 shadow-2xl">
-        {/* Document Workspace Column */}
+        {/* Document Column */}
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1 space-y-3 custom-scrollbar">
-          {/* Metadata & Template Bar */}
+          {/* Metadata & Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-white/10 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               {/* Folder Selector Pill */}
@@ -473,7 +473,7 @@ export default function NotesView({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-semibold text-white group-hover:text-indigo-400 transition">
-                            Explain Like I'm 5
+                            Explain Like I&apos;m 5
                           </div>
                           <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
                             Feynman technique with simple analogies
@@ -494,11 +494,11 @@ export default function NotesView({
             </div>
           </div>
 
-          {/* BlockNote Editor Canvas */}
-          <div className="w-full rounded-2xl apple-liquid-glass p-3 sm:p-5 shadow-inner min-h-[580px] flex flex-col flex-1 border border-white/5">
+          {/* Original Native Document & Editor Canvas (Restored for Full Functionality) */}
+          <div className="w-full rounded-2xl bg-[var(--bg-surface)]/20 border border-[var(--border-color)]/70 p-2 sm:p-4 shadow-sm min-h-[650px] flex flex-col flex-1">
             {activePage && (
               <LectureWorkspace key={activePage.id} noteId={activePage.id}>
-                <div className="w-full h-full">
+                <div className="w-full h-full p-2 sm:p-4">
                   <BlockNoteEditor
                     ref={editorRef}
                     key={activePage.id}
@@ -512,7 +512,7 @@ export default function NotesView({
           </div>
         </div>
 
-        {/* Collapsible Utility Sidebar (Outline & Resources) */}
+        {/* Collapsible Utility Sidebar (Outline & Attachments) */}
         {rightPanelOpen && (
           <aside className="w-72 shrink-0 flex flex-col border border-white/10 rounded-2xl apple-liquid-glass p-3 overflow-hidden shadow-xl animate-in slide-in-from-right duration-200">
             {/* Tabs */}
