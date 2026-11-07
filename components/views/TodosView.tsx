@@ -96,7 +96,7 @@ export default function TodosView({
   return (
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none animate-in fade-in duration-200">
       {/* Liquid Glass Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl apple-liquid-panel relative overflow-hidden shadow-2xl">
         <div className="absolute -right-16 -top-16 w-52 h-52 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative space-y-1">
@@ -116,7 +116,7 @@ export default function TodosView({
         {completedCount > 0 && (
           <button
             onClick={handleClearCompletedTodos}
-            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer backdrop-blur-md hover:border-white/20 active:scale-95"
+            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white hover:border-white/25 transition-all cursor-pointer active:scale-95"
           >
             Clear Completed ({completedCount})
           </button>
@@ -126,7 +126,7 @@ export default function TodosView({
       {/* Floating Glass Input Dock */}
       <form
         onSubmit={handleAddQuickTodo}
-        className="relative group p-2 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl hover:border-teal-500/40 focus-within:border-teal-500/50 transition-all duration-300"
+        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-teal-400/40 focus-within:border-teal-400/50 transition-all duration-300 shadow-xl"
       >
         <div className="flex items-center gap-2">
           <div className="pl-3 text-zinc-500 group-focus-within:text-teal-400 transition-colors">
@@ -151,38 +151,38 @@ export default function TodosView({
       </form>
 
       {/* Controls: Filter Pills & Progress Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/10 backdrop-blur-xl">
-        <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl apple-liquid-panel">
+        <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 self-start sm:self-auto shadow-inner">
           <button
             type="button"
             onClick={() => setTodoFilter("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              todoFilter === "all"
-                ? "bg-teal-600 text-white shadow-md shadow-teal-600/30"
-                : "text-zinc-400 hover:text-white"
-            }`}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+    todoFilter === "all"
+      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+  }`}
           >
             All <span className="opacity-70 font-mono text-[11px] ml-1">({quickTodos.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setTodoFilter("active")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              todoFilter === "active"
-                ? "bg-teal-600 text-white shadow-md shadow-teal-600/30"
-                : "text-zinc-400 hover:text-white"
-            }`}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+    todoFilter === "active"
+      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+  }`}
           >
             Active <span className="opacity-70 font-mono text-[11px] ml-1">({incompleteTodosCount})</span>
           </button>
           <button
             type="button"
             onClick={() => setTodoFilter("completed")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              todoFilter === "completed"
-                ? "bg-teal-600 text-white shadow-md shadow-teal-600/30"
-                : "text-zinc-400 hover:text-white"
-            }`}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+    todoFilter === "completed"
+      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
+  }`}
           >
             Completed <span className="opacity-70 font-mono text-[11px] ml-1">({completedCount})</span>
           </button>

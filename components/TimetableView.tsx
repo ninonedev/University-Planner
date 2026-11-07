@@ -317,7 +317,7 @@ export default function TimetableView({
   return (
     <div className="space-y-4 w-full h-full min-h-0 animate-in fade-in duration-150 flex flex-col">
       {/* Top Header Card */}
-      <div className="relative z-30 p-4 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="relative z-30 p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-2xl">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20 shadow-[0_0_15px_rgba(56,189,248,0.15)]">
             <Clock className="w-5 h-5" />
@@ -335,7 +335,7 @@ export default function TimetableView({
         {/* Navigation & Actions Glass Dock */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* Week Pager Dock */}
-          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl shadow-lg">
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 shadow-inner">
             <button
               onClick={() => navigateWeek(-1)}
               className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
@@ -369,18 +369,18 @@ export default function TimetableView({
 
           <button
             onClick={jumpToToday}
-            className="px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+            className="px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white hover:border-white/25 transition cursor-pointer active:scale-95"
           >
             Today
           </button>
 
           <button
             onClick={toggleWeekends}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm ${
-              showWeekends
-                ? "bg-sky-500/20 border-sky-400/40 text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.2)]"
-                : "bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-zinc-400 hover:text-zinc-200"
-            }`}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer active:scale-95 ${
+    showWeekends
+      ? "apple-liquid-glass-active text-sky-200 border-sky-400/40 shadow-[0_0_12px_rgba(56,189,248,0.25)] font-semibold"
+      : "apple-liquid-pill text-zinc-400 hover:text-white hover:border-white/25"
+  }`}
             title="Toggle Saturday & Sunday"
           >
             {showWeekends ? "7 Days" : "5 Days"}
