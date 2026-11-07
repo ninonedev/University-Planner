@@ -1698,9 +1698,26 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const handleChangeColor = (targetId: string, type: "folder" | "page", colorName: string) => {
     if (type === "folder") {
-      setFolders((prev) => prev.map((f) => (f.id === targetId ? { ...f, color: colorName } : f)));
+      setFolders((prev) => {
+        const updated = prev.map((f) => (f.id === targetId ? { ...f, color: colorName } : f));
+        safeSetLocalStorage("uni_planner_folders", JSON.stringify(updated));
+        return updated;
+      });
     } else {
-      setPages((prev) => prev.map((p) => (p.id === targetId ? { ...p, color: colorName } : p)));
+      setPages((prev) => {
+        const updated = prev.map((p) => (p.id === targetId ? { ...p, color: colorName } : p));
+        const target = updated.find((p) => p.id === targetId);
+        if (target) {
+          saveNoteFile(target.id, target.title, target.markdown, target.jsonContent, {
+            folderId: target.folderId,
+            color: colorName,
+            linkedTaskId: target.linkedTaskId,
+            workspaceId: target.workspaceId || activeWorkspace?.id || "ws_default",
+          });
+        }
+        safeSetLocalStorage("uni_planner_pages", JSON.stringify(updated));
+        return updated;
+      });
     }
     setColorPickerTarget(null);
   };
