@@ -331,7 +331,7 @@ export default function NotesView({
                     onClick={(e) => {
                       e.stopPropagation();
                       if (activePage) {
-                        setColorPickerTarget({ id: activePage.id, type: "page" });
+                        // modal disabled in favor of inline popover
                         setColorMenuOpen(!colorMenuOpen);
                       }
                     }}
