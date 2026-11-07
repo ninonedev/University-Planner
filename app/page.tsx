@@ -572,13 +572,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [activeBanner, setActiveBanner] = useState<InAppAlert | null>(null);
 
   const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
-  const [currentTheme, setCurrentTheme] = useState<"dark" | "creme" | "white">("dark");
+  const currentTheme = "dark";
 
   useEffect(() => {
-    const saved = localStorage.getItem("uni_planner_theme") as "dark" | "creme" | "white" | null;
-    const initial = saved || "dark";
-    setCurrentTheme(initial);
-    document.documentElement.setAttribute("data-theme", initial);
+    document.documentElement.setAttribute("data-theme", "dark");
   }, []);
 
     
@@ -587,10 +584,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   
 
     // ----------------------------------------------------
-    const handleApplyTheme = (themeName: "dark" | "creme" | "white") => {
-    setCurrentTheme(themeName);
-    safeSetLocalStorage("uni_planner_theme", themeName);
-    document.documentElement.setAttribute("data-theme", themeName);
+    const handleApplyTheme = () => {
+    document.documentElement.setAttribute("data-theme", "dark");
   };
   const toolsMenuRef = useRef<HTMLDivElement>(null);
 
@@ -4857,37 +4852,14 @@ Active Content: ${activePage?.markdown || "None"}`;
               <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-[var(--text-main)]">
                 {settingsTab === "appearance" && (
                   <div className="space-y-6">
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <label className="font-semibold text-[var(--text-main)] block">Interface Theme</label>
-                      <p className="text-[var(--text-muted)]">Select your preferred color scheme for the workspace.</p>
-                      <div className="grid grid-cols-3 gap-3 pt-2">
-                        <button
-                          onClick={() => handleApplyTheme("dark")}
-                          className={`p-4 rounded-xl border flex flex-col items-center gap-2 transition cursor-pointer ${
-                            currentTheme === "dark" ? "border-indigo-500 bg-indigo-500/10 text-indigo-400 font-semibold" : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--text-muted)]"
-                          }`}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700"></div>
-                          <span>Dark Mode</span>
-                        </button>
-                        <button
-                          onClick={() => handleApplyTheme("creme")}
-                          className={`p-4 rounded-xl border flex flex-col items-center gap-2 transition cursor-pointer ${
-                            currentTheme === "creme" ? "border-amber-500 bg-amber-500/10 text-amber-500 font-semibold" : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--text-muted)]"
-                          }`}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-[#F5F2EB] border border-[#E6E0D4]"></div>
-                          <span>Creme</span>
-                        </button>
-                        <button
-                          onClick={() => handleApplyTheme("white")}
-                          className={`p-4 rounded-xl border flex flex-col items-center gap-2 transition cursor-pointer ${
-                            currentTheme === "white" ? "border-blue-500 bg-blue-500/10 text-blue-500 font-semibold" : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--text-muted)]"
-                          }`}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-white border border-gray-300"></div>
-                          <span>White</span>
-                        </button>
+                      <p className="text-xs text-[var(--text-muted)]">Obsidian Dark is the locked native theme for high-contrast glass surfaces.</p>
+                      <div className="flex items-center gap-3 pt-1">
+                        <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl apple-liquid-glass-active text-white text-xs font-semibold shadow-md border border-white/10">
+                          <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 ring-2 ring-indigo-400/20" />
+                          <span>Obsidian Dark (Active)</span>
+                        </div>
                       </div>
                     </div>
 

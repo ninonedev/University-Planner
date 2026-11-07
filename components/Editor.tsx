@@ -202,7 +202,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   useEffect(() => {
     const updateTheme = () => {
       const activeTheme = document.documentElement.getAttribute("data-theme");
-      setEditorTheme(activeTheme === "creme" || activeTheme === "white" ? "light" : "dark");
+      setEditorTheme("dark");
     };
     updateTheme();
 
