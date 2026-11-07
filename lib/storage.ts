@@ -761,7 +761,11 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
 
       if (backupFiles.length > 4) {
         for (let i = 4; i < backupFiles.length; i++) {
-          await remove(`${BACKUPS_DIR}/${backupFiles[i].name}`, { baseDir: BaseDirectory.Document });
+          try {
+            await remove(`${BACKUPS_DIR}/${backupFiles[i].name}`, { baseDir: BaseDirectory.Document });
+          } catch (e) {
+            // Ignored if already cleaned up
+          }
         }
       }
     } catch (pruneErr) {

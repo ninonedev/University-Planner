@@ -100,6 +100,22 @@ function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
   { name: "slate", label: "Slate", bg: "bg-zinc-500", text: "text-[var(--text-muted)]", border: "border-zinc-500/50" }
 ];
 
+
+// Lightweight serializer to prevent QuotaExceededError in localStorage
+const serializePagesMetadata = (pageList: PageDoc[]) => {
+  return JSON.stringify(
+    pageList.map(({ id, title, folderId, color, linkedTaskId }) => ({
+      id,
+      title,
+      folderId,
+      color,
+      linkedTaskId,
+      jsonContent: "[]",
+      markdown: "",
+    }))
+  );
+};
+
 const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
   ssr: false,
   loading: () => (
@@ -1715,7 +1731,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
             workspaceId: target.workspaceId || activeWorkspace?.id || "ws_default",
           });
         }
-        safeSetLocalStorage("uni_planner_pages", JSON.stringify(updated));
+        safeSetLocalStorage("uni_planner_pages", serializePagesMetadata(updated));
         return updated;
       });
     }
