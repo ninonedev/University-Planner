@@ -3344,7 +3344,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {/* TAB 2: NOTEBOOK PAGES */}
             {activeTab === "notes" && (
               <NotesView
-                key={`${activePage?.id || "note"}-${activePage?.color || "default"}-${noteRestoreKey}`}
+                key={`${activePage?.id || "note"}-${noteRestoreKey}`}
                 activePage={activePage}
                 folders={folders}
                 tasks={tasks}
