@@ -4766,17 +4766,6 @@ Active Content: ${activePage?.markdown || "None"}`;
                   Settings
                 </div>
                 <button
-                  onClick={() => setSettingsTab("appearance")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "appearance"
-                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
-                  }`}
-                >
-                  <Palette className="w-4 h-4" />
-                  Appearance & Theme
-                </button>
-                <button
                   onClick={() => setSettingsTab("ai")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
                     settingsTab === "ai"
@@ -4833,7 +4822,6 @@ Active Content: ${activePage?.markdown || "None"}`;
               {/* Header */}
               <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
                 <h3 className="font-semibold text-sm text-[var(--text-main)] capitalize">
-                  {settingsTab === "appearance" && "Appearance & Theme Settings"}
                   {settingsTab === "ai" && "AI Tutor & Models Configuration"}
                   {settingsTab === "data" && "Workspace Data & Backups"}
                   {settingsTab === "shortcuts" && "Keyboard Shortcuts Hub"}
@@ -4850,47 +4838,6 @@ Active Content: ${activePage?.markdown || "None"}`;
 
               {/* Body */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-[var(--text-main)]">
-                {settingsTab === "appearance" && (
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="font-semibold text-[var(--text-main)] block">Interface Theme</label>
-                      <p className="text-xs text-[var(--text-muted)]">Obsidian Dark is the locked native theme for high-contrast glass surfaces.</p>
-                      <div className="flex items-center gap-3 pt-1">
-                        <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl apple-liquid-glass-active text-white text-xs font-semibold shadow-md border border-white/10">
-                          <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 ring-2 ring-indigo-400/20" />
-                          <span>Obsidian Dark (Active)</span>
-                        </div>
-                      </div>
-                    </div>
-
-
-
-                    <div className="space-y-3 pt-3 border-t border-[var(--border-color)]">
-                      <label className="font-semibold text-[var(--text-main)] block">Typography Mode</label>
-                      <p className="text-[var(--text-muted)]">Choose your preferred font style for reading and writing notes.</p>
-                      <div className="grid grid-cols-2 gap-3 pt-1">
-                        {[
-                          { id: "sans", name: "Clean Sans-Serif", desc: "Modern & minimal interface font" },
-                          { id: "serif", name: "Editorial Serif", desc: "Classic book & lecture reading font" },
-                        ].map((font) => (
-                          <button
-                            key={font.id}
-                            onClick={() => setFontMode(font.id as any)}
-                            className={`p-3 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                              fontMode === font.id
-                                ? "border-indigo-500 bg-indigo-500/15 text-[var(--text-main)] shadow-sm font-semibold"
-                                : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                            }`}
-                          >
-                            <div className="text-xs text-[var(--text-main)]">{font.name}</div>
-                            <div className="text-[10px] text-[var(--text-muted)] font-normal">{font.desc}</div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {settingsTab === "ai" && (
                   <div className="space-y-4">
                     <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] space-y-4 shadow-sm">
