@@ -470,16 +470,14 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
 
   return (
     <div className="w-full flex flex-col gap-2">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xs">
-        <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-lg">
+      <div className="flex items-center justify-between p-2 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl mb-3 shadow-md">
+        <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner">
           <button
             type="button"
             onClick={() => handleToggleMode("edit")}
             className={
-              "px-3 py-1 rounded-md text-xs font-semibold transition-all " +
-              (mode === "edit"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200")
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer " +
+              (mode === "edit" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition")
             }
           >
             Lecture Mode
@@ -488,16 +486,14 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
             type="button"
             onClick={() => handleToggleMode("preview")}
             className={
-              "px-3 py-1 rounded-md text-xs font-semibold transition-all " +
-              (mode === "preview"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200")
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer " +
+              (mode === "preview" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition")
             }
           >
             Study Mode
           </button>
         </div>
-        <span className="text-xs text-stone-400">
+        <span className="text-xs font-mono text-zinc-400 select-none pr-2">
           {mode === "preview" ? "Study Mode: Rendered formulas & clean reading" : "Lecture Mode: Fast note-taking & Markdown editing"}
         </span>
       </div>

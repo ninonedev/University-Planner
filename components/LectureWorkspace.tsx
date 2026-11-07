@@ -133,21 +133,19 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       {/* Top Segmented Workspace Mode Switcher */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center">
-          <span className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/50 shadow-xs tracking-wide">
+          <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-xl apple-liquid-pill text-indigo-300 border border-indigo-400/30 shadow-sm tracking-wide">
             {layoutMode === "notes-only" && "Notes View"}
             {layoutMode === "split" && "Split View"}
             {layoutMode === "book-only" && "Textbook Fullscreen"}
           </span>
         </div>
 
-        <div className="flex items-center bg-black/5 dark:bg-white/5 p-0.5 rounded-lg border border-[var(--border-color)]">
+        <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl shadow-inner">
           <button
             type="button"
             onClick={() => handleModeChange("notes-only")}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
-              layoutMode === "notes-only"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
+              layoutMode === "notes-only" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition"
             }`}
             title="Focus on Notes"
           >
@@ -158,10 +156,8 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           <button
             type="button"
             onClick={() => handleModeChange("split")}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
-              layoutMode === "split"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
+              layoutMode === "split" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition"
             }`}
             title="Split Notes and Textbook"
           >
@@ -172,10 +168,8 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           <button
             type="button"
             onClick={() => handleModeChange("book-only")}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition ${
-              layoutMode === "book-only"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
+              layoutMode === "book-only" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition"
             }`}
             title="Focus on Textbook Slides"
           >
