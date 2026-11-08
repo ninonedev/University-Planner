@@ -206,6 +206,17 @@ export default function TimetableView({
     return { gridStartHour: minHour, gridEndHour: Math.max(minHour + 6, maxHour) };
   }, [classesInCurrentWeek]);
 
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!autoScroll || !scrollContainerRef.current) return;
+    const now = new Date();
+    const currentMins = now.getHours() * 60 + now.getMinutes();
+    const offsetMins = Math.max(0, currentMins - gridStartHour * 60 - 60);
+    const targetScrollTop = (offsetMins / 60) * PIXELS_PER_HOUR;
+    scrollContainerRef.current.scrollTo({ top: targetScrollTop, behavior: "smooth" });
+  }, [autoScroll, gridStartHour]);
+
   const hoursList = useMemo(() => {
     const list: string[] = [];
     for (let h = gridStartHour; h <= gridEndHour; h++) {
