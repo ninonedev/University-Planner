@@ -37,10 +37,23 @@ interface TimetableViewProps {
   onCourseColorChange?: (courseTitle: string, colorKey: string) => void;
   onAddSession?: (session: ParsedClassSession) => void;
   onDeleteSession?: (target: string | ParsedClassSession) => void;
+  workWeekOnly?: boolean;
+  timeFormat?: "24h" | "12h";
+  autoScroll?: boolean;
+  dimPastClasses?: boolean;
 }
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PIXELS_PER_HOUR = 116;
+
+function formatGridHour(h: number, fmt: "24h" | "12h" = "24h"): string {
+  if (fmt === "12h") {
+    const period = h >= 12 ? "PM" : "AM";
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    return `${hour12}:00 ${period}`;
+  }
+  return formatGridHour(h, timeFormat);
+}
 
 function getMonday(d: Date): Date {
   const date = new Date(d);
@@ -67,6 +80,11 @@ function formatDateStr(d: Date): string {
 }
 
 export default function TimetableView({
+  workWeekOnly = true,
+  timeFormat = "24h",
+  autoScroll = true,
+  dimPastClasses = true,
+
   classes,
   onOpenSyncModal,
   onOpenLectureNote,
@@ -76,7 +94,11 @@ export default function TimetableView({
   onDeleteSession,
 }: TimetableViewProps) {
   const [currentMonday, setCurrentMonday] = useState<Date>(() => getMonday(new Date()));
-  const [showWeekends, setShowWeekends] = useState(false);
+  const [showWeekends, setShowWeekends] = useState(!workWeekOnly);
+
+  useEffect(() => {
+    setShowWeekends(!workWeekOnly);
+  }, [workWeekOnly]);
   const [selectedClass, setSelectedClass] = useState<ParsedClassSession | null>(null);
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
@@ -177,7 +199,7 @@ export default function TimetableView({
   const hoursList = useMemo(() => {
     const list: string[] = [];
     for (let h = gridStartHour; h <= gridEndHour; h++) {
-      list.push(`${String(h).padStart(2, "0")}:00`);
+      list.push(formatGridHour(h, timeFormat));
     }
     return list;
   }, [gridStartHour, gridEndHour]);

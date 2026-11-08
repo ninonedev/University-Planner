@@ -81,7 +81,9 @@ interface NotesViewProps {
   folders: NoteFolder[];
   tasks: TaskItem[];
   handleMovePageToFolder: (pageId: string, folderId?: string) => void;
-  setColorPickerTarget: (target: { id: string; type: "page" | "folder" }) => void;
+  setColorPickerTarget: (target: { id: string; type: "page" | "folder"   spellcheck?: boolean;
+  showWordCountHUD?: boolean;
+}) => void;
   onUpdateColor?: (color: string) => void;
   handleAssignActiveNoteToTask: (taskId: string) => void;
   handleGenerateFlashcardsFromNote: () => void;
@@ -129,6 +131,9 @@ const TEMPLATES = [
 ];
 
 export default function NotesView({
+  spellcheck = true,
+  showWordCountHUD = true,
+
   activePage,
   folders,
   tasks,
@@ -541,13 +546,13 @@ export default function NotesView({
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
                   <div className="w-full h-full p-2 sm:p-4">
-                    <BlockNoteEditor
+                    <div spellCheck={spellcheck} className="w-full"><BlockNoteEditor
                       ref={editorRef}
                       key={activePage.id}
                       initialContentJson={activePage.jsonContent || undefined}
                       initialMarkdown={activePage.markdown || undefined}
                       onChangeDoc={handleDocChange}
-                    />
+                    /></div>
                   </div>
                 </LectureWorkspace>
               )}

@@ -452,7 +452,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [selectedBookSubject, setSelectedBookSubject] = useState<string | undefined>(undefined);
 
   const triggerInAppNotification = (title: string, body: string, type: "timer" | "task" | "exam" | "info" = "info") => {
-    playChime();
+    if (soundEffectsEnabled) {
+      playChime();
+    }
+    if (!inAppToastAlerts) return;
     const newAlert: InAppAlert = {
       id: "alert-" + Date.now(),
       title,
@@ -2471,6 +2474,7 @@ Return JSON array with properties:
     const targetFolderId = activePage.folderId;
     const targetColor = activePage.color;
     const targetLinkedTaskId = activePage.linkedTaskId;
+    const autoSaveCadenceMs = editorAutoSaveCadence === "instant" ? 150 : editorAutoSaveCadence === "30s" ? 30000 : 5000;
     autoSaveTimerRef.current = setTimeout(() => {
       saveNoteFile(targetId, targetTitle, markdown, json, {
         folderId: targetFolderId,
@@ -2478,7 +2482,7 @@ Return JSON array with properties:
         linkedTaskId: targetLinkedTaskId,
         workspaceId: activeWorkspace?.id,
       });
-    }, 1000);
+    }, autoSaveCadenceMs);
   };
 
   const handleMoveToTrash = (id: string, e: React.MouseEvent) => {
@@ -3444,6 +3448,8 @@ Active Content: ${activePage?.markdown || "None"}`;
             {activeTab === "notes" && (
               <NotesView
                 key={`${activePage?.id || "note"}-${noteRestoreKey}`}
+                spellcheck={editorSpellcheck}
+                showWordCountHUD={editorWordCountHUD}
                 activePage={activePage}
                 folders={folders}
                 tasks={tasks}
@@ -3469,6 +3475,10 @@ Active Content: ${activePage?.markdown || "None"}`;
           <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
             classes={scheduleClasses}
+            workWeekOnly={timetableWorkWeekOnly}
+            timeFormat={timetableTimeFormat}
+            autoScroll={timetableAutoScroll}
+            dimPastClasses={timetableDimPastClasses}
             onAddSession={(newSession) => {
               const updated = [...scheduleClasses, newSession];
               setScheduleClasses(updated);
