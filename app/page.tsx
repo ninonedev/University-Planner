@@ -147,6 +147,7 @@ interface QuickTodoItem {
   id: string;
   text: string;
   done: boolean;
+  linkedNoteIds?: string[];
 }
 
 interface PageDoc {
@@ -675,7 +676,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   
 
     // ----------------------------------------------------
-    const handleApplyTheme = () => {
+    const handleApplyTheme = (_theme?: string) => {
     document.documentElement.setAttribute("data-theme", "dark");
   };
   const toolsMenuRef = useRef<HTMLDivElement>(null);
@@ -1497,7 +1498,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         if (t.id !== todoId) return t;
         const currentPins = t.linkedNoteIds || [];
         const nextPins = currentPins.includes(noteId)
-          ? currentPins.filter((id) => id !== noteId)
+          ? currentPins.filter((id: string) => id !== noteId)
           : [...currentPins, noteId];
         return { ...t, linkedNoteIds: nextPins };
       });
@@ -3432,8 +3433,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 toLocalDateString={toLocalDateString}
                 onDropDay={onDropDay}
                 toggleTask={toggleTask}
-                handleAttachFileToTask={handleAttachFileToTask}
-                handleJumpToPage={handleJumpToPage}
+handleJumpToPage={handleJumpToPage}
                 pages={pages}
                 activeTaskMenuId={activeTaskMenuId}
                 setActiveTaskMenuId={setActiveTaskMenuId}

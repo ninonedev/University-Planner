@@ -52,7 +52,7 @@ function formatGridHour(h: number, fmt: "24h" | "12h" = "24h"): string {
     const hour12 = h % 12 === 0 ? 12 : h % 12;
     return `${hour12}:00 ${period}`;
   }
-  return formatGridHour(h, timeFormat);
+  return `${String(h).padStart(2, "0")}:00`;
 }
 
 function getMonday(d: Date): Date {
@@ -293,8 +293,8 @@ export default function TimetableView({
       instructor: newSessionForm.instructor.trim() || undefined,
       dayOfWeek: dOfWeek,
       dateStr: newSessionForm.dateStr,
-      startTime: newSessionForm.startTime,
-      endTime: newSessionForm.endTime,
+      startTime: newSessionForm.startTime || "",
+      endTime: newSessionForm.endTime || "",
       startMinutes: startMins,
       endMinutes: endMins,
       room: newSessionForm.room.trim() || undefined,
