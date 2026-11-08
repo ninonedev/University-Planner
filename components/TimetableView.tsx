@@ -1,7 +1,7 @@
 "use client";
 
 import { downloadICSFile, generateICSContent } from "@/lib/icsExporter";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpen,
@@ -113,16 +113,6 @@ export default function TimetableView({
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!autoScroll || !scrollContainerRef.current) return;
-    const now = new Date();
-    const currentMins = now.getHours() * 60 + now.getMinutes();
-    const offsetMins = Math.max(0, currentMins - gridStartHour * 60 - 60); // 1 hour buffer before current time
-    const targetScrollTop = (offsetMins / 60) * PIXELS_PER_HOUR;
-    scrollContainerRef.current.scrollTo({ top: targetScrollTop, behavior: "smooth" });
-  }, [autoScroll, gridStartHour]);
 
   // Add Session modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

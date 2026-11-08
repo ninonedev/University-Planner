@@ -183,7 +183,8 @@ function compileDocumentSafely(content: string): string {
     return finalHtml;
 }
 
-const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialContentJson, initialMarkdown, onChangeDoc, defaultMode },
+const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
+  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, spellcheck = true },
   ref
 ) {
   const isLoadedRef = useRef(false);
