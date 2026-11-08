@@ -345,7 +345,95 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   
 
-  const [settingsTab, setSettingsTab] = useState<"appearance" | "data" | "ai" | "shortcuts" | "trash" | "about">("appearance");
+  const [settingsTab, setSettingsTab] = useState<"overview" | "editor" | "schedule" | "notifications" | "ai" | "data" | "shortcuts" | "trash" | "about">("overview");
+
+  // Persistent User Preferences
+  const [editorLineNumbers, setEditorLineNumbers] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_line_numbers");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+  const [editorAutoPair, setEditorAutoPair] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_auto_pair");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+  const [editorWordCountHUD, setEditorWordCountHUD] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_word_count_hud");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+  const [editorAutoSaveCadence, setEditorAutoSaveCadence] = useState<"instant" | "5s" | "30s">(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_autosave_cadence");
+      return (saved as any) || "5s";
+    }
+    return "5s";
+  });
+  const [editorSpellcheck, setEditorSpellcheck] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_spellcheck");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+
+  const [timetableWorkWeekOnly, setTimetableWorkWeekOnly] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_workweek_only");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+  const [timetableTimeFormat, setTimetableTimeFormat] = useState<"24h" | "12h">(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_time_format");
+      return (saved as any) || "24h";
+    }
+    return "24h";
+  });
+  const [timetableAutoScroll, setTimetableAutoScroll] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_autoscroll_time");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+  const [timetableDimPastClasses, setTimetableDimPastClasses] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_dim_past");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+
+  const [soundEffectsEnabled, setSoundEffectsEnabled] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_sound_fx");
+      return saved !== null ? JSON.parse(saved) : false;
+    }
+    return false;
+  });
+  const [inAppToastAlerts, setInAppToastAlerts] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_toast_alerts");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
+  const [classReminderMinutes, setClassReminderMinutes] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_reminder_lead");
+      return saved !== null ? Number(saved) : 10;
+    }
+    return 10;
+  });
   const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
 
   // === Restored Timetable, Books & Sync State ===
@@ -4777,6 +4865,42 @@ Active Content: ${activePage?.markdown || "None"}`;
                   Overview
                 </button>
                 <button
+                  onClick={() => setSettingsTab("editor")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "editor"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <FileText className="w-4 h-4" />
+                  Editor & Notes
+                </button>
+                <button
+                  onClick={() => setSettingsTab("schedule")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "schedule"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <Calendar className="w-4 h-4" />
+                  Schedule & Grid
+                </button>
+                <button
+                  onClick={() => setSettingsTab("notifications")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
+                    settingsTab === "notifications"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <Bell className="w-4 h-4" />
+                  Audio & Alerts
+                </button>
+                <div className="pt-2 pb-1 px-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                  Platform & Data
+                </div>
+                <button
                   onClick={() => setSettingsTab("ai")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
                     settingsTab === "ai"
@@ -4834,6 +4958,9 @@ Active Content: ${activePage?.markdown || "None"}`;
               <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
                 <h3 className="font-semibold text-sm text-white capitalize">
                   {settingsTab === "overview" && "Workspace Overview"}
+                  {settingsTab === "editor" && "Editor & Writing Configuration"}
+                  {settingsTab === "schedule" && "Academic Schedule & Timetable Preferences"}
+                  {settingsTab === "notifications" && "Sound, Haptics & Notification Settings"}
                   {settingsTab === "ai" && "AI Tutor & Models Configuration"}
                   {settingsTab === "data" && "Workspace Data & Backups"}
                   {settingsTab === "shortcuts" && "Keyboard Shortcuts Hub"}
@@ -4974,6 +5101,323 @@ Active Content: ${activePage?.markdown || "None"}`;
                             View keyboard navigation and quick commands.
                           </p>
                         </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "editor" && (
+                  <div className="space-y-6 animate-in fade-in duration-150">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-white">Markdown Writing Environment</h4>
+                      <p className="text-xs text-zinc-400">Configure formatting behaviors, line numbering, and productivity HUDs in lecture notes.</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                      {/* Auto-save Cadence */}
+                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Auto-Save Frequency</div>
+                          <div className="text-[11px] text-zinc-400">Controls how quickly changes persist to your local IndexedDB vault.</div>
+                        </div>
+                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                          {(["instant", "5s", "30s"] as const).map((mode) => (
+                            <button
+                              key={mode}
+                              onClick={() => {
+                                setEditorAutoSaveCadence(mode);
+                                localStorage.setItem("uni_pref_autosave_cadence", mode);
+                              }}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer capitalize ${
+                                editorAutoSaveCadence === mode
+                                  ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                  : "text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              {mode === "5s" ? "5 Seconds" : mode === "30s" ? "30 Seconds" : "Instant"}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Line Numbers Toggle */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Code & Formula Line Numbers</div>
+                          <div className="text-[11px] text-zinc-400">Display subtle margin line indices in equation and code blocks.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !editorLineNumbers;
+                            setEditorLineNumbers(next);
+                            localStorage.setItem("uni_pref_line_numbers", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            editorLineNumbers ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Bracket Auto-Pair */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Auto-Close Brackets & Quotes</div>
+                          <div className="text-[11px] text-zinc-400">Automatically complete brackets, parentheses, and math delimiters $.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !editorAutoPair;
+                            setEditorAutoPair(next);
+                            localStorage.setItem("uni_pref_auto_pair", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            editorAutoPair ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Word Count HUD */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Floating Word Count & Reading Time</div>
+                          <div className="text-[11px] text-zinc-400">Show subtle live word and minute estimates in the lecture workspace header.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !editorWordCountHUD;
+                            setEditorWordCountHUD(next);
+                            localStorage.setItem("uni_pref_word_count_hud", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            editorWordCountHUD ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Native Spellcheck */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Live Spellcheck & Grammar Flags</div>
+                          <div className="text-[11px] text-zinc-400">Underline misspelled words during lecture drafting sessions.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !editorSpellcheck;
+                            setEditorSpellcheck(next);
+                            localStorage.setItem("uni_pref_spellcheck", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            editorSpellcheck ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "schedule" && (
+                  <div className="space-y-6 animate-in fade-in duration-150">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-white">Academic Calendar & Grid Display</h4>
+                      <p className="text-xs text-zinc-400">Configure timetable visibility, daytime intervals, and viewport centering.</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                      {/* Week Span */}
+                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Default Schedule Span</div>
+                          <div className="text-[11px] text-zinc-400">Choose between academic weekdays only or the complete seven-day week.</div>
+                        </div>
+                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                          <button
+                            onClick={() => {
+                              setTimetableWorkWeekOnly(true);
+                              localStorage.setItem("uni_pref_workweek_only", JSON.stringify(true));
+                            }}
+                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                              timetableWorkWeekOnly
+                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                : "text-zinc-400 hover:text-white"
+                            }`}
+                          >
+                            5-Day (Mon–Fri)
+                          </button>
+                          <button
+                            onClick={() => {
+                              setTimetableWorkWeekOnly(false);
+                              localStorage.setItem("uni_pref_workweek_only", JSON.stringify(false));
+                            }}
+                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                              !timetableWorkWeekOnly
+                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                : "text-zinc-400 hover:text-white"
+                            }`}
+                          >
+                            7-Day (Full Week)
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Time Format */}
+                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Time Display Format</div>
+                          <div className="text-[11px] text-zinc-400">24-hour European standard or 12-hour AM/PM format.</div>
+                        </div>
+                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                          <button
+                            onClick={() => {
+                              setTimetableTimeFormat("24h");
+                              localStorage.setItem("uni_pref_time_format", "24h");
+                            }}
+                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                              timetableTimeFormat === "24h"
+                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                : "text-zinc-400 hover:text-white"
+                            }`}
+                          >
+                            24-Hour (14:00)
+                          </button>
+                          <button
+                            onClick={() => {
+                              setTimetableTimeFormat("12h");
+                              localStorage.setItem("uni_pref_time_format", "12h");
+                            }}
+                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                              timetableTimeFormat === "12h"
+                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                : "text-zinc-400 hover:text-white"
+                            }`}
+                          >
+                            12-Hour (2:00 PM)
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Auto-scroll */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Auto-Scroll to Current Time</div>
+                          <div className="text-[11px] text-zinc-400">Automatically centers the timetable grid around the current hour when opened.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !timetableAutoScroll;
+                            setTimetableAutoScroll(next);
+                            localStorage.setItem("uni_pref_autoscroll_time", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            timetableAutoScroll ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Dim Past Classes */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Dim Past Classes</div>
+                          <div className="text-[11px] text-zinc-400">Reduces opacity of completed lectures earlier in the day for immediate focus.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !timetableDimPastClasses;
+                            setTimetableDimPastClasses(next);
+                            localStorage.setItem("uni_pref_dim_past", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            timetableDimPastClasses ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {settingsTab === "notifications" && (
+                  <div className="space-y-6 animate-in fade-in duration-150">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold text-white">Audio & Notification Center</h4>
+                      <p className="text-xs text-zinc-400">Control sensory feedback, in-app alert toasts, and class reminder lead times.</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                      {/* Audio Feedback Toggle */}
+                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Interface Audio Chimes</div>
+                          <div className="text-[11px] text-zinc-400">Play subtle, haptic audio cues when archiving notes, exporting backups, or ending timers.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !soundEffectsEnabled;
+                            setSoundEffectsEnabled(next);
+                            localStorage.setItem("uni_pref_sound_fx", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            soundEffectsEnabled ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Toast Alerts Toggle */}
+                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">In-App Banner Toasts</div>
+                          <div className="text-[11px] text-zinc-400">Show non-blocking confirmation banners in the bottom-right corner.</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const next = !inAppToastAlerts;
+                            setInAppToastAlerts(next);
+                            localStorage.setItem("uni_pref_toast_alerts", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            inAppToastAlerts ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Class Reminder Lead Time */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Upcoming Class Alert Lead</div>
+                          <div className="text-[11px] text-zinc-400">Minutes before a lecture or laboratory session starts to trigger an on-screen heads-up.</div>
+                        </div>
+                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                          {[5, 10, 15, 30].map((mins) => (
+                            <button
+                              key={mins}
+                              onClick={() => {
+                                setClassReminderMinutes(mins);
+                                localStorage.setItem("uni_pref_reminder_lead", mins.toString());
+                              }}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                                classReminderMinutes === mins
+                                  ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                  : "text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              {mins}m
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
