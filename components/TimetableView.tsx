@@ -290,14 +290,14 @@ export default function TimetableView({
       title: newSessionForm.course.trim(),
       courseType: newSessionForm.courseType,
       courseCodeId: "CUSTOM",
-      instructor: newSessionForm.instructor.trim() || undefined,
+      instructor: newSessionForm.instructor.trim() || "",
       dayOfWeek: dOfWeek,
       dateStr: newSessionForm.dateStr,
       startTime: newSessionForm.startTime || "",
       endTime: newSessionForm.endTime || "",
       startMinutes: startMins,
       endMinutes: endMins,
-      room: newSessionForm.room.trim() || undefined,
+      room: newSessionForm.room.trim() || "",
     };
 
     onAddSession(created);
