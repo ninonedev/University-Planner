@@ -702,7 +702,7 @@ export default function TimetableView({
                       // Check if session is already completed today or on a past day of the week
                       const sessionEndTotalMins = cls.endMinutes;
                       const nowTotalMins = currentTime.getHours() * 60 + currentTime.getMinutes();
-                      const isPastDay = dayDate < new Date(todayStr);
+                      const isPastDay = dStr < todayStr;
                       const isPastToday = isToday && nowTotalMins > sessionEndTotalMins;
                       const isPast = isPastDay || isPastToday;
                       const dimClass = isPast && dimPastClasses ? "opacity-35 hover:opacity-100 transition-opacity" : "";
