@@ -14,6 +14,7 @@ export type EditorHandle = {
 };
 
 export type EditorProps = {
+  spellcheck?: boolean;
   defaultMode?: "edit" | "preview";
   initialContentJson?: string;
   initialMarkdown?: string;
@@ -239,6 +240,16 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ initialCo
   const editor = useCreateBlockNote({
     initialContent: safeInitialContent,
   });
+
+  useEffect(() => {
+    if (editor && editor.domElement) {
+      editor.domElement.setAttribute("spellcheck", spellcheck ? "true" : "false");
+      const contentEl = editor.domElement.querySelector("[contenteditable]");
+      if (contentEl) {
+        contentEl.setAttribute("spellcheck", spellcheck ? "true" : "false");
+      }
+    }
+  }, [editor, spellcheck]);
 
   useEffect(() => {
     if (editor) {

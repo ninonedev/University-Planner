@@ -46,6 +46,16 @@ interface TimetableViewProps {
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PIXELS_PER_HOUR = 116;
 
+function formatTimeString(timeStr: string, fmt: "24h" | "12h" = "24h"): string {
+  if (!timeStr || fmt === "24h") return timeStr;
+  const [hStr, mStr] = timeStr.split(":");
+  const h = parseInt(hStr, 10);
+  if (isNaN(h)) return timeStr;
+  const period = h >= 12 ? "PM" : "AM";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${mStr || "00"} ${period}`;
+}
+
 function formatGridHour(h: number, fmt: "24h" | "12h" = "24h"): string {
   if (fmt === "12h") {
     const period = h >= 12 ? "PM" : "AM";
@@ -103,6 +113,16 @@ export default function TimetableView({
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!autoScroll || !scrollContainerRef.current) return;
+    const now = new Date();
+    const currentMins = now.getHours() * 60 + now.getMinutes();
+    const offsetMins = Math.max(0, currentMins - gridStartHour * 60 - 60); // 1 hour buffer before current time
+    const targetScrollTop = (offsetMins / 60) * PIXELS_PER_HOUR;
+    scrollContainerRef.current.scrollTo({ top: targetScrollTop, behavior: "smooth" });
+  }, [autoScroll, gridStartHour]);
 
   // Add Session modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -562,6 +582,7 @@ export default function TimetableView({
 
           {/* Time scale & Columns */}
           <div
+            ref={scrollContainerRef}
             className="overflow-y-auto pr-1 custom-scrollbar flex-1"
             style={{ height: "calc(100vh - 270px)", maxHeight: "calc(100vh - 270px)" }}
           >
@@ -677,11 +698,19 @@ export default function TimetableView({
                       const courseName = (cls.title || cls.course).trim();
                       const theme = getThemeForCourse(courseName, courseColors);
 
+                      // Check if session is already completed today or on a past day of the week
+                      const sessionEndTotalMins = cls.endMinutes;
+                      const nowTotalMins = currentTime.getHours() * 60 + currentTime.getMinutes();
+                      const isPastDay = dayDate < new Date(todayStr);
+                      const isPastToday = isToday && nowTotalMins > sessionEndTotalMins;
+                      const isPast = isPastDay || isPastToday;
+                      const dimClass = isPast && dimPastClasses ? "opacity-35 hover:opacity-100 transition-opacity" : "";
+
                       return (
                         <div
                           key={cls.id}
                           onClick={() => setSelectedClass(cls)}
-                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-all duration-200 cursor-pointer z-10 hover:z-20 select-none overflow-hidden hover:scale-[1.015] active:scale-[0.99] backdrop-blur-xl shadow-lg ${theme.bg} ${theme.border}`}
+                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-all duration-200 cursor-pointer z-10 hover:z-20 select-none overflow-hidden hover:scale-[1.015] active:scale-[0.99] backdrop-blur-xl shadow-lg ${theme.bg} ${theme.border} ${dimClass}`}
                           style={{
                             top: `${topPixels}px`,
                             height: `${heightPixels}px`,
@@ -696,7 +725,7 @@ export default function TimetableView({
                               {cls.courseCodeId || cls.course}
                             </span>
                             <span className="text-[9.5px] font-mono text-zinc-300 font-semibold drop-shadow-sm">
-                              {cls.startTime}–{cls.endTime}
+                              {formatTimeString(cls.startTime, timeFormat)}–{formatTimeString(cls.endTime, timeFormat)}
                             </span>
                           </div>
 
