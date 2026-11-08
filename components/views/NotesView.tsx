@@ -534,11 +534,13 @@ export default function NotesView({
               </div>
 
               {/* Word count & Reading stats */}
-              <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 select-none ml-auto">
-                <span>{wordCount} {wordCount === 1 ? "word" : "words"}</span>
-                <span>·</span>
-                <span>{readTime}</span>
-              </div>
+              {showWordCountHUD && (
+                <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 select-none ml-auto">
+                  <span>{wordCount} {wordCount === 1 ? "word" : "words"}</span>
+                  <span>·</span>
+                  <span>{readTime}</span>
+                </div>
+              )}
             </div>
 
             {/* Document Editor Canvas */}
