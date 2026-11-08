@@ -4886,7 +4886,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                         <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
                           <div className="text-[10px] uppercase font-mono text-zinc-400">Scheduled Classes</div>
-                          <div className="text-xl font-bold text-indigo-300 font-mono">{classes.length}</div>
+                          <div className="text-xl font-bold text-indigo-300 font-mono">{scheduleClasses.length}</div>
                           <div className="text-[10px] text-zinc-500">Synced timetable sessions</div>
                         </div>
 
