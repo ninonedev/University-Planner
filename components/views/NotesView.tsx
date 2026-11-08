@@ -78,12 +78,12 @@ export interface TaskItem {
 
 interface NotesViewProps {
   activePage: PageDoc | undefined;
+  spellcheck?: boolean;
+  showWordCountHUD?: boolean;
   folders: NoteFolder[];
   tasks: TaskItem[];
   handleMovePageToFolder: (pageId: string, folderId?: string) => void;
-  setColorPickerTarget: (target: { id: string; type: "page" | "folder"   spellcheck?: boolean;
-  showWordCountHUD?: boolean;
-}) => void;
+  setColorPickerTarget: (target: { id: string; type: "page" | "folder" }) => void;
   onUpdateColor?: (color: string) => void;
   handleAssignActiveNoteToTask: (taskId: string) => void;
   handleGenerateFlashcardsFromNote: () => void;
