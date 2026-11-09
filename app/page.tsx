@@ -3122,14 +3122,20 @@ Active Content: ${activePage?.markdown || "None"}`;
     if (!courseTitle) return;
     const cleanCourse = courseTitle.trim().toLowerCase();
 
-    // 1. Update Folders
-    let matchedFolderIds = new Set<string>();
+    // 1. Synchronously pre-calculate matched folder IDs to eliminate setter closure race conditions
+    const matchedFolderIds = new Set<string>();
+    folders.forEach((f) => {
+      const folderName = f.name.trim().toLowerCase();
+      if (folderName === cleanCourse || cleanCourse.includes(folderName) || folderName.includes(cleanCourse)) {
+        matchedFolderIds.add(f.id);
+      }
+    });
+
+    // 2. Persist & Update Folders
     setFolders((prevFolders) => {
       let changed = false;
       const nextFolders = prevFolders.map((f) => {
-        const folderName = f.name.trim().toLowerCase();
-        if (folderName === cleanCourse || cleanCourse.includes(folderName) || folderName.includes(cleanCourse)) {
-          matchedFolderIds.add(f.id);
+        if (matchedFolderIds.has(f.id)) {
           changed = true;
           return { ...f, color: colorKey };
         }
@@ -3138,7 +3144,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       if (changed) {
         try {
-          saveWorkspaceFolders(activeWorkspace.id, nextFolders);
+          saveWorkspaceFolders(nextFolders, activeWorkspace?.id || "ws_default");
         } catch (e) {
           console.error("Failed to persist folder color change", e);
         }
@@ -3147,18 +3153,31 @@ Active Content: ${activePage?.markdown || "None"}`;
       return prevFolders;
     });
 
-    // 2. Update Notes / Pages
+    // 3. Persist & Update Notes / Pages
     setPages((prevPages) => {
       let pagesChanged = false;
       const nextPages = prevPages.map((p) => {
-        const isFolderMatch = p.folderId && matchedFolderIds.has(p.folderId);
+        const isFolderMatch = Boolean(p.folderId && matchedFolderIds.has(p.folderId));
         const titleMatch = (p.title || "").toLowerCase().includes(cleanCourse);
         if (isFolderMatch || titleMatch) {
           pagesChanged = true;
           const updatedPage = { ...p, color: colorKey };
           try {
-            saveNoteFile(updatedPage);
-          } catch (_) {}
+            saveNoteFile(
+              updatedPage.id,
+              updatedPage.title,
+              updatedPage.markdown || "",
+              updatedPage.jsonContent || "",
+              {
+                folderId: updatedPage.folderId,
+                color: colorKey,
+                linkedTaskId: updatedPage.linkedTaskId,
+                workspaceId: activeWorkspace?.id || "ws_default",
+              }
+            );
+          } catch (e) {
+            console.error("Failed to persist note file color update", e);
+          }
           return updatedPage;
         }
         return p;
