@@ -303,6 +303,7 @@ const PlannerView = dynamic(() => import("@/components/views/PlannerView"), { ss
 const TimetableView = dynamic(() => import("@/components/TimetableView"), { ssr: false });
 const CourseBooksView = dynamic(() => import("@/components/CourseBooksView").then(m => m.CourseBooksView), { ssr: false });
 import LiquidGlassSidebar from "@/components/LiquidGlassSidebar";
+import SpotlightCommandPalette from "@/components/SpotlightCommandPalette";
 
 function InnerUniPlanner() {
   const { activeWorkspace, activeSubjectFocus, setSubjectFocus } = useWorkspace();
@@ -4775,69 +4776,24 @@ handleJumpToPage={handleJumpToPage}
       )}
 
       {/* Global Command Palette (Cmd+K) */}
-      {isSearchOpen && (
-        <div className="fixed inset-0 bg-black/75 flex items-start justify-center pt-24 z-50 p-4">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-xl w-full p-4 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-3">
-              <Terminal className="w-4 h-4 text-indigo-400 shrink-0" />
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Type a command or search notes & tasks..."
-                className="w-full bg-transparent text-sm text-[var(--text-main)] outline-none placeholder-[#666]"
-              />
-              <button onClick={() => { setIsSearchOpen(false); setSearchQuery(""); }} className="text-[#666] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
-            </div>
+      <SpotlightCommandPalette
+        isOpen={isSearchOpen}
+        onClose={() => {
+          setIsSearchOpen(false);
+          setSearchQuery("");
+        }}
+        commands={commandActions}
+        pages={pages}
+        tasks={tasks}
+        exams={examReadiness}
+        onSelectPage={(id) => handleJumpToPage(id)}
+        onSelectTask={(task) => handleJumpToTask(task)}
+        onSelectExam={(exam) => {
+          setActiveTab("grades");
+        }}
+      />
 
-            <div className="space-y-4 max-h-80 overflow-y-auto overflow-x-hidden pr-0.5">
-              {filteredCommands.length > 0 && (
-                <div>
-                  <span className="text-[10px] font-mono uppercase text-[#777] px-2 flex items-center gap-1.5"><Sparkles className="w-3 h-3 text-indigo-400" /><span>Quick Commands</span></span>
-                  <div className="space-y-1 mt-1.5">
-                    {filteredCommands.slice(0, 5).map((cmd) => {
-                      const Icon = cmd.icon;
-                      return (
-                        <div key={cmd.id} onClick={() => { cmd.action(); setIsSearchOpen(false); setSearchQuery(""); }} className="p-2 rounded-lg bg-[var(--bg-card)] hover:bg-indigo-950/40 border border-transparent hover:border-indigo-600/40 cursor-pointer flex items-center justify-between text-xs transition group">
-                          <div className="flex items-center gap-2.5"><Icon className="w-3.5 h-3.5 text-indigo-400 shrink-0"/><span className="text-[var(--text-main)] group-hover:text-indigo-200">{cmd.title}</span></div>
-                          <span className="text-[10px] text-[#666] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-card)]">{cmd.category}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <span className="text-[10px] font-mono uppercase text-[#777] px-2">Notebook Pages</span>
-                <div className="space-y-1 mt-1.5">
-                  {filteredSearchPages.slice(0, 3).map((p) => (
-                    <div key={p.id} onClick={() => { handleJumpToPage(p.id); setSearchQuery(""); }} className="p-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] cursor-pointer flex items-center justify-between text-xs transition">
-                      <span className="text-[var(--text-main)] truncate">{p.title || "Untitled"}</span>
-                      <span className="text-[10px] text-[#777] font-mono">Jump →</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="text-[10px] font-mono uppercase text-[#777] px-2">Assignments & Deadlines</span>
-                <div className="space-y-1 mt-1.5">
-                  {filteredSearchTasks.slice(0, 3).map((t) => (
-                    <div key={t.id} onClick={() => { handleJumpToTask(t); setSearchQuery(""); }} className="p-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] cursor-pointer flex items-center justify-between text-xs transition">
-                      <span className="text-[var(--text-main)] truncate">{t.title}</span>
-                      <span className="text-[10px] text-[#777] font-mono">Jump →</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-            {/* Comprehensive Settings Modal */}
+      {/* Comprehensive Settings Modal */}
       {isSettingsModalOpen && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-6 z-50 animate-in fade-in duration-200">
           <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl h-[700px] max-h-[90vh] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
