@@ -381,16 +381,16 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     <div
       onClickCapture={onFocusPane}
       className={`flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border rounded-xl overflow-hidden shadow-xs transition-colors duration-150 ${
-        isActive ? "border-amber-500/50 ring-1 ring-amber-500/20" : "border-[var(--border-color)] opacity-95"
+        isActive ? "border-white/20 ring-1 ring-white/20 shadow-xl" : "border-white/10 opacity-95"
       }`}
     >
       {/* Pane Toolbar */}
-      <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[var(--border-color)] bg-black/5 dark:bg-white/5 relative z-20">
+      <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-white/10 bg-white/[0.03] backdrop-blur-md relative z-20">
         <div className="relative">
           <button
             type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs max-w-[200px]"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold apple-liquid-glass-active text-white rounded-xl transition shadow-md max-w-[200px]"
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{tabState.bookName || "Select Document"}</span>
@@ -749,10 +749,10 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
                 }}
                 className={`group flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg cursor-pointer border transition max-w-[170px] select-none ${
                   isPrimary
-                    ? "bg-amber-500/15 border-amber-500/40 text-amber-500 font-semibold"
+                    ? "apple-liquid-glass-active text-white font-semibold shadow-md border-white/20"
                     : isSecondary
-                    ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-400 font-medium"
-                    : "bg-black/5 dark:bg-white/5 border-transparent text-stone-500 hover:text-stone-300"
+                    ? "bg-indigo-500/20 border-indigo-400/40 text-indigo-300 font-medium shadow-sm"
+                    : "bg-white/[0.03] hover:bg-white/[0.08] border-white/5 text-zinc-400 hover:text-white"
                 }`}
                 title={tab.bookName || "Untitled"}
               >
@@ -789,8 +789,8 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
             onClick={toggleSplitView}
             className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition ${
               secondaryTabId
-                ? "bg-amber-500 text-white border-amber-600 shadow-xs"
-                : "text-stone-500 border-[var(--border-color)] hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5"
+                ? "apple-liquid-glass-active text-white shadow-md border-white/20"
+                : "apple-liquid-pill text-zinc-400 hover:text-white border-white/10"
             }`}
             title="Toggle Dual Document Split (View 2 PDFs simultaneously)"
           >

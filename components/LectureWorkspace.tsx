@@ -185,7 +185,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
         {layoutMode !== "notes-only" && (
           <div
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
-            className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-[var(--border-color)] bg-stone-50 dark:bg-stone-900/60"
+            className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-white/10 apple-liquid-panel shadow-2xl"
           >
             <PdfViewer noteId={noteId} onClose={() => handleModeChange("notes-only")} />
           </div>
@@ -197,9 +197,9 @@ export default function LectureWorkspace({ children, noteId }: { children: React
             onMouseDown={startDragging}
             onDoubleClick={resetSplitRatio}
             title="Drag to resize, double click to reset 50/50"
-            className="group relative flex items-center justify-center w-3 cursor-col-resize z-10 mx-0.5 hover:bg-amber-500/10 active:bg-amber-500/20 rounded-md transition"
+            className="group relative flex items-center justify-center w-3 cursor-col-resize z-10 mx-0.5 hover:bg-white/[0.08] active:bg-white/[0.12] rounded-xl transition"
           >
-            <div className="w-1 h-10 rounded-full bg-stone-300 dark:bg-stone-700 group-hover:bg-amber-500 group-hover:h-16 group-active:bg-amber-500 transition-all duration-150" />
+            <div className="w-1 h-10 rounded-full bg-white/20 group-hover:bg-indigo-400 group-hover:h-16 group-active:bg-indigo-300 shadow-[0_0_8px_rgba(99,102,241,0.5)] transition-all duration-150" />
           </div>
         )}
 
@@ -214,7 +214,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           }}
           className={`flex-1 h-full min-h-0 min-w-[280px] overflow-y-auto ${
             layoutMode === "split"
-              ? "rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]"
+              ? "rounded-2xl border border-white/10 apple-liquid-panel shadow-2xl"
               : "border-none bg-transparent"
           }`}
         >
