@@ -243,6 +243,15 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     initialContent: safeInitialContent,
   });
 
+  // Synchronize spellcheck directly on ProseMirror's contenteditable DOM root
+  useEffect(() => {
+    if (!editor || !editor.domElement) return;
+    const editable = editor.domElement.querySelector('[contenteditable="true"]') || editor.domElement;
+    if (editable) {
+      editable.setAttribute("spellcheck", spellcheck ? "true" : "false");
+    }
+  }, [editor, spellcheck]);
+
   // Auto-Pair Brackets & Quotes
   useEffect(() => {
     if (!editor || !editor.domElement || !autoPair) return;
