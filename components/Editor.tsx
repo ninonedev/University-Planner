@@ -249,7 +249,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   useEffect(() => {
     if (!editor || !editor.domElement || !autoPair) return;
 
-    const pairs: Record<string, string> = {
+    const openPairs: Record<string, string> = {
       "(": ")",
       "[": "]",
       "{": "}",
@@ -257,38 +257,61 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       "'": "'",
       "$": "$",
     };
-    const closingChars = new Set(Object.values(pairs));
+    const closeToOpen: Record<string, string> = {
+      ")": "(",
+      "]": "[",
+      "}": "}",
+      '"': '"',
+      "'": "'",
+      "$": "$",
+    };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.isComposing || e.ctrlKey || e.metaKey) return;
+
       const sel = window.getSelection();
       if (!sel || !sel.rangeCount) return;
       const range = sel.getRangeAt(0);
 
-      // Skip-over closing char if cursor is directly before it
-      if (closingChars.has(e.key) && range.collapsed) {
+      // 1. Skip-over existing closing character when cursor is right in front of it
+      if (closeToOpen[e.key] && range.collapsed) {
         const textNode = range.startContainer;
         if (textNode && textNode.nodeType === Node.TEXT_NODE) {
           const text = textNode.textContent || "";
           if (text[range.startOffset] === e.key) {
-            e.preventDefault();
-            range.setStart(textNode, range.startOffset + 1);
-            range.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(range);
-            return;
+            // For quotes and $, only skip if we are closing (preceded by content, not whitespace/opening)
+            if (e.key === '"' || e.key === "'" || e.key === "$") {
+              const prevChar = text[range.startOffset - 1] || "";
+              if (!prevChar || /\s/.test(prevChar)) {
+                // Treat as open quote instead of skip
+              } else {
+                e.preventDefault();
+                range.setStart(textNode, range.startOffset + 1);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                return;
+              }
+            } else {
+              e.preventDefault();
+              range.setStart(textNode, range.startOffset + 1);
+              range.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(range);
+              return;
+            }
           }
         }
       }
 
-      // Backspace between an empty pair deletes both safely
+      // 2. Backspace between an empty pair deletes both safely
       if (e.key === "Backspace" && range.collapsed) {
         const textNode = range.startContainer;
         if (textNode && textNode.nodeType === Node.TEXT_NODE) {
           const text = textNode.textContent || "";
           const prev = text[range.startOffset - 1];
           const next = text[range.startOffset];
-          if (prev && pairs[prev] && pairs[prev] === next) {
+          if (prev && openPairs[prev] && openPairs[prev] === next) {
             e.preventDefault();
             const targetOffset = Math.max(0, range.startOffset - 1);
             const before = text.slice(0, range.startOffset - 1);
@@ -306,26 +329,40 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         }
       }
 
-      // Insert auto-closing pair
-      if (pairs[e.key]) {
+      // 3. Insert matching pair when typing opening bracket / quote
+      if (openPairs[e.key]) {
         e.preventDefault();
-        const close = pairs[e.key];
+        const close = openPairs[e.key];
         const selectedText = range.toString();
-        const inserted = e.key + selectedText + close;
+        const insertion = e.key + selectedText + close;
 
-        const textNode = document.createTextNode(inserted);
-        range.deleteContents();
-        range.insertNode(textNode);
+        const textNode = range.startContainer;
+        if (range.collapsed && textNode && textNode.nodeType === Node.TEXT_NODE) {
+          const text = textNode.textContent || "";
+          const offset = range.startOffset;
+          textNode.textContent = text.slice(0, offset) + insertion + text.slice(offset);
 
-        const newRange = document.createRange();
-        newRange.setStart(textNode, 1);
-        if (selectedText.length > 0) {
-          newRange.setEnd(textNode, 1 + selectedText.length);
-        } else {
+          const newRange = document.createRange();
+          newRange.setStart(textNode, offset + 1);
           newRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+        } else {
+          // Wrapped selection or non-text node
+          const newNode = document.createTextNode(insertion);
+          range.deleteContents();
+          range.insertNode(newNode);
+
+          const newRange = document.createRange();
+          newRange.setStart(newNode, 1);
+          if (selectedText.length > 0) {
+            newRange.setEnd(newNode, 1 + selectedText.length);
+          } else {
+            newRange.collapse(true);
+          }
+          sel.removeAllRanges();
+          sel.addRange(newRange);
         }
-        sel.removeAllRanges();
-        sel.addRange(newRange);
       }
     };
 
