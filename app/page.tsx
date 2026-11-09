@@ -368,13 +368,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }
     return "5s";
   });
-  const [editorSpellcheck, setEditorSpellcheck] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("uni_pref_spellcheck");
-      return saved !== null ? JSON.parse(saved) : true;
-    }
-    return true;
-  });
 
   const [timetableWorkWeekOnly, setTimetableWorkWeekOnly] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
@@ -3439,7 +3432,6 @@ handleJumpToPage={handleJumpToPage}
             {activeTab === "notes" && (
               <NotesView
                 key={`${activePage?.id || "note"}-${noteRestoreKey}`}
-                spellcheck={editorSpellcheck}
                 showWordCountHUD={editorWordCountHUD}
                 autoPair={editorAutoPair}
                 activePage={activePage}
@@ -5146,64 +5138,7 @@ handleJumpToPage={handleJumpToPage}
                       
 
                       {/* Bracket Auto-Pair */}
-                      <div className="flex items-center justify-between py-1">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Auto-Close Brackets & Quotes</div>
-                          <div className="text-[11px] text-zinc-400">Automatically complete brackets, parentheses, and math delimiters $.</div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const next = !editorAutoPair;
-                            setEditorAutoPair(next);
-                            localStorage.setItem("uni_pref_auto_pair", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            editorAutoPair ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
-
-                      {/* Word Count HUD */}
-                      <div className="flex items-center justify-between py-1">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Floating Word Count & Reading Time</div>
-                          <div className="text-[11px] text-zinc-400">Show subtle live word and minute estimates in the lecture workspace header.</div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const next = !editorWordCountHUD;
-                            setEditorWordCountHUD(next);
-                            localStorage.setItem("uni_pref_word_count_hud", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            editorWordCountHUD ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
-
-                      {/* Native Spellcheck */}
-                      <div className="flex items-center justify-between py-1">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Live Spellcheck & Grammar Flags</div>
-                          <div className="text-[11px] text-zinc-400">Underline misspelled words during lecture drafting sessions.</div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const next = !editorSpellcheck;
-                            setEditorSpellcheck(next);
-                            localStorage.setItem("uni_pref_spellcheck", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            editorSpellcheck ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
+                      
                     </div>
                   </div>
                 )}

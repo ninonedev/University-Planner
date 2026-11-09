@@ -78,7 +78,6 @@ export interface TaskItem {
 
 interface NotesViewProps {
   activePage: PageDoc | undefined;
-  spellcheck?: boolean;
   showWordCountHUD?: boolean;
   autoPair?: boolean;
   folders: NoteFolder[];
@@ -132,7 +131,6 @@ const TEMPLATES = [
 ];
 
 export default function NotesView({
-  spellcheck = true,
   showWordCountHUD = true,
   autoPair = true,
 
@@ -550,15 +548,14 @@ export default function NotesView({
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
                   <div className="w-full h-full p-2 sm:p-4">
-                    <div spellCheck={spellcheck} className="w-full"><BlockNoteEditor
-                    spellcheck={spellcheck}
+                    <BlockNoteEditor
                     autoPair={autoPair}
                     ref={editorRef}
                       key={activePage.id}
                       initialContentJson={activePage.jsonContent || undefined}
                       initialMarkdown={activePage.markdown || undefined}
                       onChangeDoc={handleDocChange}
-                    /></div>
+                    />
                   </div>
                 </LectureWorkspace>
               )}

@@ -15,7 +15,6 @@ export type EditorHandle = {
 
 export type EditorProps = {
   autoPair?: boolean;
-  spellcheck?: boolean;
   defaultMode?: "edit" | "preview";
   initialContentJson?: string;
   initialMarkdown?: string;
@@ -185,7 +184,7 @@ function compileDocumentSafely(content: string): string {
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
-  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, spellcheck = true, autoPair = true },
+  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, autoPair = true },
   ref
 ) {
   const isLoadedRef = useRef(false);
@@ -242,15 +241,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const editor = useCreateBlockNote({
     initialContent: safeInitialContent,
   });
-
-  // Synchronize spellcheck directly on ProseMirror's contenteditable DOM root
-  useEffect(() => {
-    if (!editor || !editor.domElement) return;
-    const editable = editor.domElement.querySelector('[contenteditable="true"]') || editor.domElement;
-    if (editable) {
-      editable.setAttribute("spellcheck", spellcheck ? "true" : "false");
-    }
-  }, [editor, spellcheck]);
 
   // Auto-Pair Brackets & Quotes
   useEffect(() => {
