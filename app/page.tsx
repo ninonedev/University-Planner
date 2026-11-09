@@ -3117,6 +3117,56 @@ Active Content: ${activePage?.markdown || "None"}`;
     );
   }, [searchQuery, timerRunning, timerCourse]);
 
+  
+  const handleCourseColorSync = (courseTitle: string, colorKey: string) => {
+    if (!courseTitle) return;
+    const cleanCourse = courseTitle.trim().toLowerCase();
+
+    // 1. Update Folders
+    let matchedFolderIds = new Set<string>();
+    setFolders((prevFolders) => {
+      let changed = false;
+      const nextFolders = prevFolders.map((f) => {
+        const folderName = f.name.trim().toLowerCase();
+        if (folderName === cleanCourse || cleanCourse.includes(folderName) || folderName.includes(cleanCourse)) {
+          matchedFolderIds.add(f.id);
+          changed = true;
+          return { ...f, color: colorKey };
+        }
+        return f;
+      });
+
+      if (changed) {
+        try {
+          saveWorkspaceFolders(activeWorkspace.id, nextFolders);
+        } catch (e) {
+          console.error("Failed to persist folder color change", e);
+        }
+        return nextFolders;
+      }
+      return prevFolders;
+    });
+
+    // 2. Update Notes / Pages
+    setPages((prevPages) => {
+      let pagesChanged = false;
+      const nextPages = prevPages.map((p) => {
+        const isFolderMatch = p.folderId && matchedFolderIds.has(p.folderId);
+        const titleMatch = (p.title || "").toLowerCase().includes(cleanCourse);
+        if (isFolderMatch || titleMatch) {
+          pagesChanged = true;
+          const updatedPage = { ...p, color: colorKey };
+          try {
+            saveNoteFile(updatedPage);
+          } catch (_) {}
+          return updatedPage;
+        }
+        return p;
+      });
+      return pagesChanged ? nextPages : prevPages;
+    });
+  };
+
   const activeTabMeta = useMemo(() => {
     switch (activeTab) {
       case "planner": return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
@@ -3459,6 +3509,7 @@ handleJumpToPage={handleJumpToPage}
             {activeTab === "timetable" && (
           <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
+            onCourseColorChange={handleCourseColorSync}
             classes={scheduleClasses}
             workWeekOnly={timetableWorkWeekOnly}
             timeFormat={timetableTimeFormat}
