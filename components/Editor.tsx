@@ -249,7 +249,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   useEffect(() => {
     if (!editor || !editor.domElement || !autoPair) return;
 
-    const pairs = {
+    const pairs: Record<string, string> = {
       "(": ")",
       "[": "]",
       "{": "}",
@@ -259,7 +259,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     };
     const closingChars = new Set(Object.values(pairs));
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       const sel = window.getSelection();
       if (!sel || !sel.rangeCount) return;
