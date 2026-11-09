@@ -137,7 +137,8 @@ export default function TimetableView({
 
   const handleSetCourseColor = (courseTitle: string, colorKey: string) => {
     saveCourseColor(courseTitle, colorKey);
-    const updated = { ...courseColors, [courseTitle.trim().toLowerCase()]: colorKey };
+    const cleanKey = courseTitle.trim().toUpperCase();
+    const updated = { ...courseColors, [cleanKey]: colorKey };
     setCourseColors(updated);
     if (onCourseColorChange) {
       onCourseColorChange(courseTitle, colorKey);

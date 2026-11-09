@@ -74,13 +74,23 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
   },
 };
 
-const PALETTE_KEYS = Object.keys(COURSE_PALETTES);
+export const PALETTE_KEYS = Object.keys(COURSE_PALETTES);
+
+export function normalizeCourseKey(course: string): string {
+  return (course || "").trim().toUpperCase();
+}
 
 export function getSavedCourseColors(): Record<string, string> {
   if (typeof window === "undefined") return {};
   try {
     const raw = localStorage.getItem("uni_planner_course_colors");
-    return raw ? JSON.parse(raw) : {};
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    const normalized: Record<string, string> = {};
+    for (const [key, val] of Object.entries(parsed)) {
+      normalized[normalizeCourseKey(key)] = String(val);
+    }
+    return normalized;
   } catch {
     return {};
   }
@@ -90,7 +100,7 @@ export function saveCourseColor(courseKey: string, colorName: string): void {
   if (typeof window === "undefined") return;
   try {
     const current = getSavedCourseColors();
-    current[courseKey] = colorName;
+    current[normalizeCourseKey(courseKey)] = colorName;
     localStorage.setItem("uni_planner_course_colors", JSON.stringify(current));
   } catch {}
 }
@@ -99,14 +109,14 @@ export function getThemeForCourse(
   courseTitle: string,
   overrides?: Record<string, string>
 ): CourseColorTheme {
-  const clean = (courseTitle || "").trim().toUpperCase();
+  const clean = normalizeCourseKey(courseTitle);
   const colors = overrides || getSavedCourseColors();
 
   if (colors[clean] && COURSE_PALETTES[colors[clean]]) {
     return COURSE_PALETTES[colors[clean]];
   }
 
-  // Deterministic hash based on course name
+  // Deterministic fallback hash
   let hash = 0;
   for (let i = 0; i < clean.length; i++) {
     hash = (hash << 5) - hash + clean.charCodeAt(i);
