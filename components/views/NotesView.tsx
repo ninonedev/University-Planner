@@ -260,6 +260,15 @@ export default function NotesView({
             <span className="hidden sm:inline">Export</span>
           </button>
 
+          <button
+            type="button"
+            onClick={openHistory}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer"
+          >
+            <History className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="hidden sm:inline">History</span>
+          </button>
+
           {onDeleteActiveNote && activePage && (
             <button
               type="button"
@@ -271,15 +280,6 @@ export default function NotesView({
               <span className="hidden sm:inline">Delete</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={openHistory}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer"
-          >
-            <History className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">History</span>
-          </button>
 
           <button
             type="button"
