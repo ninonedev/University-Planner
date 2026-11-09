@@ -5104,7 +5104,7 @@ handleJumpToPage={handleJumpToPage}
                   <div className="space-y-6 animate-in fade-in duration-150">
                     <div className="space-y-1">
                       <h4 className="text-sm font-semibold text-white">Markdown Writing Environment</h4>
-                      <p className="text-xs text-zinc-400">Configure formatting behaviors, line numbering, and productivity HUDs in lecture notes.</p>
+                      <p className="text-xs text-zinc-400">Configure auto-pairing behaviors and productivity HUDs in lecture notes.</p>
                     </div>
 
                     <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
@@ -5132,6 +5132,48 @@ handleJumpToPage={handleJumpToPage}
                             </button>
                           ))}
                         </div>
+                      </div>
+
+                      {/* Bracket Auto-Pair */}
+                      <div className="flex items-center justify-between py-1 border-b border-white/5 pb-3">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Auto-Close Brackets & Quotes</div>
+                          <div className="text-[11px] text-zinc-400">Automatically inserts matching pairs for (), [], {}, "", and ''.</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = !editorAutoPair;
+                            setEditorAutoPair(next);
+                            localStorage.setItem("uni_pref_auto_pair", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            editorAutoPair ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+
+                      {/* Word Count HUD */}
+                      <div className="flex items-center justify-between py-1">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Floating Word Count & Reading Time HUD</div>
+                          <div className="text-[11px] text-zinc-400">Display live word count and reading estimate above the lecture editor.</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = !editorWordCountHUD;
+                            setEditorWordCountHUD(next);
+                            localStorage.setItem("uni_pref_word_count_hud", JSON.stringify(next));
+                          }}
+                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            editorWordCountHUD ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
                       </div>
 
                       {/* Line Numbers Toggle */}
