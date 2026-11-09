@@ -518,6 +518,18 @@ export default function LiquidGlassSidebar({
 
       {/* Bottom Controls */}
       <div className="pt-2.5 mt-auto border-t border-white/10 space-y-1 shrink-0">
+        {openSettings && (
+          <button
+            onClick={openSettings}
+            className={`flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
+              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
+            }`}
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Settings</span>}
+          </button>
+        )}
+
         {openTrash && (
           <button
             onClick={openTrash}
@@ -542,18 +554,6 @@ export default function LiquidGlassSidebar({
                 )}
               </div>
             )}
-          </button>
-        )}
-
-        {openSettings && (
-          <button
-            onClick={openSettings}
-            className={`flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
-            }`}
-          >
-            <Settings className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Settings</span>}
           </button>
         )}
 
