@@ -497,32 +497,36 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const chosenColor = (session as any).color || colorThemeName || "indigo";
 
     setFolders((prevFolders) => {
+      let nextFolders: NoteFolder[];
       const existingFolder = prevFolders.find(
         (f) => f.name.trim().toLowerCase() === subjectName.toLowerCase()
       );
       if (existingFolder) {
         targetFolderId = existingFolder.id;
-        const shouldUpdateColor = existingFolder.color !== chosenColor;
-        const shouldUncollapse = existingFolder.collapsed;
-        if (shouldUncollapse || shouldUpdateColor) {
-          return prevFolders.map((f) =>
-            f.id === existingFolder.id
-              ? { ...f, collapsed: false, color: chosenColor }
-              : f
-          );
-        }
-        return prevFolders;
+        nextFolders = prevFolders.map((f) =>
+          f.id === existingFolder.id
+            ? { ...f, collapsed: false, color: chosenColor }
+            : f
+        );
+      } else {
+        const newFolderId = "folder-" + Date.now();
+        targetFolderId = newFolderId;
+        const newFolder: NoteFolder = {
+          id: newFolderId,
+          name: subjectName,
+          color: chosenColor,
+          collapsed: false,
+        };
+        nextFolders = [...prevFolders, newFolder];
       }
 
-      const newFolderId = "folder-" + Date.now();
-      targetFolderId = newFolderId;
-      const newFolder: NoteFolder = {
-        id: newFolderId,
-        name: subjectName,
-        color: chosenColor,
-        collapsed: false,
-      };
-      return [...prevFolders, newFolder];
+      try {
+        saveWorkspaceFolders(nextFolders, activeWorkspace?.id || "ws_default");
+      } catch (err) {
+        console.error("Failed to persist workspace folders in handleOpenLectureNote:", err);
+      }
+
+      return nextFolders;
     });
 
     const instructorLine = session.instructor && session.instructor !== "Not specified"

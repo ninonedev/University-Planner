@@ -133,6 +133,16 @@ export default function TimetableView({
 
   useEffect(() => {
     setCourseColors(getSavedCourseColors());
+  }, [classes]);
+
+  useEffect(() => {
+    const handleFocus = () => setCourseColors(getSavedCourseColors());
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("storage", handleFocus);
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("storage", handleFocus);
+    };
   }, []);
 
   const handleSetCourseColor = (courseTitle: string, colorKey: string) => {
