@@ -245,6 +245,61 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   });
 
   
+  
+  // Synchronize Code Block Line Numbers
+  useEffect(() => {
+    if (!editor || !editor.domElement) return;
+    const dom = editor.domElement;
+
+    const updateGutters = () => {
+      const codeBlocks = dom.querySelectorAll('[data-content-type="codeBlock"]');
+      codeBlocks.forEach((block) => {
+        const pre = block.querySelector("pre");
+        if (!pre) return;
+
+        // If lineNumbers is disabled, remove existing gutters
+        if (!lineNumbers) {
+          const existing = block.querySelector(".uni-code-gutter");
+          if (existing) existing.remove();
+          pre.style.paddingLeft = "";
+          return;
+        }
+
+        let gutter = block.querySelector(".uni-code-gutter") as HTMLElement | null;
+        if (!gutter) {
+          gutter = document.createElement("div");
+          gutter.className = "uni-code-gutter";
+          gutter.setAttribute("aria-hidden", "true");
+          block.insertBefore(gutter, pre);
+        }
+
+        const codeText = pre.textContent || "";
+        const lineCount = Math.max(1, codeText.split("\n").length);
+        const numbers = Array.from({ length: lineCount }, (_, i) => i + 1).join("\n");
+        if (gutter.textContent !== numbers) {
+          gutter.textContent = numbers;
+        }
+      });
+    };
+
+    updateGutters();
+
+    const observer = new MutationObserver(() => {
+      updateGutters();
+    });
+
+    observer.observe(dom, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => {
+      observer.disconnect();
+      dom.querySelectorAll(".uni-code-gutter").forEach((g) => g.remove());
+    };
+  }, [editor, lineNumbers]);
+
   // Auto-Pair Brackets & Quotes
   useEffect(() => {
     if (!editor || !editor.domElement || !autoPair) return;
