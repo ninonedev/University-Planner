@@ -476,7 +476,7 @@ body {
 }
 
 
-/* Editor Code Block Line Numbers */
+
 .uni-editor-line-numbers [data-content-type="codeBlock"] {
   position: relative !important;
 }

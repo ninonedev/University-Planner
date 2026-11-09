@@ -347,15 +347,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   
 
   const [settingsTab, setSettingsTab] = useState<"overview" | "editor" | "schedule" | "notifications" | "ai" | "data" | "shortcuts" | "trash" | "about">("overview");
-
-  // Persistent User Preferences
-  const [editorLineNumbers, setEditorLineNumbers] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("uni_pref_line_numbers");
-      return saved !== null ? JSON.parse(saved) : true;
-    }
-    return true;
-  });
   const [editorAutoPair, setEditorAutoPair] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_pref_auto_pair");
@@ -3450,7 +3441,6 @@ handleJumpToPage={handleJumpToPage}
                 key={`${activePage?.id || "note"}-${noteRestoreKey}`}
                 spellcheck={editorSpellcheck}
                 showWordCountHUD={editorWordCountHUD}
-                lineNumbers={editorLineNumbers}
                 autoPair={editorAutoPair}
                 activePage={activePage}
                 folders={folders}
@@ -5153,24 +5143,7 @@ handleJumpToPage={handleJumpToPage}
                       </div>
 
                       {/* Line Numbers Toggle */}
-                      <div className="flex items-center justify-between py-1">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Code & Formula Line Numbers</div>
-                          <div className="text-[11px] text-zinc-400">Display subtle margin line indices in equation and code blocks.</div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const next = !editorLineNumbers;
-                            setEditorLineNumbers(next);
-                            localStorage.setItem("uni_pref_line_numbers", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            editorLineNumbers ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
+                      
 
                       {/* Bracket Auto-Pair */}
                       <div className="flex items-center justify-between py-1">

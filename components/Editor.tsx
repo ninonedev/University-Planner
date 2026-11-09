@@ -14,7 +14,6 @@ export type EditorHandle = {
 };
 
 export type EditorProps = {
-  lineNumbers?: boolean;
   autoPair?: boolean;
   spellcheck?: boolean;
   defaultMode?: "edit" | "preview";
@@ -186,7 +185,7 @@ function compileDocumentSafely(content: string): string {
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
-  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, spellcheck = true, lineNumbers = true, autoPair = true },
+  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, spellcheck = true, autoPair = true },
   ref
 ) {
   const isLoadedRef = useRef(false);
@@ -243,64 +242,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const editor = useCreateBlockNote({
     initialContent: safeInitialContent,
   });
-
-  
-  
-  // Synchronize Code Block Line Numbers
-  useEffect(() => {
-    if (!editor || !editor.domElement) return;
-    const dom = editor.domElement;
-
-    const updateGutters = () => {
-      const codeBlocks = dom.querySelectorAll('[data-content-type="codeBlock"]');
-      codeBlocks.forEach((block) => {
-        const el = block as HTMLElement;
-        const pre = el.querySelector("pre");
-        if (!pre) return;
-
-        let gutter = el.querySelector(".uni-code-gutter") as HTMLElement | null;
-
-        if (!lineNumbers) {
-          if (gutter) gutter.remove();
-          pre.style.paddingLeft = "";
-          return;
-        }
-
-        if (!gutter) {
-          gutter = document.createElement("div");
-          gutter.className = "uni-code-gutter";
-          gutter.setAttribute("aria-hidden", "true");
-          el.prepend(gutter);
-        }
-
-        const codeText = pre.textContent || "";
-        const lines = codeText.split("\n");
-        // Maintain count even if trailing newline
-        const lineCount = Math.max(1, lines.length);
-        const numbers = Array.from({ length: lineCount }, (_, i) => i + 1).join("\n");
-        if (gutter.innerText !== numbers) {
-          gutter.innerText = numbers;
-        }
-      });
-    };
-
-    updateGutters();
-
-    const observer = new MutationObserver(() => {
-      updateGutters();
-    });
-
-    observer.observe(dom, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
-
-    return () => {
-      observer.disconnect();
-      dom.querySelectorAll(".uni-code-gutter").forEach((g) => g.remove());
-    };
-  }, [editor, lineNumbers]);
 
   // Auto-Pair Brackets & Quotes
   useEffect(() => {
