@@ -376,16 +376,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [editor, autoPair]);
 
   useEffect(() => {
-    if (editor && editor.domElement) {
-      editor.domElement.setAttribute("spellcheck", spellcheck ? "true" : "false");
-      const contentEl = editor.domElement.querySelector("[contenteditable]");
-      if (contentEl) {
-        contentEl.setAttribute("spellcheck", spellcheck ? "true" : "false");
-      }
-    }
-  }, [editor, spellcheck]);
-
-  useEffect(() => {
     if (editor) {
       try {
         const md = editor.blocksToMarkdownLossy(editor.document);
