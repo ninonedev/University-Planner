@@ -136,19 +136,26 @@ export default function TimetableView({
   }, [classes]);
 
   useEffect(() => {
-    const handleFocus = () => setCourseColors(getSavedCourseColors());
-    window.addEventListener("focus", handleFocus);
-    window.addEventListener("storage", handleFocus);
+    const handleSync = (e?: any) => {
+      if (e?.detail?.colors) {
+        setCourseColors(e.detail.colors);
+      } else {
+        setCourseColors(getSavedCourseColors());
+      }
+    };
+    window.addEventListener("focus", handleSync);
+    window.addEventListener("storage", handleSync);
+    window.addEventListener("uni_planner_color_change" as any, handleSync);
     return () => {
-      window.removeEventListener("focus", handleFocus);
-      window.removeEventListener("storage", handleFocus);
+      window.removeEventListener("focus", handleSync);
+      window.removeEventListener("storage", handleSync);
+      window.removeEventListener("uni_planner_color_change" as any, handleSync);
     };
   }, []);
 
-  const handleSetCourseColor = (courseTitle: string, colorKey: string) => {
-    saveCourseColor(courseTitle, colorKey);
-    const cleanKey = courseTitle.trim().toUpperCase();
-    const updated = { ...courseColors, [cleanKey]: colorKey };
+  const handleSetCourseColor = (courseTitle: string, colorKey: string, secondaryKeys: string[] = []) => {
+    saveCourseColor(courseTitle, colorKey, secondaryKeys);
+    const updated = getSavedCourseColors();
     setCourseColors(updated);
     if (onCourseColorChange) {
       onCourseColorChange(courseTitle, colorKey);
@@ -708,7 +715,7 @@ export default function TimetableView({
                         totalCols > 1 ? `calc(${100 / totalCols}% - 4px)` : "calc(100% - 8px)";
 
                       const courseName = (cls.title || cls.course).trim();
-                      const theme = getThemeForCourse(courseName, courseColors);
+                      const theme = getThemeForCourse(cls.title, courseColors, cls.course);
 
                       // Check if session is already completed today or on a past day of the week
                       const sessionEndTotalMins = cls.endMinutes;
@@ -768,7 +775,7 @@ export default function TimetableView({
         createPortal(
           (() => {
             const rawCourseName = (selectedClass.title || selectedClass.course).trim();
-            const currentTheme = getThemeForCourse(rawCourseName, courseColors);
+            const currentTheme = getThemeForCourse(selectedClass.title, courseColors, selectedClass.course);
 
             return (
               <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-[999] backdrop-blur-md animate-in fade-in duration-150">
@@ -806,7 +813,7 @@ export default function TimetableView({
                               <button
                                 key={key}
                                 type="button"
-                                onClick={() => handleSetCourseColor(rawCourseName, key)}
+                                onClick={() => handleSetCourseColor(rawCourseName, key, [selectedClass?.course || "", selectedClass?.courseCodeId || ""])}
                                 className={`w-4 h-4 rounded-full shrink-0 transition-all cursor-pointer relative ${
                                   isSelected
                                     ? "ring-2 ring-white scale-110 shadow-sm opacity-100"

@@ -77,7 +77,10 @@ export const COURSE_PALETTES: Record<string, CourseColorTheme> = {
 export const PALETTE_KEYS = Object.keys(COURSE_PALETTES);
 
 export function normalizeCourseKey(course: string): string {
-  return (course || "").trim().toUpperCase();
+  return (course || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, " ");
 }
 
 export function getSavedCourseColors(): Record<string, string> {
@@ -88,7 +91,7 @@ export function getSavedCourseColors(): Record<string, string> {
     const parsed = JSON.parse(raw);
     const normalized: Record<string, string> = {};
     for (const [key, val] of Object.entries(parsed)) {
-      normalized[normalizeCourseKey(key)] = String(val);
+      normalized[normalizeCourseKey(key)] = String(val).toLowerCase();
     }
     return normalized;
   } catch {
@@ -96,30 +99,65 @@ export function getSavedCourseColors(): Record<string, string> {
   }
 }
 
-export function saveCourseColor(courseKey: string, colorName: string): void {
-  if (typeof window === "undefined") return;
+export function saveCourseColor(courseKey: string, colorName: string, secondaryKeys: string[] = []): void {
+  if (typeof window === "undefined" || !courseKey) return;
   try {
     const current = getSavedCourseColors();
-    current[normalizeCourseKey(courseKey)] = colorName;
+    const cName = colorName.toLowerCase();
+    const primary = normalizeCourseKey(courseKey);
+    if (primary) current[primary] = cName;
+
+    for (const sec of secondaryKeys) {
+      if (sec) {
+        const cleanSec = normalizeCourseKey(sec);
+        if (cleanSec) current[cleanSec] = cName;
+      }
+    }
+
     localStorage.setItem("uni_planner_course_colors", JSON.stringify(current));
-  } catch {}
+    window.dispatchEvent(new CustomEvent("uni_planner_color_change", { detail: { colors: current } }));
+  } catch (err) {
+    console.error("Failed to save course color:", err);
+  }
 }
 
 export function getThemeForCourse(
   courseTitle: string,
-  overrides?: Record<string, string>
+  overrides?: Record<string, string>,
+  alternateTitle?: string
 ): CourseColorTheme {
   const clean = normalizeCourseKey(courseTitle);
+  const cleanAlt = alternateTitle ? normalizeCourseKey(alternateTitle) : "";
   const colors = overrides || getSavedCourseColors();
 
-  if (colors[clean] && COURSE_PALETTES[colors[clean]]) {
+  // 1. Direct exact matches
+  if (clean && colors[clean] && COURSE_PALETTES[colors[clean]]) {
     return COURSE_PALETTES[colors[clean]];
   }
+  if (cleanAlt && colors[cleanAlt] && COURSE_PALETTES[colors[cleanAlt]]) {
+    return COURSE_PALETTES[colors[cleanAlt]];
+  }
 
-  // Deterministic fallback hash
+  // 2. Controlled substring matching (requires >= 4 chars to prevent short-token false positives)
+  const storedKeys = Object.keys(colors);
+  for (const key of storedKeys) {
+    if (key.length >= 4) {
+      const matchClean = clean.length >= 4 && (clean.includes(key) || key.includes(clean));
+      const matchAlt = cleanAlt.length >= 4 && (cleanAlt.includes(key) || key.includes(cleanAlt));
+      if (matchClean || matchAlt) {
+        const val = colors[key];
+        if (COURSE_PALETTES[val]) {
+          return COURSE_PALETTES[val];
+        }
+      }
+    }
+  }
+
+  // 3. Deterministic hash fallback
   let hash = 0;
-  for (let i = 0; i < clean.length; i++) {
-    hash = (hash << 5) - hash + clean.charCodeAt(i);
+  const hashSource = clean || cleanAlt || "GENERAL";
+  for (let i = 0; i < hashSource.length; i++) {
+    hash = (hash << 5) - hash + hashSource.charCodeAt(i);
     hash |= 0;
   }
   const index = Math.abs(hash) % PALETTE_KEYS.length;
