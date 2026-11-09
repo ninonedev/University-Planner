@@ -80,6 +80,8 @@ interface NotesViewProps {
   activePage: PageDoc | undefined;
   spellcheck?: boolean;
   showWordCountHUD?: boolean;
+  lineNumbers?: boolean;
+  autoPair?: boolean;
   folders: NoteFolder[];
   tasks: TaskItem[];
   handleMovePageToFolder: (pageId: string, folderId?: string) => void;
@@ -133,6 +135,8 @@ const TEMPLATES = [
 export default function NotesView({
   spellcheck = true,
   showWordCountHUD = true,
+  lineNumbers = true,
+  autoPair = true,
 
   activePage,
   folders,
@@ -550,6 +554,8 @@ export default function NotesView({
                   <div className="w-full h-full p-2 sm:p-4">
                     <div spellCheck={spellcheck} className="w-full"><BlockNoteEditor
                     spellcheck={spellcheck}
+                    lineNumbers={lineNumbers}
+                    autoPair={autoPair}
                     ref={editorRef}
                       key={activePage.id}
                       initialContentJson={activePage.jsonContent || undefined}

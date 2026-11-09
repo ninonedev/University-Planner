@@ -14,6 +14,8 @@ export type EditorHandle = {
 };
 
 export type EditorProps = {
+  lineNumbers?: boolean;
+  autoPair?: boolean;
   spellcheck?: boolean;
   defaultMode?: "edit" | "preview";
   initialContentJson?: string;
@@ -184,7 +186,7 @@ function compileDocumentSafely(content: string): string {
 }
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
-  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, spellcheck = true },
+  { initialContentJson, initialMarkdown, onChangeDoc, defaultMode, spellcheck = true, lineNumbers = true, autoPair = true },
   ref
 ) {
   const isLoadedRef = useRef(false);
@@ -241,6 +243,95 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const editor = useCreateBlockNote({
     initialContent: safeInitialContent,
   });
+
+  
+  // Auto-Pair Brackets & Quotes
+  useEffect(() => {
+    if (!editor || !editor.domElement || !autoPair) return;
+
+    const pairs = {
+      "(": ")",
+      "[": "]",
+      "{": "}",
+      '"': '"',
+      "'": "'",
+      "$": "$",
+    };
+    const closingChars = new Set(Object.values(pairs));
+
+    const handleKeyDown = (e) => {
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+
+      // Skip-over closing char if cursor is directly before it
+      if (closingChars.has(e.key) && range.collapsed) {
+        const textNode = range.startContainer;
+        if (textNode && textNode.nodeType === Node.TEXT_NODE) {
+          const text = textNode.textContent || "";
+          if (text[range.startOffset] === e.key) {
+            e.preventDefault();
+            range.setStart(textNode, range.startOffset + 1);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+            return;
+          }
+        }
+      }
+
+      // Backspace between an empty pair deletes both
+      if (e.key === "Backspace" && range.collapsed) {
+        const textNode = range.startContainer;
+        if (textNode && textNode.nodeType === Node.TEXT_NODE) {
+          const text = textNode.textContent || "";
+          const prev = text[range.startOffset - 1];
+          const next = text[range.startOffset];
+          if (prev && pairs[prev] && pairs[prev] === next) {
+            e.preventDefault();
+            const before = text.slice(0, range.startOffset - 1);
+            const after = text.slice(range.startOffset + 1);
+            textNode.textContent = before + after;
+            const newRange = document.createRange();
+            newRange.setStart(textNode, range.startOffset - 1);
+            newRange.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(newRange);
+            return;
+          }
+        }
+      }
+
+      // Insert auto-closing pair
+      if (pairs[e.key]) {
+        e.preventDefault();
+        const close = pairs[e.key];
+        const selectedText = range.toString();
+        const inserted = e.key + selectedText + close;
+
+        const textNode = document.createTextNode(inserted);
+        range.deleteContents();
+        range.insertNode(textNode);
+
+        const newRange = document.createRange();
+        newRange.setStart(textNode, 1);
+        if (selectedText.length > 0) {
+          newRange.setEnd(textNode, 1 + selectedText.length);
+        } else {
+          newRange.collapse(true);
+        }
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+      }
+    };
+
+    const dom = editor.domElement;
+    dom.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      dom.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [editor, autoPair]);
 
   useEffect(() => {
     if (editor && editor.domElement) {
