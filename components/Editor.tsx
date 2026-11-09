@@ -281,7 +281,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         }
       }
 
-      // Backspace between an empty pair deletes both
+      // Backspace between an empty pair deletes both safely
       if (e.key === "Backspace" && range.collapsed) {
         const textNode = range.startContainer;
         if (textNode && textNode.nodeType === Node.TEXT_NODE) {
@@ -290,11 +290,14 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           const next = text[range.startOffset];
           if (prev && pairs[prev] && pairs[prev] === next) {
             e.preventDefault();
+            const targetOffset = Math.max(0, range.startOffset - 1);
             const before = text.slice(0, range.startOffset - 1);
             const after = text.slice(range.startOffset + 1);
             textNode.textContent = before + after;
+
             const newRange = document.createRange();
-            newRange.setStart(textNode, range.startOffset - 1);
+            const safeOffset = Math.min(targetOffset, (textNode.textContent || "").length);
+            newRange.setStart(textNode, safeOffset);
             newRange.collapse(true);
             sel.removeAllRanges();
             sel.addRange(newRange);
