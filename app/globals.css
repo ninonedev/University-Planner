@@ -477,11 +477,28 @@ body {
 
 
 /* Editor Code Block Line Numbers */
-.uni-editor-line-numbers pre,
-.uni-editor-line-numbers [data-content-type="codeBlock"] pre {
-  counter-reset: line;
+.uni-editor-line-numbers [data-content-type="codeBlock"],
+.uni-editor-line-numbers .bn-block-content[data-content-type="codeBlock"] {
   position: relative;
-  padding-left: 2.75rem !important;
+}
+
+.uni-editor-line-numbers [data-content-type="codeBlock"] pre {
+  padding-left: 3rem !important;
+  position: relative;
+  line-height: 1.6;
+}
+
+/* Fallback visible line index bar */
+.uni-editor-line-numbers [data-content-type="codeBlock"]::before {
+  content: "1";
+  position: absolute;
+  left: 0.85rem;
+  top: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: rgba(161, 161, 170, 0.4);
+  user-select: none;
+  pointer-events: none;
 }
 
 .uni-editor-line-numbers pre code {
