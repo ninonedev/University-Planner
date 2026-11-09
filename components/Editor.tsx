@@ -254,30 +254,32 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     const updateGutters = () => {
       const codeBlocks = dom.querySelectorAll('[data-content-type="codeBlock"]');
       codeBlocks.forEach((block) => {
-        const pre = block.querySelector("pre");
+        const el = block as HTMLElement;
+        const pre = el.querySelector("pre");
         if (!pre) return;
 
-        // If lineNumbers is disabled, remove existing gutters
+        let gutter = el.querySelector(".uni-code-gutter") as HTMLElement | null;
+
         if (!lineNumbers) {
-          const existing = block.querySelector(".uni-code-gutter");
-          if (existing) existing.remove();
+          if (gutter) gutter.remove();
           pre.style.paddingLeft = "";
           return;
         }
 
-        let gutter = block.querySelector(".uni-code-gutter") as HTMLElement | null;
         if (!gutter) {
           gutter = document.createElement("div");
           gutter.className = "uni-code-gutter";
           gutter.setAttribute("aria-hidden", "true");
-          block.insertBefore(gutter, pre);
+          el.prepend(gutter);
         }
 
         const codeText = pre.textContent || "";
-        const lineCount = Math.max(1, codeText.split("\n").length);
+        const lines = codeText.split("\n");
+        // Maintain count even if trailing newline
+        const lineCount = Math.max(1, lines.length);
         const numbers = Array.from({ length: lineCount }, (_, i) => i + 1).join("\n");
-        if (gutter.textContent !== numbers) {
-          gutter.textContent = numbers;
+        if (gutter.innerText !== numbers) {
+          gutter.innerText = numbers;
         }
       });
     };
@@ -359,7 +361,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         }
       }
 
-      // 2. Backspace between an empty pair deletes both safely
+            // 2. Backspace between an empty pair deletes both safely
       if (e.key === "Backspace" && range.collapsed) {
         const textNode = range.startContainer;
         if (textNode && textNode.nodeType === Node.TEXT_NODE) {
@@ -369,16 +371,21 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           if (prev && openPairs[prev] && openPairs[prev] === next) {
             e.preventDefault();
             const targetOffset = Math.max(0, range.startOffset - 1);
-            const before = text.slice(0, range.startOffset - 1);
+            const before = text.slice(0, Math.max(0, range.startOffset - 1));
             const after = text.slice(range.startOffset + 1);
             textNode.textContent = before + after;
 
+            const maxLen = (textNode.textContent || "").length;
+            const safeOffset = Math.min(Math.max(0, targetOffset), maxLen);
             const newRange = document.createRange();
-            const safeOffset = Math.min(targetOffset, (textNode.textContent || "").length);
-            newRange.setStart(textNode, safeOffset);
-            newRange.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(newRange);
+            try {
+              newRange.setStart(textNode, safeOffset);
+              newRange.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(newRange);
+            } catch (err) {
+              // Graceful fallback if DOM changed underneath
+            }
             return;
           }
         }
