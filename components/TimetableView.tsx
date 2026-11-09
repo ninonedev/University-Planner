@@ -30,6 +30,7 @@ import {
 } from "@/lib/courseColors";
 
 interface TimetableViewProps {
+  workspaceId?: string;
   classes: ParsedClassSession[];
   onOpenSyncModal: () => void;
   onOpenLectureNote?: (session: ParsedClassSession, colorThemeName: string) => void;
@@ -95,6 +96,7 @@ export default function TimetableView({
   autoScroll = true,
   dimPastClasses = true,
 
+  workspaceId,
   classes,
   onOpenSyncModal,
   onOpenLectureNote,
@@ -131,9 +133,11 @@ export default function TimetableView({
   const [exportFileName, setExportFileName] = useState("university-timetable.ics");
   const [exportLocation, setExportLocation] = useState("Downloads");
 
+  
   useEffect(() => {
     setCourseColors(getSavedCourseColors());
-  }, [classes]);
+  }, [workspaceId, classes]);
+
 
   useEffect(() => {
     const handleSync = (e?: any) => {
@@ -715,7 +719,7 @@ export default function TimetableView({
                         totalCols > 1 ? `calc(${100 / totalCols}% - 4px)` : "calc(100% - 8px)";
 
                       const courseName = (cls.title || cls.course).trim();
-                      const theme = getThemeForCourse(cls.title, courseColors, cls.course);
+                      const theme = getThemeForCourse(cls.title, courseColors, cls.course, (cls as any).color);
 
                       // Check if session is already completed today or on a past day of the week
                       const sessionEndTotalMins = cls.endMinutes;
@@ -775,7 +779,7 @@ export default function TimetableView({
         createPortal(
           (() => {
             const rawCourseName = (selectedClass.title || selectedClass.course).trim();
-            const currentTheme = getThemeForCourse(selectedClass.title, courseColors, selectedClass.course);
+            const currentTheme = getThemeForCourse(selectedClass.title, courseColors, selectedClass.course, (selectedClass as any).color);
 
             return (
               <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-[999] backdrop-blur-md animate-in fade-in duration-150">

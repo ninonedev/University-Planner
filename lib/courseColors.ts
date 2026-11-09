@@ -124,8 +124,14 @@ export function saveCourseColor(courseKey: string, colorName: string, secondaryK
 export function getThemeForCourse(
   courseTitle: string,
   overrides?: Record<string, string>,
-  alternateTitle?: string
+  alternateTitle?: string,
+  explicitColor?: string
 ): CourseColorTheme {
+  // 0. Explicit color on the session itself
+  if (explicitColor && COURSE_PALETTES[explicitColor.toLowerCase()]) {
+    return COURSE_PALETTES[explicitColor.toLowerCase()];
+  }
+
   const clean = normalizeCourseKey(courseTitle);
   const cleanAlt = alternateTitle ? normalizeCourseKey(alternateTitle) : "";
   const colors = overrides || getSavedCourseColors();
@@ -138,12 +144,12 @@ export function getThemeForCourse(
     return COURSE_PALETTES[colors[cleanAlt]];
   }
 
-  // 2. Controlled substring matching (requires >= 4 chars to prevent short-token false positives)
+  // 2. Substring matching
   const storedKeys = Object.keys(colors);
   for (const key of storedKeys) {
-    if (key.length >= 4) {
-      const matchClean = clean.length >= 4 && (clean.includes(key) || key.includes(clean));
-      const matchAlt = cleanAlt.length >= 4 && (cleanAlt.includes(key) || key.includes(cleanAlt));
+    if (key.length >= 3) {
+      const matchClean = clean.length >= 3 && (clean.includes(key) || key.includes(clean));
+      const matchAlt = cleanAlt.length >= 3 && (cleanAlt.includes(key) || key.includes(cleanAlt));
       if (matchClean || matchAlt) {
         const val = colors[key];
         if (COURSE_PALETTES[val]) {

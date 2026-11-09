@@ -3126,7 +3126,40 @@ Active Content: ${activePage?.markdown || "None"}`;
     if (!courseTitle) return;
     const cleanCourse = courseTitle.trim().toLowerCase();
 
-    // 1. Synchronously pre-calculate matched folder IDs to eliminate setter closure race conditions
+    // 1. Update scheduleClasses in active workspace and persist
+    setScheduleClasses((prevClasses) => {
+      let changed = false;
+      const updated = prevClasses.map((cls) => {
+        const title = (cls.title || "").toLowerCase();
+        const course = (cls.course || "").toLowerCase();
+        const codeId = (cls.courseCodeId || "").toLowerCase();
+        if (
+          title === cleanCourse ||
+          course === cleanCourse ||
+          codeId === cleanCourse ||
+          title.includes(cleanCourse) ||
+          cleanCourse.includes(title) ||
+          course.includes(cleanCourse) ||
+          cleanCourse.includes(course)
+        ) {
+          changed = true;
+          return { ...cls, color: colorKey };
+        }
+        return cls;
+      });
+
+      if (changed) {
+        try {
+          safeSetLocalStorage(getClassesStorageKey(activeWorkspace?.id), JSON.stringify(updated));
+        } catch (e) {
+          console.error("Failed to persist classes color update:", e);
+        }
+        return updated;
+      }
+      return prevClasses;
+    });
+
+    // 2. Synchronously pre-calculate matched folder IDs
     const matchedFolderIds = new Set<string>();
     folders.forEach((f) => {
       const folderName = f.name.trim().toLowerCase();
@@ -3135,7 +3168,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       }
     });
 
-    // 2. Persist & Update Folders
+    // 3. Persist & Update Folders
     setFolders((prevFolders) => {
       let changed = false;
       const nextFolders = prevFolders.map((f) => {
@@ -3157,7 +3190,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       return prevFolders;
     });
 
-    // 3. Persist & Update Notes / Pages
+    // 4. Persist & Update Notes / Pages
     setPages((prevPages) => {
       let pagesChanged = false;
       const nextPages = prevPages.map((p) => {
@@ -3532,6 +3565,7 @@ handleJumpToPage={handleJumpToPage}
             {activeTab === "timetable" && (
           <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
+            workspaceId={activeWorkspace?.id}
             onCourseColorChange={handleCourseColorSync}
             classes={scheduleClasses}
             workWeekOnly={timetableWorkWeekOnly}
