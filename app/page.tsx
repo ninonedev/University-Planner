@@ -328,7 +328,13 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [aiPersona, setAiPersona] = useState<"socratic" | "professor" | "summarizer" | "custom">("socratic");
   const [customPersonaPrompt, setCustomPersonaPrompt] = useState("");
   const [aiTemperature, setAiTemperature] = useState<number>(0.7);
-  const [fontMode, setFontMode] = useState<"sans" | "serif">("sans");
+  const [fontMode, setFontMode] = useState<"sans" | "serif">(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_pref_font_mode");
+      return saved === "serif" ? "serif" : "sans";
+    }
+    return "sans";
+  });
 
   
 
@@ -3160,7 +3166,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             <div className="flex items-center gap-2.5">
               <div
                 title={saveStatus === "saving" ? "Saving changes..." : "All changes saved to disk"}
-                className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] transition-colors duration-200"
+                className="flex items-center justify-center w-7 h-7 rounded-xl apple-liquid-pill transition-colors duration-200"
               >
                 <HardDrive
                   className={`w-3.5 h-3.5 transition-colors duration-300 ${
@@ -3189,12 +3195,12 @@ Active Content: ${activePage?.markdown || "None"}`;
               {nearestExam && (
                 <button
                   onClick={() => setIsCountdownDrawerOpen(true)}
-                  className={`hidden md:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer shadow-sm group ${
+                  className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] group ${
                     nearestExam.daysRemaining <= 1
-                      ? "bg-rose-950/70 border-rose-700/80 text-rose-200 "
+                      ? "bg-rose-500/15 border-rose-400/35 text-rose-200 shadow-[0_0_14px_rgba(244,63,94,0.2)]"
                       : nearestExam.daysRemaining <= 5
-                      ? "bg-amber-950/60 border-amber-700/70 text-amber-200"
-                      : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-indigo-500/70"
+                      ? "bg-amber-500/15 border-amber-400/35 text-amber-200 shadow-[0_0_14px_rgba(245,158,11,0.16)]"
+                      : "apple-liquid-pill text-zinc-200 hover:border-white/25 hover:text-white"
                   }`}
                 >
                   <Flame className={`w-3.5 h-3.5 ${nearestExam.daysRemaining <= 1 ? "text-rose-400" : "text-amber-400"}`} />
@@ -5009,7 +5015,7 @@ handleJumpToPage={handleJumpToPage}
                       <div className="grid grid-cols-2 gap-3 pt-1">
                         <button
                           type="button"
-                          onClick={() => setFontMode("sans")}
+                          onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
                           className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
                             fontMode === "sans"
                               ? "apple-liquid-glass-active border-indigo-500/50 text-white font-semibold shadow-md"
@@ -5021,7 +5027,7 @@ handleJumpToPage={handleJumpToPage}
                         </button>
                         <button
                           type="button"
-                          onClick={() => setFontMode("serif")}
+                          onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
                           className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
                             fontMode === "serif"
                               ? "apple-liquid-glass-active border-indigo-500/50 text-white font-semibold shadow-md"
@@ -5899,10 +5905,10 @@ handleJumpToPage={handleJumpToPage}
       {showHistoryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="apple-liquid-panel rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-white">
-            <div className="p-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+            <div className="p-4 border-b border-white/10 flex items-center justify-between">
               <div>
-                <h3 className="font-semibold text-stone-900 dark:text-stone-100 text-sm">Version History</h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400">Restore any auto-saved snapshot of this note</p>
+                <h3 className="font-semibold text-white text-sm">Version History</h3>
+                <p className="text-xs text-zinc-400">Restore any auto-saved snapshot of this note</p>
               </div>
               <button 
                 onClick={() => setShowHistoryModal(false)}
@@ -5927,10 +5933,10 @@ handleJumpToPage={handleJumpToPage}
                   return (
                     <div 
                       key={i} 
-                      className="flex items-center justify-between p-3 rounded-xl border border-stone-100 dark:border-stone-800/80 bg-stone-50 dark:bg-stone-800/40 hover:border-stone-300 dark:hover:border-stone-700 transition-all"
+                      className="flex items-center justify-between p-3 rounded-xl border apple-liquid-glass transition-all"
                     >
                       <div>
-                        <div className="text-xs font-semibold text-stone-800 dark:text-stone-200">
+                        <div className="text-xs font-semibold text-white">
                           {dateFormatted} at {timeFormatted} {i === 0 && <span className="ml-1 text-[10px] text-emerald-500 font-normal">(Latest)</span>}
                         </div>
                         <div className="text-[11px] text-stone-400">
@@ -5939,7 +5945,7 @@ handleJumpToPage={handleJumpToPage}
                       </div>
                       <button
                         onClick={() => handleRestoreSnapshot(snap)}
-                        className="px-3 py-1 bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
+                        className="px-3 py-1 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/35 rounded-xl text-xs font-semibold transition cursor-pointer active:scale-95"
                       >
                         Restore
                       </button>
@@ -5949,7 +5955,7 @@ handleJumpToPage={handleJumpToPage}
               )}
             </div>
 
-            <div className="p-3 bg-stone-50 dark:bg-stone-900/60 border-t border-stone-200 dark:border-stone-800 flex justify-end">
+            <div className="p-3 bg-black/25 border-t border-white/10 flex justify-end">
               <button
                 onClick={() => setShowHistoryModal(false)}
                 className="px-3 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"

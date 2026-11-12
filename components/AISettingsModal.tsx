@@ -79,7 +79,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div 
-        className="w-full max-w-md bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-5 space-y-5"
+        className="w-full max-w-md apple-liquid-panel rounded-3xl shadow-2xl p-6 space-y-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-color)]/60 pb-3">
@@ -101,7 +101,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
         </div>
 
         {/* Provider Tabs */}
-        <div className="grid grid-cols-5 gap-1 p-1 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)]/60">
+        <div className="grid grid-cols-5 gap-1 p-1 bg-black/40 rounded-2xl border border-white/10 shadow-inner">
           {PROVIDER_OPTIONS.map(({ id, label }) => (
             <button
               key={id}
@@ -109,8 +109,8 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
               onClick={() => handleProviderChange(id)}
               className={`py-1.5 px-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-center ${
                 config.provider === id 
-                  ? "bg-[var(--bg-card)] text-indigo-400 shadow-sm border border-[var(--border-color)] font-semibold" 
-                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
               {label}
@@ -131,7 +131,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
                 placeholder="e.g. http://localhost:11434/v1 or https://api.groq.com/openai/v1"
                 value={config.baseUrl || ""}
                 onChange={(e) => setConfig({ ...config, baseUrl: e.target.value })}
-                className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl text-[var(--text-main)] placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70"
+                className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70"
               />
             </div>
           )}
@@ -146,7 +146,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
               placeholder={getApiKeyPlaceholder()}
               value={config.apiKey}
               onChange={(e) => setConfig({ ...config, apiKey: e.target.value })}
-              className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl text-[var(--text-main)] placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
+              className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
             />
           </div>
 
@@ -160,7 +160,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
               placeholder={DEFAULT_MODELS[config.provider]}
               value={config.model}
               onChange={(e) => setConfig({ ...config, model: e.target.value })}
-              className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl text-[var(--text-main)] placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
+              className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
             />
           </div>
         </div>

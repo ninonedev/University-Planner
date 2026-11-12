@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: "New York", "Iowan Old Style", Georgia, Cambria, "Times New Roman", serif;
+}
+
 :root,
 [data-theme="dark"] {
   --background: #0d0d11;
@@ -52,7 +58,7 @@ body {
     radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.07) 0px, transparent 50%),
     radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.07) 0px, transparent 50%),
     radial-gradient(at 50% 50%, rgba(20, 20, 25, 1) 0px, #0b0b0e 100%);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   overflow: hidden;
 }
 
@@ -236,4 +242,13 @@ body {
 .bn-block-content[data-is-empty-and-focused] [data-placeholder]::before,
 .bn-editor [data-placeholder]::before {
   color: transparent !important;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.35);
+  color: #ffffff;
 }

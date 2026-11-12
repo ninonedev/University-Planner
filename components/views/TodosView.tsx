@@ -202,7 +202,7 @@ export default function TodosView({
       {/* Task List Items */}
       <div className="space-y-2.5">
         {filteredQuickTodos.length === 0 ? (
-          <div className="text-center py-16 px-4 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-xl">
+          <div className="text-center py-16 px-4 rounded-3xl apple-liquid-glass">
             <Sparkles className="w-6 h-6 text-teal-400/60 mx-auto mb-2" />
             <p className="text-sm font-medium text-zinc-300">
               {todoFilter === "completed"
@@ -228,8 +228,8 @@ export default function TodosView({
                 key={todo.id}
                 className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
                   todo.done
-                    ? "bg-white/[0.015] border-white/5 opacity-60 hover:opacity-85"
-                    : "bg-white/[0.03] border-white/10 hover:border-teal-500/30 hover:bg-white/[0.04] shadow-sm"
+                    ? "bg-white/[0.015] border-white/5 opacity-55 hover:opacity-85"
+                    : "apple-liquid-glass hover:border-teal-400/35"
                 }`}
               >
                 {/* Main Task Row */}
@@ -288,7 +288,7 @@ export default function TodosView({
                       {isPickerOpen && (
                         <div
                           ref={pickerRef}
-                          className="absolute right-0 top-full mt-2 w-72 p-3 rounded-2xl bg-zinc-950/90 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2.5"
+                          className="absolute right-0 top-full mt-2 w-72 p-3.5 rounded-2xl apple-liquid-panel shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2.5"
                         >
                           <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                             <span className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -318,7 +318,7 @@ export default function TodosView({
                           </div>
 
                           {/* Notes List */}
-                          <div className="max-h-48 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                          <div className="max-h-48 overflow-y-auto space-y-1 pr-2 custom-scrollbar">
                             {filteredPages.length === 0 ? (
                               <div className="text-center py-4 text-[11px] text-zinc-500">
                                 {pages.length === 0 ? "No notes found in workspace" : "No matching notes"}
