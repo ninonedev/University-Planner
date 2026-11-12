@@ -433,7 +433,7 @@ function ContinuousPdfViewer({
     const container = containerRef.current;
     if (!container || !doc) return;
 
-    let debounceTimer: any = null;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
     const detectCurrentPage = () => {
       if (lockScrollEventsRef.current || isRestoringInitialRef.current) return;
@@ -441,6 +441,7 @@ function ContinuousPdfViewer({
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
 
+      const containerRect = container.getBoundingClientRect();
       const viewportTop = container.scrollTop;
       const viewportBottom = viewportTop + container.clientHeight;
 
@@ -448,9 +449,13 @@ function ContinuousPdfViewer({
       let dominantPage = targetPageRef.current;
 
       pages.forEach((pageEl) => {
-        const pageTop = pageEl.offsetTop - container.offsetTop;
-        const pageBottom = pageTop + pageEl.offsetHeight;
-        const overlap = Math.max(0, Math.min(viewportBottom, pageBottom) - Math.max(viewportTop, pageTop));
+        const pageRect = pageEl.getBoundingClientRect();
+        const pageTop = pageRect.top - containerRect.top + container.scrollTop;
+        const pageBottom = pageTop + pageRect.height;
+        const overlap = Math.max(
+          0,
+          Math.min(viewportBottom, pageBottom) - Math.max(viewportTop, pageTop)
+        );
         if (overlap > maxOverlap) {
           maxOverlap = overlap;
           const p = Number(pageEl.getAttribute("data-page-num"));
