@@ -3731,7 +3731,7 @@ handleJumpToPage={handleJumpToPage}
         </section>
 
         {/* Floating Mini Timer: visible when navigating other tabs while timer is running or elapsed */}
-        {hasMounted && activeTab !== "pomodoro" && (showFloatingTimer || timerRunning || (timerMode === "focus" ? timerSeconds !== focusMins * 60 : timerSeconds !== breakMins * 60)) && (
+        {hasMounted && activeTab !== "pomodoro" && (activeTab === "coursebooks" || showFloatingTimer || timerRunning || (timerMode === "focus" ? timerSeconds !== focusMins * 60 : timerSeconds !== breakMins * 60)) && (
           <FloatingMiniTimer
             timerMode={timerMode}
             timerSeconds={timerSeconds}

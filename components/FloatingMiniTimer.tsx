@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Play, Pause, RotateCw, ArrowUpRight, Minus, Timer } from "lucide-react";
 
 interface FloatingMiniTimerProps {
@@ -25,6 +26,8 @@ export default function FloatingMiniTimer({
   onClose,
 }: FloatingMiniTimerProps) {
   const [isMinimized, setIsMinimized] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const mins = Math.floor(timerSeconds / 60);
   const secs = timerSeconds % 60;
@@ -37,11 +40,12 @@ export default function FloatingMiniTimer({
 
   // Collapsed Pill View (Liquid Glass Pill)
   if (isMinimized) {
-    return (
+    if (!mounted) return null;
+    return createPortal(
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-[120] flex items-center gap-2 px-3.5 py-2 rounded-full apple-liquid-pill text-zinc-300 shadow-[0_8px_32px_rgba(0,0,0,0.55)] hover:border-indigo-400/40 hover:text-white transition-all duration-200 cursor-pointer group active:scale-95"
+        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-3.5 py-2 rounded-full apple-liquid-pill text-zinc-300 shadow-[0_8px_32px_rgba(0,0,0,0.55)] hover:border-indigo-400/40 hover:text-white transition-all duration-200 cursor-pointer group active:scale-95"
         title="Click to expand Focus Timer"
       >
         <span className="relative flex h-2 w-2">
@@ -66,15 +70,17 @@ export default function FloatingMiniTimer({
         <span className="font-mono text-xs font-bold tabular-nums text-white">
           {timeFormatted}
         </span>
-      </button>
+      </button>,
+      document.body
     );
   }
 
   // Expanded Floating Bar View (Liquid Glass Panel)
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <aside
       aria-label="Floating Focus Timer"
-      className="fixed bottom-6 right-6 z-[120] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl apple-liquid-panel shadow-[0_16px_40px_rgba(0,0,0,0.7)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
+      className="fixed bottom-6 right-6 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl apple-liquid-panel shadow-[0_16px_40px_rgba(0,0,0,0.7)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
     >
       {/* Play / Pause Toggle Button */}
       <button
@@ -144,6 +150,7 @@ export default function FloatingMiniTimer({
           <Minus className="w-3.5 h-3.5" />
         </button>
       </div>
-    </aside>
+    </aside>,
+    document.body
   );
 }
