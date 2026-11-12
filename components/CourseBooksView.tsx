@@ -323,6 +323,13 @@ function ContinuousPdfViewer({
       containerRef.current.scrollTop = exactTop;
     };
 
+    const guardResetScroll = () => {
+      if (!userHasInteractedRef.current && containerRef.current && containerRef.current.scrollTop < 30) {
+        snapToTarget();
+      }
+    };
+    container.addEventListener("scroll", guardResetScroll, { passive: true });
+
     snapToTarget();
     const raf = requestAnimationFrame(() => {
       snapToTarget();
@@ -345,6 +352,7 @@ function ContinuousPdfViewer({
       clearTimeout(t2);
       clearTimeout(t3);
       ro.disconnect();
+      container.removeEventListener("scroll", guardResetScroll);
     };
   }, [doc, numPages, initialPage, containerWidth, defaultAspectRatio]);
 
@@ -450,13 +458,11 @@ function ContinuousPdfViewer({
 
     container.addEventListener("wheel", markUserInteracted, { passive: true });
     container.addEventListener("touchmove", markUserInteracted, { passive: true });
-    container.addEventListener("pointerdown", markUserInteracted, { passive: true });
     container.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       container.removeEventListener("wheel", markUserInteracted);
       container.removeEventListener("touchmove", markUserInteracted);
-      container.removeEventListener("pointerdown", markUserInteracted);
       container.removeEventListener("scroll", handleScroll);
       if (debounceTimer) clearTimeout(debounceTimer);
     };
@@ -528,12 +534,16 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     }
   };
 
-  const persistBookPage = (bookId: string | null, page: number) => {
+  const persistBookPage = (bookId: string | null, page: number, allowPageOne = false) => {
     if (typeof window === "undefined" || !bookId || page < 1) return;
     if (!isRememberPageEnabled()) return;
     try {
       const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
       const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+      // Never allow passive scroll detection to clobber an existing saved page with 1
+      if (page === 1 && !allowPageOne && (bmMap[bookId] || 1) > 1) {
+        return;
+      }
       bmMap[bookId] = page;
       localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(bmMap));
     } catch {}
@@ -1413,7 +1423,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         const prev = Math.max(1, currentPage - 1);
                         setCurrentPage(prev);
                         setInputPage(String(prev));
-                        persistBookPage(activeBookId, prev);
+                        persistBookPage(activeBookId, prev, true);
                       }}
                       disabled={currentPage <= 1}
                       className="p-1 text-zinc-400 hover:text-white disabled:opacity-25 transition cursor-pointer"
@@ -1430,7 +1440,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                           const clamped = Math.max(1, Math.min(totalPages || 999, val));
                           setCurrentPage(clamped);
                           setInputPage(String(clamped));
-                          persistBookPage(activeBookId, clamped);
+                          persistBookPage(activeBookId, clamped, true);
                         }
                       }}
                       className="flex items-center gap-1.5 shrink-0 whitespace-nowrap"
@@ -1447,7 +1457,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               const clamped = Math.max(1, Math.min(totalPages || 999, val));
                           setCurrentPage(clamped);
                           setInputPage(String(clamped));
-                          persistBookPage(activeBookId, clamped);
+                          persistBookPage(activeBookId, clamped, true);
                             }
                           }}
                           className="w-auto min-w-[1ch] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-white p-0 m-0"
