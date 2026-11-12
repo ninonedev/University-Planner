@@ -1145,7 +1145,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       )}
 
       {/* Main Glass Workspace Frame */}
-      <div className={isFullScreen ? "flex-1 flex w-full h-full overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10"}>
+      <div className={isFullScreen ? "fixed inset-0 z-50 flex w-screen h-screen overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 h-[calc(100vh-170px)] min-h-[560px] max-h-[920px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10"}>
         {/* Left Sidebar: Folder Tree & Subject Shelves */}
         <div className={isFullScreen ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
           <div className="relative">
@@ -1333,7 +1333,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         </div>
 
         {/* Center / Right Content: Bookshelf or Embedded PDF Reader */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full">
           {activeBook && activePdfUrl ? (
             /* PDF In-App Reader (Liquid Glass) */
             <div
@@ -1511,7 +1511,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
               {/* Reader Canvas Container */}
               <div
-                className={`flex-1 w-full h-full bg-black/80 overflow-hidden flex justify-center items-start ${
+                className={`flex-1 min-h-0 w-full bg-black/80 overflow-hidden flex justify-center items-stretch ${
                   isFullScreen ? "p-0" : "p-2 sm:p-4"
                 }`}
               >
