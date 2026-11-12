@@ -3344,11 +3344,12 @@ Active Content: ${activePage?.markdown || "None"}`;
 
               {!isRightSidebarOpen && (
                 <button
+                  type="button"
                   onClick={() => setIsRightSidebarOpen(true)}
-                  className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:scale-105 transition cursor-pointer border border-[var(--border-color)] shadow-sm flex items-center justify-center group"
+                  className="p-2 rounded-xl apple-liquid-pill hover:border-white/25 hover:bg-white/[0.08] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center group"
                   title="Open AI Tutor (⌘J)"
                 >
-                  <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_8px_rgba(142,113,255,0.4)] group-hover:scale-110 transition-transform" />
+                  <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_8px_rgba(142,113,255,0.45)] group-hover:scale-110 transition-transform" />
                 </button>
               )}
             </div>
@@ -3360,7 +3361,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           <div className={`w-full flex-1 min-h-0 flex flex-col ${
             (activeTab === "notes" || activeTab === "timetable" || activeTab === "coursebooks")
               ? "overflow-hidden max-w-none px-4"
-              : "overflow-y-auto max-w-5xl mx-auto px-2 md:px-4 py-2"
+              : "overflow-y-auto max-w-6xl mx-auto px-2 md:px-4 py-2"
           }`}>
 
             {/* TAB 1: ACADEMIC PLANNER */}
@@ -3835,7 +3836,7 @@ handleJumpToPage={handleJumpToPage}
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleSaveFolderModal}
-            className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl"
+            className="apple-liquid-panel rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
@@ -3863,7 +3864,7 @@ handleJumpToPage={handleJumpToPage}
                   placeholder="e.g. Physics 101, Data Structures..."
                   value={folderNameInput}
                   onChange={(e) => setFolderNameInput(e.target.value)}
-                  className="w-full bg-[var(--bg-card)] border border-[#333] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] outline-none focus:border-indigo-500"
+                  className="w-full apple-liquid-pill rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-400 outline-none focus:border-white/40 transition"
                 />
               </div>
 
@@ -3938,7 +3939,7 @@ handleJumpToPage={handleJumpToPage}
       {/* QUICK COLOR PICKER POPUP */}
       {colorPickerTarget && (
         <div onClick={() => setColorPickerTarget(null)} className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-          <div ref={colorPickerRef} onClick={(e) => e.stopPropagation()} className="bg-[var(--bg-card)] border border-[#333] rounded-2xl p-4 shadow-2xl space-y-3 w-64 animate-in fade-in zoom-in-95 duration-100">
+          <div ref={colorPickerRef} onClick={(e) => e.stopPropagation()} className="apple-liquid-panel rounded-3xl p-5 shadow-2xl space-y-3 w-72 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2 text-xs font-semibold text-[var(--text-main)]">
               <span>Choose Color Badge</span>
               <button onClick={() => setColorPickerTarget(null)} className="text-[#777] hover:text-[var(--text-main)] cursor-pointer"><X className="w-3.5 h-3.5" /></button>
@@ -3962,7 +3963,7 @@ handleJumpToPage={handleJumpToPage}
 {/* TRASH MANAGEMENT MODAL */}
       {isTrashOpen && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-[38.5rem] w-full p-6 space-y-5 shadow-2xl">
+          <div className="apple-liquid-panel rounded-3xl max-w-[38.5rem] w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Trash2 className="w-4 h-4 text-[var(--text-muted)]" />
@@ -4010,7 +4011,7 @@ handleJumpToPage={handleJumpToPage}
                         {trashedDecks.map((deck) => (
                           <div
                             key={deck.id}
-                            className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition"
+                            className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                           >
                             <div className="flex items-center gap-2.5 truncate">
                               <Layers className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -4064,7 +4065,7 @@ handleJumpToPage={handleJumpToPage}
                           const swatch = getSwatch(folder.color);
 
                           return (
-                            <div key={folder.id} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                            <div key={folder.id} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate">
                                 <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
                                 <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -4110,7 +4111,7 @@ handleJumpToPage={handleJumpToPage}
                         {trashedSessions.map((session, sIdx) => {
                           const sTitle = session.title || session.course || "Untitled Session";
                           return (
-                            <div key={session.id || sIdx} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                            <div key={session.id || sIdx} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate pr-2">
                                 <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
                                   <Calendar className="w-3.5 h-3.5" />
@@ -4159,7 +4160,7 @@ handleJumpToPage={handleJumpToPage}
                         {trashedPages
                           .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
                           .map((page, idx) => (
-                            <div key={`${page.id}-${idx}`} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                            <div key={`${page.id}-${idx}`} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate pr-2">
                                 <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0">
                                   <FileText className="w-3.5 h-3.5" />
@@ -4195,7 +4196,7 @@ handleJumpToPage={handleJumpToPage}
                     {trashedBooks.map((b) => (
                       <div
                         key={b.id}
-                        className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-card)] border border-[#333] text-xs"
+                        className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <BookOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
@@ -4239,7 +4240,7 @@ handleJumpToPage={handleJumpToPage}
                     <div className="space-y-1.5 pt-1">
                       <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Exam Targets</span>
                       {trashedExams.map((exam) => (
-                        <div key={exam.id} className="flex items-center justify-between p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs">
+                        <div key={exam.id} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                           <div className="flex items-center gap-2 truncate">
                             <GraduationCap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                             <span className="font-semibold text-amber-400">{exam.courseCode}:</span>
@@ -4279,7 +4280,7 @@ handleJumpToPage={handleJumpToPage}
             <div className="flex justify-end pt-2 border-t border-[var(--border-color)]">
               <button
                 onClick={() => setIsTrashOpen(false)}
-                className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-surface-hover)] hover:bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-main)] transition cursor-pointer shadow-sm"
+                className="px-4 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] hover:border-white/25 text-xs font-semibold text-white transition cursor-pointer active:scale-95"
               >
                 Close
               </button>
@@ -4291,7 +4292,7 @@ handleJumpToPage={handleJumpToPage}
             {/* MODAL: Link Course Folder to Exam */}
       {linkingExam && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col">
+          <div className="apple-liquid-panel rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Folder className="w-4 h-4 text-indigo-400" />
@@ -4389,7 +4390,7 @@ handleJumpToPage={handleJumpToPage}
       {/* MODAL: Link Notes to Task Selector */}
       {linkingTask && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl flex flex-col text-[var(--text-main)]">
+          <div className="apple-liquid-panel rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl flex flex-col text-white">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Link2 className="w-4 h-4 text-indigo-500" />
@@ -4614,7 +4615,7 @@ handleJumpToPage={handleJumpToPage}
       {/* Flashcard Spaced Repetition Modal */}
       {activeReviewDeck && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl flex flex-col">
+          <div className="apple-liquid-panel rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-indigo-400" />
@@ -4628,7 +4629,7 @@ handleJumpToPage={handleJumpToPage}
 
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className="min-h-[220px] p-6 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-indigo-500/40 flex flex-col justify-between cursor-pointer transition select-none text-center"
+              className="min-h-[220px] p-6 rounded-2xl apple-liquid-glass hover:border-indigo-400/40 flex flex-col justify-between cursor-pointer transition select-none text-center"
             >
               <div className="text-[10px] font-mono text-[#666] uppercase">
                 {isFlipped ? "Answer" : "Question (Click to flip)"}
@@ -4685,7 +4686,7 @@ handleJumpToPage={handleJumpToPage}
       {/* Grounded Diagnostic Exam Mock Quiz Modal */}
       {diagnosticExam && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1E1E22] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-5 shadow-2xl flex flex-col max-h-[85vh]">
+          <div className="apple-liquid-panel rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl flex flex-col max-h-[85vh]">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3 shrink-0">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-400" />
@@ -4820,9 +4821,9 @@ handleJumpToPage={handleJumpToPage}
       {/* Comprehensive Settings Modal */}
       {isSettingsModalOpen && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-6 z-50 animate-in fade-in duration-200">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl h-[700px] max-h-[90vh] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
+          <div className="apple-liquid-panel rounded-3xl w-full max-w-5xl h-[700px] max-h-[90vh] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Left Sidebar Navigation */}
-            <div className="w-64 border-r border-[var(--border-color)] bg-[var(--bg-surface)]/60 p-4 flex flex-col justify-between shrink-0">
+            <div className="w-64 border-r border-white/10 bg-black/25 p-4 flex flex-col justify-between shrink-0">
               <div className="space-y-1">
                 <div className="px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                   Settings
@@ -4878,8 +4879,8 @@ handleJumpToPage={handleJumpToPage}
                   onClick={() => setSettingsTab("ai")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
                     settingsTab === "ai"
-                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <Sparkles className="w-4 h-4" />
@@ -4889,8 +4890,8 @@ handleJumpToPage={handleJumpToPage}
                   onClick={() => setSettingsTab("data")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
                     settingsTab === "data"
-                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <HardDrive className="w-4 h-4" />
@@ -4900,8 +4901,8 @@ handleJumpToPage={handleJumpToPage}
                   onClick={() => setSettingsTab("shortcuts")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
                     settingsTab === "shortcuts"
-                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <Keyboard className="w-4 h-4" />
@@ -4912,22 +4913,22 @@ handleJumpToPage={handleJumpToPage}
                   onClick={() => setSettingsTab("about")}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
                     settingsTab === "about"
-                      ? "bg-indigo-500/15 text-indigo-400 font-semibold"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <HelpCircle className="w-4 h-4" />
                   About & System
                 </button>
               </div>
-              <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] text-[11px] text-[var(--text-muted)] space-y-1">
+              <div className="p-3 apple-liquid-glass rounded-2xl text-[11px] text-zinc-400 space-y-1">
                 <div className="font-semibold text-[var(--text-main)]">Uni Planner v2.4</div>
                 <div>Tauri & Web Native</div>
               </div>
             </div>
 
             {/* Right Content Pane */}
-            <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-card)]">
+            <div className="flex-1 flex flex-col overflow-hidden bg-transparent">
               {/* Header */}
               <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
                 <h3 className="font-semibold text-sm text-white capitalize">
@@ -5400,7 +5401,7 @@ handleJumpToPage={handleJumpToPage}
 
                 {settingsTab === "ai" && (
                   <div className="space-y-4">
-                    <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] space-y-4 shadow-sm">
+                    <div className="p-4 apple-liquid-glass rounded-2xl space-y-4 shadow-sm">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">AI Model Provider</div>
                         <p className="text-[var(--text-muted)]">Choose which engine powers your AI Tutor & study tools.</p>
@@ -5592,7 +5593,7 @@ handleJumpToPage={handleJumpToPage}
                   <div className="space-y-3">
                     <StorageInsights onTriggerBackup={handleExportWorkspaceBackup} />
                     <BackupRestoreManager />
-                    <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] flex items-center justify-between gap-4">
+                    <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Import PDF Slide Deck</div>
                         <p className="text-[var(--text-muted)]">Upload course slides and automatically parse chapters or milestones.</p>
@@ -5606,7 +5607,7 @@ handleJumpToPage={handleJumpToPage}
                       </button>
                     </div>
 
-                    <div className="p-4 bg-[var(--bg-surface)]/60 rounded-xl border border-[var(--border-color)] flex items-center justify-between gap-4">
+                    <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Full Workspace Backup (.zip)</div>
                         <p className="text-[var(--text-muted)]">Download a complete snapshot of all notes, tasks, grades, and attachments.</p>
@@ -5625,7 +5626,7 @@ handleJumpToPage={handleJumpToPage}
                 {settingsTab === "shortcuts" && (
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="p-3 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-2">
+                      <div className="p-3 apple-liquid-glass rounded-2xl space-y-2">
                         <span className="font-semibold text-[var(--text-main)] block mb-1">Navigation</span>
                         <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 1</span></div>
                         <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 2</span></div>
@@ -5633,7 +5634,7 @@ handleJumpToPage={handleJumpToPage}
                         <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 4</span></div>
                         <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 5</span></div>
                       </div>
-                      <div className="p-3 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-2">
+                      <div className="p-3 apple-liquid-glass rounded-2xl space-y-2">
                         <span className="font-semibold text-[var(--text-main)] block mb-1">Tools & Palette</span>
                         <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ K</span></div>
                         <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ N</span></div>
@@ -5649,7 +5650,7 @@ handleJumpToPage={handleJumpToPage}
 
                 {settingsTab === "about" && (
                   <div className="space-y-4">
-                    <div className="p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-color)] space-y-2">
+                    <div className="p-4 apple-liquid-glass rounded-2xl space-y-2">
                       <div className="font-semibold text-[var(--text-main)] text-sm">Uni Planner Professional Edition</div>
                       <p className="text-[var(--text-muted)] leading-relaxed">
                         Built with Tauri, Next.js, and Tailwind CSS. Designed for rigorous academic scheduling, high-speed markdown note-taking, and active recall.
@@ -5671,7 +5672,7 @@ handleJumpToPage={handleJumpToPage}
       {/* PDF Modal */}
       {isPdfModalOpen && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+          <div className="apple-liquid-panel rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><UploadCloud className="w-4 h-4 text-purple-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import PDF Slide Deck</h3></div>
               <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
@@ -5704,7 +5705,7 @@ handleJumpToPage={handleJumpToPage}
       {/* Upcoming Exams Drawer */}
       {isCountdownDrawerOpen && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+          <div className="apple-liquid-panel rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3 shrink-0">
               <div className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-rose-400" />
@@ -5845,7 +5846,7 @@ handleJumpToPage={handleJumpToPage}
       {/* Syllabus Modal */}
       {isSyllabusOpen && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+          <div className="apple-liquid-panel rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import Syllabus</h3></div>
               <button onClick={() => setIsSyllabusOpen(false)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
@@ -5864,7 +5865,7 @@ handleJumpToPage={handleJumpToPage}
       {/* Shortcuts Directory (Cmd+/) */}
       {isShortcutsOpen && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+          <div className="apple-liquid-panel rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2"><Keyboard className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Keyboard Shortcuts</h3></div>
               <button onClick={() => setIsShortcutsOpen(false)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
@@ -5897,7 +5898,7 @@ handleJumpToPage={handleJumpToPage}
       {/* Version History Modal */}
       {showHistoryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="apple-liquid-panel rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 text-white">
             <div className="p-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text-stone-900 dark:text-stone-100 text-sm">Version History</h3>

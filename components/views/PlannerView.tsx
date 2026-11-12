@@ -219,7 +219,7 @@ export default function PlannerView({
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
       {/* Top Glass Control Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative overflow-hidden">
         <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Month & Year Navigation */}
@@ -340,7 +340,7 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="p-3 sm:p-4 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
+        className="p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
@@ -403,7 +403,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 1: MONTH CALENDAR GRID */}
       {plannerLayout === "month" && (
-        <div className="rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden p-4 sm:p-5">
+        <div className="rounded-3xl apple-liquid-panel shadow-xl overflow-hidden p-4 sm:p-5">
           <div className="grid grid-cols-7 gap-2 pb-3 mb-2 border-b border-white/10 text-center">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
               <span key={dayName} className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
@@ -494,7 +494,7 @@ export default function PlannerView({
             return (
               <div
                 key={colPriority}
-                className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl flex flex-col"
+                className="p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col"
               >
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
                   <h3 className={`text-xs font-mono uppercase font-bold tracking-wider ${colColor}`}>
@@ -526,7 +526,7 @@ export default function PlannerView({
                           className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
                             task.done
     ? "bg-black/25 border-white/[0.03] opacity-50"
-    : "bg-black/45 border-white/[0.07] hover:border-white/15 hover:bg-black/60 shadow-md shadow-black/30"
+    : "apple-liquid-glass"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -616,7 +616,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 3: STRUCTURED LIST */}
       {plannerLayout === "list" && (
-        <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-xl space-y-3 relative overflow-visible">
+        <div className="p-6 rounded-3xl apple-liquid-panel shadow-xl space-y-3 relative overflow-visible">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <List className="w-4 h-4 text-emerald-400" />
@@ -650,7 +650,7 @@ export default function PlannerView({
                   className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
                     task.done
     ? "bg-black/25 border-white/[0.03] opacity-50"
-    : "bg-black/45 border-white/[0.07] hover:border-emerald-500/30 hover:bg-black/60 shadow-md shadow-black/30"
+    : "apple-liquid-glass hover:border-emerald-500/30"
                   }`}
                 >
                   <div className="flex items-start sm:items-center justify-between gap-3">
