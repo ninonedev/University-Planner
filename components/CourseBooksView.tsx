@@ -5,7 +5,7 @@ if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 }
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpen,
@@ -300,8 +300,8 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  // Pin scroll position to initialPage until the user explicitly scrolls or clicks
-  useEffect(() => {
+  // Pin scroll position to initialPage synchronously before browser paint until user interacts
+  useLayoutEffect(() => {
     if (!doc || numPages === 0) return;
     const container = containerRef.current;
     const track = contentTrackRef.current;
