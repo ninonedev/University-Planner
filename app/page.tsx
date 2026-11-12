@@ -5127,9 +5127,9 @@ handleJumpToPage={handleJumpToPage}
                     {/* Course Library Behavior */}
                     <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <div className="font-semibold text-sm text-white">Auto-Resume Presentation on Folder Switch</div>
+                        <div className="font-semibold text-sm text-white">Remember Last Presentation Page</div>
                         <p className="text-xs text-zinc-400 leading-relaxed">
-                          Automatically open the last viewed presentation and restore your saved page when switching course folders in the Library.
+                          Save your current slide page automatically and resume from that exact page whenever you reopen a presentation in the Library.
                         </p>
                       </div>
                       <button

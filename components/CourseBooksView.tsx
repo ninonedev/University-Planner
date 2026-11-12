@@ -458,10 +458,30 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
-  const isAutoResumeEnabled = () => {
+  const isRememberPageEnabled = () => {
     if (typeof window === "undefined") return true;
     const raw = localStorage.getItem("uni_planner_auto_resume_folder_doc");
     return raw === null ? true : raw === "true";
+  };
+
+  const getSavedPageForBook = (bookId: string): number => {
+    if (typeof window === "undefined" || !isRememberPageEnabled()) return 1;
+    try {
+      const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+      const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+      const saved = Number(bmMap[bookId]);
+      return Number.isFinite(saved) && saved >= 1 ? saved : 1;
+    } catch {
+      return 1;
+    }
+  };
+
+  const openBookWithSavedPage = (bookId: string) => {
+    const targetPage = getSavedPageForBook(bookId);
+    setActiveBookId(bookId);
+    setCurrentPage(targetPage);
+    setInputPage(String(targetPage));
+    setPdfZoom(100);
   };
   const [activeBookId, setActiveBookId] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
@@ -472,8 +492,38 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [inputPage, setInputPage] = useState<string>("1");
+  const [currentPage, setCurrentPage] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const initialId = localStorage.getItem("uni_planner_active_book_id");
+      const rawToggle = localStorage.getItem("uni_planner_auto_resume_folder_doc");
+      const enabled = rawToggle === null ? true : rawToggle === "true";
+      if (initialId && enabled) {
+        try {
+          const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+          const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+          const saved = Number(bmMap[initialId]);
+          if (Number.isFinite(saved) && saved >= 1) return saved;
+        } catch {}
+      }
+    }
+    return 1;
+  });
+  const [inputPage, setInputPage] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const initialId = localStorage.getItem("uni_planner_active_book_id");
+      const rawToggle = localStorage.getItem("uni_planner_auto_resume_folder_doc");
+      const enabled = rawToggle === null ? true : rawToggle === "true";
+      if (initialId && enabled) {
+        try {
+          const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+          const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+          const saved = Number(bmMap[initialId]);
+          if (Number.isFinite(saved) && saved >= 1) return String(saved);
+        } catch {}
+      }
+    }
+    return "1";
+  });
   const [totalPages, setTotalPages] = useState<number>(1);
   const [, setIsLoading] = useState(true);
 
@@ -510,14 +560,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     const syncFromStorage = () => {
       const storedId = localStorage.getItem("uni_planner_active_book_id");
       if (storedId && storedId !== activeBookId) {
-        setActiveBookId(storedId);
+        openBookWithSavedPage(storedId);
       }
     };
 
     const handleCustomOpen = (e: any) => {
       const targetId = e.detail?.bookId || localStorage.getItem("uni_planner_active_book_id");
       if (targetId) {
-        setActiveBookId(targetId);
+        openBookWithSavedPage(targetId);
       }
     };
 
@@ -633,25 +683,21 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
 
-  // Persist active book per folder & current page per book
+  // Persist active book ID & current page bookmark (only when Remember Page setting is enabled)
   useEffect(() => {
-    if (typeof window === "undefined" || !activeBook) return;
+    if (typeof window === "undefined") return;
     try {
-      localStorage.setItem("uni_planner_active_book_id", activeBook.id);
-      const folderMapRaw = localStorage.getItem("uni_planner_folder_last_book");
-      const folderMap: Record<string, string> = folderMapRaw ? JSON.parse(folderMapRaw) : {};
-      if (activeBook.folderId) {
-        folderMap[activeBook.folderId] = activeBook.id;
+      if (activeBookId) {
+        localStorage.setItem("uni_planner_active_book_id", activeBookId);
+      } else {
+        localStorage.removeItem("uni_planner_active_book_id");
       }
-      if (selectedFolderId && selectedFolderId !== "trash") {
-        folderMap[selectedFolderId] = activeBook.id;
-      }
-      localStorage.setItem("uni_planner_folder_last_book", JSON.stringify(folderMap));
     } catch {}
-  }, [activeBook, selectedFolderId]);
+  }, [activeBookId]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !activeBookId || currentPage < 1) return;
+    if (!isRememberPageEnabled()) return;
     try {
       const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
       const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
@@ -662,50 +708,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handleSelectFolder = (folderId: string) => {
     setSelectedFolderId(folderId);
-    if (folderId === "trash" || !isAutoResumeEnabled()) {
-      setActiveBookId(null);
-      return;
-    }
-
-    const folderObj = allFolders.find((f) => f.id === folderId);
-    const folderBooks = books.filter(
-      (b) =>
-        !b.trashed &&
-        (folderId === "all" ||
-          b.folderId === folderId ||
-          (folderObj && b.folderId === folderObj.name))
-    );
-
-    if (folderBooks.length === 0) {
-      setActiveBookId(null);
-      return;
-    }
-
-    let targetBookId: string | null = null;
-    try {
-      const folderMapRaw = localStorage.getItem("uni_planner_folder_last_book");
-      const folderMap: Record<string, string> = folderMapRaw ? JSON.parse(folderMapRaw) : {};
-      const rememberedId = folderMap[folderId] || (folderObj ? folderMap[folderObj.name] : undefined);
-      if (rememberedId && folderBooks.some((b) => b.id === rememberedId)) {
-        targetBookId = rememberedId;
-      }
-    } catch {}
-
-    // Fallback to the first available presentation in that folder if none was opened yet
-    const bookToOpen = folderBooks.find((b) => b.id === targetBookId) || folderBooks[0];
-    if (bookToOpen) {
-      let savedPage = 1;
-      try {
-        const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
-        const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
-        if (bmMap[bookToOpen.id] && bmMap[bookToOpen.id] > 0) {
-          savedPage = bmMap[bookToOpen.id];
-        }
-      } catch {}
-      setActiveBookId(bookToOpen.id);
-      setCurrentPage(savedPage);
-      setInputPage(String(savedPage));
-    }
+    // Close any open presentation so switching folders immediately shows the selected folder
+    setActiveBookId(null);
+    setIsFullScreen(false);
+    setPdfZoom(100);
   };
 
   useEffect(() => {
@@ -1629,7 +1635,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               URL.revokeObjectURL(url);
                               return;
                             }
-                            setActiveBookId(book.id);
+                            openBookWithSavedPage(book.id);
                           }}
                           className="group flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-all duration-200 cursor-pointer space-y-3 hover:scale-[1.015] active:scale-[0.99]"
                         >
