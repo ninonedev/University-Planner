@@ -349,7 +349,10 @@ function ContinuousPdfViewer({
     if (!container || !track) return;
 
     const target = Math.max(1, Math.min(numPages, initialPage));
-    if (target <= 1) return;
+    if (target <= 1) {
+      container.scrollTop = 0;
+      return;
+    }
 
     const applyInitialPosition = () => {
       if (userInteractedRef.current || !containerRef.current) return;
@@ -380,22 +383,25 @@ function ContinuousPdfViewer({
   }, [doc, numPages, initialPage, getPageTopOffset]);
 
   useEffect(() => {
-    if (!doc || numPages <= 0 || !userInteractedRef.current) return;
+    if (!doc || numPages <= 0) return;
+    if (!userInteractedRef.current && currentPage === initialPage) return;
+    userInteractedRef.current = true;
+
     const container = containerRef.current;
     if (!container) return;
 
-    const targetTop = getPageTopOffset(currentPage);
-    if (Math.abs(container.scrollTop - targetTop) < 16) return;
+    const targetTop = currentPage <= 1 ? 0 : getPageTopOffset(currentPage);
+    if (Math.abs(container.scrollTop - targetTop) < 8) return;
 
     isProgrammaticScrollRef.current = true;
-    container.scrollTo({ top: targetTop, behavior: "smooth" });
+    container.scrollTo({ top: targetTop, behavior: currentPage <= 1 ? "auto" : "smooth" });
 
     const done = setTimeout(() => {
       isProgrammaticScrollRef.current = false;
     }, 320);
 
     return () => clearTimeout(done);
-  }, [currentPage, doc, numPages, getPageTopOffset]);
+  }, [currentPage, initialPage, doc, numPages, getPageTopOffset]);
 
   useEffect(() => {
     if (!doc || numPages <= 0) return;
@@ -405,7 +411,7 @@ function ContinuousPdfViewer({
     isProgrammaticScrollRef.current = true;
     const raf = requestAnimationFrame(() => {
       if (containerRef.current) {
-        containerRef.current.scrollTop = getPageTopOffset(currentPageRef.current);
+        containerRef.current.scrollTop = currentPageRef.current <= 1 ? 0 : getPageTopOffset(currentPageRef.current);
       }
       setTimeout(() => {
         isProgrammaticScrollRef.current = false;
@@ -428,6 +434,11 @@ function ContinuousPdfViewer({
 
     const detectVisiblePage = () => {
       if (!userInteractedRef.current || isProgrammaticScrollRef.current) return;
+      if (container.scrollTop <= 12) {
+        if (currentPageRef.current !== 1) onPageVisible(1);
+        return;
+      }
+
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
 
@@ -758,10 +769,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
 
-  const handleSelectFolder = (folderId: string) => {
-    closeReader();
-    setSelectedFolderId(folderId);
-  };
+  const initialPageForActiveBook = useMemo(() => {
+    if (!activeBookId) return 1;
+    return getSavedPageForBook(activeBookId);
+  }, [activeBookId]);
 
   useEffect(() => {
     if ((activeBook as any)?.pageCount) {
@@ -816,7 +827,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const closeReader = useCallback(() => {
     if (activeBookId && currentPage >= 1) {
-      persistBookPage(activeBookId, currentPage);
+      persistBookPage(activeBookId, currentPage, true);
     }
     if (typeof window !== "undefined") {
       try {
@@ -834,6 +845,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     setIsFullScreen(false);
     setPdfZoom(100);
   }, [activeBookId, currentPage]);
+
+  const handleSelectFolder = (folderId: string) => {
+    closeReader();
+    setSelectedFolderId(folderId);
+  };
 
   useEffect(() => {
     if (!activeBook) {
@@ -979,7 +995,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeBookId, isFullScreen]);
+  }, [activeBookId, isFullScreen, closeReader]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -1496,7 +1512,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         const next = Math.min(totalPages || 999, currentPage + 1);
                         setCurrentPage(next);
                         setInputPage(String(next));
-                        persistBookPage(activeBookId, next);
+                        persistBookPage(activeBookId, next, true);
                       }}
                       disabled={currentPage >= (totalPages || 999)}
                       className="p-1 text-zinc-400 hover:text-white disabled:opacity-25 transition cursor-pointer"
@@ -1560,14 +1576,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     key={activeBookId}
                     pdfData={activePdfData}
                     pdfUrl={activePdfUrl}
-                    initialPage={getSavedPageForBook(activeBookId)}
+                    initialPage={initialPageForActiveBook}
                     currentPage={currentPage}
                     zoom={pdfZoom}
                     setTotalPages={setTotalPages}
                     onPageVisible={(pg) => {
                       setCurrentPage(pg);
                       setInputPage(String(pg));
-                      persistBookPage(activeBookId, pg);
+                      persistBookPage(activeBookId, pg, true);
                     }}
                   />
                 )}
