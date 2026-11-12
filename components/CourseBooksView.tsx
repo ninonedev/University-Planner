@@ -222,12 +222,14 @@ function PdfPageCanvas({
 
 function ContinuousPdfViewer({
   pdfUrl,
+  initialPage,
   currentPage,
   onPageVisible,
   zoom,
   setTotalPages,
 }: {
   pdfUrl: string;
+  initialPage: number;
   currentPage: number;
   onPageVisible: (page: number) => void;
   zoom: number;
@@ -239,11 +241,12 @@ function ContinuousPdfViewer({
   const [containerWidth, setContainerWidth] = useState<number>(800);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentTrackRef = useRef<HTMLDivElement | null>(null);
-  const lockScrollEventsRef = useRef(true);
-  const isRestoringInitialRef = useRef(false);
 
-  const targetPageRef = useRef(currentPage);
-  targetPageRef.current = currentPage;
+  // Strict invariant: page reporting only activates after real user scroll/navigation
+  const userHasInteractedRef = useRef(false);
+  const programmaticScrollRef = useRef(false);
+  const latestPageRef = useRef(initialPage);
+  latestPageRef.current = currentPage;
 
   useEffect(() => {
     let active = true;
@@ -251,7 +254,7 @@ function ContinuousPdfViewer({
 
     setDoc(null);
     setNumPages(0);
-    lockScrollEventsRef.current = true;
+    userHasInteractedRef.current = false;
 
     const loadDoc = async () => {
       if (!pdfUrl) return;
@@ -297,79 +300,49 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  // Deterministic Initial Page Scroll Restoration via ResizeObserver
+  // Pin scroll position to initialPage until the user explicitly scrolls or clicks
   useEffect(() => {
     if (!doc || numPages === 0) return;
     const container = containerRef.current;
     const track = contentTrackRef.current;
     if (!container || !track) return;
 
-    const savedTarget = Math.max(1, Math.min(numPages, targetPageRef.current));
+    const target = Math.max(1, Math.min(numPages, initialPage));
+    if (target <= 1) return;
 
-    if (savedTarget <= 1) {
-      isRestoringInitialRef.current = false;
-      lockScrollEventsRef.current = false;
-      return;
-    }
-
-    isRestoringInitialRef.current = true;
-    lockScrollEventsRef.current = true;
-
-    const alignToSavedPage = () => {
-      if (!isRestoringInitialRef.current || !containerRef.current) return;
-      const el = document.getElementById(`pdf-page-${savedTarget}`);
+    const snapToTarget = () => {
+      if (userHasInteractedRef.current || !containerRef.current) return;
+      const el = document.getElementById(`pdf-page-${target}`);
       if (!el) return;
-      const elTop = el.getBoundingClientRect().top - containerRef.current.getBoundingClientRect().top + containerRef.current.scrollTop;
-      containerRef.current.style.scrollSnapType = "none";
-      containerRef.current.style.scrollBehavior = "auto";
-      containerRef.current.scrollTop = Math.max(0, elTop);
+      const cRect = containerRef.current.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const targetTop = eRect.top - cRect.top + containerRef.current.scrollTop;
+      programmaticScrollRef.current = true;
+      containerRef.current.scrollTop = Math.max(0, targetTop);
     };
 
-    const finishRestore = () => {
-      if (!isRestoringInitialRef.current) return;
-      isRestoringInitialRef.current = false;
-      if (containerRef.current) {
-        containerRef.current.style.scrollSnapType = "";
-        containerRef.current.style.scrollBehavior = "";
-      }
-      setTimeout(() => {
-        lockScrollEventsRef.current = false;
-      }, 100);
-    };
-
-    // Align immediately & re-align on every canvas height expansion until user interacts or settle completes
-    alignToSavedPage();
-    const raf1 = requestAnimationFrame(() => {
-      alignToSavedPage();
-      requestAnimationFrame(alignToSavedPage);
+    snapToTarget();
+    const raf = requestAnimationFrame(() => {
+      snapToTarget();
+      requestAnimationFrame(snapToTarget);
     });
 
     const ro = new ResizeObserver(() => {
-      alignToSavedPage();
+      if (!userHasInteractedRef.current) {
+        snapToTarget();
+      }
     });
     ro.observe(track);
 
-    // Release restore lock immediately if user manually scrolls or uses keys
-    const onUserInteract = () => finishRestore();
-    container.addEventListener("wheel", onUserInteract, { passive: true, once: true });
-    container.addEventListener("touchstart", onUserInteract, { passive: true, once: true });
-    container.addEventListener("pointerdown", onUserInteract, { passive: true, once: true });
-
-    const settleTimer = setTimeout(finishRestore, 750);
-
     return () => {
-      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf);
       ro.disconnect();
-      clearTimeout(settleTimer);
-      container.removeEventListener("wheel", onUserInteract);
-      container.removeEventListener("touchstart", onUserInteract);
-      container.removeEventListener("pointerdown", onUserInteract);
     };
-  }, [doc, numPages]);
+  }, [doc, numPages, initialPage, containerWidth, defaultAspectRatio]);
 
   // Smooth scroll when user changes page via toolbar buttons, page input, or arrow keys
   useEffect(() => {
-    if (isRestoringInitialRef.current || lockScrollEventsRef.current) return;
+    if (!userHasInteractedRef.current) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -379,11 +352,11 @@ function ContinuousPdfViewer({
     const elTop = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
     if (Math.abs(container.scrollTop - elTop) < 15) return;
 
-    lockScrollEventsRef.current = true;
+    programmaticScrollRef.current = true;
     container.scrollTo({ top: Math.max(0, elTop), behavior: "smooth" });
 
     const timer = setTimeout(() => {
-      lockScrollEventsRef.current = false;
+      programmaticScrollRef.current = false;
     }, 350);
 
     return () => clearTimeout(timer);
@@ -391,15 +364,11 @@ function ContinuousPdfViewer({
 
   // Preserve active page position across zoom changes
   useEffect(() => {
-    if (isRestoringInitialRef.current) return;
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !doc) return;
 
-    lockScrollEventsRef.current = true;
-    const activePg = targetPageRef.current;
-
-    container.style.scrollSnapType = "none";
-    container.style.scrollBehavior = "auto";
+    programmaticScrollRef.current = true;
+    const activePg = latestPageRef.current;
 
     const rafId = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -408,35 +377,29 @@ function ContinuousPdfViewer({
           const elTop = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
           container.scrollTop = Math.max(0, elTop);
         }
-
         setTimeout(() => {
-          if (container) {
-            container.style.scrollSnapType = "";
-            container.style.scrollBehavior = "";
-          }
-          lockScrollEventsRef.current = false;
+          programmaticScrollRef.current = false;
         }, 120);
       });
     });
 
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (container) {
-        container.style.scrollSnapType = "";
-        container.style.scrollBehavior = "";
-      }
-    };
-  }, [zoom]);
+    return () => cancelAnimationFrame(rafId);
+  }, [zoom, doc]);
 
-  // Track visible page on user scroll
+  // Track visible page ONLY after user interacts (wheel, touch, pointer, or keyboard)
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
 
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
+    const markUserInteracted = () => {
+      userHasInteractedRef.current = true;
+      programmaticScrollRef.current = false;
+    };
+
     const detectCurrentPage = () => {
-      if (lockScrollEventsRef.current || isRestoringInitialRef.current) return;
+      if (!userHasInteractedRef.current || programmaticScrollRef.current) return;
 
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
@@ -446,7 +409,7 @@ function ContinuousPdfViewer({
       const viewportBottom = viewportTop + container.clientHeight;
 
       let maxOverlap = -1;
-      let dominantPage = targetPageRef.current;
+      let dominantPage = latestPageRef.current;
 
       pages.forEach((pageEl) => {
         const pageRect = pageEl.getBoundingClientRect();
@@ -463,19 +426,26 @@ function ContinuousPdfViewer({
         }
       });
 
-      if (dominantPage && dominantPage !== targetPageRef.current && maxOverlap > 50) {
+      if (dominantPage && dominantPage !== latestPageRef.current && maxOverlap > 50) {
         onPageVisible(dominantPage);
       }
     };
 
     const handleScroll = () => {
-      if (lockScrollEventsRef.current || isRestoringInitialRef.current) return;
+      if (!userHasInteractedRef.current || programmaticScrollRef.current) return;
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(detectCurrentPage, 80);
     };
 
+    container.addEventListener("wheel", markUserInteracted, { passive: true });
+    container.addEventListener("touchmove", markUserInteracted, { passive: true });
+    container.addEventListener("pointerdown", markUserInteracted, { passive: true });
     container.addEventListener("scroll", handleScroll, { passive: true });
+
     return () => {
+      container.removeEventListener("wheel", markUserInteracted);
+      container.removeEventListener("touchmove", markUserInteracted);
+      container.removeEventListener("pointerdown", markUserInteracted);
       container.removeEventListener("scroll", handleScroll);
       if (debounceTimer) clearTimeout(debounceTimer);
     };
@@ -486,11 +456,13 @@ function ContinuousPdfViewer({
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
+        userHasInteractedRef.current = true;
         if (currentPage < numPages) {
           onPageVisible(currentPage + 1);
         }
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
         e.preventDefault();
+        userHasInteractedRef.current = true;
         if (currentPage > 1) {
           onPageVisible(currentPage - 1);
         }
@@ -503,7 +475,8 @@ function ContinuousPdfViewer({
   return (
     <div
       ref={containerRef}
-      className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text snap-y snap-proximity scroll-smooth"
+      style={{ overflowAnchor: "none" }}
+      className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
     >
       <div ref={contentTrackRef} className="w-full flex flex-col items-center">
         {doc &&
@@ -1542,9 +1515,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   isFullScreen ? "p-0" : "p-2 sm:p-4"
                 }`}
               >
-                {activePdfUrl && (
+                {activePdfUrl && activeBookId && (
                   <ContinuousPdfViewer
+                    key={activeBookId}
                     pdfUrl={activePdfUrl}
+                    initialPage={currentPage}
                     currentPage={currentPage}
                     zoom={pdfZoom}
                     setTotalPages={setTotalPages}
