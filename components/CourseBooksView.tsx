@@ -290,14 +290,25 @@ function ContinuousPdfViewer({
 
     const tryScroll = () => {
       const el = document.getElementById(`pdf-page-${initialTarget}`);
-      if (el) {
-        const elTop = el.offsetTop - container.offsetTop;
+      const elTop = el ? el.offsetTop - container.offsetTop : 0;
+      const isLayoutReady =
+        el !== null &&
+        el.offsetHeight > 50 &&
+        (initialTarget <= 1 || elTop > 20);
+
+      if (el && isLayoutReady) {
         container.scrollTo({ top: Math.max(0, elTop), behavior: "instant" });
-        hasPerformedInitialScrollRef.current = true;
+        // Re-verify scroll position once more after neighboring canvases finish painting
         setTimeout(() => {
+          const freshEl = document.getElementById(`pdf-page-${initialTarget}`);
+          if (freshEl && containerRef.current) {
+            const freshTop = freshEl.offsetTop - containerRef.current.offsetTop;
+            containerRef.current.scrollTo({ top: Math.max(0, freshTop), behavior: "instant" });
+          }
+          hasPerformedInitialScrollRef.current = true;
           lockScrollEventsRef.current = false;
-        }, 200);
-      } else if (attempts < 40) {
+        }, 180);
+      } else if (attempts < 90) {
         attempts++;
         requestAnimationFrame(tryScroll);
       } else {
