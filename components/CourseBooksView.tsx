@@ -5,7 +5,7 @@ if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 }
 
-import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpen,
@@ -221,6 +221,7 @@ function PdfPageCanvas({
 }
 
 function ContinuousPdfViewer({
+  pdfData,
   pdfUrl,
   initialPage,
   currentPage,
@@ -228,7 +229,8 @@ function ContinuousPdfViewer({
   zoom,
   setTotalPages,
 }: {
-  pdfUrl: string;
+  pdfData?: ArrayBuffer | null;
+  pdfUrl?: string | null;
   initialPage: number;
   currentPage: number;
   onPageVisible: (page: number) => void;
@@ -239,254 +241,257 @@ function ContinuousPdfViewer({
   const [numPages, setNumPages] = useState<number>(0);
   const [defaultAspectRatio, setDefaultAspectRatio] = useState<number>(0.75);
   const [containerWidth, setContainerWidth] = useState<number>(800);
+
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const contentTrackRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
-  // Strict invariant: page reporting only activates after real user scroll/navigation
-  const userHasInteractedRef = useRef(false);
-  const programmaticScrollRef = useRef(false);
-  const latestPageRef = useRef(initialPage);
-  latestPageRef.current = currentPage;
+  const userInteractedRef = useRef<boolean>(false);
+  const isProgrammaticScrollRef = useRef<boolean>(false);
+  const currentPageRef = useRef<number>(initialPage);
+  currentPageRef.current = currentPage;
 
+  // 1. Load PDF document cleanly from ArrayBuffer (avoids blob: XHR "Loading aborted" warnings)
   useEffect(() => {
-    let active = true;
-    let currentLoadingTask: any = null;
+    let cancelled = false;
+    let loadingTask: any = null;
 
+    userInteractedRef.current = false;
     setDoc(null);
     setNumPages(0);
-    userHasInteractedRef.current = false;
 
-    const loadDoc = async () => {
-      if (!pdfUrl) return;
+    const loadDocument = async () => {
       try {
-        currentLoadingTask = pdfjsLib.getDocument({ url: pdfUrl });
-        const loadedDoc = await currentLoadingTask.promise;
-        if (!active) return;
+        if (pdfData && pdfData.byteLength > 0) {
+          const copy = pdfData.slice(0);
+          loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(copy) });
+        } else if (pdfUrl) {
+          loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
+        } else {
+          return;
+        }
+
+        const loadedDoc = await loadingTask.promise;
+        if (cancelled) {
+          try { loadedDoc.destroy(); } catch {}
+          return;
+        }
+
         try {
-          const firstPage = await loadedDoc.getPage(1);
-          const vp = firstPage.getViewport({ scale: 1 });
-          if (vp.width > 0 && vp.height > 0) {
+          const p1 = await loadedDoc.getPage(1);
+          const vp = p1.getViewport({ scale: 1 });
+          if (vp.width > 0 && vp.height > 0 && !cancelled) {
             setDefaultAspectRatio(vp.height / vp.width);
           }
         } catch {}
-        if (!active) return;
+
+        if (cancelled) return;
         setDoc(loadedDoc);
         setNumPages(loadedDoc.numPages);
         setTotalPages(loadedDoc.numPages);
-      } catch (e: any) {
-        if (e?.name !== "RenderingCancelledException") {
-          console.warn("PDF load skipped or cancelled:", e?.message || e);
+      } catch (err: any) {
+        if (!cancelled && err?.name !== "RenderingCancelledException" && err?.name !== "AbortException") {
+          console.error("Failed to load PDF document:", err);
         }
       }
     };
-    loadDoc();
+
+    loadDocument();
+
     return () => {
-      active = false;
-      if (currentLoadingTask) {
+      cancelled = true;
+      if (loadingTask) {
         try {
-          currentLoadingTask.destroy();
+          loadingTask.destroy();
         } catch {}
       }
     };
-  }, [pdfUrl, setTotalPages]);
+  }, [pdfData, pdfUrl, setTotalPages]);
 
+  // 2. Measure viewport width for responsive slide scaling
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const updateWidth = () => setContainerWidth(el.clientWidth);
-    updateWidth();
-    const ro = new ResizeObserver(updateWidth);
+    const syncWidth = () => {
+      if (el.clientWidth > 0) setContainerWidth(el.clientWidth);
+    };
+    syncWidth();
+    const ro = new ResizeObserver(syncWidth);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  // Pin scroll position to initialPage synchronously before browser paint until user interacts
+  // Helper: compute exact top offset of page N (1-indexed)
+  const getPageTopOffset = useCallback(
+    (pageNumber: number): number => {
+      const track = trackRef.current;
+      const clamped = Math.max(1, Math.min(numPages || 1, pageNumber));
+      if (track && track.children.length >= clamped) {
+        let sum = 0;
+        for (let i = 0; i < clamped - 1; i++) {
+          sum += (track.children[i] as HTMLElement).offsetHeight + 24;
+        }
+        return sum;
+      }
+      const effectiveW = Math.min(Math.max(containerWidth - 32, 300), 1000) * (zoom / 100);
+      const estH = Math.round(effectiveW * defaultAspectRatio);
+      return (clamped - 1) * (estH + 24);
+    },
+    [numPages, containerWidth, zoom, defaultAspectRatio]
+  );
+
+  // 3. Restore saved initialPage synchronously before paint & pin until user wheels/touches
   useLayoutEffect(() => {
-    if (!doc || numPages === 0) return;
+    if (!doc || numPages <= 0) return;
     const container = containerRef.current;
-    const track = contentTrackRef.current;
+    const track = trackRef.current;
     if (!container || !track) return;
 
     const target = Math.max(1, Math.min(numPages, initialPage));
     if (target <= 1) return;
 
-    const snapToTarget = () => {
-      if (userHasInteractedRef.current || !containerRef.current || !contentTrackRef.current) return;
-      const children = contentTrackRef.current.children;
-      if (!children || children.length < target) return;
-      let exactTop = 0;
-      for (let i = 0; i < target - 1; i++) {
-        const child = children[i] as HTMLElement;
-        exactTop += child.offsetHeight + 24; // 24px = mb-6 gap between slides
-      }
-      programmaticScrollRef.current = true;
-      containerRef.current.scrollTop = exactTop;
+    const applyInitialPosition = () => {
+      if (userInteractedRef.current || !containerRef.current) return;
+      const top = getPageTopOffset(target);
+      isProgrammaticScrollRef.current = true;
+      containerRef.current.scrollTop = top;
     };
 
-    const guardResetScroll = () => {
-      if (!userHasInteractedRef.current && containerRef.current && containerRef.current.scrollTop < 30) {
-        snapToTarget();
-      }
-    };
-    container.addEventListener("scroll", guardResetScroll, { passive: true });
-
-    snapToTarget();
-    const raf = requestAnimationFrame(() => {
-      snapToTarget();
-      requestAnimationFrame(snapToTarget);
+    applyInitialPosition();
+    const raf1 = requestAnimationFrame(() => {
+      applyInitialPosition();
+      requestAnimationFrame(applyInitialPosition);
     });
-    const t1 = setTimeout(snapToTarget, 60);
-    const t2 = setTimeout(snapToTarget, 180);
-    const t3 = setTimeout(snapToTarget, 360);
+    const timers = [50, 150, 320].map((ms) => setTimeout(applyInitialPosition, ms));
 
     const ro = new ResizeObserver(() => {
-      if (!userHasInteractedRef.current) {
-        snapToTarget();
+      if (!userInteractedRef.current) {
+        applyInitialPosition();
       }
     });
     ro.observe(track);
 
     return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
+      cancelAnimationFrame(raf1);
+      timers.forEach(clearTimeout);
       ro.disconnect();
-      container.removeEventListener("scroll", guardResetScroll);
     };
-  }, [doc, numPages, initialPage, containerWidth, defaultAspectRatio]);
+  }, [doc, numPages, initialPage, getPageTopOffset]);
 
-  // Smooth scroll when user changes page via toolbar buttons, page input, or arrow keys
+  // 4. Scroll smoothly when user changes page via toolbar buttons, page input, or arrow keys
   useEffect(() => {
-    if (!userHasInteractedRef.current) return;
+    if (!doc || numPages <= 0 || !userInteractedRef.current) return;
     const container = containerRef.current;
     if (!container) return;
 
-    if (!contentTrackRef.current) return;
-    const children = contentTrackRef.current.children;
-    if (!children || children.length < currentPage) return;
-    let elTop = 0;
-    for (let i = 0; i < currentPage - 1; i++) {
-      elTop += (children[i] as HTMLElement).offsetHeight + 24;
-    }
-    if (Math.abs(container.scrollTop - elTop) < 15) return;
+    const targetTop = getPageTopOffset(currentPage);
+    if (Math.abs(container.scrollTop - targetTop) < 16) return;
 
-    programmaticScrollRef.current = true;
-    container.scrollTo({ top: Math.max(0, elTop), behavior: "smooth" });
+    isProgrammaticScrollRef.current = true;
+    container.scrollTo({ top: targetTop, behavior: "smooth" });
 
-    const timer = setTimeout(() => {
-      programmaticScrollRef.current = false;
-    }, 350);
+    const done = setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+    }, 320);
 
-    return () => clearTimeout(timer);
-  }, [currentPage]);
+    return () => clearTimeout(done);
+  }, [currentPage, doc, numPages, getPageTopOffset]);
 
-  // Preserve active page position across zoom changes
+  // 5. Keep current slide aligned when zoom changes
   useEffect(() => {
+    if (!doc || numPages <= 0) return;
     const container = containerRef.current;
-    if (!container || !doc) return;
+    if (!container) return;
 
-    programmaticScrollRef.current = true;
-    const activePg = latestPageRef.current;
-
-    const rafId = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`pdf-page-${activePg}`);
-        if (el) {
-          const elTop = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
-          container.scrollTop = Math.max(0, elTop);
-        }
-        setTimeout(() => {
-          programmaticScrollRef.current = false;
-        }, 120);
-      });
+    isProgrammaticScrollRef.current = true;
+    const raf = requestAnimationFrame(() => {
+      if (containerRef.current) {
+        containerRef.current.scrollTop = getPageTopOffset(currentPageRef.current);
+      }
+      setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 120);
     });
 
-    return () => cancelAnimationFrame(rafId);
-  }, [zoom, doc]);
+    return () => cancelAnimationFrame(raf);
+  }, [zoom, doc, numPages, getPageTopOffset]);
 
-  // Track visible page ONLY after user interacts (wheel, touch, pointer, or keyboard)
+  // 6. Track visible page on real user scroll (wheel / touchmove / scrollbar drag)
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
 
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let debounce: ReturnType<typeof setTimeout> | null = null;
 
-    const markUserInteracted = () => {
-      userHasInteractedRef.current = true;
-      programmaticScrollRef.current = false;
+    const enableUserTracking = () => {
+      userInteractedRef.current = true;
+      isProgrammaticScrollRef.current = false;
     };
 
-    const detectCurrentPage = () => {
-      if (!userHasInteractedRef.current || programmaticScrollRef.current) return;
-
+    const detectVisiblePage = () => {
+      if (!userInteractedRef.current || isProgrammaticScrollRef.current) return;
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
 
-      const containerRect = container.getBoundingClientRect();
-      const viewportTop = container.scrollTop;
-      const viewportBottom = viewportTop + container.clientHeight;
+      const cRect = container.getBoundingClientRect();
+      const viewTop = container.scrollTop;
+      const viewBottom = viewTop + container.clientHeight;
 
-      let maxOverlap = -1;
-      let dominantPage = latestPageRef.current;
+      let bestOverlap = -1;
+      let bestPage = currentPageRef.current;
 
-      pages.forEach((pageEl) => {
-        const pageRect = pageEl.getBoundingClientRect();
-        const pageTop = pageRect.top - containerRect.top + container.scrollTop;
-        const pageBottom = pageTop + pageRect.height;
-        const overlap = Math.max(
-          0,
-          Math.min(viewportBottom, pageBottom) - Math.max(viewportTop, pageTop)
-        );
-        if (overlap > maxOverlap) {
-          maxOverlap = overlap;
-          const p = Number(pageEl.getAttribute("data-page-num"));
-          if (p) dominantPage = p;
+      pages.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const pTop = r.top - cRect.top + container.scrollTop;
+        const pBottom = pTop + r.height;
+        const overlap = Math.max(0, Math.min(viewBottom, pBottom) - Math.max(viewTop, pTop));
+        if (overlap > bestOverlap) {
+          bestOverlap = overlap;
+          const num = Number(el.getAttribute("data-page-num"));
+          if (num >= 1) bestPage = num;
         }
       });
 
-      if (dominantPage && dominantPage !== latestPageRef.current && maxOverlap > 50) {
-        onPageVisible(dominantPage);
+      if (bestPage !== currentPageRef.current && bestOverlap > 40) {
+        onPageVisible(bestPage);
       }
     };
 
-    const handleScroll = () => {
-      if (!userHasInteractedRef.current || programmaticScrollRef.current) return;
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(detectCurrentPage, 80);
+    const onScroll = () => {
+      if (!userInteractedRef.current || isProgrammaticScrollRef.current) return;
+      if (debounce) clearTimeout(debounce);
+      debounce = setTimeout(detectVisiblePage, 70);
     };
 
-    container.addEventListener("wheel", markUserInteracted, { passive: true });
-    container.addEventListener("touchmove", markUserInteracted, { passive: true });
-    container.addEventListener("scroll", handleScroll, { passive: true });
+    container.addEventListener("wheel", enableUserTracking, { passive: true });
+    container.addEventListener("touchmove", enableUserTracking, { passive: true });
+    container.addEventListener("mousedown", enableUserTracking, { passive: true });
+    container.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      container.removeEventListener("wheel", markUserInteracted);
-      container.removeEventListener("touchmove", markUserInteracted);
-      container.removeEventListener("scroll", handleScroll);
-      if (debounceTimer) clearTimeout(debounceTimer);
+      container.removeEventListener("wheel", enableUserTracking);
+      container.removeEventListener("touchmove", enableUserTracking);
+      container.removeEventListener("mousedown", enableUserTracking);
+      container.removeEventListener("scroll", onScroll);
+      if (debounce) clearTimeout(debounce);
     };
   }, [doc, onPageVisible]);
 
+  // 7. Keyboard navigation (Arrow keys)
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
-        userHasInteractedRef.current = true;
-        if (currentPage < numPages) {
-          onPageVisible(currentPage + 1);
-        }
+        userInteractedRef.current = true;
+        if (currentPage < numPages) onPageVisible(currentPage + 1);
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
         e.preventDefault();
-        userHasInteractedRef.current = true;
-        if (currentPage > 1) {
-          onPageVisible(currentPage - 1);
-        }
+        userInteractedRef.current = true;
+        if (currentPage > 1) onPageVisible(currentPage - 1);
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [currentPage, numPages, onPageVisible]);
 
   return (
@@ -495,7 +500,7 @@ function ContinuousPdfViewer({
       style={{ overflowAnchor: "none" }}
       className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
     >
-      <div ref={contentTrackRef} className="w-full flex flex-col items-center">
+      <div ref={trackRef} className="w-full flex flex-col items-center">
         {doc &&
           Array.from({ length: numPages }, (_, i) => (
             <PdfPageCanvas
@@ -850,31 +855,64 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   };
 
   const [activePdfUrl, setActivePdfUrl] = useState<string | null>(null);
+  const [activePdfData, setActivePdfData] = useState<ArrayBuffer | null>(null);
+  const loadedUrlBookIdRef = useRef<string | null>(null);
+  const activeObjectUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!activeBook) {
+      if (activeObjectUrlRef.current) {
+        URL.revokeObjectURL(activeObjectUrlRef.current);
+        activeObjectUrlRef.current = null;
+      }
+      loadedUrlBookIdRef.current = null;
       setActivePdfUrl(null);
+      setActivePdfData(null);
       return;
     }
 
+    if (loadedUrlBookIdRef.current === activeBook.id && activeObjectUrlRef.current) {
+      return;
+    }
+
+    if (activeObjectUrlRef.current) {
+      URL.revokeObjectURL(activeObjectUrlRef.current);
+      activeObjectUrlRef.current = null;
+    }
+
+    loadedUrlBookIdRef.current = activeBook.id;
     let urlToUse: string | null = null;
-    let createdBlobUrl = false;
+    let cancelled = false;
 
     if (activeBook.blob) {
       urlToUse = URL.createObjectURL(activeBook.blob);
-      createdBlobUrl = true;
+      activeObjectUrlRef.current = urlToUse;
+      activeBook.blob
+        .arrayBuffer()
+        .then((buf) => {
+          if (!cancelled) setActivePdfData(buf);
+        })
+        .catch(() => {});
     } else if (activeBook.url && !activeBook.url.startsWith("blob:")) {
       urlToUse = activeBook.url;
+      setActivePdfData(null);
     }
 
     setActivePdfUrl(urlToUse);
 
     return () => {
-      if (createdBlobUrl && urlToUse) {
-        URL.revokeObjectURL(urlToUse);
-      }
+      cancelled = true;
     };
   }, [activeBook]);
+
+  useEffect(() => {
+    return () => {
+      if (activeObjectUrlRef.current) {
+        URL.revokeObjectURL(activeObjectUrlRef.current);
+        activeObjectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -1539,6 +1577,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 {activePdfUrl && activeBookId && (
                   <ContinuousPdfViewer
                     key={activeBookId}
+                    pdfData={activePdfData}
                     pdfUrl={activePdfUrl}
                     initialPage={getSavedPageForBook(activeBookId)}
                     currentPage={currentPage}
