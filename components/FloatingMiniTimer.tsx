@@ -23,11 +23,14 @@ export default function FloatingMiniTimer({
   onToggleRunning,
   onReset,
   onOpenWorkspace,
-  onClose,
 }: FloatingMiniTimerProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
 
   const mins = Math.floor(timerSeconds / 60);
   const secs = timerSeconds % 60;
@@ -35,20 +38,19 @@ export default function FloatingMiniTimer({
 
   const modeBadgeStyle =
     timerMode === "focus"
-      ? "text-indigo-300 bg-indigo-500/15 border-indigo-400/30"
-      : "text-emerald-300 bg-emerald-500/15 border-emerald-400/30";
+      ? "text-indigo-300 bg-indigo-500/20 border-indigo-400/35"
+      : "text-emerald-300 bg-emerald-500/20 border-emerald-400/35";
 
-  // Collapsed Pill View (Liquid Glass Pill)
+  // Collapsed Pill View: High-contrast Obsidian Liquid Glass Pill (readable over bright white PDF slides)
   if (isMinimized) {
-    if (!mounted) return null;
     return createPortal(
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-3.5 py-2 rounded-full apple-liquid-pill text-zinc-300 shadow-[0_8px_32px_rgba(0,0,0,0.55)] hover:border-indigo-400/40 hover:text-white transition-all duration-200 cursor-pointer group active:scale-95"
+        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-indigo-400/50 hover:bg-[#13151e] transition-all duration-200 cursor-pointer group active:scale-95"
         title="Click to expand Focus Timer"
       >
-        <span className="relative flex h-2 w-2">
+        <span className="relative flex h-2 w-2 shrink-0">
           {timerRunning && (
             <span
               className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
@@ -66,8 +68,8 @@ export default function FloatingMiniTimer({
             }`}
           />
         </span>
-        <Timer className="w-3.5 h-3.5 text-indigo-400 group-hover:scale-110 transition-transform" />
-        <span className="font-mono text-xs font-bold tabular-nums text-white">
+        <Timer className="w-3.5 h-3.5 text-indigo-400 shrink-0 group-hover:scale-110 transition-transform" />
+        <span className="font-mono text-xs font-bold tabular-nums tracking-tight text-white">
           {timeFormatted}
         </span>
       </button>,
@@ -75,12 +77,11 @@ export default function FloatingMiniTimer({
     );
   }
 
-  // Expanded Floating Bar View (Liquid Glass Panel)
-  if (!mounted) return null;
+  // Expanded Floating Bar View: High-contrast Obsidian Liquid Glass Panel
   return createPortal(
     <aside
       aria-label="Floating Focus Timer"
-      className="fixed bottom-6 right-6 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl apple-liquid-panel shadow-[0_16px_40px_rgba(0,0,0,0.7)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
+      className="fixed bottom-6 right-6 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
     >
       {/* Play / Pause Toggle Button */}
       <button
