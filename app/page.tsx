@@ -1173,7 +1173,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       const diskPages = await loadNoteFiles<PageDoc[]>(activeWorkspace?.id || "ws_default");
       if (meta.trashedExams) setTrashedExams(meta.trashedExams);
       if (meta.trashedFolders) setTrashedFolders(meta.trashedFolders);
-      if (meta.trashedPages) setTrashedPages(meta.trashedPages);
+      if (meta.trashedPages) {
+        const seen = new Set<string>();
+        setTrashedPages(meta.trashedPages.filter((p: PageDoc) => p?.id && !seen.has(p.id) && seen.add(p.id)));
+      }
       if (meta.trashedSessions) setTrashedSessions(meta.trashedSessions);
       if (meta.folders && meta.folders.length > 0) setFolders(meta.folders);
       if (meta.layout === "list" || meta.layout === "board" || meta.layout === "month") {
@@ -1410,7 +1413,10 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
     const childPages = pages.filter((p) => p.folderId === folderId);
     setTrashedFolders((prev) => [folderToDelete, ...prev]);
-    setTrashedPages((prev) => [...childPages, ...prev]);
+    setTrashedPages((prev) => {
+      const existingIds = new Set(prev.map((p) => p.id));
+      return [...childPages.filter((p) => !existingIds.has(p.id)), ...prev];
+    });
 
     const updatedFolders = folders.filter((f) => f.id !== folderId);
     const updatedPages = pages.filter((p) => p.folderId !== folderId);
@@ -2307,7 +2313,7 @@ Return JSON array with properties:
     const pageToDelete = pages.find((p) => p.id === id);
     if (!pageToDelete) return;
 
-    setTrashedPages((prev) => [pageToDelete, ...prev]);
+    setTrashedPages((prev) => [pageToDelete, ...prev.filter((p) => p.id !== pageToDelete.id)]);
     const filtered = pages.filter((p) => p.id !== id);
     setPages(filtered);
 
@@ -4033,8 +4039,8 @@ handleJumpToPage={handleJumpToPage}
                       <div className="space-y-1.5">
                         {trashedPages
                           .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
-                          .map((page) => (
-                            <div key={page.id} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
+                          .map((page, idx) => (
+                            <div key={`${page.id}-${idx}`} className="flex items-center justify-between p-2.5 bg-[#1F1F24] border border-[#2E2E35] rounded-xl text-xs hover:border-[#3E3E48] transition">
                               <div className="flex items-center gap-2.5 truncate pr-2">
                                 <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0">
                                   <FileText className="w-3.5 h-3.5" />
