@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { getAllBooksFromDB, getBookByIdFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStorage";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+if (typeof window !== "undefined") { pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"; }
 
 interface TabState {
   id: string;

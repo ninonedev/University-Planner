@@ -1,8 +1,8 @@
 import * as pdfjsLib from "pdfjs-dist";
 
-// Configure worker to run seamlessly in Next.js / browser
+// Serve local worker from /public so both web and Tauri offline builds work reliably
 if (typeof window !== "undefined") {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 }
 
 export async function extractTextFromPdf(fileOrBlob: File | Blob): Promise<string> {

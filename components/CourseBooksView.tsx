@@ -1,8 +1,8 @@
 "use client";
 
 import * as pdfjsLib from "pdfjs-dist";
-if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+if (typeof window !== "undefined") {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 }
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } from "react";
@@ -116,7 +116,7 @@ function PdfPageCanvas({
         if (!cancelled) {
           setDimensions({ width: displayWidth, height: displayHeight });
         }
-      } catch (err) {}
+      } catch {}
     };
     fetchDim();
     return () => {
@@ -138,6 +138,15 @@ function PdfPageCanvas({
     let cancelled = false;
     const renderPage = async () => {
       try {
+        if (renderTaskRef.current) {
+          try {
+            const prevTask = renderTaskRef.current;
+            renderTaskRef.current = null;
+            prevTask.cancel();
+            await prevTask.promise.catch(() => {});
+          } catch {}
+        }
+
         const page = await doc.getPage(pageNum);
         if (cancelled) return;
 
@@ -153,7 +162,7 @@ function PdfPageCanvas({
         const displayHeight = Math.round(viewport.height / dpr);
 
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas || cancelled) return;
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) return;
 
@@ -161,12 +170,6 @@ function PdfPageCanvas({
         canvas.height = viewport.height;
         canvas.style.width = `${displayWidth}px`;
         canvas.style.height = `${displayHeight}px`;
-
-        if (renderTaskRef.current) {
-          try {
-            renderTaskRef.current.cancel();
-          } catch {}
-        }
 
         const renderContext = {
           canvasContext: context,
@@ -241,6 +244,7 @@ function ContinuousPdfViewer({
   const [numPages, setNumPages] = useState<number>(0);
   const [defaultAspectRatio, setDefaultAspectRatio] = useState<number>(0.75);
   const [containerWidth, setContainerWidth] = useState<number>(800);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -250,7 +254,6 @@ function ContinuousPdfViewer({
   const currentPageRef = useRef<number>(initialPage);
   currentPageRef.current = currentPage;
 
-  // 1. Load PDF document cleanly from ArrayBuffer (avoids blob: XHR "Loading aborted" warnings)
   useEffect(() => {
     let cancelled = false;
     let loadingTask: any = null;
@@ -258,6 +261,7 @@ function ContinuousPdfViewer({
     userInteractedRef.current = false;
     setDoc(null);
     setNumPages(0);
+    setLoadError(null);
 
     const loadDocument = async () => {
       try {
@@ -291,6 +295,7 @@ function ContinuousPdfViewer({
       } catch (err: any) {
         if (!cancelled && err?.name !== "RenderingCancelledException" && err?.name !== "AbortException") {
           console.error("Failed to load PDF document:", err);
+          setLoadError(err?.message || "Failed to render PDF document.");
         }
       }
     };
@@ -307,7 +312,6 @@ function ContinuousPdfViewer({
     };
   }, [pdfData, pdfUrl, setTotalPages]);
 
-  // 2. Measure viewport width for responsive slide scaling
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -320,7 +324,6 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  // Helper: compute exact top offset of page N (1-indexed)
   const getPageTopOffset = useCallback(
     (pageNumber: number): number => {
       const track = trackRef.current;
@@ -339,7 +342,6 @@ function ContinuousPdfViewer({
     [numPages, containerWidth, zoom, defaultAspectRatio]
   );
 
-  // 3. Restore saved initialPage synchronously before paint & pin until user wheels/touches
   useLayoutEffect(() => {
     if (!doc || numPages <= 0) return;
     const container = containerRef.current;
@@ -377,7 +379,6 @@ function ContinuousPdfViewer({
     };
   }, [doc, numPages, initialPage, getPageTopOffset]);
 
-  // 4. Scroll smoothly when user changes page via toolbar buttons, page input, or arrow keys
   useEffect(() => {
     if (!doc || numPages <= 0 || !userInteractedRef.current) return;
     const container = containerRef.current;
@@ -396,7 +397,6 @@ function ContinuousPdfViewer({
     return () => clearTimeout(done);
   }, [currentPage, doc, numPages, getPageTopOffset]);
 
-  // 5. Keep current slide aligned when zoom changes
   useEffect(() => {
     if (!doc || numPages <= 0) return;
     const container = containerRef.current;
@@ -415,7 +415,6 @@ function ContinuousPdfViewer({
     return () => cancelAnimationFrame(raf);
   }, [zoom, doc, numPages, getPageTopOffset]);
 
-  // 6. Track visible page on real user scroll (wheel / touchmove / scrollbar drag)
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
@@ -476,7 +475,6 @@ function ContinuousPdfViewer({
     };
   }, [doc, onPageVisible]);
 
-  // 7. Keyboard navigation (Arrow keys)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
@@ -493,6 +491,15 @@ function ContinuousPdfViewer({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [currentPage, numPages, onPageVisible]);
+
+  if (loadError) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+        <p className="text-xs font-semibold text-rose-400">Unable to load PDF</p>
+        <p className="text-[11px] text-zinc-400 mt-1 max-w-md">{loadError}</p>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -521,6 +528,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
+
   const isRememberPageEnabled = () => {
     if (typeof window === "undefined") return true;
     const raw = localStorage.getItem("uni_planner_auto_resume_folder_doc");
@@ -545,7 +553,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     try {
       const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
       const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
-      // Never allow passive scroll detection to clobber an existing saved page with 1
       if (page === 1 && !allowPageOne && (bmMap[bookId] || 1) > 1) {
         return;
       }
@@ -561,6 +568,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     setInputPage(String(targetPage));
     setPdfZoom(100);
   };
+
   const [activeBookId, setActiveBookId] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("uni_planner_active_book_id");
@@ -613,7 +621,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const loadBooks = async () => {
+  const loadBooks = useCallback(async () => {
     setIsLoading(true);
     try {
       const all = await getAllBooksFromDB(workspaceId);
@@ -627,12 +635,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [workspaceId]);
 
   useEffect(() => {
     loadBooks();
     setCustomFolders(getCustomFolders(workspaceId));
-  }, [workspaceId]);
+  }, [workspaceId, loadBooks]);
 
   useEffect(() => {
     const syncFromStorage = () => {
@@ -674,8 +682,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       localStorage.removeItem("uni_planner_active_book_id");
     }
   }, [activeBookId]);
-
-
 
   const allFolders = useMemo(() => {
     const list: CustomBookFolder[] = [];
@@ -751,24 +757,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
 
-  // Persist active book ID & current page bookmark (only when Remember Page setting is enabled)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      if (activeBookId) {
-        localStorage.setItem("uni_planner_active_book_id", activeBookId);
-      } else {
-        localStorage.removeItem("uni_planner_active_book_id");
-      }
-    } catch {}
-  }, [activeBookId]);
-
   const handleSelectFolder = (folderId: string) => {
     if (activeBookId && currentPage >= 1) {
       persistBookPage(activeBookId, currentPage);
     }
     setSelectedFolderId(folderId);
-    // Close any open presentation so switching folders immediately shows the selected folder
     setActiveBookId(null);
     setIsFullScreen(false);
     setPdfZoom(100);
@@ -798,28 +791,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     }
 
     try {
-      const updatedBooks = books.map((b) => (b.id === activeBook.id ? { ...b, name: trimmed } : b));
-      setBooks(updatedBooks);
+      const updatedBook: StoredBook = { ...activeBook, name: trimmed };
+      setBooks((prev) => prev.map((b) => (b.id === activeBook.id ? updatedBook : b)));
       setIsRenamingTitle(false);
-
-      const req = indexedDB.open("UniPlannerBooksDB", 1);
-      req.onsuccess = (e: any) => {
-        try {
-          const db = e.target.result;
-          const tx = db.transaction("books", "readwrite");
-          const store = tx.objectStore("books");
-          const getReq = store.get(activeBook.id);
-          getReq.onsuccess = () => {
-            const data = getReq.result;
-            if (data) {
-              data.name = trimmed;
-              store.put(data);
-            }
-          };
-        } catch (dbErr) {
-          console.error("Failed to update book name in IndexedDB:", dbErr);
-        }
-      };
+      await saveBookToDB(updatedBook);
     } catch (err) {
       console.error("Rename error:", err);
       setIsRenamingTitle(false);
@@ -828,27 +803,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handleMoveBook = async (bookId: string, newFolderId: string) => {
     try {
-      const updatedBooks = books.map((b) => (b.id === bookId ? { ...b, folderId: newFolderId } : b));
-      setBooks(updatedBooks);
-
-      const req = indexedDB.open("UniPlannerBooksDB", 1);
-      req.onsuccess = (e: any) => {
-        try {
-          const db = e.target.result;
-          const tx = db.transaction("books", "readwrite");
-          const store = tx.objectStore("books");
-          const getReq = store.get(bookId);
-          getReq.onsuccess = () => {
-            const data = getReq.result;
-            if (data) {
-              data.folderId = newFolderId;
-              store.put(data);
-            }
-          };
-        } catch (dbErr) {
-          console.error("Failed to move book in IndexedDB:", dbErr);
-        }
-      };
+      const target = books.find((b) => b.id === bookId);
+      if (!target) return;
+      const updatedBook: StoredBook = { ...target, folderId: newFolderId };
+      setBooks((prev) => prev.map((b) => (b.id === bookId ? updatedBook : b)));
+      await saveBookToDB(updatedBook);
     } catch (err) {
       console.error("Move book error:", err);
     }
@@ -1011,22 +970,29 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     if (!files || files.length === 0) return;
 
     const targetFolderId =
-      selectedFolderId !== "all" ? selectedFolderId : allFolders[0]?.id || "general";
+      selectedFolderId !== "all" && selectedFolderId !== "trash"
+        ? selectedFolderId
+        : allFolders[0]?.id || "general";
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-        alert(`${file.name} is not a PDF.`);
+      const isPptx = /\.(pptx|ppt)$/i.test(file.name);
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+
+      if (!isPdf && !isPptx) {
+        alert(`${file.name} is not a supported PDF or presentation file.`);
         continue;
       }
 
       const newBook: StoredBook = {
+        workspaceId: workspaceId || "ws_default",
         id: "book-" + Date.now() + "-" + i,
         name: file.name.replace(/\.pdf$/i, ""),
         folderId: targetFolderId,
         sizeBytes: file.size,
         uploadedAt: new Date().toLocaleDateString(),
         blob: file,
+        fileType: isPptx ? "pptx" : "pdf",
       };
 
       await saveBookToDB(newBook);
@@ -1034,6 +1000,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
     if (fileInputRef.current) fileInputRef.current.value = "";
     await loadBooks();
+    window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
 
   const handleDeleteBook = async (id: string, e: React.MouseEvent) => {
@@ -1044,14 +1011,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       }
       setActiveBookId(null);
     }
-    await softDeleteBookFromDB(id);
+    await softDeleteBookFromDB(id, workspaceId);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
 
   const handleRestoreBook = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    await restoreBookFromDB(id);
+    await restoreBookFromDB(id, workspaceId);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
@@ -1064,7 +1031,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       }
       setActiveBookId(null);
     }
-    await deleteBookFromDB(id);
+    await deleteBookFromDB(id, workspaceId);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
   };
@@ -1083,6 +1050,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       saveCustomFolders(updated, workspaceId);
     } else {
       const newFolder: CustomBookFolder = {
+        workspaceId: workspaceId || "ws_default",
         id: "cf-" + Date.now(),
         name: trimmed,
         color: folderColorInput,
@@ -1310,7 +1278,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
               ) : (
                 allFolders
-                  .filter((f) => !f.isTimetableSubject)
+                  .filter((f) => !f.isTimetableSubject && !f.trashed)
                   .map((folder) => {
                     const count = books.filter(
                       (b) => !b.trashed && (b.folderId === folder.id || b.folderId === folder.name)
@@ -1493,9 +1461,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             const val = parseInt(inputPage, 10);
                             if (!isNaN(val)) {
                               const clamped = Math.max(1, Math.min(totalPages || 999, val));
-                          setCurrentPage(clamped);
-                          setInputPage(String(clamped));
-                          persistBookPage(activeBookId, clamped, true);
+                              setCurrentPage(clamped);
+                              setInputPage(String(clamped));
+                              persistBookPage(activeBookId, clamped, true);
                             }
                           }}
                           className="w-auto min-w-[1ch] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-white p-0 m-0"
@@ -1599,7 +1567,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 <div className="flex items-center gap-2">
                   <FolderIcon className="w-4 h-4 text-indigo-400" />
                   <span className="text-xs font-bold text-white">
-                    {activeFolder ? activeFolder.name : "All Documents"}
+                    {activeFolder ? activeFolder.name : selectedFolderId === "trash" ? "Recycle Bin" : "All Documents"}
                   </span>
                   <span className="text-[11px] font-mono text-zinc-500">
                     (
@@ -1813,7 +1781,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           <div className="fixed inset-0 z-[999] bg-black/75 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-100">
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-zinc-950/90 border border-white/15 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl text-white backdrop-blur-2xl"
+              className="apple-liquid-panel rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl text-white"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <h3 className="text-sm font-bold text-white">
@@ -1835,7 +1803,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     placeholder="e.g. Past Midterms, Lab Work, Formula Sheets"
                     value={folderNameInput}
                     onChange={(e) => setFolderNameInput(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-indigo-400 backdrop-blur-md transition"
+                    className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-white outline-none focus:border-indigo-400 transition"
                   />
                 </div>
 
@@ -1888,7 +1856,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </button>
                 <button
                   onClick={handleSaveCustomFolder}
-                  className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-indigo-500/25 transition cursor-pointer active:scale-95"
+                  className="px-4 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer active:scale-95"
                 >
                   {editingFolderId ? "Save Changes" : "Create Folder"}
                 </button>
