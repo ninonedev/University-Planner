@@ -655,16 +655,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     }
   }, [activeBookId]);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !activeBookId) return;
-    try {
-      const savedBookmarks = JSON.parse(localStorage.getItem("uni_planner_book_bookmarks") || "{}");
-      savedBookmarks[activeBookId] = currentPage;
-      localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(savedBookmarks));
-    } catch (e) {
-      console.warn("Failed to save book bookmark", e);
-    }
-  }, [currentPage, activeBookId]);
+
 
   const allFolders = useMemo(() => {
     const list: CustomBookFolder[] = [];
@@ -753,6 +744,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   }, [activeBookId]);
 
   const handleSelectFolder = (folderId: string) => {
+    if (activeBookId && currentPage >= 1) {
+      persistBookPage(activeBookId, currentPage);
+    }
     setSelectedFolderId(folderId);
     // Close any open presentation so switching folders immediately shows the selected folder
     setActiveBookId(null);
