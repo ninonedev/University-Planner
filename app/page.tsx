@@ -429,6 +429,21 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   });
   const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncHash = () => {
+      const h = window.location.hash.replace(/^#/, "").toLowerCase();
+      const validTabs = ["planner", "notes", "grades", "analytics", "todos", "timetable", "coursebooks", "pomodoro", "flashcards"];
+      if (validTabs.includes(h)) {
+        setActiveTab(h as any);
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
   // === Restored Timetable, Books & Sync State ===
   const [scheduleClasses, setScheduleClasses] = useState<ParsedClassSession[]>(() => {
     if (typeof window !== "undefined") {
@@ -3633,7 +3648,7 @@ handleJumpToPage={handleJumpToPage}
           )}
 
           {activeTab === "coursebooks" && (
-            <div className="flex-1 h-full overflow-hidden min-h-[500px]">
+            <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
               <CourseBooksView
                 courses={Array.from(
                   new Set(
