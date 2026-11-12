@@ -231,12 +231,20 @@ function ContinuousPdfViewer({
   const [numPages, setNumPages] = useState<number>(0);
   const [containerWidth, setContainerWidth] = useState<number>(800);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const contentTrackRef = useRef<HTMLDivElement | null>(null);
   const lockScrollEventsRef = useRef(true);
-  const hasPerformedInitialScrollRef = useRef(false);
+  const isRestoringInitialRef = useRef(false);
+
+  const targetPageRef = useRef(currentPage);
+  targetPageRef.current = currentPage;
 
   useEffect(() => {
     let active = true;
     let currentLoadingTask: any = null;
+
+    setDoc(null);
+    setNumPages(0);
+    lockScrollEventsRef.current = true;
 
     const loadDoc = async () => {
       if (!pdfUrl) return;
@@ -274,55 +282,79 @@ function ContinuousPdfViewer({
     return () => ro.disconnect();
   }, []);
 
-  const targetPageRef = useRef(currentPage);
-  targetPageRef.current = currentPage;
-
+  // Deterministic Initial Page Scroll Restoration via ResizeObserver
   useEffect(() => {
-    if (!doc) return;
-    hasPerformedInitialScrollRef.current = false;
+    if (!doc || numPages === 0) return;
+    const container = containerRef.current;
+    const track = contentTrackRef.current;
+    if (!container || !track) return;
+
+    const savedTarget = Math.max(1, Math.min(numPages, targetPageRef.current));
+
+    if (savedTarget <= 1) {
+      isRestoringInitialRef.current = false;
+      lockScrollEventsRef.current = false;
+      return;
+    }
+
+    isRestoringInitialRef.current = true;
     lockScrollEventsRef.current = true;
 
-    const container = containerRef.current;
-    if (!container) return;
-
-    let attempts = 0;
-    const initialTarget = targetPageRef.current;
-
-    const tryScroll = () => {
-      const el = document.getElementById(`pdf-page-${initialTarget}`);
-      const elTop = el ? el.offsetTop - container.offsetTop : 0;
-      const isLayoutReady =
-        el !== null &&
-        el.offsetHeight > 50 &&
-        (initialTarget <= 1 || elTop > 20);
-
-      if (el && isLayoutReady) {
-        container.scrollTo({ top: Math.max(0, elTop), behavior: "instant" });
-        // Re-verify scroll position once more after neighboring canvases finish painting
-        setTimeout(() => {
-          const freshEl = document.getElementById(`pdf-page-${initialTarget}`);
-          if (freshEl && containerRef.current) {
-            const freshTop = freshEl.offsetTop - containerRef.current.offsetTop;
-            containerRef.current.scrollTo({ top: Math.max(0, freshTop), behavior: "instant" });
-          }
-          hasPerformedInitialScrollRef.current = true;
-          lockScrollEventsRef.current = false;
-        }, 180);
-      } else if (attempts < 90) {
-        attempts++;
-        requestAnimationFrame(tryScroll);
-      } else {
-        hasPerformedInitialScrollRef.current = true;
-        lockScrollEventsRef.current = false;
-      }
+    const alignToSavedPage = () => {
+      if (!isRestoringInitialRef.current || !containerRef.current) return;
+      const el = document.getElementById(`pdf-page-${savedTarget}`);
+      if (!el) return;
+      const elTop = el.offsetTop - containerRef.current.offsetTop;
+      containerRef.current.style.scrollSnapType = "none";
+      containerRef.current.style.scrollBehavior = "auto";
+      containerRef.current.scrollTop = Math.max(0, elTop);
     };
 
-    const timer = setTimeout(tryScroll, 50);
-    return () => clearTimeout(timer);
-  }, [doc]);
+    const finishRestore = () => {
+      if (!isRestoringInitialRef.current) return;
+      isRestoringInitialRef.current = false;
+      if (containerRef.current) {
+        containerRef.current.style.scrollSnapType = "";
+        containerRef.current.style.scrollBehavior = "";
+      }
+      setTimeout(() => {
+        lockScrollEventsRef.current = false;
+      }, 100);
+    };
 
+    // Align immediately & re-align on every canvas height expansion until user interacts or settle completes
+    alignToSavedPage();
+    const raf1 = requestAnimationFrame(() => {
+      alignToSavedPage();
+      requestAnimationFrame(alignToSavedPage);
+    });
+
+    const ro = new ResizeObserver(() => {
+      alignToSavedPage();
+    });
+    ro.observe(track);
+
+    // Release restore lock immediately if user manually scrolls or uses keys
+    const onUserInteract = () => finishRestore();
+    container.addEventListener("wheel", onUserInteract, { passive: true, once: true });
+    container.addEventListener("touchstart", onUserInteract, { passive: true, once: true });
+    container.addEventListener("pointerdown", onUserInteract, { passive: true, once: true });
+
+    const settleTimer = setTimeout(finishRestore, 750);
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      ro.disconnect();
+      clearTimeout(settleTimer);
+      container.removeEventListener("wheel", onUserInteract);
+      container.removeEventListener("touchstart", onUserInteract);
+      container.removeEventListener("pointerdown", onUserInteract);
+    };
+  }, [doc, numPages]);
+
+  // Smooth scroll when user changes page via toolbar buttons, page input, or arrow keys
   useEffect(() => {
-    if (!hasPerformedInitialScrollRef.current) return;
+    if (isRestoringInitialRef.current || lockScrollEventsRef.current) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -342,8 +374,9 @@ function ContinuousPdfViewer({
     return () => clearTimeout(timer);
   }, [currentPage]);
 
+  // Preserve active page position across zoom changes
   useEffect(() => {
-    if (!hasPerformedInitialScrollRef.current) return;
+    if (isRestoringInitialRef.current) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -380,6 +413,7 @@ function ContinuousPdfViewer({
     };
   }, [zoom]);
 
+  // Track visible page on user scroll
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !doc) return;
@@ -387,7 +421,7 @@ function ContinuousPdfViewer({
     let debounceTimer: any = null;
 
     const detectCurrentPage = () => {
-      if (lockScrollEventsRef.current || !hasPerformedInitialScrollRef.current) return;
+      if (lockScrollEventsRef.current || isRestoringInitialRef.current) return;
 
       const pages = container.querySelectorAll<HTMLElement>(".pdf-page-container");
       if (!pages.length) return;
@@ -415,7 +449,7 @@ function ContinuousPdfViewer({
     };
 
     const handleScroll = () => {
-      if (lockScrollEventsRef.current || !hasPerformedInitialScrollRef.current) return;
+      if (lockScrollEventsRef.current || isRestoringInitialRef.current) return;
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(detectCurrentPage, 80);
     };
@@ -451,16 +485,18 @@ function ContinuousPdfViewer({
       ref={containerRef}
       className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text snap-y snap-proximity scroll-smooth"
     >
-      {doc &&
-        Array.from({ length: numPages }, (_, i) => (
-          <PdfPageCanvas
-            key={i + 1}
-            doc={doc}
-            pageNum={i + 1}
-            zoom={zoom}
-            containerWidth={containerWidth}
-          />
-        ))}
+      <div ref={contentTrackRef} className="w-full flex flex-col items-center">
+        {doc &&
+          Array.from({ length: numPages }, (_, i) => (
+            <PdfPageCanvas
+              key={i + 1}
+              doc={doc}
+              pageNum={i + 1}
+              zoom={zoom}
+              containerWidth={containerWidth}
+            />
+          ))}
+      </div>
     </div>
   );
 }
@@ -485,6 +521,17 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     } catch {
       return 1;
     }
+  };
+
+  const persistBookPage = (bookId: string | null, page: number) => {
+    if (typeof window === "undefined" || !bookId || page < 1) return;
+    if (!isRememberPageEnabled()) return;
+    try {
+      const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+      const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+      bmMap[bookId] = page;
+      localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(bmMap));
+    } catch {}
   };
 
   const openBookWithSavedPage = (bookId: string) => {
@@ -596,8 +643,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     if (activeBookId) {
       localStorage.setItem("uni_planner_active_book_id", activeBookId);
       try {
-        const savedBookmarks = JSON.parse(localStorage.getItem("uni_planner_book_bookmarks") || "{}");
-        const savedPage = savedBookmarks[activeBookId] || 1;
+        const savedPage = getSavedPageForBook(activeBookId);
         setCurrentPage(savedPage);
         setInputPage(String(savedPage));
       } catch {
@@ -705,17 +751,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       }
     } catch {}
   }, [activeBookId]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !activeBookId || currentPage < 1) return;
-    if (!isRememberPageEnabled()) return;
-    try {
-      const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
-      const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
-      bmMap[activeBookId] = currentPage;
-      localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(bmMap));
-    } catch {}
-  }, [activeBookId, currentPage]);
 
   const handleSelectFolder = (folderId: string) => {
     setSelectedFolderId(folderId);
@@ -1379,6 +1414,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         const prev = Math.max(1, currentPage - 1);
                         setCurrentPage(prev);
                         setInputPage(String(prev));
+                        persistBookPage(activeBookId, prev);
                       }}
                       disabled={currentPage <= 1}
                       className="p-1 text-zinc-400 hover:text-white disabled:opacity-25 transition cursor-pointer"
@@ -1395,6 +1431,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                           const clamped = Math.max(1, Math.min(totalPages || 999, val));
                           setCurrentPage(clamped);
                           setInputPage(String(clamped));
+                          persistBookPage(activeBookId, clamped);
                         }
                       }}
                       className="flex items-center gap-1.5 shrink-0 whitespace-nowrap"
@@ -1409,8 +1446,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                             const val = parseInt(inputPage, 10);
                             if (!isNaN(val)) {
                               const clamped = Math.max(1, Math.min(totalPages || 999, val));
-                              setCurrentPage(clamped);
-                              setInputPage(String(clamped));
+                          setCurrentPage(clamped);
+                          setInputPage(String(clamped));
+                          persistBookPage(activeBookId, clamped);
                             }
                           }}
                           className="w-auto min-w-[1ch] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-white p-0 m-0"
@@ -1427,6 +1465,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         const next = Math.min(totalPages || 999, currentPage + 1);
                         setCurrentPage(next);
                         setInputPage(String(next));
+                        persistBookPage(activeBookId, next);
                       }}
                       disabled={currentPage >= (totalPages || 999)}
                       className="p-1 text-zinc-400 hover:text-white disabled:opacity-25 transition cursor-pointer"
@@ -1497,6 +1536,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     onPageVisible={(pg) => {
                       setCurrentPage(pg);
                       setInputPage(String(pg));
+                      persistBookPage(activeBookId, pg);
                     }}
                   />
                 )}
