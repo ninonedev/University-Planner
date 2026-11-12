@@ -3843,7 +3843,7 @@ handleJumpToPage={handleJumpToPage}
 {/* TRASH MANAGEMENT MODAL */}
       {isTrashOpen && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+          <div className="bg-[var(--bg-card)] border border-[#333] rounded-2xl max-w-[38.5rem] w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Trash2 className="w-4 h-4 text-[var(--text-muted)]" />
@@ -3871,7 +3871,7 @@ handleJumpToPage={handleJumpToPage}
               </div>
             </div>
 
-            <div className="space-y-3 max-h-72 overflow-y-auto overflow-x-hidden pr-0.5">
+            <div className="space-y-3.5 max-h-[22rem] overflow-y-auto overflow-x-hidden pr-3.5 custom-scrollbar">
               {totalTrashCount === 0 ? (
                 <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
               ) : (
