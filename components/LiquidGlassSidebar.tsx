@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Compass,
   FileText,
   GraduationCap,
   Layers,
@@ -24,6 +25,7 @@ import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import NotesHeaderActions from "@/components/NotesHeaderActions";
 
 export type NavTab =
+  | "coursehub"
   | "planner"
   | "notes"
   | "grades"
@@ -127,6 +129,7 @@ export default function LiquidGlassSidebar({
   };
 
   const navItems: { id: NavTab; label: string; icon: React.ElementType; badge?: number }[] = [
+    { id: "coursehub", label: "Course Hub", icon: Compass },
     { id: "planner", label: "Academic Planner", icon: Calendar },
     { id: "notes", label: "Lecture Notes", icon: BookOpen },
     { id: "grades", label: "Grades & Exam Readiness", icon: GraduationCap, badge: upcomingExamsCount },

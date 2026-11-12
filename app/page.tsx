@@ -273,6 +273,7 @@ function getDaysDifference(targetDateStr: string): number {
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }
 
+const CourseHubView = dynamic(() => import("@/components/views/CourseHubView"), { ssr: false });
 const AnalyticsView = dynamic(() => import("@/components/views/AnalyticsView"), { ssr: false });
 const TodosView = dynamic(() => import("@/components/views/TodosView"), { ssr: false });
 const GradesView = dynamic(() => import("@/components/views/GradesView"), { ssr: false });
@@ -411,13 +412,13 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }
     return 10;
   });
-  const [activeTab, setActiveTab] = useState<"planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
+  const [activeTab, setActiveTab] = useState<"coursehub" | "planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const syncHash = () => {
       const h = window.location.hash.replace(/^#/, "").toLowerCase();
-      const validTabs = ["planner", "notes", "grades", "analytics", "todos", "timetable", "coursebooks", "pomodoro", "flashcards"];
+      const validTabs = ["coursehub", "planner", "notes", "grades", "analytics", "todos", "timetable", "coursebooks", "pomodoro", "flashcards"];
       if (validTabs.includes(h)) {
         setActiveTab(h as any);
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -3053,6 +3054,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
   const activeTabMeta = useMemo(() => {
     switch (activeTab) {
+      case "coursehub": return { label: "Course Hub", icon: Compass, color: "text-indigo-400" };
       case "planner": return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
       case "notes": return { label: "Notes", icon: FileText, color: "text-indigo-400" };
       case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-amber-400" };
@@ -3369,6 +3371,26 @@ Active Content: ${activePage?.markdown || "None"}`;
               ? "overflow-hidden max-w-none px-4"
               : "overflow-y-auto max-w-6xl mx-auto px-2 md:px-4 py-2"
           }`}>
+
+            {/* UNIFIED COURSE HUB */}
+            {activeTab === "coursehub" && (
+              <CourseHubView
+                workspaceId={activeWorkspace?.id}
+                scheduleClasses={scheduleClasses}
+                folders={folders}
+                pages={pages}
+                tasks={tasks}
+                examReadiness={examReadiness}
+                decks={decks}
+                studySessions={studySessions}
+                onToggleTask={toggleTask}
+                onJumpToPage={handleJumpToPage}
+                onOpenBook={handleOpenBook}
+                onCreateNoteInFolder={handleCreatePageInFolder}
+                onOpenLectureNote={handleOpenLectureNote}
+                onNavigateTab={setActiveTab}
+              />
+            )}
 
             {/* TAB 1: ACADEMIC PLANNER */}
             {activeTab === "planner" && (
