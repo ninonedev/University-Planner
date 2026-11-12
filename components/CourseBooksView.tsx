@@ -59,11 +59,13 @@ function PdfPageCanvas({
   pageNum,
   zoom,
   containerWidth,
+  defaultAspectRatio,
 }: {
   doc: any;
   pageNum: number;
   zoom: number;
   containerWidth: number;
+  defaultAspectRatio: number;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -198,8 +200,12 @@ function PdfPageCanvas({
       id={`pdf-page-${pageNum}`}
       data-page-num={pageNum}
       style={{
-        width: dimensions ? `${dimensions.width}px` : "100%",
-        minHeight: dimensions ? `${dimensions.height}px` : "600px",
+        width: dimensions
+          ? `${dimensions.width}px`
+          : `${Math.max(340, Math.round(Math.min(containerWidth || 1100, 2600) * 0.98 * (zoom / 100)))}px`,
+        height: dimensions
+          ? `${dimensions.height}px`
+          : `${Math.round(Math.max(340, Math.round(Math.min(containerWidth || 1100, 2600) * 0.98)) * defaultAspectRatio * (zoom / 100))}px`,
       }}
       className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-2xl overflow-hidden bg-white shrink-0 relative snap-start border border-white/10"
     >
@@ -229,6 +235,7 @@ function ContinuousPdfViewer({
 }) {
   const [doc, setDoc] = useState<any>(null);
   const [numPages, setNumPages] = useState<number>(0);
+  const [defaultAspectRatio, setDefaultAspectRatio] = useState<number>(0.75);
   const [containerWidth, setContainerWidth] = useState<number>(800);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentTrackRef = useRef<HTMLDivElement | null>(null);
@@ -251,6 +258,14 @@ function ContinuousPdfViewer({
       try {
         currentLoadingTask = pdfjsLib.getDocument({ url: pdfUrl });
         const loadedDoc = await currentLoadingTask.promise;
+        if (!active) return;
+        try {
+          const firstPage = await loadedDoc.getPage(1);
+          const vp = firstPage.getViewport({ scale: 1 });
+          if (vp.width > 0 && vp.height > 0) {
+            setDefaultAspectRatio(vp.height / vp.width);
+          }
+        } catch {}
         if (!active) return;
         setDoc(loadedDoc);
         setNumPages(loadedDoc.numPages);
@@ -304,7 +319,7 @@ function ContinuousPdfViewer({
       if (!isRestoringInitialRef.current || !containerRef.current) return;
       const el = document.getElementById(`pdf-page-${savedTarget}`);
       if (!el) return;
-      const elTop = el.offsetTop - containerRef.current.offsetTop;
+      const elTop = el.getBoundingClientRect().top - containerRef.current.getBoundingClientRect().top + containerRef.current.scrollTop;
       containerRef.current.style.scrollSnapType = "none";
       containerRef.current.style.scrollBehavior = "auto";
       containerRef.current.scrollTop = Math.max(0, elTop);
@@ -361,7 +376,7 @@ function ContinuousPdfViewer({
     const el = document.getElementById(`pdf-page-${currentPage}`);
     if (!el) return;
 
-    const elTop = el.offsetTop - container.offsetTop;
+    const elTop = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
     if (Math.abs(container.scrollTop - elTop) < 15) return;
 
     lockScrollEventsRef.current = true;
@@ -390,7 +405,7 @@ function ContinuousPdfViewer({
       requestAnimationFrame(() => {
         const el = document.getElementById(`pdf-page-${activePg}`);
         if (el) {
-          const elTop = el.offsetTop - container.offsetTop;
+          const elTop = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
           container.scrollTop = Math.max(0, elTop);
         }
 
@@ -494,6 +509,7 @@ function ContinuousPdfViewer({
               pageNum={i + 1}
               zoom={zoom}
               containerWidth={containerWidth}
+              defaultAspectRatio={defaultAspectRatio}
             />
           ))}
       </div>
