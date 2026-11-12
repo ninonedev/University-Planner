@@ -1,0 +1,267 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
+import FloatingMiniTimer from "@/components/FloatingMiniTimer";
+import type { StudySessionLog } from "@/lib/storage";
+
+interface PomodoroEngineProps {
+  activeTab: string;
+  setActiveTab: (tab: any) => void;
+  courses: string[];
+  studySessions: StudySessionLog[];
+  toLocalDateString: (d: Date) => string;
+  onSessionComplete: (session: StudySessionLog) => void;
+  triggerInAppNotification: (
+    title: string,
+    body: string,
+    type?: "timer" | "task" | "exam" | "info"
+  ) => void;
+}
+
+export default function PomodoroEngine({
+  activeTab,
+  setActiveTab,
+  courses,
+  studySessions,
+  toLocalDateString,
+  onSessionComplete,
+  triggerInAppNotification,
+}: PomodoroEngineProps) {
+  const [hasMounted, setHasMounted] = useState(false);
+  const [timerCourse, setTimerCourse] = useState<string>("GENERAL");
+  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
+  const [showFloatingTimer, setShowFloatingTimer] = useState(false);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
+  const [focusMins, setFocusMins] = useState<number>(25);
+  const [breakMins, setBreakMins] = useState<number>(5);
+
+  const timerTargetEndRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setHasMounted(true);
+    try {
+      const savedFocus = localStorage.getItem("uni_planner_pomodoro_focus");
+      let activeFocus = 25;
+      if (savedFocus) {
+        const parsed = parseInt(savedFocus, 10);
+        if (parsed && !isNaN(parsed)) {
+          activeFocus = parsed;
+          setFocusMins(parsed);
+        }
+      }
+      const savedBreak = localStorage.getItem("uni_planner_pomodoro_break");
+      let activeBreak = 5;
+      if (savedBreak) {
+        const parsed = parseInt(savedBreak, 10);
+        if (parsed && !isNaN(parsed)) {
+          activeBreak = parsed;
+          setBreakMins(parsed);
+        }
+      }
+
+      const rawState = localStorage.getItem("uni_planner_pomodoro_state");
+      if (rawState) {
+        const parsedState = JSON.parse(rawState);
+        if (parsedState && typeof parsedState.secondsLeft === "number") {
+          if (parsedState.course) setTimerCourse(parsedState.course);
+          if (parsedState.mode === "focus" || parsedState.mode === "break") {
+            setTimerMode(parsedState.mode);
+          }
+          if (!parsedState.running) {
+            const initialSec =
+              (parsedState.mode || "focus") === "focus"
+                ? activeFocus * 60
+                : activeBreak * 60;
+            setTimerSeconds(initialSec);
+          } else {
+            setTimerSeconds(parsedState.secondsLeft);
+            setTimerRunning(true);
+            if (parsedState.endTime) {
+              timerTargetEndRef.current = parsedState.endTime;
+            }
+          }
+        }
+      } else {
+        setTimerSeconds(activeFocus * 60);
+      }
+    } catch {}
+  }, []);
+
+  const savePomodoroState = (
+    running: boolean,
+    secs: number,
+    mode: "focus" | "break",
+    course: string
+  ) => {
+    try {
+      localStorage.setItem(
+        "uni_planner_pomodoro_state",
+        JSON.stringify({
+          running,
+          mode,
+          secondsLeft: secs,
+          endTime: running ? Date.now() + secs * 1000 : null,
+          course,
+        })
+      );
+    } catch {}
+  };
+
+  const handleToggleTimerRunning = () => {
+    setShowFloatingTimer(true);
+    setTimerRunning((prev) => {
+      const next = !prev;
+      if (next) {
+        timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
+        savePomodoroState(true, timerSeconds, timerMode, timerCourse);
+      } else {
+        timerTargetEndRef.current = null;
+        savePomodoroState(false, timerSeconds, timerMode, timerCourse);
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const onToggleEvent = () => handleToggleTimerRunning();
+    window.addEventListener("toggle-pomodoro", onToggleEvent);
+    return () => window.removeEventListener("toggle-pomodoro", onToggleEvent);
+  });
+
+  const handleResetTimer = () => {
+    setTimerRunning(false);
+    timerTargetEndRef.current = null;
+    const targetMins = timerMode === "focus" ? focusMins || 25 : breakMins || 5;
+    const initialSec = targetMins * 60;
+    setTimerSeconds(initialSec);
+    savePomodoroState(false, initialSec, timerMode, timerCourse);
+  };
+
+  const handleModeChange = (mode: "focus" | "break") => {
+    setTimerRunning(false);
+    timerTargetEndRef.current = null;
+    setTimerMode(mode);
+    const initialSec = mode === "focus" ? focusMins * 60 : breakMins * 60;
+    setTimerSeconds(initialSec);
+    savePomodoroState(false, initialSec, mode, timerCourse);
+  };
+
+  const handleDurationsChange = (newFocus: number, newBreak: number) => {
+    setFocusMins(newFocus);
+    setBreakMins(newBreak);
+    try {
+      localStorage.setItem("uni_planner_pomodoro_focus", String(newFocus));
+      localStorage.setItem("uni_planner_pomodoro_break", String(newBreak));
+    } catch {}
+    if (!timerRunning) {
+      const initialSec = timerMode === "focus" ? newFocus * 60 : newBreak * 60;
+      setTimerSeconds(initialSec);
+      savePomodoroState(false, initialSec, timerMode, timerCourse);
+    }
+  };
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    if (!timerTargetEndRef.current) {
+      timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
+    }
+    const interval = setInterval(() => {
+      if (!timerTargetEndRef.current) return;
+      const left = Math.max(
+        0,
+        Math.round((timerTargetEndRef.current - Date.now()) / 1000)
+      );
+      setTimerSeconds(left);
+
+      if (left <= 0) {
+        setTimerRunning(false);
+        timerTargetEndRef.current = null;
+        if (timerMode === "focus") {
+          onSessionComplete({
+            id: "session-" + Date.now(),
+            course: timerCourse,
+            durationMinutes: focusMins,
+            date: toLocalDateString(new Date()),
+          });
+          triggerInAppNotification(
+            "Focus Session Complete",
+            "Logged " + focusMins + "m for " + timerCourse,
+            "timer"
+          );
+          setTimerMode("break");
+          setTimerSeconds(breakMins * 60);
+          savePomodoroState(false, breakMins * 60, "break", timerCourse);
+        } else {
+          triggerInAppNotification(
+            "Break Finished",
+            "Ready to start your next study block.",
+            "timer"
+          );
+          setTimerMode("focus");
+          setTimerSeconds(focusMins * 60);
+          savePomodoroState(false, focusMins * 60, "focus", timerCourse);
+        }
+      }
+    }, 500);
+
+    return () => clearInterval(interval);
+  }, [
+    timerRunning,
+    timerMode,
+    timerCourse,
+    focusMins,
+    breakMins,
+    toLocalDateString,
+    onSessionComplete,
+    triggerInAppNotification,
+  ]);
+
+  if (!hasMounted) return null;
+
+  const isMiniVisible =
+    activeTab !== "pomodoro" &&
+    (activeTab === "coursebooks" ||
+      showFloatingTimer ||
+      timerRunning ||
+      (timerMode === "focus"
+        ? timerSeconds !== focusMins * 60
+        : timerSeconds !== breakMins * 60));
+
+  return (
+    <>
+      {activeTab === "pomodoro" && (
+        <FocusTimerWorkspace
+          courses={courses}
+          studySessions={studySessions}
+          toLocalDateString={toLocalDateString}
+          timerCourse={timerCourse}
+          onCourseChange={setTimerCourse}
+          timerMode={timerMode}
+          onModeChange={handleModeChange}
+          timerRunning={timerRunning}
+          onToggleRunning={handleToggleTimerRunning}
+          timerSeconds={timerSeconds}
+          onReset={handleResetTimer}
+          focusMins={focusMins}
+          breakMins={breakMins}
+          onDurationsChange={handleDurationsChange}
+        />
+      )}
+
+      {isMiniVisible && (
+        <FloatingMiniTimer
+          timerMode={timerMode}
+          timerSeconds={timerSeconds}
+          timerRunning={timerRunning}
+          timerCourse={timerCourse}
+          onToggleRunning={handleToggleTimerRunning}
+          onReset={handleResetTimer}
+          onOpenWorkspace={() => setActiveTab("pomodoro")}
+          onClose={() => setShowFloatingTimer(false)}
+        />
+      )}
+    </>
+  );
+}

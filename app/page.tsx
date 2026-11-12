@@ -1,19 +1,12 @@
 "use client";
 
-import NotesHeaderActions from "@/components/NotesHeaderActions";
 import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
-import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
-import SubjectFilterBar from "@/components/SubjectFilterBar";
 import StorageInsights from "@/components/StorageInsights";
-import NotesImportDropdown from "@/components/NotesImportDropdown";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
-import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
-import FloatingMiniTimer from "@/components/FloatingMiniTimer";
-import PomodoroTimer from "@/components/PomodoroTimer";
+import PomodoroEngine from "@/components/PomodoroEngine";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
-import LectureWorkspace from "@/components/LectureWorkspace";
 import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
 import MoodleSyncModal from "@/components/MoodleSyncModal";
 import { ParsedClassSession, ParsedUniversitySchedule } from "@/lib/icsParser";
@@ -115,15 +108,6 @@ const serializePagesMetadata = (pageList: PageDoc[]) => {
     }))
   );
 };
-
-const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex items-center justify-center h-48 text-sm text-[#777]">
-      Loading editor...
-    </div>
-  ),
-});
 
 type Priority = "high" | "medium" | "low";
 
@@ -288,12 +272,6 @@ function getDaysDifference(targetDateStr: string): number {
   const diffTime = target.getTime() - today.getTime();
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }
-
-const TEMPLATES = {
-  cornell: `# Cornell Notes System\n\n### Essential Question\nWhat is the core question or problem addressed in this lecture?\n\n### Questions & Cues\n- Primary theorem or concept:\n- Potential exam question:\n\n### Lecture Notes\n- Detailed explanations and working diagrams...\n\n### Summary\n*2-3 sentence overview of the lecture.*`,
-  lab: `# Laboratory Experiment Outline\n\n## 1. Objective & Hypothesis\nState measurable objectives.\n\n## 2. Methodology & Variables\nList equipment, controls, and variables.\n\n## 3. Data & Error Analysis\nRecord and interpret observations.`,
-  reading: `# Academic Reading & Chapter Breakdown\n\n## Core Argument\nPrimary thesis of the text.\n\n## Key Evidence\n1. Point 1...\n2. Point 2...\n\n## Critical Reflection\nStrengths, weaknesses, and syllabus connections.`
-};
 
 const AnalyticsView = dynamic(() => import("@/components/views/AnalyticsView"), { ssr: false });
 const TodosView = dynamic(() => import("@/components/views/TodosView"), { ssr: false });
@@ -946,7 +924,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
 
   const [studySessions, setStudySessions] = useState<StudySessionLog[]>([]);
-  const [timerCourse, setTimerCourse] = useState<string>("GENERAL");
 
   const [linkingTask, setLinkingTask] = useState<Task | null>(null);
 
@@ -1003,186 +980,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [generatingPlanForId, setGeneratingPlanForId] = useState<string | null>(null);
   const [activeExamPlan, setActiveExamPlan] = useState<{ title: string; course: string; content: string } | null>(null);
-
-  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
-  const [showFloatingTimer, setShowFloatingTimer] = useState(false);
-  const [timerRunning, setTimerRunning] = useState(false);
-  useEffect(() => {
-    const handleStatus = (e: any) => {
-      if (typeof e.detail?.running === "boolean") {
-        setTimerRunning(e.detail.running);
-      }
-    };
-    window.addEventListener("pomodoro-status-change", handleStatus);
-    return () => window.removeEventListener("pomodoro-status-change", handleStatus);
-  }, []);
-
-  const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
-
-  // ROOT PERSISTENT POMODORO ENGINE
-    const [hasMounted, setHasMounted] = useState(false);
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const [focusMins, setFocusMins] = useState<number>(25);
-  const [breakMins, setBreakMins] = useState<number>(5);
-
-  // Sync client-persisted durations after mount to prevent SSR hydration mismatch
-  useEffect(() => {
-    try {
-      const savedFocus = localStorage.getItem("uni_planner_pomodoro_focus");
-      let activeFocus = 25;
-      if (savedFocus) {
-        const parsed = parseInt(savedFocus, 10);
-        if (parsed && !isNaN(parsed)) {
-          activeFocus = parsed;
-          setFocusMins(parsed);
-        }
-      }
-      const savedBreak = localStorage.getItem("uni_planner_pomodoro_break");
-      let activeBreak = 5;
-      if (savedBreak) {
-        const parsed = parseInt(savedBreak, 10);
-        if (parsed && !isNaN(parsed)) {
-          activeBreak = parsed;
-          setBreakMins(parsed);
-        }
-      }
-
-      // Check saved timer state
-      const rawState = localStorage.getItem("uni_planner_pomodoro_state");
-      if (rawState) {
-        const parsedState = JSON.parse(rawState);
-        if (parsedState && typeof parsedState.secondsLeft === "number") {
-          // If timer is not running, ensure secondsLeft aligns with focus duration
-          if (!parsedState.running) {
-            const initialSec = (parsedState.mode || "focus") === "focus" ? activeFocus * 60 : activeBreak * 60;
-            setTimerSeconds(initialSec);
-          } else {
-            setTimerSeconds(parsedState.secondsLeft);
-            setTimerRunning(true);
-            if (parsedState.endTime) {
-              timerTargetEndRef.current = parsedState.endTime;
-            }
-          }
-        }
-      } else {
-        setTimerSeconds(activeFocus * 60);
-      }
-    } catch {}
-  }, []);
-
-  const timerTargetEndRef = useRef<number | null>(null);
-
-  const savePomodoroState = (running: boolean, secs: number, mode: "focus" | "break", course: string) => {
-    try {
-      localStorage.setItem(
-        "uni_planner_pomodoro_state",
-        JSON.stringify({
-          running,
-          mode,
-          secondsLeft: secs,
-          endTime: running ? Date.now() + secs * 1000 : null,
-          course,
-        })
-      );
-    } catch {}
-  };
-
-  const handleToggleTimerRunning = () => {
-    setShowFloatingTimer(true);
-    setTimerRunning((prev) => {
-      const next = !prev;
-      if (next) {
-        timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
-        savePomodoroState(true, timerSeconds, timerMode, timerCourse);
-      } else {
-        timerTargetEndRef.current = null;
-        savePomodoroState(false, timerSeconds, timerMode, timerCourse);
-      }
-      return next;
-    });
-  };
-
-  const handleResetTimer = () => {
-    setTimerRunning(false);
-    timerTargetEndRef.current = null;
-    const targetMins = timerMode === "focus" ? (focusMins || 25) : (breakMins || 5);
-    const initialSec = targetMins * 60;
-    setTimerSeconds(initialSec);
-    savePomodoroState(false, initialSec, timerMode, timerCourse);
-  };
-
-  const handleModeChange = (mode: "focus" | "break") => {
-    setTimerRunning(false);
-    timerTargetEndRef.current = null;
-    setTimerMode(mode);
-    const initialSec = mode === "focus" ? focusMins * 60 : breakMins * 60;
-    setTimerSeconds(initialSec);
-    savePomodoroState(false, initialSec, mode, timerCourse);
-  };
-
-  const handleDurationsChange = (newFocus: number, newBreak: number) => {
-    setFocusMins(newFocus);
-    setBreakMins(newBreak);
-    try {
-      localStorage.setItem("uni_planner_pomodoro_focus", String(newFocus));
-      localStorage.setItem("uni_planner_pomodoro_break", String(newBreak));
-    } catch {}
-    if (!timerRunning) {
-      const initialSec = timerMode === "focus" ? newFocus * 60 : newBreak * 60;
-      setTimerSeconds(initialSec);
-      savePomodoroState(false, initialSec, timerMode, timerCourse);
-    }
-  };
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (timerRunning) {
-      if (!timerTargetEndRef.current) {
-        timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
-      }
-      interval = setInterval(() => {
-        if (!timerTargetEndRef.current) return;
-        const left = Math.max(0, Math.round((timerTargetEndRef.current - Date.now()) / 1000));
-        setTimerSeconds(left);
-
-        if (left <= 0) {
-          setTimerRunning(false);
-          timerTargetEndRef.current = null;
-          if (timerMode === "focus") {
-            const completedSession = {
-              id: "session-" + Date.now(),
-              course: timerCourse,
-              durationMinutes: focusMins,
-              date: toLocalDateString(new Date()),
-            };
-            setStudySessions((prev) => [completedSession, ...prev]);
-            triggerInAppNotification(
-              "Focus Session Complete",
-              "Logged " + focusMins + "m for " + timerCourse,
-              "timer"
-            );
-            setTimerMode("break");
-            setTimerSeconds(breakMins * 60);
-            savePomodoroState(false, breakMins * 60, "break", timerCourse);
-          } else {
-            triggerInAppNotification("Break Finished", "Ready to start your next study block.", "timer");
-            setTimerMode("focus");
-            setTimerSeconds(focusMins * 60);
-            savePomodoroState(false, focusMins * 60, "focus", timerCourse);
-          }
-        }
-      }, 500);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [timerRunning, timerMode, timerCourse, focusMins, breakMins, toLocalDateString]);
-
-
-  
 
   const [newTitle, setNewTitle] = useState("");
   const [newCourse, setNewCourse] = useState("");
@@ -2284,14 +2081,18 @@ Return JSON array with properties:
         setIsShortcutsOpen((prev) => !prev);
       }
     };
-    window.addEventListener("keydown", (e) => {
+    const handleSettingsShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === ",") {
         e.preventDefault();
         setIsSettingsModalOpen((prev) => !prev);
       }
-    });
+    };
+    window.addEventListener("keydown", handleSettingsShortcut);
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleSettingsShortcut);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const distinctCoursesOnly = useMemo(() => {
@@ -3075,11 +2876,10 @@ Active Content: ${activePage?.markdown || "None"}`;
   const commandActions = [
     {
       id: "cmd-pomodoro-toggle",
-      title: timerRunning ? "Pause Pomodoro Timer" : `Start 25m Focus Block (${timerCourse || "General"})`,
+      title: "Toggle Pomodoro Focus Timer",
       category: "Timer",
-      icon: timerRunning ? Pause : Play,
+      icon: Play,
       action: () => {
-        setTimerRunning((prev) => !prev);
         window.dispatchEvent(new CustomEvent("toggle-pomodoro"));
         setIsSearchOpen(false);
       }
@@ -3141,7 +2941,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     return commandActions.filter(
       (cmd) => cmd.title.toLowerCase().includes(query) || cmd.category.toLowerCase().includes(query)
     );
-  }, [searchQuery, timerRunning, timerCourse]);
+  }, [searchQuery]);
 
   
   const handleCourseColorSync = (courseTitle: string, colorKey: string) => {
@@ -3690,28 +3490,6 @@ handleJumpToPage={handleJumpToPage}
               />
             )}
 
-            {/* FOCUS TIMER WORKSPACE (Persistently mounted, client-only to prevent hydration mismatch) */}
-            <div className={activeTab === "pomodoro" ? "contents" : "hidden"}>
-              {hasMounted && (
-                <FocusTimerWorkspace
-                  courses={distinctCoursesOnly}
-                  studySessions={studySessions}
-                  toLocalDateString={toLocalDateString}
-                  timerCourse={timerCourse}
-                  onCourseChange={setTimerCourse}
-                  timerMode={timerMode}
-                  onModeChange={handleModeChange}
-                  timerRunning={timerRunning}
-                  onToggleRunning={handleToggleTimerRunning}
-                  timerSeconds={timerSeconds}
-                  onReset={handleResetTimer}
-                  focusMins={focusMins}
-                  breakMins={breakMins}
-                  onDurationsChange={handleDurationsChange}
-                />
-              )}
-            </div>
-
             {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
             {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} studySessions={studySessions} />}
 
@@ -3752,19 +3530,16 @@ handleJumpToPage={handleJumpToPage}
           </div>
         </section>
 
-        {/* Floating Mini Timer: visible when navigating other tabs while timer is running or elapsed */}
-        {hasMounted && activeTab !== "pomodoro" && (activeTab === "coursebooks" || showFloatingTimer || timerRunning || (timerMode === "focus" ? timerSeconds !== focusMins * 60 : timerSeconds !== breakMins * 60)) && (
-          <FloatingMiniTimer
-            timerMode={timerMode}
-            timerSeconds={timerSeconds}
-            timerRunning={timerRunning}
-            timerCourse={timerCourse}
-            onToggleRunning={handleToggleTimerRunning}
-            onReset={handleResetTimer}
-            onOpenWorkspace={() => setActiveTab("pomodoro")}
-            onClose={() => setShowFloatingTimer(false)}
-          />
-        )}
+        {/* Isolated Pomodoro Engine (prevents 500ms root re-renders) */}
+        <PomodoroEngine
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          courses={distinctCoursesOnly}
+          studySessions={studySessions}
+          toLocalDateString={toLocalDateString}
+          onSessionComplete={(session) => setStudySessions((prev) => [session, ...prev])}
+          triggerInAppNotification={triggerInAppNotification}
+        />
 
         {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
