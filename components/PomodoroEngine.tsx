@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
 import FloatingMiniTimer from "@/components/FloatingMiniTimer";
 import type { StudySessionLog } from "@/lib/storage";
@@ -250,18 +251,21 @@ export default function PomodoroEngine({
         />
       )}
 
-      {isMiniVisible && (
-        <FloatingMiniTimer
-          timerMode={timerMode}
-          timerSeconds={timerSeconds}
-          timerRunning={timerRunning}
-          timerCourse={timerCourse}
-          onToggleRunning={handleToggleTimerRunning}
-          onReset={handleResetTimer}
-          onOpenWorkspace={() => setActiveTab("pomodoro")}
-          onClose={() => setShowFloatingTimer(false)}
-        />
-      )}
+      {isMiniVisible &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <FloatingMiniTimer
+            timerMode={timerMode}
+            timerSeconds={timerSeconds}
+            timerRunning={timerRunning}
+            timerCourse={timerCourse}
+            onToggleRunning={handleToggleTimerRunning}
+            onReset={handleResetTimer}
+            onOpenWorkspace={() => setActiveTab("pomodoro")}
+            onClose={() => setShowFloatingTimer(false)}
+          />,
+          document.body
+        )}
     </>
   );
 }

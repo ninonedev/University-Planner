@@ -3484,6 +3484,17 @@ handleJumpToPage={handleJumpToPage}
               />
             )}
 
+            {/* Isolated Pomodoro Engine (prevents 500ms root re-renders) */}
+        <PomodoroEngine
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          courses={distinctCoursesOnly}
+          studySessions={studySessions}
+          toLocalDateString={toLocalDateString}
+          onSessionComplete={(session) => setStudySessions((prev) => [session, ...prev])}
+          triggerInAppNotification={triggerInAppNotification}
+        />
+
             {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
             {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} studySessions={studySessions} />}
 
@@ -3523,17 +3534,6 @@ handleJumpToPage={handleJumpToPage}
             )}
           </div>
         </section>
-
-        {/* Isolated Pomodoro Engine (prevents 500ms root re-renders) */}
-        <PomodoroEngine
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          courses={distinctCoursesOnly}
-          studySessions={studySessions}
-          toLocalDateString={toLocalDateString}
-          onSessionComplete={(session) => setStudySessions((prev) => [session, ...prev])}
-          triggerInAppNotification={triggerInAppNotification}
-        />
 
         {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
