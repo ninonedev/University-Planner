@@ -970,8 +970,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   };
 
   return (
-    <div className="flex flex-col h-full w-full space-y-4 animate-in fade-in duration-150">
+    <div className={isFullScreen ? "fixed inset-0 z-[100] flex flex-col w-screen h-screen bg-[#0a0b0f] overflow-hidden" : "flex flex-col h-full w-full space-y-4 animate-in fade-in duration-150"}>
       {/* Top Header Card */}
+      {!isFullScreen && (
       <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.15)]">
@@ -1021,11 +1022,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           </button>
         </div>
       </div>
+      )}
 
       {/* Main Glass Workspace Frame */}
-      <div className="flex-1 flex gap-4 min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10">
+      <div className={isFullScreen ? "flex-1 flex w-full h-full overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10"}>
         {/* Left Sidebar: Folder Tree & Subject Shelves */}
-        <div className="w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0">
+        <div className={isFullScreen ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />
             <input
@@ -1216,11 +1218,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             /* PDF In-App Reader (Liquid Glass) */
             <div
               className={`flex flex-col h-full bg-black/60 rounded-2xl border border-white/10 overflow-hidden backdrop-blur-2xl ${
-                isFullScreen ? "fixed inset-0 z-[100] rounded-none shadow-none border-0" : ""
+                isFullScreen ? "w-full h-full rounded-none shadow-none border-0 bg-black" : ""
               }`}
             >
               {/* Reader Navbar */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+              <div className={`flex items-center justify-between px-4 py-2.5 border-b border-white/10 shrink-0 z-20 ${isFullScreen ? "bg-[#0d0e14]/95 backdrop-blur-2xl" : "bg-white/[0.02]"}`}>
                 <div className="flex items-center gap-2.5 truncate">
                   <FileText className="w-4 h-4 text-indigo-400 shrink-0" />
                   {isRenamingTitle ? (
