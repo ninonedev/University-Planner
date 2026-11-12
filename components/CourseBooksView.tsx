@@ -311,14 +311,16 @@ function ContinuousPdfViewer({
     if (target <= 1) return;
 
     const snapToTarget = () => {
-      if (userHasInteractedRef.current || !containerRef.current) return;
-      const el = document.getElementById(`pdf-page-${target}`);
-      if (!el) return;
-      const cRect = containerRef.current.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      const targetTop = eRect.top - cRect.top + containerRef.current.scrollTop;
+      if (userHasInteractedRef.current || !containerRef.current || !contentTrackRef.current) return;
+      const children = contentTrackRef.current.children;
+      if (!children || children.length < target) return;
+      let exactTop = 0;
+      for (let i = 0; i < target - 1; i++) {
+        const child = children[i] as HTMLElement;
+        exactTop += child.offsetHeight + 24; // 24px = mb-6 gap between slides
+      }
       programmaticScrollRef.current = true;
-      containerRef.current.scrollTop = Math.max(0, targetTop);
+      containerRef.current.scrollTop = exactTop;
     };
 
     snapToTarget();
@@ -326,6 +328,9 @@ function ContinuousPdfViewer({
       snapToTarget();
       requestAnimationFrame(snapToTarget);
     });
+    const t1 = setTimeout(snapToTarget, 60);
+    const t2 = setTimeout(snapToTarget, 180);
+    const t3 = setTimeout(snapToTarget, 360);
 
     const ro = new ResizeObserver(() => {
       if (!userHasInteractedRef.current) {
@@ -336,6 +341,9 @@ function ContinuousPdfViewer({
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
       ro.disconnect();
     };
   }, [doc, numPages, initialPage, containerWidth, defaultAspectRatio]);
@@ -346,10 +354,13 @@ function ContinuousPdfViewer({
     const container = containerRef.current;
     if (!container) return;
 
-    const el = document.getElementById(`pdf-page-${currentPage}`);
-    if (!el) return;
-
-    const elTop = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+    if (!contentTrackRef.current) return;
+    const children = contentTrackRef.current.children;
+    if (!children || children.length < currentPage) return;
+    let elTop = 0;
+    for (let i = 0; i < currentPage - 1; i++) {
+      elTop += (children[i] as HTMLElement).offsetHeight + 24;
+    }
     if (Math.abs(container.scrollTop - elTop) < 15) return;
 
     programmaticScrollRef.current = true;
@@ -1519,7 +1530,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   <ContinuousPdfViewer
                     key={activeBookId}
                     pdfUrl={activePdfUrl}
-                    initialPage={currentPage}
+                    initialPage={getSavedPageForBook(activeBookId)}
                     currentPage={currentPage}
                     zoom={pdfZoom}
                     setTotalPages={setTotalPages}
