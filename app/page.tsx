@@ -3543,44 +3543,54 @@ handleJumpToPage={handleJumpToPage}
 
         {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
-          <section className="w-80 bg-[var(--bg-surface)] border-l border-[var(--border-color)] flex flex-col justify-between p-4 shrink-0 transition-all duration-200">
-            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <GeminiIcon className="w-4 h-4 shrink-0 drop-shadow-[0_0_6px_rgba(142,113,255,0.4)]" />
-                <select
-                  value={currentAiProvider}
-                  onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
-                  className="text-xs font-semibold bg-transparent border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[var(--text-main)] hover:border-indigo-500/50 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
-                  title="Switch AI Engine"
-                >
-                  <option value="gemini" className="bg-[var(--bg-card)] text-[var(--text-main)]">Gemini Flash</option>
-                  <option value="openai" className="bg-[var(--bg-card)] text-[var(--text-main)]">ChatGPT (4o-mini)</option>
-                  <option value="anthropic" className="bg-[var(--bg-card)] text-[var(--text-main)]">Claude Haiku</option>
-                  <option value="grok" className="bg-[var(--bg-card)] text-[var(--text-main)]">xAI Grok 2</option>
-                  <option value="custom" className="bg-[var(--bg-card)] text-[var(--text-main)]">Custom / Local</option>
-                </select>
+          <aside className="w-[21.5rem] ml-2 apple-liquid-panel rounded-2xl flex flex-col justify-between p-3.5 shrink-0 relative overflow-hidden transition-all duration-200">
+            {/* Subtle Ambient Specular Glow */}
+            <div className="pointer-events-none absolute -top-20 -right-20 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl" />
+
+            {/* Top Glass Header */}
+            <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-2 relative z-10">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                  <GeminiIcon className="w-3.5 h-3.5 drop-shadow-[0_0_8px_rgba(142,113,255,0.5)]" />
+                </div>
+                <div className="relative min-w-0">
+                  <select
+                    value={currentAiProvider}
+                    onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
+                    className="appearance-none apple-liquid-pill rounded-xl pl-2.5 pr-6 py-1 text-xs font-semibold text-white hover:border-white/25 focus:outline-none focus:border-indigo-400/50 transition cursor-pointer"
+                    title="Switch AI Engine"
+                  >
+                    <option value="gemini" className="bg-[#131318] text-white">Gemini Flash</option>
+                    <option value="openai" className="bg-[#131318] text-white">ChatGPT (4o-mini)</option>
+                    <option value="anthropic" className="bg-[#131318] text-white">Claude Haiku</option>
+                    <option value="grok" className="bg-[#131318] text-white">xAI Grok 2</option>
+                    <option value="custom" className="bg-[#131318] text-white">Custom / Local</option>
+                  </select>
+                  <ChevronDown className="w-3 h-3 text-zinc-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                </div>
               </div>
-              <div className="flex items-center gap-1">
+
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={handleSaveChatAsNote}
                   disabled={chatMessages.length === 0}
-                  className={`p-1 rounded transition cursor-pointer ${
+                  className={`p-1.5 rounded-xl border border-transparent transition cursor-pointer active:scale-95 ${
                     chatMessages.length === 0
-                      ? "opacity-30 cursor-not-allowed text-[var(--text-muted)]"
-                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-indigo-400"
+                      ? "opacity-30 cursor-not-allowed text-zinc-500"
+                      : "text-zinc-400 hover:text-indigo-300 hover:bg-white/[0.08] hover:border-white/10"
                   }`}
                   title="Save conversation as notebook note"
                 >
-                  <BookMarked className="w-4 h-4" />
+                  <BookMarked className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={handleStartNewChat}
-                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+                  className="p-1.5 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
                   title="New conversation"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
@@ -3593,33 +3603,36 @@ handleJumpToPage={handleJumpToPage}
                     }
                     setIsHistoryViewOpen((prev) => !prev);
                   }}
-                  className={`p-1 rounded transition cursor-pointer ${
-                    isHistoryViewOpen 
-                      ? "bg-indigo-500/20 text-indigo-400" 
-                      : "hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  className={`p-1.5 rounded-xl border transition cursor-pointer active:scale-95 ${
+                    isHistoryViewOpen
+                      ? "apple-liquid-glass-active text-indigo-300 border-indigo-400/30"
+                      : "border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.08] hover:border-white/10"
                   }`}
                   title="Conversation history"
                 >
-                  <Clock className="w-4 h-4" />
+                  <Clock className="w-3.5 h-3.5" />
                 </button>
-                <button 
-                  onClick={() => setIsRightSidebarOpen(false)} 
-                  className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+                <button
+                  type="button"
+                  onClick={() => setIsRightSidebarOpen(false)}
+                  className="p-1.5 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
                   title="Collapse assistant (⌘J)"
                 >
-                  <PanelRightClose className="w-4 h-4" />
+                  <PanelRightClose className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Conversation History Drawer */}
+            {/* Conversation History Drawer or Active Stream */}
             {isHistoryViewOpen ? (
-              <div className="flex-1 overflow-y-auto my-3 space-y-1.5 pr-1 text-xs">
-                <div className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider px-2 py-1">
-                  Saved Conversations ({chatSessions.length})
+              <div className="flex-1 overflow-y-auto my-3 space-y-2 pr-1 custom-scrollbar text-xs relative z-10">
+                <div className="flex items-center justify-between px-1.5 py-1">
+                  <span className="text-[10px] font-mono font-semibold text-zinc-400 uppercase tracking-wider">
+                    Saved Sessions ({chatSessions.length})
+                  </span>
                 </div>
                 {chatSessions.length === 0 ? (
-                  <div className="p-4 text-center text-[var(--text-muted)] text-xs">
+                  <div className="p-6 text-center apple-liquid-glass rounded-2xl text-zinc-400 text-xs">
                     No saved chats yet.
                   </div>
                 ) : (
@@ -3627,17 +3640,17 @@ handleJumpToPage={handleJumpToPage}
                     <div
                       key={session.id}
                       onClick={() => handleSelectChatSession(session)}
-                      className={`group flex items-center justify-between p-2 rounded-xl border transition cursor-pointer ${
+                      className={`group flex items-center justify-between p-2.5 rounded-2xl transition-all duration-200 cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
                         activeChatSessionId === session.id
-                          ? "bg-indigo-500/10 border-indigo-500/30 text-indigo-300 font-medium"
-                          : "bg-[var(--bg-card)] border-[var(--border-color)]/70 text-[var(--text-main)] hover:border-indigo-500/40"
+                          ? "apple-liquid-glass-active text-white font-semibold"
+                          : "apple-liquid-glass text-zinc-300 hover:text-white"
                       }`}
                     >
-                      <span className="truncate max-w-[190px]">{session.title}</span>
+                      <span className="truncate max-w-[195px]">{session.title}</span>
                       <button
                         type="button"
                         onClick={(e) => handleDeleteChatSession(e, session.id)}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-[var(--text-muted)] hover:text-rose-400 transition"
+                        className="opacity-0 group-hover:opacity-100 p-1 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/15 transition cursor-pointer"
                         title="Delete chat"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -3647,49 +3660,96 @@ handleJumpToPage={handleJumpToPage}
                 )}
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 text-xs leading-relaxed">
-              {chatMessages.length === 0 ? (
-                <div className="text-center text-[var(--text-muted)] pt-12 space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center mx-auto shadow-inner text-[var(--text-main)]">
-                    <GeminiIcon className="w-6 h-6" />
-                  </div>
-                  <p className="max-w-[200px] mx-auto text-[var(--text-muted)]">Ask questions about your syllabus, exam plans, or lecture notes.</p>
-                </div>
-              ) : (
-                chatMessages.map((msg, i) => (
-                  <div key={i} className={`p-3 rounded-xl border leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] ml-4" : "bg-[var(--bg-card)]/60 border-[var(--border-color)] text-[var(--text-main)] mr-2"}`}>
-                    <div className="flex items-center gap-1.5 mb-1 text-[10px] font-mono text-[var(--text-muted)]">
-                      {msg.role === "user" ? <User className="w-3 h-3" /> : <GeminiIcon className="w-3 h-3" />}
-                      <span>{msg.role === "user" ? "You" : "AI"}</span>
+              <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 custom-scrollbar text-xs leading-relaxed relative z-10">
+                {chatMessages.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center px-3 py-6 space-y-4">
+                    <div className="w-12 h-12 rounded-2xl apple-liquid-glass flex items-center justify-center shadow-[0_8px_24px_rgba(99,102,241,0.18)]">
+                      <GeminiIcon className="w-6 h-6 drop-shadow-[0_0_10px_rgba(142,113,255,0.5)]" />
                     </div>
-                    {msg.text}
+                    <div className="space-y-1">
+                      <div className="text-xs font-semibold text-white tracking-tight">
+                        AI Study Tutor
+                      </div>
+                      <p className="max-w-[215px] mx-auto text-[11px] text-zinc-400 leading-relaxed">
+                        Ask questions about your syllabus, exam plans, or lecture notes.
+                      </p>
+                    </div>
+
+                    <div className="w-full space-y-1.5 pt-2">
+                      {[
+                        "Summarize my active lecture note",
+                        "Quiz me on the key concepts",
+                        "Break down the main formulas",
+                      ].map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => handleSendChatMessage(suggestion)}
+                          className="w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
+                        >
+                          <span className="truncate">{suggestion}</span>
+                          <Sparkles className="w-3 h-3 text-indigo-400/70 group-hover:text-indigo-300 shrink-0 transition" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                ))
-              )}
-              {loadingAi && (
-                <div className="flex items-center gap-2 text-indigo-500 dark:text-indigo-400 text-xs italic pl-1">
-                  <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
-                  <span>AI is thinking...</span>
-                </div>
-              )}
-              <div ref={chatBottomRef} />
-            </div>
+                ) : (
+                  chatMessages.map((msg, i) => (
+                    <div
+                      key={i}
+                      className={`p-3 rounded-2xl leading-relaxed whitespace-pre-wrap transition-all ${
+                        msg.role === "user"
+                          ? "bg-indigo-500/15 border border-indigo-400/25 text-white ml-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+                          : "apple-liquid-glass text-zinc-100 mr-2"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 mb-1.5 text-[10px] font-mono text-zinc-400">
+                        {msg.role === "user" ? (
+                          <User className="w-3 h-3 text-indigo-300" />
+                        ) : (
+                          <GeminiIcon className="w-3 h-3" />
+                        )}
+                        <span className="font-semibold tracking-wide uppercase">
+                          {msg.role === "user" ? "You" : "Tutor"}
+                        </span>
+                      </div>
+                      <div className="text-xs leading-relaxed">{msg.text}</div>
+                    </div>
+                  ))
+                )}
+                {loadingAi && (
+                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl apple-liquid-glass text-indigo-300 text-xs">
+                    <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
+                    <span>Thinking...</span>
+                  </div>
+                )}
+                <div ref={chatBottomRef} />
+              </div>
             )}
 
-            <div className="relative">
-              <input
-                type="text"
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
-                placeholder="Ask AI a question..."
-                className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-md py-2 pl-3 pr-8 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-indigo-500"
-              />
-              <button onClick={() => handleSendChatMessage()} className="absolute right-2 top-2 text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer">
-                <Send className="w-3.5 h-3.5" />
-              </button>
+            {/* Floating Liquid Glass Input Dock */}
+            <div className="relative z-10 pt-1">
+              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-white/30 transition">
+                <input
+                  type="text"
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSendChatMessage()}
+                  placeholder="Ask AI a question..."
+                  className="flex-1 bg-transparent text-xs text-white placeholder-zinc-400 outline-none min-w-0"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleSendChatMessage()}
+                  disabled={!aiPrompt.trim() || loadingAi}
+                  className="p-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 disabled:opacity-35 text-indigo-200 border border-indigo-400/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95 shrink-0"
+                  title="Send message"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
-          </section>
+          </aside>
         )}
 
         {/* Floating Top-Right Notification Banner */}
