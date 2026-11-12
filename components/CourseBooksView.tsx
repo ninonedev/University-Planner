@@ -46,12 +46,12 @@ interface CourseBooksViewProps {
 }
 
 const PRESET_COLORS = [
-  { name: "Indigo", bg: "bg-indigo-500", text: "text-indigo-400", border: "border-indigo-500/40" },
-  { name: "Emerald", bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500/40" },
-  { name: "Blue", bg: "bg-sky-500", text: "text-sky-400", border: "border-sky-500/40" },
-  { name: "Purple", bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500/40" },
-  { name: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/40" },
-  { name: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/40" },
+  { name: "Indigo", bg: "bg-indigo-500" },
+  { name: "Emerald", bg: "bg-emerald-500" },
+  { name: "Blue", bg: "bg-sky-500" },
+  { name: "Purple", bg: "bg-purple-500" },
+  { name: "Amber", bg: "bg-amber-500" },
+  { name: "Rose", bg: "bg-rose-500" },
 ];
 
 function PdfPageCanvas({
@@ -70,8 +70,19 @@ function PdfPageCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
-  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+
+  const estimatedWidth = useMemo(() => {
+    const maxComfortableWidth = 2200;
+    const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
+    const availableW = Math.max(340, Math.round(targetContainer * 0.96));
+    return Math.round(availableW * (zoom / 100));
+  }, [containerWidth, zoom]);
+
+  const estimatedHeight = useMemo(
+    () => Math.round(estimatedWidth * defaultAspectRatio),
+    [estimatedWidth, defaultAspectRatio]
+  );
 
   useEffect(() => {
     const el = containerRef.current;
@@ -85,44 +96,14 @@ function PdfPageCanvas({
         }
       },
       {
-        rootMargin: "800px 0px 800px 0px",
+        rootMargin: "350px 0px 350px 0px",
         threshold: 0,
       }
     );
 
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const fetchDim = async () => {
-      try {
-        const page = await doc.getPage(pageNum);
-        if (cancelled) return;
-        const unscaledViewport = page.getViewport({ scale: 1 });
-        const maxComfortableWidth = 2600;
-        const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
-        const availableW = Math.max(340, Math.round(targetContainer * 0.98));
-        const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
-
-        const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
-        const viewport = page.getViewport({ scale: fitScale * dpr });
-        const displayWidth = Math.round(viewport.width / dpr);
-        const displayHeight = Math.round(viewport.height / dpr);
-
-        if (!cancelled) {
-          setDimensions({ width: displayWidth, height: displayHeight });
-        }
-      } catch {}
-    };
-    fetchDim();
-    return () => {
-      cancelled = true;
-    };
-  }, [doc, pageNum, zoom, containerWidth]);
 
   useEffect(() => {
     if (!isVisible) {
@@ -132,10 +113,16 @@ function PdfPageCanvas({
         } catch {}
         renderTaskRef.current = null;
       }
+      if (canvasRef.current) {
+        canvasRef.current.width = 0;
+        canvasRef.current.height = 0;
+      }
       return;
     }
 
     let cancelled = false;
+    let activePage: any = null;
+
     const renderPage = async () => {
       try {
         if (renderTaskRef.current) {
@@ -148,15 +135,19 @@ function PdfPageCanvas({
         }
 
         const page = await doc.getPage(pageNum);
-        if (cancelled) return;
+        activePage = page;
+        if (cancelled) {
+          try { page.cleanup?.(); } catch {}
+          return;
+        }
 
         const unscaledViewport = page.getViewport({ scale: 1 });
-        const maxComfortableWidth = 2600;
+        const maxComfortableWidth = 2200;
         const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
-        const availableW = Math.max(340, Math.round(targetContainer * 0.98));
+        const availableW = Math.max(340, Math.round(targetContainer * 0.96));
         const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
 
-        const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+        const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.25) : 1;
         const viewport = page.getViewport({ scale: fitScale * dpr });
         const displayWidth = Math.round(viewport.width / dpr);
         const displayHeight = Math.round(viewport.height / dpr);
@@ -171,13 +162,10 @@ function PdfPageCanvas({
         canvas.style.width = `${displayWidth}px`;
         canvas.style.height = `${displayHeight}px`;
 
-        const renderContext = {
-          canvasContext: context,
-          viewport: viewport,
-        };
-        const task = page.render(renderContext);
+        const task = page.render({ canvasContext: context, viewport });
         renderTaskRef.current = task;
         await task.promise;
+        try { page.cleanup?.(); } catch {}
       } catch (err: any) {
         if (err?.name !== "RenderingCancelledException") {
           console.warn("Render error on page", pageNum, err);
@@ -194,6 +182,9 @@ function PdfPageCanvas({
         } catch {}
         renderTaskRef.current = null;
       }
+      if (activePage) {
+        try { activePage.cleanup?.(); } catch {}
+      }
     };
   }, [isVisible, doc, pageNum, zoom, containerWidth]);
 
@@ -203,14 +194,10 @@ function PdfPageCanvas({
       id={`pdf-page-${pageNum}`}
       data-page-num={pageNum}
       style={{
-        width: dimensions
-          ? `${dimensions.width}px`
-          : `${Math.max(340, Math.round(Math.min(containerWidth || 1100, 2600) * 0.98 * (zoom / 100)))}px`,
-        height: dimensions
-          ? `${dimensions.height}px`
-          : `${Math.round(Math.max(340, Math.round(Math.min(containerWidth || 1100, 2600) * 0.98)) * defaultAspectRatio * (zoom / 100))}px`,
+        width: `${estimatedWidth}px`,
+        height: `${estimatedHeight}px`,
       }}
-      className="pdf-page-container flex justify-center mb-6 shadow-2xl rounded-2xl overflow-hidden bg-white shrink-0 relative snap-start border border-white/10"
+      className="pdf-page-container flex justify-center mb-5 shadow-xl rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10"
     >
       {isVisible ? (
         <canvas ref={canvasRef} className="block" />
@@ -257,6 +244,7 @@ function ContinuousPdfViewer({
   useEffect(() => {
     let cancelled = false;
     let loadingTask: any = null;
+    let activeDoc: any = null;
 
     userInteractedRef.current = false;
     setDoc(null);
@@ -266,8 +254,7 @@ function ContinuousPdfViewer({
     const loadDocument = async () => {
       try {
         if (pdfData && pdfData.byteLength > 0) {
-          const copy = pdfData.slice(0);
-          loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(copy) });
+          loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfData.slice(0)) });
         } else if (pdfUrl) {
           loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
         } else {
@@ -275,8 +262,9 @@ function ContinuousPdfViewer({
         }
 
         const loadedDoc = await loadingTask.promise;
+        activeDoc = loadedDoc;
         if (cancelled) {
-          try { loadedDoc.destroy(); } catch {}
+          try { await loadedDoc.destroy(); } catch {}
           return;
         }
 
@@ -286,6 +274,7 @@ function ContinuousPdfViewer({
           if (vp.width > 0 && vp.height > 0 && !cancelled) {
             setDefaultAspectRatio(vp.height / vp.width);
           }
+          try { p1.cleanup?.(); } catch {}
         } catch {}
 
         if (cancelled) return;
@@ -305,9 +294,10 @@ function ContinuousPdfViewer({
     return () => {
       cancelled = true;
       if (loadingTask) {
-        try {
-          loadingTask.destroy();
-        } catch {}
+        try { loadingTask.destroy(); } catch {}
+      }
+      if (activeDoc) {
+        try { activeDoc.destroy(); } catch {}
       }
     };
   }, [pdfData, pdfUrl, setTotalPages]);
@@ -326,18 +316,21 @@ function ContinuousPdfViewer({
 
   const getPageTopOffset = useCallback(
     (pageNumber: number): number => {
-      const track = trackRef.current;
       const clamped = Math.max(1, Math.min(numPages || 1, pageNumber));
+      if (clamped <= 1) return 0;
+      const track = trackRef.current;
       if (track && track.children.length >= clamped) {
         let sum = 0;
         for (let i = 0; i < clamped - 1; i++) {
-          sum += (track.children[i] as HTMLElement).offsetHeight + 24;
+          sum += (track.children[i] as HTMLElement).offsetHeight + 20;
         }
         return sum;
       }
-      const effectiveW = Math.min(Math.max(containerWidth - 32, 300), 1000) * (zoom / 100);
-      const estH = Math.round(effectiveW * defaultAspectRatio);
-      return (clamped - 1) * (estH + 24);
+      const maxComfortableWidth = 2200;
+      const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
+      const availableW = Math.max(340, Math.round(targetContainer * 0.96));
+      const estH = Math.round(availableW * (zoom / 100) * defaultAspectRatio);
+      return (clamped - 1) * (estH + 20);
     },
     [numPages, containerWidth, zoom, defaultAspectRatio]
   );
@@ -345,8 +338,7 @@ function ContinuousPdfViewer({
   useLayoutEffect(() => {
     if (!doc || numPages <= 0) return;
     const container = containerRef.current;
-    const track = trackRef.current;
-    if (!container || !track) return;
+    if (!container) return;
 
     const target = Math.max(1, Math.min(numPages, initialPage));
     if (target <= 1) {
@@ -356,29 +348,17 @@ function ContinuousPdfViewer({
 
     const applyInitialPosition = () => {
       if (userInteractedRef.current || !containerRef.current) return;
-      const top = getPageTopOffset(target);
       isProgrammaticScrollRef.current = true;
-      containerRef.current.scrollTop = top;
+      containerRef.current.scrollTop = getPageTopOffset(target);
     };
 
     applyInitialPosition();
-    const raf1 = requestAnimationFrame(() => {
-      applyInitialPosition();
-      requestAnimationFrame(applyInitialPosition);
-    });
-    const timers = [50, 150, 320].map((ms) => setTimeout(applyInitialPosition, ms));
-
-    const ro = new ResizeObserver(() => {
-      if (!userInteractedRef.current) {
-        applyInitialPosition();
-      }
-    });
-    ro.observe(track);
+    const raf = requestAnimationFrame(applyInitialPosition);
+    const timer = setTimeout(applyInitialPosition, 80);
 
     return () => {
-      cancelAnimationFrame(raf1);
-      timers.forEach(clearTimeout);
-      ro.disconnect();
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
     };
   }, [doc, numPages, initialPage, getPageTopOffset]);
 
@@ -398,7 +378,7 @@ function ContinuousPdfViewer({
 
     const done = setTimeout(() => {
       isProgrammaticScrollRef.current = false;
-    }, 320);
+    }, 300);
 
     return () => clearTimeout(done);
   }, [currentPage, initialPage, doc, numPages, getPageTopOffset]);
@@ -415,7 +395,7 @@ function ContinuousPdfViewer({
       }
       setTimeout(() => {
         isProgrammaticScrollRef.current = false;
-      }, 120);
+      }, 100);
     });
 
     return () => cancelAnimationFrame(raf);
@@ -469,7 +449,7 @@ function ContinuousPdfViewer({
     const onScroll = () => {
       if (!userInteractedRef.current || isProgrammaticScrollRef.current) return;
       if (debounce) clearTimeout(debounce);
-      debounce = setTimeout(detectVisiblePage, 70);
+      debounce = setTimeout(detectVisiblePage, 80);
     };
 
     container.addEventListener("wheel", enableUserTracking, { passive: true });
@@ -592,35 +572,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [currentPage, setCurrentPage] = useState<number>(() => {
     if (typeof window !== "undefined") {
       const initialId = localStorage.getItem("uni_planner_active_book_id");
-      const rawToggle = localStorage.getItem("uni_planner_auto_resume_folder_doc");
-      const enabled = rawToggle === null ? true : rawToggle === "true";
-      if (initialId && enabled) {
-        try {
-          const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
-          const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
-          const saved = Number(bmMap[initialId]);
-          if (Number.isFinite(saved) && saved >= 1) return saved;
-        } catch {}
-      }
+      if (initialId) return getSavedPageForBook(initialId);
     }
     return 1;
   });
-  const [inputPage, setInputPage] = useState<string>(() => {
-    if (typeof window !== "undefined") {
-      const initialId = localStorage.getItem("uni_planner_active_book_id");
-      const rawToggle = localStorage.getItem("uni_planner_auto_resume_folder_doc");
-      const enabled = rawToggle === null ? true : rawToggle === "true";
-      if (initialId && enabled) {
-        try {
-          const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
-          const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
-          const saved = Number(bmMap[initialId]);
-          if (Number.isFinite(saved) && saved >= 1) return String(saved);
-        } catch {}
-      }
-    }
-    return "1";
-  });
+  const [inputPage, setInputPage] = useState<string>(() => String(currentPage));
   const [totalPages, setTotalPages] = useState<number>(1);
   const [, setIsLoading] = useState(true);
 
@@ -682,14 +638,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     if (typeof window === "undefined") return;
     if (activeBookId) {
       localStorage.setItem("uni_planner_active_book_id", activeBookId);
-      try {
-        const savedPage = getSavedPageForBook(activeBookId);
-        setCurrentPage(savedPage);
-        setInputPage(String(savedPage));
-      } catch {
-        setCurrentPage(1);
-        setInputPage("1");
-      }
+      const savedPage = getSavedPageForBook(activeBookId);
+      setCurrentPage(savedPage);
+      setInputPage(String(savedPage));
     } else {
       localStorage.removeItem("uni_planner_active_book_id");
     }
@@ -721,17 +672,13 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   }, [courses, customFolders]);
 
   useEffect(() => {
-    if (initialSubject && allFolders && allFolders.length > 0) {
+    if (initialSubject && allFolders.length > 0) {
       const match = allFolders.find(
         (f) =>
           f.name.toLowerCase() === initialSubject.toLowerCase() ||
           f.id.toLowerCase().includes(initialSubject.toLowerCase().replace(/\s+/g, "-"))
       );
-      if (match) {
-        setSelectedFolderId(match.id);
-      } else {
-        setSelectedFolderId(initialSubject);
-      }
+      setSelectedFolderId(match ? match.id : initialSubject);
     }
   }, [initialSubject, allFolders]);
 
@@ -743,18 +690,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const filteredBooks = useMemo(() => {
     return books.filter((b) => {
       const matchQuery = !searchQuery || b.name.toLowerCase().includes(searchQuery.toLowerCase());
-
-      if (selectedFolderId === "trash") {
-        return Boolean(b.trashed) && matchQuery;
-      }
-
+      if (selectedFolderId === "trash") return Boolean(b.trashed) && matchQuery;
       if (b.trashed) return false;
-
       const matchFolder =
         selectedFolderId === "all" ||
         b.folderId === selectedFolderId ||
         (activeFolder && b.folderId === activeFolder.name);
-
       return matchFolder && matchQuery;
     });
   }, [books, selectedFolderId, activeFolder, searchQuery]);
@@ -774,12 +715,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return getSavedPageForBook(activeBookId);
   }, [activeBookId]);
 
-  useEffect(() => {
-    if ((activeBook as any)?.pageCount) {
-      setTotalPages((activeBook as any).pageCount);
-    }
-  }, [activeBook]);
-
   const [isRenamingTitle, setIsRenamingTitle] = useState(false);
   const [renameTitleValue, setRenameTitleValue] = useState("");
 
@@ -796,7 +731,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       setIsRenamingTitle(false);
       return;
     }
-
     try {
       const updatedBook: StoredBook = { ...activeBook, name: trimmed };
       setBooks((prev) => prev.map((b) => (b.id === activeBook.id ? updatedBook : b)));
@@ -823,7 +757,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [activePdfUrl, setActivePdfUrl] = useState<string | null>(null);
   const [activePdfData, setActivePdfData] = useState<ArrayBuffer | null>(null);
   const loadedUrlBookIdRef = useRef<string | null>(null);
-  const activeObjectUrlRef = useRef<string | null>(null);
 
   const closeReader = useCallback(() => {
     if (activeBookId && currentPage >= 1) {
@@ -833,10 +766,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       try {
         localStorage.removeItem("uni_planner_active_book_id");
       } catch {}
-    }
-    if (activeObjectUrlRef.current) {
-      URL.revokeObjectURL(activeObjectUrlRef.current);
-      activeObjectUrlRef.current = null;
     }
     loadedUrlBookIdRef.current = null;
     setActivePdfUrl(null);
@@ -853,32 +782,21 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   useEffect(() => {
     if (!activeBook) {
-      if (activeObjectUrlRef.current) {
-        URL.revokeObjectURL(activeObjectUrlRef.current);
-        activeObjectUrlRef.current = null;
-      }
       loadedUrlBookIdRef.current = null;
       setActivePdfUrl(null);
       setActivePdfData(null);
       return;
     }
 
-    if (loadedUrlBookIdRef.current === activeBook.id && activeObjectUrlRef.current) {
+    if (loadedUrlBookIdRef.current === activeBook.id) {
       return;
     }
 
-    if (activeObjectUrlRef.current) {
-      URL.revokeObjectURL(activeObjectUrlRef.current);
-      activeObjectUrlRef.current = null;
-    }
-
     loadedUrlBookIdRef.current = activeBook.id;
-    let urlToUse: string | null = null;
     let cancelled = false;
 
     if (activeBook.blob) {
-      urlToUse = URL.createObjectURL(activeBook.blob);
-      activeObjectUrlRef.current = urlToUse;
+      setActivePdfUrl(null);
       activeBook.blob
         .arrayBuffer()
         .then((buf) => {
@@ -886,78 +804,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         })
         .catch(() => {});
     } else if (activeBook.url && !activeBook.url.startsWith("blob:")) {
-      urlToUse = activeBook.url;
       setActivePdfData(null);
+      setActivePdfUrl(activeBook.url);
     }
-
-    setActivePdfUrl(urlToUse);
 
     return () => {
       cancelled = true;
     };
   }, [activeBook]);
-
-  useEffect(() => {
-    return () => {
-      if (activeObjectUrlRef.current) {
-        URL.revokeObjectURL(activeObjectUrlRef.current);
-        activeObjectUrlRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!activePdfUrl) {
-      setTotalPages(1);
-      return;
-    }
-
-    const extractPageCount = async () => {
-      try {
-        const res = await fetch(activePdfUrl);
-        if (!res.ok && res.status !== 0 && res.type !== "basic") {
-          return;
-        }
-        const buffer = await res.arrayBuffer();
-        const text = new TextDecoder("latin1").decode(new Uint8Array(buffer));
-
-        let pages = 0;
-        const countMatch = text.match(/\/Type\s*\/Pages[^>]*?\/Count\s+(\d+)/);
-        if (countMatch && countMatch[1]) {
-          pages = parseInt(countMatch[1], 10);
-        } else {
-          const pageMatches = text.match(/\/Type\s*\/Page(?![s\w])/g);
-          if (pageMatches) {
-            pages = pageMatches.length;
-          }
-        }
-
-        if (!cancelled && pages > 0) {
-          setTotalPages(pages);
-          return;
-        }
-
-        if (typeof pdfjsLib !== "undefined" && pdfjsLib.getDocument) {
-          const loadingTask = pdfjsLib.getDocument({
-            data: new Uint8Array(buffer),
-          });
-          const doc = await loadingTask.promise;
-          if (!cancelled && doc?.numPages) {
-            setTotalPages(doc.numPages);
-          }
-        }
-      } catch (err) {
-        console.warn("Could not retrieve PDF page count:", err);
-      }
-    };
-
-    extractPageCount();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activePdfUrl]);
 
   useEffect(() => {
     if (!activeBookId) return;
@@ -1037,12 +891,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handleDeleteBook = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (activeBookId === id) {
-      if (activePdfUrl) {
-        URL.revokeObjectURL(activePdfUrl);
-      }
-      setActiveBookId(null);
-    }
+    if (activeBookId === id) closeReader();
     await softDeleteBookFromDB(id, workspaceId);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
@@ -1057,12 +906,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   const handlePermanentDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (activeBookId === id) {
-      if (activePdfUrl) {
-        URL.revokeObjectURL(activePdfUrl);
-      }
-      setActiveBookId(null);
-    }
+    if (activeBookId === id) closeReader();
     await deleteBookFromDB(id, workspaceId);
     await loadBooks();
     window.dispatchEvent(new CustomEvent("uni_planner_books_updated"));
@@ -1106,9 +950,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     const updated = customFolders.map((f) => (f.id === id ? { ...f, trashed: true } : f));
     setCustomFolders(updated);
     saveCustomFolders(updated, workspaceId);
-    if (selectedFolderId === id) {
-      setSelectedFolderId("all");
-    }
+    if (selectedFolderId === id) setSelectedFolderId("all");
   };
 
   const handleRestoreFolder = (id: string, e: React.MouseEvent) => {
@@ -1150,7 +992,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
   return (
     <div className={isFullScreen ? "fixed inset-0 z-[100] flex flex-col w-screen h-screen bg-[#0a0b0f] overflow-hidden" : "flex flex-col h-full w-full space-y-4 animate-in fade-in duration-150"}>
-      {/* Top Header Card */}
       {!isFullScreen && (
       <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-3">
@@ -1167,9 +1008,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           </div>
         </div>
 
-        {/* Action Controls */}
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
             onClick={() => {
               setEditingFolderId(null);
               setFolderNameInput("");
@@ -1177,7 +1018,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               setFolderEmojiInput("folder");
               setIsFolderModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer active:scale-95 shadow-sm"
           >
             <FolderPlus className="w-3.5 h-3.5 text-indigo-400" />
             <span>New Folder</span>
@@ -1193,8 +1034,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           />
 
           <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer active:scale-95"
           >
             <Upload className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Upload PDF</span>
@@ -1203,9 +1045,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       </div>
       )}
 
-      {/* Main Glass Workspace Frame */}
       <div className={isFullScreen ? "fixed inset-0 z-50 flex w-screen h-screen overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 h-[calc(100vh-170px)] min-h-[560px] max-h-[920px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10"}>
-        {/* Left Sidebar: Folder Tree & Subject Shelves */}
         <div className={isFullScreen ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />
@@ -1219,15 +1059,15 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-            {/* All Books Root Item */}
             <div>
               <button
+                type="button"
                 onClick={() => handleSelectFolder("all")}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-medium transition cursor-pointer ${
-    selectedFolderId === "all"
-      ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-      : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
-  }`}
+                  selectedFolderId === "all"
+                    ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                    : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
+                }`}
               >
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-indigo-400" />
@@ -1239,7 +1079,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </button>
             </div>
 
-            {/* Timetable Subjects */}
             <div className="space-y-1">
               <div className="flex items-center justify-between px-2 pb-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">
@@ -1261,13 +1100,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
                     return (
                       <button
+                        type="button"
                         key={folder.id}
                         onClick={() => handleSelectFolder(folder.id)}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-medium transition cursor-pointer group ${
-    isSelected
-      ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-      : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
-  }`}
+                          isSelected
+                            ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                            : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
+                        }`}
                       >
                         <div className="flex items-start gap-2.5 min-w-0 pr-1">
                           <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
@@ -1282,13 +1122,13 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               )}
             </div>
 
-            {/* Custom Folders */}
             <div className="space-y-1">
               <div className="flex items-center justify-between px-2 pb-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">
                   Custom Folders
                 </span>
                 <button
+                  type="button"
                   onClick={() => {
                     setEditingFolderId(null);
                     setFolderNameInput("");
@@ -1322,10 +1162,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         key={folder.id}
                         onClick={() => handleSelectFolder(folder.id)}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-medium transition cursor-pointer group ${
-    isSelected
-      ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-      : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
-  }`}
+                          isSelected
+                            ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                            : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
+                        }`}
                       >
                         <div className="flex items-start gap-2.5 min-w-0 pr-1">
                           <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
@@ -1368,11 +1208,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             </div>
           </div>
 
-          {/* Recycle Bin Navigation Item */}
           <div className="pt-2 border-t border-white/10 mt-auto">
             <button
+              type="button"
               onClick={() => handleSelectFolder("trash")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-medium transition backdrop-blur-md ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-medium transition ${
                 selectedFolderId === "trash"
                   ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.2)]"
                   : "text-zinc-400 hover:text-rose-300 hover:bg-white/[0.05] border border-transparent"
@@ -1391,17 +1231,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           </div>
         </div>
 
-        {/* Center / Right Content: Bookshelf or Embedded PDF Reader */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full">
-          {activeBook && activePdfUrl ? (
-            /* PDF In-App Reader (Liquid Glass) */
+          {activeBook && (activePdfData || activePdfUrl) ? (
             <div
-              className={`flex flex-col h-full bg-black/60 rounded-2xl border border-white/10 overflow-hidden backdrop-blur-2xl ${
+              className={`flex flex-col h-full bg-black/60 rounded-2xl border border-white/10 overflow-hidden ${
                 isFullScreen ? "w-full h-full rounded-none shadow-none border-0 bg-black" : ""
               }`}
             >
-              {/* Reader Navbar */}
-              <div className={`flex items-center justify-between px-4 py-2.5 border-b border-white/10 shrink-0 z-20 ${isFullScreen ? "bg-[#0d0e14]/95 backdrop-blur-2xl" : "bg-white/[0.02]"}`}>
+              <div className={`flex items-center justify-between px-4 py-2.5 border-b border-white/10 shrink-0 z-20 ${isFullScreen ? "bg-[#0d0e14]/95" : "bg-white/[0.02]"}`}>
                 <div className="flex items-center gap-2.5 truncate">
                   <FileText className="w-4 h-4 text-indigo-400 shrink-0" />
                   {isRenamingTitle ? (
@@ -1438,7 +1275,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       value={activeBook.folderId}
                       onChange={(e) => handleMoveBook(activeBook.id, e.target.value)}
                       title="Move to another subject"
-                      className="appearance-none bg-black/40 hover:bg-white/[0.08] text-zinc-300 border border-white/10 hover:border-indigo-500/50 rounded-xl pl-2.5 pr-6 py-1 text-[10px] font-mono cursor-pointer transition outline-none backdrop-blur-md"
+                      className="appearance-none bg-black/40 hover:bg-white/[0.08] text-zinc-300 border border-white/10 hover:border-indigo-500/50 rounded-xl pl-2.5 pr-6 py-1 text-[10px] font-mono cursor-pointer transition outline-none"
                     >
                       {allFolders.map((folder) => (
                         <option key={folder.id} value={folder.id} className="bg-zinc-900 text-white">
@@ -1453,7 +1290,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {/* Page Chooser Pill */}
                   <div className="flex items-center gap-1 text-xs text-zinc-400 select-none mr-2">
                     <button
                       type="button"
@@ -1522,9 +1358,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     </button>
                   </div>
 
-                  {/* Zoom Controls */}
-                  <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-xl border border-white/10 text-white mr-2 backdrop-blur-md">
+                  <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-xl border border-white/10 text-white mr-2">
                     <button
+                      type="button"
                       onClick={() => setPdfZoom((prev) => Math.max(80, prev - 15))}
                       className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
                       title="Zoom Out (-)"
@@ -1532,6 +1368,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setPdfZoom(100)}
                       className="text-[11px] font-mono font-medium text-zinc-300 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
                       title="Reset Zoom to 100%"
@@ -1539,6 +1376,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       {pdfZoom}%
                     </button>
                     <button
+                      type="button"
                       onClick={() => setPdfZoom((prev) => Math.min(250, prev + 15))}
                       className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
                       title="Zoom In (+)"
@@ -1548,6 +1386,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => setIsFullScreen(!isFullScreen)}
                     className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
                     title={isFullScreen ? "Exit Fullscreen" : "Fullscreen"}
@@ -1565,13 +1404,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
               </div>
 
-              {/* Reader Canvas Container */}
               <div
                 className={`flex-1 min-h-0 w-full bg-black/80 overflow-hidden flex justify-center items-stretch ${
                   isFullScreen ? "p-0" : "p-2 sm:p-4"
                 }`}
               >
-                {activePdfUrl && activeBookId && (
+                {activeBookId && (
                   <ContinuousPdfViewer
                     key={activeBookId}
                     pdfData={activePdfData}
@@ -1590,7 +1428,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
               </div>
             </div>
           ) : (
-            /* Books Grid View */
             <div className="flex-1 flex flex-col">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
@@ -1610,7 +1447,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   <button
                     type="button"
                     onClick={handleEmptyRecycleBin}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 rounded-xl transition cursor-pointer backdrop-blur-md active:scale-95"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 rounded-xl transition cursor-pointer active:scale-95"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Empty Recycle Bin</span>
@@ -1619,6 +1456,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
                 {activeFolder && (
                   <button
+                    type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 font-medium transition cursor-pointer"
                   >
@@ -1632,7 +1470,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
                   {selectedFolderId === "trash" ? (
                     <>
-                      <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 text-white mb-3 backdrop-blur-md shadow-lg">
+                      <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 text-white mb-3 shadow-lg">
                         <Trash2 className="w-8 h-8 text-zinc-500" />
                       </div>
                       <h3 className="text-sm font-semibold text-white">
@@ -1644,7 +1482,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     </>
                   ) : (
                     <>
-                      <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 text-white mb-3 backdrop-blur-md shadow-lg">
+                      <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 text-white mb-3 shadow-lg">
                         <BookOpen className="w-8 h-8 text-zinc-500" />
                       </div>
                       <h3 className="text-sm font-semibold text-white">
@@ -1654,8 +1492,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         Upload syllabus PDFs, slides, or chapter scans. They stay saved locally in your browser.
                       </p>
                       <button
+                        type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-2 px-4 py-2 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-white rounded-xl border border-white/10 transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+                        className="flex items-center gap-2 px-4 py-2 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-white rounded-xl border border-white/10 transition cursor-pointer active:scale-95 shadow-sm"
                       >
                         <Upload className="w-3.5 h-3.5 text-indigo-400" />
                         <span>Select PDF to Upload</span>
@@ -1675,7 +1514,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         {trashedFolders.map((folder) => (
                           <div
                             key={folder.id}
-                            className="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-rose-500/20 text-white shadow-lg backdrop-blur-md"
+                            className="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-rose-500/20 text-white shadow-lg"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -1748,7 +1587,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h4 className="text-xs font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] truncate">
+                              <h4 className="text-xs font-semibold text-white truncate">
                                 {book.name}
                               </h4>
                               <span className="text-[10px] text-zinc-400 font-mono flex items-center gap-1 mt-1">
@@ -1803,7 +1642,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
         </div>
       </div>
 
-      {/* Modal: Create / Edit Custom Folder (Screen-Centered via Portal) */}
       {typeof document !== "undefined" &&
         isFolderModalOpen &&
         createPortal(
@@ -1817,6 +1655,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                   {editingFolderId ? "Edit Folder" : "Create Custom Folder"}
                 </h3>
                 <button
+                  type="button"
                   onClick={() => setIsFolderModalOpen(false)}
                   className="text-zinc-400 hover:text-white p-1 rounded-xl hover:bg-white/10 transition cursor-pointer"
                 >
@@ -1844,7 +1683,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                         key={tag}
                         type="button"
                         onClick={() => setFolderEmojiInput(tag)}
-                        className={`px-2.5 py-1 text-xs font-mono font-medium rounded-xl border transition capitalize cursor-pointer backdrop-blur-md ${
+                        className={`px-2.5 py-1 text-xs font-mono font-medium rounded-xl border transition capitalize cursor-pointer ${
                           folderEmojiInput === tag
                             ? "bg-indigo-500/25 text-indigo-300 border-indigo-400/50 shadow-[0_0_10px_rgba(99,102,241,0.25)]"
                             : "bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white"
@@ -1878,12 +1717,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
                 <button
+                  type="button"
                   onClick={() => setIsFolderModalOpen(false)}
                   className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleSaveCustomFolder}
                   className="px-4 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer active:scale-95"
                 >

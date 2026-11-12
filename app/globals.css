@@ -1,29 +1,11 @@
 @import "tailwindcss";
 
-:root {
-  --background: #191919;
-  --foreground: #ededed;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  overflow: hidden;
-}
-
-/* Fallback for Tailwind v3 if using directives */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-
-/* App Themes */
-
 :root,
 [data-theme="dark"] {
+  --background: #0d0d11;
+  --foreground: #ededed;
   --bg-app: #0d0d11;
-  --bg-sidebar: rgba(15, 15, 20, 0.82);
+  --bg-sidebar: rgba(15, 15, 20, 0.88);
   --bg-surface: #17171e;
   --bg-surface-hover: #22222b;
   --bg-card: #131318;
@@ -32,16 +14,18 @@ body {
   --text-main: #EDEDED;
   --text-muted: #8E8E98;
   --badge-bg: #1c1c24;
-  --glass-bg: rgba(15, 15, 20, 0.82);
+  --glass-bg: rgba(16, 16, 22, 0.88);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --bn-block-margin-bottom: 2px !important;
+  --bn-editor-padding: 0px !important;
 }
 
-
-
 [data-theme="white"] {
+  --background: #EDF0F4;
+  --foreground: #111827;
   --bg-app: #EDF0F4;
-  --bg-sidebar: rgba(255, 255, 255, 0.82);
+  --bg-sidebar: rgba(255, 255, 255, 0.88);
   --bg-surface: #E2E6EC;
   --bg-surface-hover: #D5DBE3;
   --bg-card: #FFFFFF;
@@ -50,30 +34,31 @@ body {
   --text-main: #111827;
   --text-muted: #6B7280;
   --badge-bg: #E5E7EB;
-  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-bg: rgba(255, 255, 255, 0.92);
   --glass-border: rgba(0, 0, 0, 0.08);
   --glass-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
-}
-
-/* Theme typography overrides */
-[data-theme="white"] {
   color: var(--text-main);
 }
 
-
-
-
-
-/* WebKit GPU accelerated scrolling optimizations */
 * {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ensure all scroll containers get an isolated hardware compositing layer */
+body {
+  color: var(--foreground);
+  background-color: #0d0d11;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.07) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.07) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(20, 20, 25, 1) 0px, #0b0b0e 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -86,36 +71,76 @@ body {
   background: rgba(120, 120, 120, 0.45);
 }
 
-/* Force hardware accelerated scrolling layers */
-.overflow-y-auto,
-.overflow-auto,
-.overflow-x-auto {
-  -webkit-overflow-scrolling: touch;
-  transform: translateZ(0);
-}
-
-/* Reduce compositor draw passes on off-screen content */
 .overflow-y-auto,
 .overflow-auto {
   overscroll-behavior: contain;
 }
 
-/* Hard containment to prevent WebKit multi-pass repaints */
-.overflow-y-auto,
-.overflow-auto {
-  contain: layout paint;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
 }
 
-/* Skip layout calculation for offscreen child cards and rows */
-.overflow-y-auto > *,
-.overflow-auto > * {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
+.liquid-glass-panel,
+.apple-liquid-panel {
+  background: rgba(18, 18, 24, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 20px 40px -10px rgba(0, 0, 0, 0.55);
 }
 
-/* Make Lecture Mode match Study Mode completely */
+.apple-liquid-glass {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 35%,
+    rgba(15, 15, 20, 0.72) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
+    0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.apple-liquid-glass:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 40%,
+    rgba(20, 20, 28, 0.78) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.apple-liquid-glass-active,
+.liquid-glass-active {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-color: rgba(30, 30, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.apple-liquid-pill {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
 .bn-container,
 .bn-container[data-color-scheme] {
   background: transparent !important;
@@ -135,152 +160,14 @@ body {
   color: inherit !important;
 }
 
-.bn-editor h1,
-.bn-editor [data-content-type="heading"][data-level="1"] {
-  font-size: 1.5rem !important;
-  line-height: 1.35 !important;
-  font-weight: 700 !important;
-  color: inherit !important;
-  margin-top: 0.25rem !important;
-  padding-top: 0.75rem !important;
-  margin-bottom: 0.75rem !important;
-  letter-spacing: -0.015em !important;
-}
-
-.bn-editor h2,
-.bn-editor [data-content-type="heading"][data-level="2"] {
-  font-size: 1.25rem !important;
-  line-height: 1.4 !important;
-  font-weight: 700 !important;
-  color: inherit !important;
-  margin-top: 0.25rem !important;
-  padding-top: 0.75rem !important;
-  margin-bottom: 0.5rem !important;
-}
-
-.bn-editor h3,
-.bn-editor [data-content-type="heading"][data-level="3"] {
-  font-size: 1.1rem !important;
-  line-height: 1.45 !important;
-  font-weight: 600 !important;
-  color: inherit !important;
-  margin-top: 0.25rem !important;
-  padding-top: 0.75rem !important;
-  margin-bottom: 0.35rem !important;
-}
-
-.bn-editor p,
-.bn-editor [data-content-type="paragraph"],
-.bn-editor li,
-.bn-editor [data-content-type="bulletListItem"],
-.bn-editor [data-content-type="numberedListItem"] {
-  font-size: 1rem !important;
-  line-height: 1.65 !important;
-  color: inherit !important;
-}
-
-
-
-.bn-block-outer {
-  cursor: text !important;
-}
-
-/* Make empty lines and gaps easily clickable */
-.bn-block-content {
-  min-height: 1.5rem !important;
-}
-
-.bn-editor p:empty::before,
-.bn-editor [data-content-type="paragraph"]:empty::before {
-  content: "\200B"; /* Zero-width space to give empty lines physical presence */
-}
-
-/* Larger heading sizes for Lecture Mode (BlockNote editor) */
-.bn-editor h1,
-.bn-editor [data-content-type="heading"][data-level="1"],
-.bn-editor [data-content-type="heading"][data-level="1"] * {
-  font-size: 2rem !important; /* text-3xl */
-  line-height: 2.25rem !important;
-  font-weight: 800 !important;
-}
-
-.bn-editor h2,
-.bn-editor [data-content-type="heading"][data-level="2"],
-.bn-editor [data-content-type="heading"][data-level="2"] * {
-  font-size: 1.625rem !important; /* ~text-2xl+ */
-  line-height: 2rem !important;
-  font-weight: 700 !important;
-}
-
-.bn-editor h3,
-.bn-editor [data-content-type="heading"][data-level="3"],
-.bn-editor [data-content-type="heading"][data-level="3"] * {
-  font-size: 1.35rem !important; /* ~text-xl+ */
-  line-height: 1.75rem !important;
-  font-weight: 700 !important;
-}
-
-/* Hide intrusive slash-command placeholder on regular lines */
-.bn-block-content[data-is-empty-and-focused] [data-placeholder]::before,
-.bn-editor [data-placeholder]::before {
-  color: transparent !important;
-}
-
-/* Retain normal text cursor and tight vertical rhythm */
-.bn-editor .bn-block {
-  min-height: 1.4em !important;
-}
-
-/* Strip all internal BlockNote vertical gaps and variables */
-:root {
-  --bn-block-margin-bottom: 0px !important;
-  --bn-editor-padding: 0px !important;
-}
-
-.bn-container,
-.bn-editor,
-.bn-editor * {
-  --bn-block-margin-bottom: 0px !important;
-}
-
-.bn-editor .bn-block-group,
-.bn-editor .bn-block-group * {
-  gap: 0 !important;
-  row-gap: 0 !important;
-}
-
 .bn-editor [data-node-view-wrapper],
-.bn-editor .bn-block-outer,
 .bn-editor .bn-block {
   margin: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
   padding: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-.bn-editor .bn-block-content,
-.bn-editor [data-content-type="paragraph"],
-.bn-editor .bn-inline-content {
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1.25 !important;
-  min-height: unset !important;
-}
-
-.bn-editor p:empty::before,
-.bn-editor [data-content-type="paragraph"]:empty::before {
-  content: "" !important;
-}
-
-
-/* Balanced rhythm: gentle line flow + spacious headings */
-:root {
-  --bn-block-margin-bottom: 2px !important;
 }
 
 .bn-editor .bn-block-outer {
+  cursor: text !important;
   margin-top: 1px !important;
   margin-bottom: 2px !important;
   padding: 0 !important;
@@ -291,13 +178,39 @@ body {
 .bn-editor .bn-inline-content {
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 1.45 !important;
+  line-height: 1.5 !important;
+}
+
+.bn-editor p,
+.bn-editor [data-content-type="paragraph"],
+.bn-editor li,
+.bn-editor [data-content-type="bulletListItem"],
+.bn-editor [data-content-type="numberedListItem"] {
+  font-size: 1rem !important;
+  color: inherit !important;
+}
+
+.bn-editor h1,
+.bn-editor [data-content-type="heading"][data-level="1"],
+.bn-editor [data-content-type="heading"][data-level="1"] * {
+  font-size: 1.875rem !important;
+  line-height: 2.25rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
 }
 
 .bn-editor [data-content-type="heading"][data-level="1"],
 .bn-editor h1 {
-  margin-top: 1.6rem !important;
+  margin-top: 1.5rem !important;
   margin-bottom: 0.75rem !important;
+}
+
+.bn-editor h2,
+.bn-editor [data-content-type="heading"][data-level="2"],
+.bn-editor [data-content-type="heading"][data-level="2"] * {
+  font-size: 1.5rem !important;
+  line-height: 2rem !important;
+  font-weight: 700 !important;
 }
 
 .bn-editor [data-content-type="heading"][data-level="2"],
@@ -306,268 +219,21 @@ body {
   margin-bottom: 0.5rem !important;
 }
 
+.bn-editor h3,
+.bn-editor [data-content-type="heading"][data-level="3"],
+.bn-editor [data-content-type="heading"][data-level="3"] * {
+  font-size: 1.25rem !important;
+  line-height: 1.75rem !important;
+  font-weight: 700 !important;
+}
+
 .bn-editor [data-content-type="heading"][data-level="3"],
 .bn-editor h3 {
   margin-top: 1rem !important;
   margin-bottom: 0.4rem !important;
 }
 
-/* =========================================================
-   LIQUID GLASS DESIGN SYSTEM (Optimized for WebKit & GPU)
-   ========================================================= */
-
-.liquid-glass-sidebar {
-  background: rgba(22, 21, 24, 0.62);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 
-    0 24px 48px -12px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              padding 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: width;
-}
-
-/* Light / dark adaptive glass pill */
-.liquid-glass-active {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 
-    0 4px 16px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
-
-.liquid-glass-hover:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-
-.liquid-glass-input {
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-.liquid-glass-input:focus-within {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.32);
-}
-
-.liquid-toggle-btn {
-  background: #ffffff;
-  color: #111114;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease;
-}
-.liquid-toggle-btn:hover {
-  transform: scale(1.08);
-  background: #f3f3f5;
-}
-
-/* Ambient fluid backdrop for liquid glass reflection */
-body {
-  background-color: #0d0d11;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(20, 20, 25, 1) 0px, #0b0b0e 100%);
-  background-attachment: fixed;
-}
-
-/* Custom minimal scrollbar for sidebar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
-}
-
-/* Liquid Glass Sidebar System */
-.liquid-glass-panel {
-  background: var(--glass-bg, rgba(15, 15, 20, 0.82));
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-  box-shadow: var(--glass-shadow, 0 16px 40px -8px rgba(0, 0, 0, 0.7));
-}
-
-.liquid-glass-hover:hover {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-}
-
-.liquid-glass-active {
-  background: rgba(99, 102, 241, 0.22) !important;
-  border: 1px solid rgba(129, 140, 248, 0.35) !important;
-  box-shadow: 0 0 16px rgba(99, 102, 241, 0.2);
-}
-
-/* ============================================================
-   AUTHENTIC APPLE LIQUID GLASS (ZERO-LAG HARDWARE ACCELERATED)
-   ============================================================ */
-
-.apple-liquid-panel {
-  background: rgba(18, 18, 24, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 20px 40px -10px rgba(0, 0, 0, 0.5);
-}
-
-.apple-liquid-glass {
-  position: relative;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.045) 0%,
-    rgba(255, 255, 255, 0.015) 30%,
-    rgba(15, 15, 20, 0.6) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-    0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.apple-liquid-glass:hover {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.075) 0%,
-    rgba(255, 255, 255, 0.03) 40%,
-    rgba(20, 20, 28, 0.7) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-    0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.apple-liquid-glass-active {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  background-color: rgba(28, 28, 38, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
-    0 4px 16px rgba(0, 0, 0, 0.3);
-}
-
-.apple-liquid-pill {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-}
-
-
-
-.uni-editor-line-numbers [data-content-type="codeBlock"] {
-  position: relative !important;
-}
-
-.uni-editor-line-numbers [data-content-type="codeBlock"] .uni-code-gutter {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2.75rem;
-  padding-top: 1rem;
-  padding-right: 0.65rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-  font-size: 11.5px !important;
-  line-height: 1.5rem !important;
-  text-align: right;
-  color: rgba(161, 161, 170, 0.45);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  user-select: none;
-  pointer-events: none;
-  white-space: pre-wrap;
-  z-index: 5;
-}
-
-.uni-editor-line-numbers [data-content-type="codeBlock"] pre {
-  padding-left: 3.5rem !important;
-  line-height: 1.5rem !important;
-  font-size: 11.5px !important;
-}
-.uni-editor-line-numbers [data-content-type="codeBlock"] {
-  position: relative !important;
-  display: flex !important;
-}
-
-.uni-editor-line-numbers .uni-code-gutter {
-  display: block;
-  min-width: 2.25rem;
-  padding: 1rem 0.5rem 1rem 0.75rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 11px;
-  line-height: 1.5rem;
-  text-align: right;
-  color: rgba(161, 161, 170, 0.35);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  user-select: none;
-  pointer-events: none;
-  white-space: pre-line;
-}
-
-.uni-editor-line-numbers [data-content-type="codeBlock"] pre {
-  padding-left: 0.75rem !important;
-  line-height: 1.5rem !important;
-  flex: 1;
-  overflow-x: auto;
-}
-.uni-editor-line-numbers [data-content-type="codeBlock"],
-.uni-editor-line-numbers .bn-block-content[data-content-type="codeBlock"] {
-  position: relative;
-}
-
-.uni-editor-line-numbers [data-content-type="codeBlock"] pre {
-  padding-left: 3rem !important;
-  position: relative;
-  line-height: 1.6;
-}
-
-/* Fallback visible line index bar */
-.uni-editor-line-numbers [data-content-type="codeBlock"]::before {
-  content: "1";
-  position: absolute;
-  left: 0.85rem;
-  top: 0.85rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  color: rgba(161, 161, 170, 0.4);
-  user-select: none;
-  pointer-events: none;
-}
-
-.uni-editor-line-numbers pre code {
-  display: block;
-}
-
-.uni-editor-line-numbers pre::before {
-  content: "1";
-  position: absolute;
-  left: 0.75rem;
-  top: 1rem;
-  font-family: monospace;
-  font-size: 11px;
-  color: rgba(161, 161, 170, 0.4);
-  user-select: none;
-  pointer-events: none;
+.bn-block-content[data-is-empty-and-focused] [data-placeholder]::before,
+.bn-editor [data-placeholder]::before {
+  color: transparent !important;
 }
