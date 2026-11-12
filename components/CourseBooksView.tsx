@@ -643,10 +643,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   }, [workspaceId, loadBooks]);
 
   useEffect(() => {
-    const syncFromStorage = () => {
-      const storedId = localStorage.getItem("uni_planner_active_book_id");
-      if (storedId && storedId !== activeBookId) {
-        openBookWithSavedPage(storedId);
+    const syncFromStorage = (e: StorageEvent) => {
+      if (e.key !== "uni_planner_active_book_id") return;
+      if (e.newValue) {
+        openBookWithSavedPage(e.newValue);
+      } else {
+        setActiveBookId(null);
       }
     };
 
@@ -657,14 +659,13 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       }
     };
 
-    syncFromStorage();
     window.addEventListener("uni_planner_open_book", handleCustomOpen);
     window.addEventListener("storage", syncFromStorage);
     return () => {
       window.removeEventListener("uni_planner_open_book", handleCustomOpen);
       window.removeEventListener("storage", syncFromStorage);
     };
-  }, [activeBookId]);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -758,13 +759,8 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   }, [books, activeBookId]);
 
   const handleSelectFolder = (folderId: string) => {
-    if (activeBookId && currentPage >= 1) {
-      persistBookPage(activeBookId, currentPage);
-    }
+    closeReader();
     setSelectedFolderId(folderId);
-    setActiveBookId(null);
-    setIsFullScreen(false);
-    setPdfZoom(100);
   };
 
   useEffect(() => {
@@ -817,6 +813,27 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [activePdfData, setActivePdfData] = useState<ArrayBuffer | null>(null);
   const loadedUrlBookIdRef = useRef<string | null>(null);
   const activeObjectUrlRef = useRef<string | null>(null);
+
+  const closeReader = useCallback(() => {
+    if (activeBookId && currentPage >= 1) {
+      persistBookPage(activeBookId, currentPage);
+    }
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("uni_planner_active_book_id");
+      } catch {}
+    }
+    if (activeObjectUrlRef.current) {
+      URL.revokeObjectURL(activeObjectUrlRef.current);
+      activeObjectUrlRef.current = null;
+    }
+    loadedUrlBookIdRef.current = null;
+    setActivePdfUrl(null);
+    setActivePdfData(null);
+    setActiveBookId(null);
+    setIsFullScreen(false);
+    setPdfZoom(100);
+  }, [activeBookId, currentPage]);
 
   useEffect(() => {
     if (!activeBook) {
@@ -955,8 +972,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           setIsFullScreen(false);
           setPdfZoom(100);
         } else {
-          setActiveBookId(null);
-          setPdfZoom(100);
+          closeReader();
         }
       }
     };
@@ -1523,13 +1539,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                   </button>
                   <button
-                    onClick={() => {
-                      setActiveBookId(null);
-                      setIsFullScreen(false);
-                      setPdfZoom(100);
-                    }}
+                    type="button"
+                    onClick={closeReader}
                     className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
-                    title="Close Reader"
+                    title="Close Reader (Esc)"
                   >
                     <X className="w-4 h-4" />
                   </button>
