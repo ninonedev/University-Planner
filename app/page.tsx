@@ -3211,44 +3211,57 @@ Active Content: ${activePage?.markdown || "None"}`;
                     e.stopPropagation();
                     setIsNotificationCenterOpen((prev) => !prev);
                   }}
-                  className={`p-1.5 rounded-lg border transition cursor-pointer relative ${
-                    isNotificationCenterOpen 
-                      ? "bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)]" 
-                      : "bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] border-[var(--border-color)]"
+                  className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer relative active:scale-95 ${
+                    isNotificationCenterOpen
+                      ? "apple-liquid-glass-active text-amber-300 border-amber-400/35 shadow-[0_0_16px_rgba(251,191,36,0.18)]"
+                      : "apple-liquid-pill text-amber-400 hover:border-white/25 hover:bg-white/[0.08]"
                   }`}
                   title="Notification Center"
                 >
-                  <Bell className="w-4 h-4 text-amber-400 pointer-events-none" />
+                  <Bell className="w-4 h-4 pointer-events-none" />
                   {unreadAlertsCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center pointer-events-none">
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500/90 border border-rose-300/40 text-white text-[9px] font-mono font-bold flex items-center justify-center shadow-[0_2px_8px_rgba(244,63,94,0.5)] pointer-events-none">
                       {unreadAlertsCount}
                     </span>
                   )}
                 </button>
 
                 {isNotificationCenterOpen && (
-                  <div 
+                  <div
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute right-0 top-11 w-80 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 backdrop-blur-md"
+                    className="absolute right-0 top-11 w-[21.5rem] apple-liquid-panel rounded-2xl p-3.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden"
                   >
-                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border-color)]">
+                    {/* Subtle Specular Ambient Glow */}
+                    <div className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-amber-500/10 blur-3xl" />
+
+                    {/* Header */}
+                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10 relative z-10">
                       <div className="flex items-center gap-2">
-                        <Bell className="w-3.5 h-3.5 text-amber-400" />
-                        <span className="text-xs font-semibold text-[var(--text-main)]">Notifications</span>
-                      </div>
-                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                          <Bell className="w-3.5 h-3.5 text-amber-400" />
+                        </div>
+                        <span className="text-xs font-semibold text-white tracking-tight">Notifications</span>
                         {notifications.length > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-zinc-300">
+                            {notifications.length}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {unreadAlertsCount > 0 && (
                           <button
+                            type="button"
                             onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
-                            className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer font-medium"
+                            className="px-2 py-1 rounded-lg text-[10px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
                           >
                             Mark read
                           </button>
                         )}
                         {notifications.length > 0 && (
                           <button
+                            type="button"
                             onClick={() => setNotifications([])}
-                            className="text-[10px] text-[#777] hover:text-rose-400 transition cursor-pointer"
+                            className="px-2 py-1 rounded-lg text-[10px] font-medium text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 transition cursor-pointer"
                           >
                             Clear
                           </button>
@@ -3256,36 +3269,73 @@ Active Content: ${activePage?.markdown || "None"}`;
                       </div>
                     </div>
 
-                    <div className="space-y-2 max-h-64 overflow-y-auto overflow-x-hidden pr-0.5">
+                    {/* Alert List */}
+                    <div className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar relative z-10">
                       {notifications.length === 0 ? (
-                        <div className="text-center py-6 text-xs text-[#666]">No notifications yet.</div>
-                      ) : (
-                        notifications.map((notif) => (
-                          <div
-                            key={notif.id}
-                            onClick={() => {
-                              setNotifications((prev) =>
-                                prev.map((n) => (n.id === notif.id ? { ...n, read: !n.read } : n))
-                              );
-                            }}
-                            className={`group relative p-2.5 rounded-xl border text-xs space-y-1 transition cursor-pointer select-none ${
-                              notif.read
-                                ? "bg-[var(--bg-surface)]/40 border-[var(--border-color)]/60 opacity-60 hover:opacity-85"
-                                : "bg-[var(--bg-surface)] border-[var(--border-color)] text-[var(--text-main)] hover:border-amber-500/40"
-                            }`}
-                            title={notif.read ? "Click to mark unread" : "Click to mark read"}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className={`font-semibold ${notif.read ? "line-through text-stone-500 dark:text-stone-400" : "text-[var(--text-main)]"}`}>
-                                {notif.title}
-                              </span>
-                              <span className="text-[10px] text-[#777] font-mono">{notif.time}</span>
-                            </div>
-                            <p className={`text-[11px] leading-relaxed ${notif.read ? "line-through text-stone-500/80 dark:text-stone-400/80" : "text-[#AAA]"}`}>
-                              {notif.body}
-                            </p>
+                        <div className="py-8 px-4 rounded-2xl apple-liquid-glass flex flex-col items-center justify-center text-center space-y-2">
+                          <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-zinc-400">
+                            <Bell className="w-4 h-4 text-amber-400/70" />
                           </div>
-                        ))
+                          <div className="text-xs font-medium text-zinc-300">All caught up</div>
+                          <p className="text-[11px] text-zinc-500 max-w-[200px] leading-relaxed">
+                            Timer completions, due tasks, and exam alerts will appear here.
+                          </p>
+                        </div>
+                      ) : (
+                        notifications.map((notif) => {
+                          const badgeTone =
+                            notif.type === "timer"
+                              ? "bg-indigo-500/15 border-indigo-400/30 text-indigo-300"
+                              : notif.type === "exam"
+                              ? "bg-rose-500/15 border-rose-400/30 text-rose-300"
+                              : notif.type === "task"
+                              ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-300"
+                              : "bg-amber-500/15 border-amber-400/30 text-amber-300";
+
+                          return (
+                            <div
+                              key={notif.id}
+                              onClick={() => {
+                                setNotifications((prev) =>
+                                  prev.map((n) => (n.id === notif.id ? { ...n, read: !n.read } : n))
+                                );
+                              }}
+                              className={`group relative p-3 rounded-2xl transition-all duration-200 cursor-pointer select-none hover:scale-[1.01] active:scale-[0.99] ${
+                                notif.read
+                                  ? "bg-white/[0.02] border border-white/[0.05] opacity-55 hover:opacity-85"
+                                  : "apple-liquid-glass text-white"
+                              }`}
+                              title={notif.read ? "Click to mark unread" : "Click to mark read"}
+                            >
+                              <div className="flex items-start gap-2.5">
+                                <div className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${badgeTone}`}>
+                                  {notif.type === "timer" ? (
+                                    <Clock className="w-3.5 h-3.5" />
+                                  ) : notif.type === "exam" ? (
+                                    <Flame className="w-3.5 h-3.5" />
+                                  ) : notif.type === "task" ? (
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <Bell className="w-3.5 h-3.5" />
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0 space-y-0.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className={`text-xs font-semibold truncate ${notif.read ? "line-through text-zinc-400" : "text-white"}`}>
+                                      {notif.title}
+                                    </span>
+                                    <span className="text-[10px] text-zinc-400 font-mono tabular-nums shrink-0">
+                                      {notif.time}
+                                    </span>
+                                  </div>
+                                  <p className={`text-[11px] leading-relaxed ${notif.read ? "line-through text-zinc-500" : "text-zinc-300"}`}>
+                                    {notif.body}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
                       )}
                     </div>
                   </div>
@@ -3755,16 +3805,25 @@ handleJumpToPage={handleJumpToPage}
         {/* Floating Top-Right Notification Banner */}
         {activeBanner && (
           <div className="absolute top-20 right-6 z-40 animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-card)] border border-amber-500/50 shadow-2xl min-w-[300px] max-w-sm ">
-              <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 shrink-0 mt-0.5"><Bell className="w-4 h-4" /></div>
-              <div className="flex-1 pr-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-main)]">{activeBanner.title}</span>
-                  <span className="text-[10px] text-[#777] font-mono">{activeBanner.time}</span>
-                </div>
-                <p className="text-[11px] text-[#AAA] mt-0.5 leading-snug">{activeBanner.body}</p>
+            <div className="flex items-start gap-3 p-3.5 rounded-2xl apple-liquid-panel border border-amber-400/30 min-w-[310px] max-w-sm relative overflow-hidden">
+              <div className="pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full bg-amber-500/15 blur-2xl" />
+              <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 shrink-0 mt-0.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
+                <Bell className="w-4 h-4" />
               </div>
-              <button onClick={() => setActiveBanner(null)} className="text-[#666] hover:text-[var(--text-main)] transition cursor-pointer p-0.5"><X className="w-3.5 h-3.5" /></button>
+              <div className="flex-1 pr-2 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-white truncate">{activeBanner.title}</span>
+                  <span className="text-[10px] text-zinc-400 font-mono tabular-nums shrink-0">{activeBanner.time}</span>
+                </div>
+                <p className="text-[11px] text-zinc-300 mt-0.5 leading-snug">{activeBanner.body}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveBanner(null)}
+                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
         )}
