@@ -2848,12 +2848,6 @@ Active Content: ${activePage?.markdown || "None"}`;
     }
   };
 
-  const formatTimer = () => {
-    const mins = Math.floor(timerSeconds / 60);
-    const secs = timerSeconds % 60;
-    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  };
-
   const priorityColor = (p: Priority) => {
     switch (p) {
       case "high": return "bg-rose-950/80 text-rose-300 border-rose-800/60";
