@@ -458,6 +458,11 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
+  const isAutoResumeEnabled = () => {
+    if (typeof window === "undefined") return true;
+    const raw = localStorage.getItem("uni_planner_auto_resume_folder_doc");
+    return raw === null ? true : raw === "true";
+  };
   const [activeBookId, setActiveBookId] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("uni_planner_active_book_id");
@@ -627,6 +632,81 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const activeBook = useMemo(() => {
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
+
+  // Persist active book per folder & current page per book
+  useEffect(() => {
+    if (typeof window === "undefined" || !activeBook) return;
+    try {
+      localStorage.setItem("uni_planner_active_book_id", activeBook.id);
+      const folderMapRaw = localStorage.getItem("uni_planner_folder_last_book");
+      const folderMap: Record<string, string> = folderMapRaw ? JSON.parse(folderMapRaw) : {};
+      if (activeBook.folderId) {
+        folderMap[activeBook.folderId] = activeBook.id;
+      }
+      if (selectedFolderId && selectedFolderId !== "trash") {
+        folderMap[selectedFolderId] = activeBook.id;
+      }
+      localStorage.setItem("uni_planner_folder_last_book", JSON.stringify(folderMap));
+    } catch {}
+  }, [activeBook, selectedFolderId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !activeBookId || currentPage < 1) return;
+    try {
+      const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+      const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+      bmMap[activeBookId] = currentPage;
+      localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(bmMap));
+    } catch {}
+  }, [activeBookId, currentPage]);
+
+  const handleSelectFolder = (folderId: string) => {
+    setSelectedFolderId(folderId);
+    if (folderId === "trash" || !isAutoResumeEnabled()) {
+      setActiveBookId(null);
+      return;
+    }
+
+    const folderObj = allFolders.find((f) => f.id === folderId);
+    const folderBooks = books.filter(
+      (b) =>
+        !b.trashed &&
+        (folderId === "all" ||
+          b.folderId === folderId ||
+          (folderObj && b.folderId === folderObj.name))
+    );
+
+    if (folderBooks.length === 0) {
+      setActiveBookId(null);
+      return;
+    }
+
+    let targetBookId: string | null = null;
+    try {
+      const folderMapRaw = localStorage.getItem("uni_planner_folder_last_book");
+      const folderMap: Record<string, string> = folderMapRaw ? JSON.parse(folderMapRaw) : {};
+      const rememberedId = folderMap[folderId] || (folderObj ? folderMap[folderObj.name] : undefined);
+      if (rememberedId && folderBooks.some((b) => b.id === rememberedId)) {
+        targetBookId = rememberedId;
+      }
+    } catch {}
+
+    // Fallback to the first available presentation in that folder if none was opened yet
+    const bookToOpen = folderBooks.find((b) => b.id === targetBookId) || folderBooks[0];
+    if (bookToOpen) {
+      let savedPage = 1;
+      try {
+        const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+        const bmMap: Record<string, number> = bmRaw ? JSON.parse(bmRaw) : {};
+        if (bmMap[bookToOpen.id] && bmMap[bookToOpen.id] > 0) {
+          savedPage = bmMap[bookToOpen.id];
+        }
+      } catch {}
+      setActiveBookId(bookToOpen.id);
+      setCurrentPage(savedPage);
+      setInputPage(String(savedPage));
+    }
+  };
 
   useEffect(() => {
     if ((activeBook as any)?.pageCount) {
@@ -1043,7 +1123,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             {/* All Books Root Item */}
             <div>
               <button
-                onClick={() => setSelectedFolderId("all")}
+                onClick={() => handleSelectFolder("all")}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-medium transition cursor-pointer ${
     selectedFolderId === "all"
       ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
@@ -1083,7 +1163,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     return (
                       <button
                         key={folder.id}
-                        onClick={() => setSelectedFolderId(folder.id)}
+                        onClick={() => handleSelectFolder(folder.id)}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-medium transition cursor-pointer group ${
     isSelected
       ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
@@ -1141,7 +1221,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     return (
                       <div
                         key={folder.id}
-                        onClick={() => setSelectedFolderId(folder.id)}
+                        onClick={() => handleSelectFolder(folder.id)}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-medium transition cursor-pointer group ${
     isSelected
       ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
@@ -1192,7 +1272,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
           {/* Recycle Bin Navigation Item */}
           <div className="pt-2 border-t border-white/10 mt-auto">
             <button
-              onClick={() => setSelectedFolderId("trash")}
+              onClick={() => handleSelectFolder("trash")}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-medium transition backdrop-blur-md ${
                 selectedFolderId === "trash"
                   ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.2)]"
