@@ -43,7 +43,6 @@ interface TimetableViewProps {
   onOpenLectureNote?: (session: ParsedClassSession, colorThemeName: string) => void;
   onOpenBooks?: (subjectName: string) => void;
   onOpenCourseHub?: (courseName: string) => void;
-  onOpenCourseHub?: (courseName: string) => void;
   onCourseColorChange?: (courseTitle: string, colorKey: string) => void;
   onAddSession?: (session: ParsedClassSession) => void;
   onDeleteSession?: (target: string | ParsedClassSession) => void;
@@ -110,7 +109,6 @@ export default function TimetableView({
   onOpenSyncModal,
   onOpenLectureNote,
   onOpenBooks,
-  onOpenCourseHub,
   onOpenCourseHub,
   onCourseColorChange,
   onAddSession,
@@ -380,6 +378,477 @@ export default function TimetableView({
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* Week Pager Dock */}
           <div className="flex items-center p-1 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => navigateWeek(-1)}
+              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              title="Previous Week"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="px-3 py-0.5 flex items-center gap-2">
+              <span className="font-mono text-xs font-bold text-indigo-300 bg-indigo-500/15 px-2.5 py-0.5 rounded-lg border border-indigo-400/30">
+                KW {calendarWeek}
+              </span>
+              <span className="text-xs font-medium text-zinc-300 hidden sm:inline">
+                {weekDays[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} –{" "}
+                {weekDays[weekDays.length - 1].toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigateWeek(1)}
+              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              title="Next Week"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={jumpToToday}
+            className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+          >
+            Today
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleWeekends}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm ${
+              showWeekends
+                ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white"
+            }`}
+            title="Toggle Saturday & Sunday"
+          >
+            {showWeekends ? "7 Days" : "5 Days"}
+          </button>
+
+          {/* Add Session Button */}
+          <button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+            title="Add custom class or study block"
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>Add Session</span>
+          </button>
+
+          {/* Calendar Sync / Export Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsCalendarMenuOpen(!isCalendarMenuOpen)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+              title="Calendar sync & export options"
+            >
+              <CalendarIcon className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Calendar</span>
+              <ChevronDown
+                className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${
+                  isCalendarMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {isCalendarMenuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-[90]"
+                  onClick={() => setIsCalendarMenuOpen(false)}
+                />
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl apple-liquid-panel p-1.5 z-[100] flex flex-col gap-1 shadow-2xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCalendarMenuOpen(false);
+                      onOpenSyncModal();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 text-left transition cursor-pointer"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Sync via URL / Moodle</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCalendarMenuOpen(false);
+                      setIsExportModalOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 text-left transition cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Export to .ics file</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Live In-Progress / Up Next Glass Banner */}
+      {liveStatus && (
+        <div className="p-3.5 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg relative z-10">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="p-2 rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+              {liveStatus.type === "active" ? (
+                <Radio className="w-4 h-4 animate-pulse text-indigo-400" />
+              ) : (
+                <Clock className="w-4 h-4" />
+              )}
+            </div>
+
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className={`text-[9.5px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-lg border ${
+                    liveStatus.type === "active"
+                      ? "border-indigo-400/40 bg-indigo-500/20 text-indigo-300"
+                      : "border-amber-400/40 bg-amber-500/20 text-amber-300"
+                  }`}
+                >
+                  {liveStatus.type === "active" ? "● Live In-Progress" : "Up Next"}
+                </span>
+
+                <span className="text-xs font-bold text-white">
+                  {liveStatus.timeLabel}
+                </span>
+
+                <span className="text-[11px] text-zinc-400 font-mono">
+                  ({liveStatus.session.startTime} – {liveStatus.session.endTime})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5 truncate">
+                <h3 className="text-sm font-bold text-white truncate">
+                  {liveStatus.session.title || liveStatus.session.course}
+                </h3>
+                {liveStatus.session.room && (
+                  <span className="flex items-center gap-1 text-xs text-zinc-300 shrink-0 apple-liquid-pill px-2.5 py-0.5 rounded-lg">
+                    <MapPin className="w-3 h-3 text-rose-400" />
+                    {liveStatus.session.room}
+                  </span>
+                )}
+                {liveStatus.session.instructor && (
+                  <span className="flex items-center gap-1 text-xs text-zinc-400 shrink-0">
+                    <User className="w-3 h-3 text-zinc-400" />
+                    {liveStatus.session.instructor}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenLectureNote && (
+              <button
+                type="button"
+                onClick={() => {
+                  const courseName = liveStatus.session.course || liveStatus.session.title;
+                  const palette = getThemeForCourse(courseName);
+                  onOpenLectureNote(liveStatus.session, palette.name);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+              >
+                <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Open Notes</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Main Glass Workspace Frame — Exact match to Course Library Frame */}
+      <div className="flex-1 flex flex-col min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10 shadow-2xl">
+        <div className="min-w-[980px] flex flex-col flex-1 min-h-0">
+          {/* Pinned Day Headers */}
+          <div
+            className="grid gap-3 border-b border-white/10 pb-3 mb-3 shrink-0 pr-2"
+            style={{
+              gridTemplateColumns: showWeekends
+                ? "64px repeat(7, minmax(0, 1fr))"
+                : "64px repeat(5, minmax(0, 1fr))",
+            }}
+          >
+            <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider flex items-center justify-center font-bold">
+              TIME
+            </div>
+            {weekDays.map((dayDate, i) => {
+              const dStr = formatDateStr(dayDate);
+              const isToday = dStr === todayStr;
+
+              return (
+                <div
+                  key={dStr}
+                  className={`text-center py-2.5 rounded-2xl transition-all duration-200 ${
+                    isToday
+                      ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                      : "apple-liquid-glass text-zinc-300"
+                  }`}
+                >
+                  <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
+                  <div
+                    className={`text-[10px] font-mono mt-0.5 ${
+                      isToday ? "text-indigo-300 font-semibold" : "text-zinc-400"
+                    }`}
+                  >
+                    {String(dayDate.getDate()).padStart(2, "0")}/
+                    {String(dayDate.getMonth() + 1).padStart(2, "0")}/
+                    {String(dayDate.getFullYear()).slice(-2)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Time scale & Columns */}
+          <div
+            ref={scrollContainerRef}
+            className="overflow-y-auto pr-1 custom-scrollbar flex-1"
+            style={{ height: "calc(100vh - 270px)", maxHeight: "calc(100vh - 270px)" }}
+          >
+            <div
+              className="grid gap-3 relative"
+              style={{
+                gridTemplateColumns: showWeekends
+                  ? "64px repeat(7, minmax(0, 1fr))"
+                  : "64px repeat(5, minmax(0, 1fr))",
+                height: `${(gridEndHour - gridStartHour) * PIXELS_PER_HOUR}px`,
+              }}
+            >
+              {/* Left Hour Ruler */}
+              <div className="relative border-r border-white/5 pr-2 select-none">
+                {hoursList.map((timeLabel, idx) => {
+                  const isFirst = idx === 0;
+                  const isLast = idx === hoursList.length - 1;
+
+                  return (
+                    <div
+                      key={timeLabel}
+                      className={`absolute text-[10px] font-mono text-zinc-400 font-medium right-2 select-none ${
+                        isFirst
+                          ? "top-1"
+                          : isLast
+                          ? "-translate-y-full mb-1"
+                          : "-translate-y-1/2"
+                      }`}
+                      style={{
+                        top: isFirst ? undefined : `${idx * PIXELS_PER_HOUR}px`,
+                      }}
+                    >
+                      {timeLabel}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Day Columns */}
+              {weekDays.map((dayDate) => {
+                const dStr = formatDateStr(dayDate);
+                const rawDayClasses = classes.filter((c) => c.dateStr === dStr);
+                const dayClasses = rawDayClasses.filter(
+                  (c, i, arr) =>
+                    i ===
+                    arr.findIndex(
+                      (other) =>
+                        other.id === c.id ||
+                        (other.title === c.title &&
+                          other.startTime === c.startTime &&
+                          other.endTime === c.endTime &&
+                          other.room === c.room)
+                    )
+                );
+                const isToday = dStr === todayStr;
+
+                return (
+                  <div
+                    key={dStr}
+                    className={`relative rounded-2xl border transition-all ${
+                      isToday
+                        ? "border-indigo-500/20 bg-indigo-950/10 shadow-inner"
+                        : "border-white/5 bg-white/[0.015]"
+                    }`}
+                  >
+                    {/* Hour divider lines */}
+                    {Array.from({ length: gridEndHour - gridStartHour }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="absolute w-full border-t border-white/[0.04] pointer-events-none"
+                        style={{ top: `${idx * PIXELS_PER_HOUR}px` }}
+                      />
+                    ))}
+
+                    {/* Current Time Indicator */}
+                    {isToday && (() => {
+                      const nowMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
+                      const gridStartMinutes = gridStartHour * 60;
+                      const gridEndMinutes = gridEndHour * 60;
+                      if (nowMinutes < gridStartMinutes || nowMinutes > gridEndMinutes) return null;
+                      const timeTopPixels = ((nowMinutes - gridStartMinutes) / 60) * PIXELS_PER_HOUR;
+
+                      return (
+                        <div
+                          className="absolute -left-[1px] -right-[1px] z-30 pointer-events-none"
+                          style={{ top: `${timeTopPixels}px` }}
+                        >
+                          <div className="relative w-full h-[2px] bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,1)]">
+                            <div className="absolute -left-1 -top-[3px] w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,1)]" />
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* Class Session Cards with Library Card Standard */}
+                    {dayClasses.map((cls) => {
+                      const topMinutes = Math.max(0, cls.startMinutes - gridStartHour * 60);
+                      const durationMinutes = Math.max(25, cls.endMinutes - cls.startMinutes);
+                      const topPixels = (topMinutes / 60) * PIXELS_PER_HOUR;
+                      const heightPixels = Math.max(78, (durationMinutes / 60) * PIXELS_PER_HOUR - 6);
+
+                      const overlapping = dayClasses
+                        .filter((c) => c.startMinutes < cls.endMinutes && c.endMinutes > cls.startMinutes)
+                        .sort((a, b) => a.id.localeCompare(b.id));
+                      const totalCols = overlapping.length;
+                      const colIndex = overlapping.findIndex((c) => c.id === cls.id);
+
+                      const leftStyle =
+                        totalCols > 1 ? `calc(${(colIndex * 100) / totalCols}% + 2px)` : "4px";
+                      const widthStyle =
+                        totalCols > 1 ? `calc(${100 / totalCols}% - 4px)` : "calc(100% - 8px)";
+
+                      const courseName = (cls.title || cls.course).trim();
+                      const theme = getThemeForCourse(cls.title, courseColors, cls.course, (cls as any).color);
+
+                      // Check if session is already completed today or on a past day of the week
+                      const sessionEndTotalMins = cls.endMinutes;
+                      const nowTotalMins = currentTime.getHours() * 60 + currentTime.getMinutes();
+                      const isPastDay = dStr < todayStr;
+                      const isPastToday = isToday && nowTotalMins > sessionEndTotalMins;
+                      const isPast = isPastDay || isPastToday;
+                      const dimClass = isPast && dimPastClasses ? "opacity-35 hover:opacity-100 transition-opacity" : "";
+
+                      return (
+                        <div
+                          key={cls.id}
+                          onClick={() => setSelectedClass(cls)}
+                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-all duration-200 cursor-pointer z-10 hover:z-20 select-none overflow-hidden hover:scale-[1.015] active:scale-[0.99] backdrop-blur-xl shadow-lg ${theme.bg} ${theme.border} ${dimClass}`}
+                          style={{
+                            top: `${topPixels}px`,
+                            height: `${heightPixels}px`,
+                            left: leftStyle,
+                            width: widthStyle,
+                          }}
+                        >
+                          <div className="flex items-center justify-between gap-1 leading-none mb-1">
+                            <span
+                              className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-lg border truncate max-w-[95px] shadow-sm ${theme.badgeBg}`}
+                            >
+                              {cls.courseCodeId || cls.course}
+                            </span>
+                            <span className="text-[9.5px] font-mono text-zinc-300 font-semibold drop-shadow-sm">
+                              {formatTimeString(cls.startTime, timeFormat)}–{formatTimeString(cls.endTime, timeFormat)}
+                            </span>
+                          </div>
+
+                          <div className="text-[11.5px] font-bold text-white leading-[15px] line-clamp-2 my-auto pr-0.5 drop-shadow-sm">
+                            {cls.title}
+                          </div>
+
+                          {cls.room && (
+                            <div className="flex items-center gap-1 text-[10px] text-zinc-200 mt-1 shrink-0">
+                              <MapPin className="w-2.5 h-2.5 text-rose-400 shrink-0" />
+                              <span className="truncate font-semibold drop-shadow-sm">{cls.room}</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Screen-Centered Course Detail Modal */}
+      {typeof document !== "undefined" &&
+        selectedClass &&
+        createPortal(
+          (() => {
+            const rawCourseName = (selectedClass.title || selectedClass.course).trim();
+            const currentTheme = getThemeForCourse(selectedClass.title, courseColors, selectedClass.course, (selectedClass as any).color);
+
+            return (
+              <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-[999] backdrop-blur-md animate-in fade-in duration-150">
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="apple-liquid-panel rounded-3xl max-w-md text-white w-full p-6 shadow-2xl space-y-4"
+                >
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <span className="text-xs font-bold tracking-widest text-zinc-400 uppercase font-mono">
+                      Course Date Information
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedClass(null)}
+                      className="text-zinc-400 hover:text-white p-1 rounded-xl hover:bg-white/10 transition cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Header with Live Color Dots */}
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-2xl apple-liquid-glass flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-md">
+                      {selectedClass.courseType?.includes("LECTURE") ? "LE" : "EX"}
+                    </div>
+                    <div className="space-y-1 flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-zinc-400 tracking-wider uppercase block font-mono">
+                          {selectedClass.courseType || "LECTURE"}
+                        </span>
+                        <div className="flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-full border border-white/10 shrink-0 backdrop-blur-md">
+                          {Object.entries(COURSE_PALETTES).map(([key, pal]) => {
+                            const isSelected = currentTheme.name.toLowerCase() === key.toLowerCase();
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() => handleSetCourseColor(rawCourseName, key, [selectedClass?.course || "", selectedClass?.courseCodeId || ""])}
+                                className={`w-4 h-4 rounded-full shrink-0 transition-all cursor-pointer relative ${
+                                  isSelected
+                                    ? "ring-2 ring-white scale-110 shadow-sm opacity-100"
+                                    : "opacity-60 hover:opacity-100 hover:scale-105"
+                                }`}
+                                style={{ backgroundColor: pal.dotHex }}
+                                title={`Set ${pal.name} theme`}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {selectedClass.courseCodeId && (
+                        <span className="inline-block px-2.5 py-0.5 rounded-lg apple-liquid-pill text-xs font-mono font-medium text-zinc-300">
+                          {selectedClass.courseCodeId}
+                        </span>
+                      )}
+                      <h3 className="text-base font-bold text-white pt-1 leading-snug">
+                        {selectedClass.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 pt-2">
                         {onOpenCourseHub && (
                           <button
                             type="button"

@@ -62,9 +62,6 @@ interface PlannerViewProps {
   scheduleClasses?: any[];
   onOpenCourseHub?: (courseName: string) => void;
   onOpenLectureNote?: (session: any, colorThemeName: string) => void;
-  scheduleClasses?: any[];
-  onOpenCourseHub?: (courseName: string) => void;
-  onOpenLectureNote?: (session: any, colorThemeName: string) => void;
   selectedDate: Date;
   setSelectedDate: (date: Date) => void;
   navigateMonth: (direction: number) => void;
@@ -259,46 +256,6 @@ export default function PlannerView({
     return { nextClass, isToday, minsUntil, dueTodayCount, openTasksCount: openTasks.length };
   }, [scheduleClasses, tasks, toLocalDateString]);
 
-  const [briefingDismissed, setBriefingDismissed] = useState(false);
-
-  const todayBriefing = useMemo(() => {
-    const now = new Date();
-    const todayStr = toLocalDateString(now);
-    const nowMins = now.getHours() * 60 + now.getMinutes();
-
-    const sortedAll = [...(scheduleClasses || [])].sort((a: any, b: any) =>
-      ((a.dateStr || "") + (a.startTime || "")).localeCompare((b.dateStr || "") + (b.startTime || ""))
-    );
-
-    let nextClass: any = null;
-    let isToday = false;
-    let minsUntil = 0;
-
-    for (const c of sortedAll) {
-      if (!c.dateStr) continue;
-      if (c.dateStr === todayStr) {
-        const [h, m] = (c.startTime || "00:00").split(":").map(Number);
-        const startMins = h * 60 + m;
-        const [eh, em] = (c.endTime || "23:59").split(":").map(Number);
-        const endMins = eh * 60 + em;
-        if (endMins >= nowMins) {
-          nextClass = c;
-          isToday = true;
-          minsUntil = startMins - nowMins;
-          break;
-        }
-      } else if (c.dateStr > todayStr) {
-        nextClass = c;
-        isToday = false;
-        break;
-      }
-    }
-
-    const openTasks = tasks.filter((t) => !t.done);
-    const dueTodayCount = openTasks.filter((t) => t.date === todayStr).length;
-    return { nextClass, isToday, minsUntil, dueTodayCount, openTasksCount: openTasks.length };
-  }, [scheduleClasses, tasks, toLocalDateString]);
-
   const filteredPages = pages.filter((p) =>
     (p.title || "Untitled Note").toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -324,6 +281,415 @@ export default function PlannerView({
               <span className="text-zinc-200 flex flex-wrap items-center gap-2">
                 <span>
                   {todayBriefing.isToday ? "Next:" : "Upcoming:"}{" "}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenCourseHub?.(
+                        todayBriefing.nextClass.title || todayBriefing.nextClass.course
+                      )
+                    }
+                    className="font-bold text-white hover:text-indigo-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
+                  >
+                    {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
+                  </button>
+                </span>
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                  {todayBriefing.isToday
+                    ? todayBriefing.minsUntil <= 0
+                      ? "In progress"
+                      : todayBriefing.minsUntil < 60
+                      ? `in ${todayBriefing.minsUntil}m`
+                      : `in ${Math.floor(todayBriefing.minsUntil / 60)}h ${todayBriefing.minsUntil % 60}m`
+                    : `${todayBriefing.nextClass.dateStr} · ${todayBriefing.nextClass.startTime}`}
+                </span>
+                {todayBriefing.nextClass.room && (
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                    <MapPin className="w-3 h-3 text-amber-400" />
+                    {todayBriefing.nextClass.room}
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span className="text-zinc-300">No upcoming classes in calendar.</span>
+            )}
+            {todayBriefing.dueTodayCount > 0 ? (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
+                {todayBriefing.dueTodayCount} due today
+              </span>
+            ) : todayBriefing.openTasksCount > 0 ? (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-zinc-300">
+                {todayBriefing.openTasksCount} open task{todayBriefing.openTasksCount === 1 ? "" : "s"}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex items-center gap-2 relative z-10">
+            {todayBriefing.nextClass && onOpenLectureNote && (
+              <button
+                type="button"
+                onClick={() => onOpenLectureNote(todayBriefing.nextClass, "indigo")}
+                className="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/35 text-xs font-semibold transition cursor-pointer active:scale-95"
+              >
+                Open Lecture Note
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setBriefingDismissed(true)}
+              className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              title="Dismiss briefing"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Top Glass Control Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative overflow-hidden">
+        <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Month & Year Navigation */}
+        <div className="relative flex items-center gap-3">
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => navigateMonth(-1)}
+              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              title="Previous Month"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateMonth(1)}
+              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              title="Next Month"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedDate.getMonth()}
+              onChange={(e) => {
+                const d = new Date(selectedDate);
+                d.setMonth(parseInt(e.target.value));
+                setSelectedDate(d);
+              }}
+              className="bg-black/30 hover:bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none cursor-pointer backdrop-blur-md"
+            >
+              {MONTH_NAMES.map((m, idx) => (
+                <option key={m} value={idx} className="bg-zinc-900 text-white">
+                  {m}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedDate.getFullYear()}
+              onChange={(e) => {
+                const d = new Date(selectedDate);
+                d.setFullYear(parseInt(e.target.value));
+                setSelectedDate(d);
+              }}
+              className="bg-black/30 hover:bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-mono font-semibold text-white outline-none cursor-pointer backdrop-blur-md"
+            >
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr} className="bg-zinc-900 text-white">
+                  {yr}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Right Controls: Course Filter & Layout Switcher */}
+        <div className="relative flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+            <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <select
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+              className="bg-transparent text-xs text-zinc-300 font-medium outline-none cursor-pointer"
+            >
+              <option value="all" className="bg-zinc-900 text-white">All Courses</option>
+              {distinctCourses.map((c) => (
+                <option key={c} value={c} className="bg-zinc-900 text-white">
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setPlannerLayout("month")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                plannerLayout === "month"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Month</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlannerLayout("board")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                plannerLayout === "board"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <Kanban className="w-3.5 h-3.5" />
+              <span>Board</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlannerLayout("list")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                plannerLayout === "list"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>List</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Floating Glass Task Creation Dock */}
+      <form
+        onSubmit={handleAddTask}
+        className="p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
+      >
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
+            <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
+            <input
+              type="text"
+              placeholder="Schedule an academic task, assignment, or reading..."
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none font-sans"
+            />
+          </div>
+
+          <input
+            type="text"
+            placeholder="Course tag (e.g. CHEM101)"
+            value={newCourse}
+            onChange={(e) => setNewCourse(e.target.value)}
+            className="md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
+          />
+
+          <input
+            type="date"
+            value={newTaskDate}
+            onChange={(e) => setNewTaskDate(e.target.value)}
+            className="md:w-36 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-zinc-300 outline-none focus:border-white/20 font-mono cursor-pointer"
+          />
+
+          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10">
+            {(["low", "medium", "high"] as Priority[]).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setNewPriority(p)}
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                  newPriority === p
+                    ? p === "high"
+                      ? "bg-rose-500/30 text-rose-300 border border-rose-500/50"
+                      : p === "medium"
+                      ? "bg-amber-500/30 text-amber-300 border border-amber-500/50"
+                      : "bg-emerald-500/30 text-emerald-300 border border-emerald-500/50"
+                    : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="submit"
+            disabled={!newTitle.trim()}
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+          >
+            <span>Add Event</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </form>
+
+      {/* VIEW MODE 1: MONTH CALENDAR GRID */}
+      {plannerLayout === "month" && (
+        <div className="rounded-3xl apple-liquid-panel shadow-xl overflow-hidden p-4 sm:p-5">
+          <div className="grid grid-cols-7 gap-2 pb-3 mb-2 border-b border-white/10 text-center">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
+              <span key={dayName} className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                {dayName}
+              </span>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-2">
+            {monthGridDays.map((d) => {
+              const dateStr = toLocalDateString(d);
+              const isToday = toLocalDateString(new Date()) === dateStr;
+              const isCurrentMonth = d.getMonth() === selectedDate.getMonth();
+              const dayTasks = visibleTasks.filter((t) => t.date === dateStr);
+
+              return (
+                <div
+                  key={dateStr}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => onDropDay(dateStr)}
+                  className={`min-h-[105px] p-2 rounded-2xl border transition-all flex flex-col justify-between ${
+                    isToday
+                      ? "bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+                      : isCurrentMonth
+                      ? "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]"
+                      : "bg-black/20 border-white/[0.02] opacity-40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`text-xs font-mono font-bold ${
+                        isToday ? "text-emerald-400 font-extrabold" : "text-zinc-400"
+                      }`}
+                    >
+                      {d.getDate()}
+                    </span>
+                    {dayTasks.length > 0 && (
+                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/5 text-zinc-400 border border-white/5">
+                        {dayTasks.length}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-1 my-1 overflow-y-auto max-h-[75px] scrollbar-none">
+                    {dayTasks.slice(0, 3).map((t) => (
+                      <div
+                        key={t.id}
+                        draggable
+                        onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
+                        onClick={() => toggleTask(t.id)}
+                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-pointer transition-all flex items-center justify-between gap-1 ${
+                          t.done
+                            ? "bg-white/[0.01] border-white/5 line-through text-zinc-500"
+                            : `${priorityBadge(t.priority)} hover:scale-[1.02]`
+                        }`}
+                        title={`${t.course ? `[${t.course}] ` : ""}${t.title}`}
+                      >
+                        <span className="truncate">{t.title}</span>
+                      </div>
+                    ))}
+                    {dayTasks.length > 3 && (
+                      <div className="text-[10px] text-zinc-500 font-mono text-center">
+                        +{dayTasks.length - 3} more
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="h-1" />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* VIEW MODE 2: KANBAN BOARD */}
+      {plannerLayout === "board" && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {(["low", "medium", "high"] as Priority[]).map((colPriority) => {
+            const colTasks = visibleTasks.filter((t) => t.priority === colPriority);
+            const colColor =
+              colPriority === "high"
+                ? "border-rose-500/20 text-rose-400"
+                : colPriority === "medium"
+                ? "border-amber-500/20 text-amber-400"
+                : "border-emerald-500/20 text-emerald-400";
+
+            return (
+              <div
+                key={colPriority}
+                className="p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col"
+              >
+                <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                  <h3 className={`text-xs font-mono uppercase font-bold tracking-wider ${colColor}`}>
+                    {colPriority} Priority
+                  </h3>
+                  <span className="text-xs font-mono text-zinc-400 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
+                    {colTasks.length}
+                  </span>
+                </div>
+
+                <div className="space-y-3 flex-1 overflow-y-auto">
+                  {colTasks.length === 0 ? (
+                    <div className="text-center py-12 text-xs text-zinc-500 border border-dashed border-white/5 rounded-2xl">
+                      No {colPriority} tasks scheduled
+                    </div>
+                  ) : (
+                    colTasks.map((task) => {
+                      const linkedNotes = (task.linkedNoteIds || [])
+                        .map((id) => pages.find((p) => p.id === id))
+                        .filter(Boolean) as PageDoc[];
+
+                      const linkedBooks = (task.linkedBookIds || [])
+                        .map((id) => libraryBooks.find((b) => b.id === id))
+                        .filter(Boolean) as StoredBook[];
+
+                      return (
+                        <div
+                          key={task.id}
+                          className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
+                            task.done
+    ? "bg-black/25 border-white/[0.03] opacity-50"
+    : "apple-liquid-glass"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleTask(task.id)}
+                              className="mt-0.5 transition-transform active:scale-90"
+                            >
+                              {task.done ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                              ) : (
+                                <Circle className="w-4 h-4 text-zinc-500 hover:text-emerald-400 transition-colors" />
+                              )}
+                            </button>
+                            <div className="flex-1 min-w-0">
+                              <h4
+                                className={`text-sm font-medium ${
+                                  task.done ? "line-through text-zinc-500" : "text-white"
+                                }`}
+                              >
+                                {task.title}
+                              </h4>
+                              <div className="flex items-center gap-2 mt-2">
+                                {task.course && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onOpenCourseHub?.(task.course);
+                                    }}
+                                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 transition cursor-pointer"
+                                    title="Open in Course Hub"
+                                  >
+                                    {task.course}
+                                  </button>
+                                )}
                                 <span className="text-[11px] font-mono text-zinc-400">
                                   {task.date}
                                 </span>
