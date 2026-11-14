@@ -90,15 +90,6 @@ export default function CourseHubView({
   const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
 
   useEffect(() => {
-    if (initialCourse && courseList.length > 0) {
-      const exact = courseList.find(
-        (c) => normalizeMatch(c) === normalizeMatch(initialCourse) || matchesCourse(c, initialCourse)
-      );
-      if (exact) setSelectedCourse(exact);
-    }
-  }, [initialCourse, courseList]);
-
-  useEffect(() => {
     getAllBooksFromDB(workspaceId)
       .then((all) => setBooks(all.filter((b) => !b.trashed)))
       .catch(() => setBooks([]));
@@ -127,6 +118,15 @@ export default function CourseHubView({
 
     return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
   }, [scheduleClasses, folders, examReadiness, tasks]);
+
+  useEffect(() => {
+    if (initialCourse && courseList.length > 0) {
+      const exact = courseList.find(
+        (c) => normalizeMatch(c) === normalizeMatch(initialCourse) || matchesCourse(c, initialCourse)
+      );
+      if (exact) setSelectedCourse(exact);
+    }
+  }, [initialCourse, courseList]);
 
   useEffect(() => {
     if (courseList.length === 0) {

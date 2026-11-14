@@ -1,22 +1,110 @@
 "use client";
 
-import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
+import {
+  WorkspaceProvider,
+  useWorkspace } from "@/contexts/WorkspaceContext";
 import StorageInsights from "@/components/StorageInsights";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
 import AISettingsModal from "@/components/AISettingsModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import PomodoroEngine from "@/components/PomodoroEngine";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
-import { getAllBooksFromDB, restoreBookFromDB, deleteBookFromDB, StoredBook } from "@/lib/pdfStorage";
+import { getAllBooksFromDB,
+  restoreBookFromDB,
+  deleteBookFromDB,
+  StoredBook } from "@/lib/pdfStorage";
 import MoodleSyncModal from "@/components/MoodleSyncModal";
-import { ParsedClassSession, ParsedUniversitySchedule } from "@/lib/icsParser";
+import { ParsedClassSession,
+  ParsedUniversitySchedule } from "@/lib/icsParser";
 
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState,
+  useEffect,
+  useMemo,
+  useRef } from "react";
 import dynamic from "next/dynamic";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI,
+  Type } from "@google/genai";
 import JSZip from "jszip";
-import { Compass, Calendar, CheckSquare, Sparkles, BookOpen, Send, LayoutGrid, Clock, Plus, Trash2, MoreVertical, FileText, X, FilePlus, Trash, RotateCcw, Columns3, ListFilter, ChevronLeft, ChevronRight, CalendarDays, Download, Filter, HelpCircle, Lightbulb, ListChecks, Search, Play, Pause, RotateCw, GraduationCap, FileUp, GripVertical, Bot, User, PanelLeftClose, PanelLeft, PanelRightClose, PanelRight, Keyboard, Undo2, CheckCircle2, FileSpreadsheet, FlaskConical, Bookmark, AlertCircle, Flame, Bell, Hourglass, Loader2, HardDrive, UploadCloud, File, Settings, ChevronUp, CheckCheck, Terminal, ArrowRight, Command, BarChart2, Wifi, WifiOff, Archive, Paperclip, Layers, Check, Award, Link2, ExternalLink, Folder, FolderPlus, FolderOpen, Palette, ChevronDown, Edit2, ListTodo, Star, BookMarked } from "lucide-react";
+import { Compass,
+  Calendar,
+  CheckSquare,
+  Sparkles,
+  BookOpen,
+  Send,
+  LayoutGrid,
+  Clock,
+  Plus,
+  Trash2,
+  MoreVertical,
+  FileText,
+  X,
+  FilePlus,
+  Trash,
+  RotateCcw,
+  Columns3,
+  ListFilter,
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+  Download,
+  Filter,
+  HelpCircle,
+  Lightbulb,
+  ListChecks,
+  Search,
+  Play,
+  Pause,
+  RotateCw,
+  GraduationCap,
+  FileUp,
+  GripVertical,
+  Bot,
+  User,
+  PanelLeftClose,
+  PanelLeft,
+  PanelRightClose,
+  PanelRight,
+  Keyboard,
+  Undo2,
+  CheckCircle2,
+  FileSpreadsheet,
+  FlaskConical,
+  Bookmark,
+  AlertCircle,
+  Flame,
+  Bell,
+  Hourglass,
+  Loader2,
+  HardDrive,
+  UploadCloud,
+  File,
+  Settings,
+  ChevronUp,
+  CheckCheck,
+  Terminal,
+  ArrowRight,
+  Command,
+  BarChart2,
+  Wifi,
+  WifiOff,
+  Archive,
+  Paperclip,
+  Layers,
+  Check,
+  Award,
+  Link2,
+  ExternalLink,
+  Folder,
+  FolderPlus,
+  FolderOpen,
+  Palette,
+  ChevronDown,
+  Edit2,
+  ListTodo,
+  Star,
+  BookMarked,
+} from "lucide-react";
 import type { EditorHandle } from "@/components/Editor";
 import { 
   initFilesystem, 

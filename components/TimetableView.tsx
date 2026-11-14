@@ -1,7 +1,12 @@
 "use client";
 
-import { downloadICSFile, generateICSContent } from "@/lib/icsExporter";
-import { useState, useMemo, useEffect, useRef } from "react";
+import {
+  downloadICSFile,
+  generateICSContent } from "@/lib/icsExporter";
+import { useState,
+  useMemo,
+  useEffect,
+  useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpen,

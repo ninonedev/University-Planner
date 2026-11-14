@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -20,9 +20,8 @@ import {
   Circle,
   ArrowRight,
   Pin,
-  X,
   Search,
-  BookOpen
+  BookOpen,
 } from "lucide-react";
 import { StoredBook, getAllBooksFromDB } from "@/lib/pdfStorage";
 
@@ -60,6 +59,9 @@ export interface PageDoc {
 }
 
 interface PlannerViewProps {
+  scheduleClasses?: any[];
+  onOpenCourseHub?: (courseName: string) => void;
+  onOpenLectureNote?: (session: any, colorThemeName: string) => void;
   selectedDate: Date;
   setSelectedDate: (date: Date) => void;
   navigateMonth: (direction: number) => void;

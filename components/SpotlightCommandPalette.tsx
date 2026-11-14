@@ -17,7 +17,7 @@ import {
   Layers,
   ChevronRight,
   BookOpen,
-  Calendar
+  Calendar,
 } from "lucide-react";
 import { getAllBooksFromDB, StoredBook } from "@/lib/pdfStorage";
 

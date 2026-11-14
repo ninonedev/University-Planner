@@ -15,7 +15,7 @@ import {
   X,
   FileText,
   Search,
-  ExternalLink
+  ExternalLink,
 } from "lucide-react";
 
 export interface QuickTodoItem {

@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   TrendingUp,
   Flame,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import type { ExamReadinessCourse } from "@/app/page";
 
