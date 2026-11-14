@@ -118,6 +118,12 @@ export default function LiquidGlassSidebar({
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+
+  React.useEffect(() => {
+    const onToggle = () => setCollapsed((prev) => !prev);
+    window.addEventListener("toggle-left-sidebar", onToggle);
+    return () => window.removeEventListener("toggle-left-sidebar", onToggle);
+  }, []);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {

@@ -5,6 +5,7 @@ import {
   Plus,
   Hourglass,
   Star,
+  Compass,
   Trash2,
   Check,
   Folder,
@@ -49,6 +50,7 @@ interface GradesViewProps {
   setNewTopicText: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   syncExamsFromCalendar: () => number;
   triggerInAppNotification: (title: string, body: string, type?: "timer" | "task" | "exam" | "info") => void;
+  onOpenCourseHub?: (courseName: string) => void;
 }
 
 export type GradingScale = "eu_ects" | "austrian" | "gpa4" | "percent";
@@ -76,6 +78,7 @@ export default function GradesView({
   setNewTopicText,
   syncExamsFromCalendar,
   triggerInAppNotification,
+  onOpenCourseHub,
 }: GradesViewProps) {
   const [scale, setScale] = useState<GradingScale>("eu_ects");
   const [searchQuery, setSearchQuery] = useState("");
@@ -635,6 +638,19 @@ export default function GradesView({
                         </button>
                       ))}
                     </div>
+
+                    {/* Open in Course Hub */}
+                    {onOpenCourseHub && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCourseHub(exam.title || exam.courseCode)}
+                        className="px-2.5 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-[11px] font-semibold text-indigo-300 hover:text-white flex items-center gap-1 transition cursor-pointer active:scale-95"
+                        title="Open Unified Course Hub"
+                      >
+                        <Compass className="w-3.5 h-3.5" />
+                        <span>Hub</span>
+                      </button>
+                    )}
 
                     {/* Delete Note Target */}
                     <button

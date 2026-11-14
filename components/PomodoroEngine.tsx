@@ -127,8 +127,24 @@ export default function PomodoroEngine({
 
   useEffect(() => {
     const onToggleEvent = () => handleToggleTimerRunning();
+    const onStartCourseEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ course?: string }>).detail;
+      const targetCourse = (detail?.course || "").trim() || "GENERAL";
+      const secs = timerMode === "focus" ? timerSeconds : (focusMins || 25) * 60;
+      setTimerCourse(targetCourse);
+      setTimerMode("focus");
+      setTimerSeconds(secs);
+      setShowFloatingTimer(true);
+      setTimerRunning(true);
+      timerTargetEndRef.current = Date.now() + secs * 1000;
+      savePomodoroState(true, secs, "focus", targetCourse);
+    };
     window.addEventListener("toggle-pomodoro", onToggleEvent);
-    return () => window.removeEventListener("toggle-pomodoro", onToggleEvent);
+    window.addEventListener("start-pomodoro-course", onStartCourseEvent);
+    return () => {
+      window.removeEventListener("toggle-pomodoro", onToggleEvent);
+      window.removeEventListener("start-pomodoro-course", onStartCourseEvent);
+    };
   });
 
   const handleResetTimer = () => {

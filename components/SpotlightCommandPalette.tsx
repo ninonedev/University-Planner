@@ -15,10 +15,13 @@ import {
   Command,
   Clock,
   Layers,
-  ChevronRight
+  ChevronRight,
+  BookOpen,
+  Calendar
 } from "lucide-react";
+import { getAllBooksFromDB, StoredBook } from "@/lib/pdfStorage";
 
-export type SearchCategory = "all" | "commands" | "notes" | "tasks" | "exams";
+export type SearchCategory = "all" | "commands" | "books" | "notes" | "timetable" | "tasks" | "exams";
 
 export interface CommandItem {
   id: string;
@@ -59,8 +62,12 @@ interface SpotlightProps {
   commands: CommandItem[];
   pages: SearchPageItem[];
   tasks: SearchTaskItem[];
+  workspaceId?: string;
   exams?: SearchExamItem[];
+  scheduleClasses?: any[];
   onSelectPage: (id: string) => void;
+  onSelectBook?: (bookId: string) => void;
+  onSelectSession?: (session: any) => void;
   onSelectTask: (task: any) => void;
   onSelectExam?: (exam: any) => void;
 }
@@ -71,14 +78,20 @@ export default function SpotlightCommandPalette({
   commands,
   pages,
   tasks,
+  workspaceId,
   exams = [],
+  scheduleClasses = [],
   onSelectPage,
+  onSelectBook,
+  onSelectSession,
   onSelectTask,
   onSelectExam,
 }: SpotlightProps) {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<SearchCategory>("all");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
+  const [bookBookmarks, setBookBookmarks] = useState<Record<string, number>>({});
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -87,9 +100,16 @@ export default function SpotlightCommandPalette({
       setQuery("");
       setSelectedCategory("all");
       setSelectedIndex(0);
+      getAllBooksFromDB(workspaceId)
+        .then((all) => setLibraryBooks(all.filter((b) => !b.trashed)))
+        .catch(() => setLibraryBooks([]));
+      try {
+        const bm = localStorage.getItem("uni_planner_book_bookmarks");
+        if (bm) setBookBookmarks(JSON.parse(bm));
+      } catch {}
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [isOpen]);
+  }, [isOpen, workspaceId]);
 
   // Unified items list
   const results = useMemo(() => {
@@ -172,8 +192,70 @@ export default function SpotlightCommandPalette({
           }))
       : [];
 
-    return [...matchingCommands, ...matchingPages, ...matchingTasks, ...matchingExams];
-  }, [query, selectedCategory, commands, pages, tasks, exams, onSelectPage, onSelectTask, onSelectExam]);
+    // 5. Filter Library PDFs
+    const matchingBooks = (selectedCategory === "all" || selectedCategory === "books")
+      ? libraryBooks
+          .filter((b) => !q || (b.name || "").toLowerCase().includes(q) || (b.folderId || "").toLowerCase().includes(q))
+          .map((b) => {
+            const pg = bookBookmarks[b.id] || 1;
+            return {
+              type: "book" as const,
+              id: b.id,
+              title: b.name,
+              sub: `Library PDF • Resume at Page ${pg}`,
+              icon: BookOpen,
+              badge: `Page ${pg}`,
+              action: () => onSelectBook?.(b.id),
+            };
+          })
+      : [];
+
+    // 6. Filter Timetable Sessions & Rooms
+    const matchingSessions = (selectedCategory === "all" || selectedCategory === "timetable") && q
+      ? scheduleClasses
+          .filter(
+            (s) =>
+              (s.title || "").toLowerCase().includes(q) ||
+              (s.course || "").toLowerCase().includes(q) ||
+              (s.room || "").toLowerCase().includes(q) ||
+              (s.instructor || "").toLowerCase().includes(q)
+          )
+          .slice(0, 12)
+          .map((s, i) => ({
+            type: "session" as const,
+            id: `${s.id || s.title}-${s.dateStr}-${i}`,
+            title: s.title || s.course,
+            sub: `${s.dateStr} • ${s.startTime}–${s.endTime}${s.room ? ` • Room ${s.room}` : ""}`,
+            icon: Calendar,
+            badge: s.room || "Lecture",
+            action: () => onSelectSession?.(s),
+          }))
+      : [];
+
+    return [
+      ...matchingCommands,
+      ...matchingBooks,
+      ...matchingPages,
+      ...matchingSessions,
+      ...matchingTasks,
+      ...matchingExams,
+    ];
+  }, [
+    query,
+    selectedCategory,
+    commands,
+    libraryBooks,
+    bookBookmarks,
+    pages,
+    scheduleClasses,
+    tasks,
+    exams,
+    onSelectPage,
+    onSelectBook,
+    onSelectSession,
+    onSelectTask,
+    onSelectExam,
+  ]);
 
   // Reset index bounds on search/filter changes
   useEffect(() => {
@@ -257,7 +339,9 @@ export default function SpotlightCommandPalette({
             [
               { id: "all", label: "All" },
               { id: "commands", label: "Commands" },
+              { id: "books", label: "PDFs" },
               { id: "notes", label: "Notes" },
+              { id: "timetable", label: "Schedule" },
               { id: "tasks", label: "Tasks" },
               { id: "exams", label: "Exams" },
             ] as const

@@ -577,6 +577,22 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return 1;
   });
   const [inputPage, setInputPage] = useState<string>(() => String(currentPage));
+  const pageInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onGoToPageKey = (e: KeyboardEvent) => {
+      if (!activeBookId || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target as HTMLElement)?.isContentEditable) return;
+      if (e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        pageInputRef.current?.focus();
+        pageInputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onGoToPageKey);
+    return () => window.removeEventListener("keydown", onGoToPageKey);
+  }, [activeBookId]);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [, setIsLoading] = useState(true);
 
@@ -1321,7 +1337,9 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     >
                       <div className="px-2.5 py-0.5 rounded-xl bg-black/50 hover:bg-black/70 border border-white/10 flex items-center justify-center transition">
                         <input
+                          ref={pageInputRef}
                           type="text"
+                          title="Press G anywhere in viewer to jump to page"
                           size={Math.max(1, Math.min(4, String(inputPage || "").length))}
                           value={inputPage}
                           onChange={(e) => setInputPage(e.target.value)}

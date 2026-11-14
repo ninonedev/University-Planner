@@ -413,6 +413,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return 10;
   });
   const [activeTab, setActiveTab] = useState<"coursehub" | "planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
+  const [hubSelectedCourse, setHubSelectedCourse] = useState<string | null>(null);
+  const handleOpenCourseHub = (courseName: string) => {
+    setHubSelectedCourse(courseName);
+    setActiveTab("coursehub");
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -2061,7 +2066,7 @@ Return JSON array with properties:
         setIsSearchOpen((prev) => !prev);
       } else if (isCmd && e.key === "\\") {
         e.preventDefault();
-        setIsLeftSidebarOpen((prev) => !prev);
+        window.dispatchEvent(new Event("toggle-left-sidebar"));
       } else if (isCmd && e.key.toLowerCase() === "j") {
         e.preventDefault();
         setIsRightSidebarOpen((prev) => !prev);
@@ -2070,25 +2075,31 @@ Return JSON array with properties:
         handleCreatePageInFolder();
       } else if (isCmd && e.key === "1") {
         e.preventDefault();
-        setActiveTab("planner");
+        setActiveTab("coursehub");
       } else if (isCmd && e.key === "2") {
         e.preventDefault();
-        setActiveTab("notes");
+        setActiveTab("planner");
       } else if (isCmd && e.key === "3") {
         e.preventDefault();
-        setActiveTab("grades");
+        setActiveTab("notes");
       } else if (isCmd && e.key === "4") {
         e.preventDefault();
-        setActiveTab("analytics");
+        setActiveTab("grades");
       } else if (isCmd && e.key === "5") {
         e.preventDefault();
-        setActiveTab("todos");
+        setActiveTab("timetable");
       } else if (isCmd && e.key === "6") {
         e.preventDefault();
-        setActiveTab("timetable");
+        setActiveTab("todos");
       } else if (isCmd && e.key === "7") {
         e.preventDefault();
         setActiveTab("coursebooks");
+      } else if (isCmd && e.key === "8") {
+        e.preventDefault();
+        setActiveTab("pomodoro");
+      } else if (isCmd && e.key === "9") {
+        e.preventDefault();
+        setActiveTab("flashcards");
       } else if (isCmd && e.key === "/") {
         e.preventDefault();
         setIsShortcutsOpen((prev) => !prev);
@@ -3376,6 +3387,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {activeTab === "coursehub" && (
               <CourseHubView
                 workspaceId={activeWorkspace?.id}
+                initialCourse={hubSelectedCourse}
                 scheduleClasses={scheduleClasses}
                 folders={folders}
                 pages={pages}
@@ -3396,6 +3408,9 @@ Active Content: ${activePage?.markdown || "None"}`;
             {activeTab === "planner" && (
               <PlannerView
                 handleOpenBook={handleOpenBook}
+                scheduleClasses={scheduleClasses}
+                onOpenCourseHub={handleOpenCourseHub}
+                onOpenLectureNote={handleOpenLectureNote}
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}
                 navigateMonth={navigateMonth}
@@ -3467,6 +3482,7 @@ handleJumpToPage={handleJumpToPage}
           <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col">
             <TimetableView
             workspaceId={activeWorkspace?.id}
+            onOpenCourseHub={handleOpenCourseHub}
             onCourseColorChange={handleCourseColorSync}
             classes={scheduleClasses}
             workWeekOnly={timetableWorkWeekOnly}
@@ -3566,6 +3582,7 @@ handleJumpToPage={handleJumpToPage}
                 setNewTopicText={setNewTopicText}
                 syncExamsFromCalendar={syncExamsFromCalendar}
                 triggerInAppNotification={triggerInAppNotification}
+                onOpenCourseHub={handleOpenCourseHub}
               />
             )}
 
@@ -4835,11 +4852,15 @@ handleJumpToPage={handleJumpToPage}
           setIsSearchOpen(false);
           setSearchQuery("");
         }}
+        workspaceId={activeWorkspace?.id}
         commands={commandActions}
         pages={pages}
         tasks={tasks}
         exams={examReadiness}
+        scheduleClasses={scheduleClasses}
         onSelectPage={(id) => handleJumpToPage(id)}
+        onSelectBook={(bookId) => handleOpenBook(bookId)}
+        onSelectSession={(session) => handleOpenCourseHub(session.title || session.course)}
         onSelectTask={(task) => handleJumpToTask(task)}
         onSelectExam={(exam) => {
           setActiveTab("grades");

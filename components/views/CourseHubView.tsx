@@ -14,6 +14,7 @@ import {
   Circle,
   Layers,
   Flame,
+  Play,
   Plus,
   ArrowUpRight,
   Sparkles,
@@ -27,6 +28,7 @@ import type { FlashcardDeck, StudySessionLog } from "@/lib/storage";
 
 interface CourseHubViewProps {
   workspaceId?: string;
+  initialCourse?: string | null;
   scheduleClasses: ParsedClassSession[];
   folders: Array<{ id: string; name: string; color?: string }>;
   pages: Array<{
@@ -68,6 +70,7 @@ function matchesCourse(candidate: string | undefined, target: string): boolean {
 
 export default function CourseHubView({
   workspaceId,
+  initialCourse,
   scheduleClasses,
   folders,
   pages,
@@ -84,7 +87,16 @@ export default function CourseHubView({
 }: CourseHubViewProps) {
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
-  const [selectedCourse, setSelectedCourse] = useState<string>("");
+  const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
+
+  useEffect(() => {
+    if (initialCourse && courseList.length > 0) {
+      const exact = courseList.find(
+        (c) => normalizeMatch(c) === normalizeMatch(initialCourse) || matchesCourse(c, initialCourse)
+      );
+      if (exact) setSelectedCourse(exact);
+    }
+  }, [initialCourse, courseList]);
 
   useEffect(() => {
     getAllBooksFromDB(workspaceId)
@@ -301,6 +313,19 @@ export default function CourseHubView({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("start-pomodoro-course", { detail: { course: activeCourse } })
+                )
+              }
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
+              title="Start Pomodoro Focus Timer for this course"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Focus</span>
+            </button>
             <button
               type="button"
               onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}

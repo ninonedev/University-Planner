@@ -4,6 +4,11 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Clock,
+  MapPin,
+  Play,
+  Sparkles,
+  X,
   Filter,
   FileText,
   Plus,
@@ -96,6 +101,9 @@ interface PlannerViewProps {
 }
 
 export default function PlannerView({
+  scheduleClasses = [],
+  onOpenCourseHub,
+  onOpenLectureNote,
   selectedDate,
   setSelectedDate,
   navigateMonth,
@@ -206,6 +214,35 @@ export default function PlannerView({
     }
   };
 
+  const [briefingDismissed, setBriefingDismissed] = useState(false);
+
+  const todayBriefing = useMemo(() => {
+    const now = new Date();
+    const todayStr = toLocalDateString(now);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+    const todaysClasses = (scheduleClasses || [])
+      .filter((c: any) => c.dateStr === todayStr)
+      .sort((a: any, b: any) => (a.startTime || "").localeCompare(b.startTime || ""));
+
+    let nextClass: any = null;
+    let minsUntil = 0;
+    for (const c of todaysClasses) {
+      const [h, m] = (c.startTime || "00:00").split(":").map(Number);
+      const startMins = h * 60 + m;
+      const [eh, em] = (c.endTime || "23:59").split(":").map(Number);
+      const endMins = eh * 60 + em;
+      if (endMins >= nowMins) {
+        nextClass = c;
+        minsUntil = startMins - nowMins;
+        break;
+      }
+    }
+
+    const dueTodayTasks = tasks.filter((t) => !t.done && t.date === todayStr);
+    return { nextClass, minsUntil, dueTodayCount: dueTodayTasks.length };
+  }, [scheduleClasses, tasks, toLocalDateString]);
+
   const filteredPages = pages.filter((p) =>
     (p.title || "Untitled Note").toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -218,6 +255,77 @@ export default function PlannerView({
 
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
+      {/* Morning Today Briefing Strip */}
+      {!briefingDismissed && (todayBriefing.nextClass || todayBriefing.dueTodayCount > 0) && (
+        <div className="px-4 py-3 rounded-2xl apple-liquid-panel border border-indigo-400/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
+          <div className="pointer-events-none absolute -left-10 -top-10 w-36 h-36 rounded-full bg-indigo-500/15 blur-2xl" />
+          <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-semibold">
+              <Sparkles className="w-3.5 h-3.5" />
+              Today Briefing
+            </span>
+            {todayBriefing.nextClass ? (
+              <span className="text-zinc-200 flex flex-wrap items-center gap-2">
+                <span>
+                  Next:{" "}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenCourseHub?.(
+                        todayBriefing.nextClass.title || todayBriefing.nextClass.course
+                      )
+                    }
+                    className="font-bold text-white hover:text-indigo-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
+                  >
+                    {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
+                  </button>
+                </span>
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                  {todayBriefing.minsUntil <= 0
+                    ? "In progress"
+                    : todayBriefing.minsUntil < 60
+                    ? `in ${todayBriefing.minsUntil}m`
+                    : `in ${Math.floor(todayBriefing.minsUntil / 60)}h ${todayBriefing.minsUntil % 60}m`}
+                </span>
+                {todayBriefing.nextClass.room && (
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                    <MapPin className="w-3 h-3 text-amber-400" />
+                    {todayBriefing.nextClass.room}
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span className="text-zinc-300">No more classes scheduled today.</span>
+            )}
+            {todayBriefing.dueTodayCount > 0 && (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
+                {todayBriefing.dueTodayCount} task{todayBriefing.dueTodayCount === 1 ? "" : "s"} due today
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 relative z-10">
+            {todayBriefing.nextClass && onOpenLectureNote && (
+              <button
+                type="button"
+                onClick={() => onOpenLectureNote(todayBriefing.nextClass, "indigo")}
+                className="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/35 text-xs font-semibold transition cursor-pointer active:scale-95"
+              >
+                Open Lecture Note
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setBriefingDismissed(true)}
+              className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              title="Dismiss briefing"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Top Glass Control Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative overflow-hidden">
         <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -551,10 +659,34 @@ export default function PlannerView({
                               </h4>
                               <div className="flex items-center gap-2 mt-2">
                                 {task.course && (
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onOpenCourseHub?.(task.course);
+                                    }}
+                                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 transition cursor-pointer"
+                                    title="Open in Course Hub"
+                                  >
                                     {task.course}
-                                  </span>
+                                  </button>
                                 )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    window.dispatchEvent(
+                                      new CustomEvent("start-pomodoro-course", {
+                                        detail: { course: task.course || task.title },
+                                      })
+                                    );
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 transition cursor-pointer"
+                                  title="Start Focus Timer"
+                                >
+                                  <Play className="w-2.5 h-2.5 fill-current" />
+                                  Focus
+                                </button>
                                 <span className="text-[11px] font-mono text-zinc-400">
                                   {task.date}
                                 </span>

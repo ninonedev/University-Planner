@@ -6,7 +6,9 @@ import { createPortal } from "react-dom";
 import {
   BookOpen,
   Clock,
+  Compass,
   MapPin,
+  Play,
   Globe,
   ChevronLeft,
   ChevronRight,
@@ -35,6 +37,7 @@ interface TimetableViewProps {
   onOpenSyncModal: () => void;
   onOpenLectureNote?: (session: ParsedClassSession, colorThemeName: string) => void;
   onOpenBooks?: (subjectName: string) => void;
+  onOpenCourseHub?: (courseName: string) => void;
   onCourseColorChange?: (courseTitle: string, colorKey: string) => void;
   onAddSession?: (session: ParsedClassSession) => void;
   onDeleteSession?: (target: string | ParsedClassSession) => void;
@@ -101,6 +104,7 @@ export default function TimetableView({
   onOpenSyncModal,
   onOpenLectureNote,
   onOpenBooks,
+  onOpenCourseHub,
   onCourseColorChange,
   onAddSession,
   onDeleteSession,
@@ -839,6 +843,37 @@ export default function TimetableView({
                       <h3 className="text-base font-bold text-white pt-1 leading-snug">
                         {selectedClass.title}
                       </h3>
+                      <div className="flex flex-wrap items-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            window.dispatchEvent(
+                              new CustomEvent("start-pomodoro-course", {
+                                detail: { course: rawCourseName },
+                              })
+                            );
+                            setSelectedClass(null);
+                          }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 text-xs font-semibold transition cursor-pointer active:scale-95"
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          <span>Focus</span>
+                        </button>
+                        {onOpenCourseHub && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const target = rawCourseName;
+                              setSelectedClass(null);
+                              onOpenCourseHub(target);
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-xs font-semibold text-indigo-300 hover:text-white transition cursor-pointer active:scale-95"
+                          >
+                            <Compass className="w-3 h-3" />
+                            <span>Course Hub</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
 
