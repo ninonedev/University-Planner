@@ -264,23 +264,6 @@ export default function TodosView({
 
                   {/* Actions */}
                   <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    {!todo.done && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("start-pomodoro-course", {
-                              detail: { course: todo.text },
-                            })
-                          )
-                        }
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 transition cursor-pointer active:scale-95"
-                        title="Start Pomodoro Focus Timer for this task"
-                      >
-                        <Play className="w-3 h-3 fill-current" />
-                        <span className="hidden md:inline text-[11px]">Focus</span>
-                      </button>
-                    )}
                     {/* Pin Note Button */}
                     <div className="relative">
                       <button
