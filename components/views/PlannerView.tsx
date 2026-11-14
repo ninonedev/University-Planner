@@ -62,6 +62,9 @@ interface PlannerViewProps {
   scheduleClasses?: any[];
   onOpenCourseHub?: (courseName: string) => void;
   onOpenLectureNote?: (session: any, colorThemeName: string) => void;
+  scheduleClasses?: any[];
+  onOpenCourseHub?: (courseName: string) => void;
+  onOpenLectureNote?: (session: any, colorThemeName: string) => void;
   selectedDate: Date;
   setSelectedDate: (date: Date) => void;
   navigateMonth: (direction: number) => void;
@@ -215,6 +218,46 @@ export default function PlannerView({
         return "bg-white/5 border-white/10 text-zinc-400";
     }
   };
+
+  const [briefingDismissed, setBriefingDismissed] = useState(false);
+
+  const todayBriefing = useMemo(() => {
+    const now = new Date();
+    const todayStr = toLocalDateString(now);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+    const sortedAll = [...(scheduleClasses || [])].sort((a: any, b: any) =>
+      ((a.dateStr || "") + (a.startTime || "")).localeCompare((b.dateStr || "") + (b.startTime || ""))
+    );
+
+    let nextClass: any = null;
+    let isToday = false;
+    let minsUntil = 0;
+
+    for (const c of sortedAll) {
+      if (!c.dateStr) continue;
+      if (c.dateStr === todayStr) {
+        const [h, m] = (c.startTime || "00:00").split(":").map(Number);
+        const startMins = h * 60 + m;
+        const [eh, em] = (c.endTime || "23:59").split(":").map(Number);
+        const endMins = eh * 60 + em;
+        if (endMins >= nowMins) {
+          nextClass = c;
+          isToday = true;
+          minsUntil = startMins - nowMins;
+          break;
+        }
+      } else if (c.dateStr > todayStr) {
+        nextClass = c;
+        isToday = false;
+        break;
+      }
+    }
+
+    const openTasks = tasks.filter((t) => !t.done);
+    const dueTodayCount = openTasks.filter((t) => t.date === todayStr).length;
+    return { nextClass, isToday, minsUntil, dueTodayCount, openTasksCount: openTasks.length };
+  }, [scheduleClasses, tasks, toLocalDateString]);
 
   const [briefingDismissed, setBriefingDismissed] = useState(false);
 

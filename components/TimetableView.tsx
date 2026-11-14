@@ -43,6 +43,7 @@ interface TimetableViewProps {
   onOpenLectureNote?: (session: ParsedClassSession, colorThemeName: string) => void;
   onOpenBooks?: (subjectName: string) => void;
   onOpenCourseHub?: (courseName: string) => void;
+  onOpenCourseHub?: (courseName: string) => void;
   onCourseColorChange?: (courseTitle: string, colorKey: string) => void;
   onAddSession?: (session: ParsedClassSession) => void;
   onDeleteSession?: (target: string | ParsedClassSession) => void;
@@ -109,6 +110,7 @@ export default function TimetableView({
   onOpenSyncModal,
   onOpenLectureNote,
   onOpenBooks,
+  onOpenCourseHub,
   onOpenCourseHub,
   onCourseColorChange,
   onAddSession,
