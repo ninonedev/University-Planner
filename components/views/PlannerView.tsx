@@ -223,26 +223,37 @@ export default function PlannerView({
     const todayStr = toLocalDateString(now);
     const nowMins = now.getHours() * 60 + now.getMinutes();
 
-    const todaysClasses = (scheduleClasses || [])
-      .filter((c: any) => c.dateStr === todayStr)
-      .sort((a: any, b: any) => (a.startTime || "").localeCompare(b.startTime || ""));
+    const sortedAll = [...(scheduleClasses || [])].sort((a: any, b: any) =>
+      ((a.dateStr || "") + (a.startTime || "")).localeCompare((b.dateStr || "") + (b.startTime || ""))
+    );
 
     let nextClass: any = null;
+    let isToday = false;
     let minsUntil = 0;
-    for (const c of todaysClasses) {
-      const [h, m] = (c.startTime || "00:00").split(":").map(Number);
-      const startMins = h * 60 + m;
-      const [eh, em] = (c.endTime || "23:59").split(":").map(Number);
-      const endMins = eh * 60 + em;
-      if (endMins >= nowMins) {
+
+    for (const c of sortedAll) {
+      if (!c.dateStr) continue;
+      if (c.dateStr === todayStr) {
+        const [h, m] = (c.startTime || "00:00").split(":").map(Number);
+        const startMins = h * 60 + m;
+        const [eh, em] = (c.endTime || "23:59").split(":").map(Number);
+        const endMins = eh * 60 + em;
+        if (endMins >= nowMins) {
+          nextClass = c;
+          isToday = true;
+          minsUntil = startMins - nowMins;
+          break;
+        }
+      } else if (c.dateStr > todayStr) {
         nextClass = c;
-        minsUntil = startMins - nowMins;
+        isToday = false;
         break;
       }
     }
 
-    const dueTodayTasks = tasks.filter((t) => !t.done && t.date === todayStr);
-    return { nextClass, minsUntil, dueTodayCount: dueTodayTasks.length };
+    const openTasks = tasks.filter((t) => !t.done);
+    const dueTodayCount = openTasks.filter((t) => t.date === todayStr).length;
+    return { nextClass, isToday, minsUntil, dueTodayCount, openTasksCount: openTasks.length };
   }, [scheduleClasses, tasks, toLocalDateString]);
 
   const filteredPages = pages.filter((p) =>
@@ -258,7 +269,7 @@ export default function PlannerView({
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
       {/* Morning Today Briefing Strip */}
-      {!briefingDismissed && (todayBriefing.nextClass || todayBriefing.dueTodayCount > 0) && (
+      {!briefingDismissed && (
         <div className="px-4 py-3 rounded-2xl apple-liquid-panel border border-indigo-400/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
           <div className="pointer-events-none absolute -left-10 -top-10 w-36 h-36 rounded-full bg-indigo-500/15 blur-2xl" />
           <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
@@ -269,7 +280,7 @@ export default function PlannerView({
             {todayBriefing.nextClass ? (
               <span className="text-zinc-200 flex flex-wrap items-center gap-2">
                 <span>
-                  Next:{" "}
+                  {todayBriefing.isToday ? "Next:" : "Upcoming:"}{" "}
                   <button
                     type="button"
                     onClick={() =>
@@ -283,11 +294,13 @@ export default function PlannerView({
                   </button>
                 </span>
                 <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
-                  {todayBriefing.minsUntil <= 0
-                    ? "In progress"
-                    : todayBriefing.minsUntil < 60
-                    ? `in ${todayBriefing.minsUntil}m`
-                    : `in ${Math.floor(todayBriefing.minsUntil / 60)}h ${todayBriefing.minsUntil % 60}m`}
+                  {todayBriefing.isToday
+                    ? todayBriefing.minsUntil <= 0
+                      ? "In progress"
+                      : todayBriefing.minsUntil < 60
+                      ? `in ${todayBriefing.minsUntil}m`
+                      : `in ${Math.floor(todayBriefing.minsUntil / 60)}h ${todayBriefing.minsUntil % 60}m`
+                    : `${todayBriefing.nextClass.dateStr} · ${todayBriefing.nextClass.startTime}`}
                 </span>
                 {todayBriefing.nextClass.room && (
                   <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
@@ -297,13 +310,17 @@ export default function PlannerView({
                 )}
               </span>
             ) : (
-              <span className="text-zinc-300">No more classes scheduled today.</span>
+              <span className="text-zinc-300">No upcoming classes in calendar.</span>
             )}
-            {todayBriefing.dueTodayCount > 0 && (
+            {todayBriefing.dueTodayCount > 0 ? (
               <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                {todayBriefing.dueTodayCount} task{todayBriefing.dueTodayCount === 1 ? "" : "s"} due today
+                {todayBriefing.dueTodayCount} due today
               </span>
-            )}
+            ) : todayBriefing.openTasksCount > 0 ? (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-zinc-300">
+                {todayBriefing.openTasksCount} open task{todayBriefing.openTasksCount === 1 ? "" : "s"}
+              </span>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-2 relative z-10">
