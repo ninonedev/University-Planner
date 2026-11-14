@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { CheckCircle2, FileText, Sparkles, X } from "lucide-react";
 import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
 import FloatingMiniTimer from "@/components/FloatingMiniTimer";
 import type { StudySessionLog } from "@/lib/storage";
@@ -13,6 +14,9 @@ interface PomodoroEngineProps {
   studySessions: StudySessionLog[];
   toLocalDateString: (d: Date) => string;
   onSessionComplete: (session: StudySessionLog) => void;
+  onLogReflectionToNote?: (course: string, summary: string, durationMinutes: number) => void;
+  uncompletedTopicsForCourse?: (course: string) => Array<{ examId: string; topicId: string; title: string }>;
+  onCompleteExamTopic?: (examId: string, topicId: string) => void;
   triggerInAppNotification: (
     title: string,
     body: string,
@@ -27,6 +31,9 @@ export default function PomodoroEngine({
   studySessions,
   toLocalDateString,
   onSessionComplete,
+  onLogReflectionToNote,
+  uncompletedTopicsForCourse,
+  onCompleteExamTopic,
   triggerInAppNotification,
 }: PomodoroEngineProps) {
   const [hasMounted, setHasMounted] = useState(false);
@@ -39,6 +46,11 @@ export default function PomodoroEngine({
   const [breakMins, setBreakMins] = useState<number>(5);
 
   const timerTargetEndRef = useRef<number | null>(null);
+  const [reflectionPrompt, setReflectionPrompt] = useState<{
+    course: string;
+    durationMinutes: number;
+  } | null>(null);
+  const [reflectionText, setReflectionText] = useState("");
 
   useEffect(() => {
     setHasMounted(true);

@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
   Sparkles,
   FolderOpen,
+  CalendarPlus,
 } from "lucide-react";
 import { getAllBooksFromDB, StoredBook } from "@/lib/pdfStorage";
 import { getThemeForCourse } from "@/lib/courseColors";
@@ -55,6 +56,7 @@ interface CourseHubViewProps {
   onCreateNoteInFolder: (folderId?: string) => void;
   onOpenLectureNote: (session: ParsedClassSession, colorThemeName: string) => void;
   onNavigateTab: (tab: any) => void;
+  onGenerateStudyPlan?: (examId: string) => void;
 }
 
 function normalizeMatch(str: string): string {
@@ -84,6 +86,7 @@ export default function CourseHubView({
   onCreateNoteInFolder,
   onOpenLectureNote,
   onNavigateTab,
+  onGenerateStudyPlan,
 }: CourseHubViewProps) {
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
@@ -613,14 +616,27 @@ export default function CourseHubView({
               <GraduationCap className="w-4 h-4 text-amber-400" />
               <h2 className="text-sm font-bold text-white">Exam Readiness & Deadlines</h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab("grades")}
-              className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
-            >
-              <span>Cockpit</span>
-              <ArrowUpRight className="w-3 h-3" />
-            </button>
+            <div className="flex items-center gap-2">
+              {courseData.matchedExam && onGenerateStudyPlan && (
+                <button
+                  type="button"
+                  onClick={() => onGenerateStudyPlan(courseData.matchedExam!.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition cursor-pointer active:scale-95"
+                  title="Schedule spaced topic reviews onto Academic Planner"
+                >
+                  <CalendarPlus className="w-3 h-3" />
+                  <span>Generate Plan</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onNavigateTab("grades")}
+                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
+              >
+                <span>Cockpit</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">

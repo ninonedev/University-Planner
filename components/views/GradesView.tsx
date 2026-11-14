@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Flame,
   ArrowRight,
+  CalendarPlus,
 } from "lucide-react";
 import type { ExamReadinessCourse } from "@/app/page";
 
@@ -51,6 +52,7 @@ interface GradesViewProps {
   syncExamsFromCalendar: () => number;
   triggerInAppNotification: (title: string, body: string, type?: "timer" | "task" | "exam" | "info") => void;
   onOpenCourseHub?: (courseName: string) => void;
+  onGenerateStudyPlan?: (examId: string) => void;
 }
 
 export type GradingScale = "eu_ects" | "austrian" | "gpa4" | "percent";
@@ -79,6 +81,7 @@ export default function GradesView({
   syncExamsFromCalendar,
   triggerInAppNotification,
   onOpenCourseHub,
+  onGenerateStudyPlan,
 }: GradesViewProps) {
   const [scale, setScale] = useState<GradingScale>("eu_ects");
   const [searchQuery, setSearchQuery] = useState("");
@@ -638,6 +641,19 @@ export default function GradesView({
                         </button>
                       ))}
                     </div>
+
+                    {/* Generate Spaced Study Plan */}
+                    {onGenerateStudyPlan && (
+                      <button
+                        type="button"
+                        onClick={() => onGenerateStudyPlan(exam.id)}
+                        className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 flex items-center gap-1 transition cursor-pointer active:scale-95"
+                        title="Distribute uncompleted syllabus topics across your Academic Planner up to exam day"
+                      >
+                        <CalendarPlus className="w-3.5 h-3.5" />
+                        <span>Study Plan</span>
+                      </button>
+                    )}
 
                     {/* Open in Course Hub */}
                     {onOpenCourseHub && (

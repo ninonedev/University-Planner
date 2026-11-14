@@ -6,7 +6,8 @@ if (typeof window !== "undefined") {
 }
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
+import {
+  createPortal } from "react-dom";
 import {
   BookOpen,
   Upload,
@@ -26,6 +27,9 @@ import {
   Edit2,
   ChevronLeft,
   ChevronRight,
+  PanelLeft,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import {
   StoredBook,
@@ -210,6 +214,108 @@ function PdfPageCanvas({
   );
 }
 
+function VirtualThumbnailItem({
+  doc,
+  pageNum,
+  isActive,
+  isMatch,
+  defaultAspectRatio,
+  onSelect,
+}: {
+  doc: any;
+  pageNum: number;
+  isActive: boolean;
+  isMatch: boolean;
+  defaultAspectRatio: number;
+  onSelect: (pg: number) => void;
+}) {
+  const itemRef = useRef<HTMLButtonElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = itemRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) setInView(true);
+      },
+      { rootMargin: "200px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView || !doc || !canvasRef.current) return;
+    let cancelled = false;
+    let renderTask: any = null;
+
+    (async () => {
+      try {
+        const page = await doc.getPage(pageNum);
+        if (cancelled || !canvasRef.current) {
+          try { page.cleanup?.(); } catch {}
+          return;
+        }
+        const unscaled = page.getViewport({ scale: 1 });
+        const targetW = 104;
+        const scale = targetW / unscaled.width;
+        const vp = page.getViewport({ scale });
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        renderTask = page.render({ canvasContext: ctx, viewport: vp });
+        await renderTask.promise;
+        try { page.cleanup?.(); } catch {}
+      } catch {}
+    })();
+
+    return () => {
+      cancelled = true;
+      try { renderTask?.cancel?.(); } catch {}
+    };
+  }, [inView, doc, pageNum]);
+
+  return (
+    <button
+      ref={itemRef}
+      type="button"
+      onClick={() => onSelect(pageNum)}
+      className={`w-full p-1.5 rounded-2xl transition-all duration-150 flex flex-col items-center gap-1 cursor-pointer border ${
+        isActive
+          ? "apple-liquid-glass-active border-indigo-400/50 shadow-lg"
+          : isMatch
+          ? "bg-amber-500/15 border-amber-400/40 hover:bg-amber-500/20"
+          : "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.05]"
+      }`}
+    >
+      <div
+        className="w-[104px] rounded-lg overflow-hidden bg-zinc-900/90 border border-white/10 flex items-center justify-center relative"
+        style={{ height: Math.max(58, Math.round(104 * defaultAspectRatio)) }}
+      >
+        {inView ? (
+          <canvas ref={canvasRef} className="w-full h-full object-contain block" />
+        ) : (
+          <span className="text-[10px] font-mono text-zinc-600">{pageNum}</span>
+        )}
+        {isMatch && (
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
+        )}
+      </div>
+      <span
+        className={`text-[10px] font-mono ${
+          isActive ? "text-indigo-200 font-bold" : isMatch ? "text-amber-300 font-semibold" : "text-zinc-400"
+        }`}
+      >
+        {pageNum}
+      </span>
+    </button>
+  );
+}
+
 function ContinuousPdfViewer({
   pdfData,
   pdfUrl,
@@ -218,6 +324,9 @@ function ContinuousPdfViewer({
   onPageVisible,
   zoom,
   setTotalPages,
+  showThumbnails = false,
+  searchQuery = "",
+  onSearchMatchesChange,
 }: {
   pdfData?: ArrayBuffer | null;
   pdfUrl?: string | null;
@@ -226,6 +335,9 @@ function ContinuousPdfViewer({
   onPageVisible: (page: number) => void;
   zoom: number;
   setTotalPages: (total: number) => void;
+  showThumbnails?: boolean;
+  searchQuery?: string;
+  onSearchMatchesChange?: (pages: number[]) => void;
 }) {
   const [doc, setDoc] = useState<any>(null);
   const [numPages, setNumPages] = useState<number>(0);
@@ -235,6 +347,61 @@ function ContinuousPdfViewer({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const textCacheRef = useRef>(new Map());
+  const [matchedPages, setMatchedPages] = useState<number[]>([]);
+
+  useEffect(() => {
+    textCacheRef.current.clear();
+    setMatchedPages([]);
+    onSearchMatchesChange?.([]);
+  }, [doc]);
+
+  useEffect(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!doc || numPages <= 0 || !q) {
+      setMatchedPages([]);
+      onSearchMatchesChange?.([]);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      const hits: number[] = [];
+      for (let p = 1; p <= numPages; p++) {
+        if (cancelled) return;
+        let text = textCacheRef.current.get(p);
+        if (text === undefined) {
+          try {
+            const page = await doc.getPage(p);
+            const tc = await page.getTextContent();
+            text = (tc.items || []).map((it: any) => it.str || "").join(" ").toLowerCase();
+            textCacheRef.current.set(p, text);
+            try { page.cleanup?.(); } catch {}
+          } catch {
+            text = "";
+          }
+        }
+        if (text.includes(q)) {
+          hits.push(p);
+          if (!cancelled) {
+            setMatchedPages([...hits]);
+            onSearchMatchesChange?.([...hits]);
+          }
+        }
+        if (p % 15 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+      if (!cancelled) {
+        setMatchedPages(hits);
+        onSearchMatchesChange?.(hits);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, numPages, searchQuery]);
 
   const userInteractedRef = useRef<boolean>(false);
   const isProgrammaticScrollRef = useRef<boolean>(false);
@@ -493,11 +660,33 @@ function ContinuousPdfViewer({
   }
 
   return (
-    <div
-      ref={containerRef}
-      style={{ overflowAnchor: "none" }}
-      className="w-full h-full overflow-y-auto flex flex-col items-center p-4 select-text"
-    >
+    <div className="w-full h-full flex min-h-0 overflow-hidden">
+      {showThumbnails && doc && numPages > 0 && (
+        <div className="w-[138px] shrink-0 h-full overflow-y-auto border-r border-white/10 bg-black/50 p-2 space-y-2 custom-scrollbar select-none">
+          {Array.from({ length: numPages }, (_, idx) => {
+            const pg = idx + 1;
+            return (
+              <VirtualThumbnailItem
+                key={pg}
+                doc={doc}
+                pageNum={pg}
+                isActive={currentPage === pg}
+                isMatch={matchedPages.includes(pg)}
+                defaultAspectRatio={defaultAspectRatio}
+                onSelect={(targetPg) => {
+                  userInteractedRef.current = true;
+                  onPageVisible(targetPg);
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+      <div
+        ref={containerRef}
+        style={{ overflowAnchor: "none" }}
+        className="flex-1 min-w-0 h-full overflow-y-auto flex flex-col items-center p-4 select-text"
+      >
       <div ref={trackRef} className="w-full flex flex-col items-center">
         {doc &&
           Array.from({ length: numPages }, (_, i) => (
@@ -578,6 +767,39 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   });
   const [inputPage, setInputPage] = useState<string>(() => String(currentPage));
   const pageInputRef = useRef<HTMLInputElement | null>(null);
+  const pdfSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const [showThumbnails, setShowThumbnails] = useState(false);
+  const [isPdfSearchOpen, setIsPdfSearchOpen] = useState(false);
+  const [pdfSearchQuery, setPdfSearchQuery] = useState("");
+  const [pdfSearchMatches, setPdfSearchMatches] = useState<number[]>([]);
+  const [pdfMatchCursor, setPdfMatchCursor] = useState(0);
+
+  useEffect(() => {
+    setIsPdfSearchOpen(false);
+    setPdfSearchQuery("");
+    setPdfSearchMatches([]);
+    setPdfMatchCursor(0);
+  }, [activeBookId]);
+
+  useEffect(() => {
+    const onPdfFindKey = (e: KeyboardEvent) => {
+      if (!activeBookId) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setIsPdfSearchOpen(true);
+        setTimeout(() => {
+          pdfSearchInputRef.current?.focus();
+          pdfSearchInputRef.current?.select();
+        }, 40);
+      } else if (e.key === "Escape" && isPdfSearchOpen) {
+        e.preventDefault();
+        setIsPdfSearchOpen(false);
+        setPdfSearchQuery("");
+      }
+    };
+    window.addEventListener("keydown", onPdfFindKey);
+    return () => window.removeEventListener("keydown", onPdfFindKey);
+  }, [activeBookId, isPdfSearchOpen]);
 
   useEffect(() => {
     const onGoToPageKey = (e: KeyboardEvent) => {
@@ -1306,6 +1528,42 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowThumbnails((prev) => !prev)}
+                    className={`p-1.5 rounded-xl border transition cursor-pointer ${
+                      showThumbnails
+                        ? "apple-liquid-glass-active text-indigo-300 border-indigo-400/40"
+                        : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
+                    }`}
+                    title="Toggle Slide Thumbnails"
+                  >
+                    <PanelLeft className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPdfSearchOpen((prev) => {
+                        const next = !prev;
+                        if (next) {
+                          setTimeout(() => pdfSearchInputRef.current?.focus(), 40);
+                        } else {
+                          setPdfSearchQuery("");
+                        }
+                        return next;
+                      });
+                    }}
+                    className={`p-1.5 rounded-xl border transition cursor-pointer ${
+                      isPdfSearchOpen
+                        ? "apple-liquid-glass-active text-amber-300 border-amber-400/40"
+                        : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
+                    }`}
+                    title="Search inside PDF (⌘F)"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                  </button>
+
                   <div className="flex items-center gap-1 text-xs text-zinc-400 select-none mr-2">
                     <button
                       type="button"
@@ -1422,6 +1680,93 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                 </div>
               </div>
 
+              {isPdfSearchOpen && (
+                <div className="px-4 py-2 border-b border-white/10 bg-black/70 backdrop-blur-xl flex items-center justify-between gap-3 shrink-0 z-20">
+                  <div className="flex items-center gap-2 flex-1 max-w-md">
+                    <Search className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <input
+                      ref={pdfSearchInputRef}
+                      type="text"
+                      value={pdfSearchQuery}
+                      onChange={(e) => {
+                        setPdfSearchQuery(e.target.value);
+                        setPdfMatchCursor(0);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && pdfSearchMatches.length > 0) {
+                          e.preventDefault();
+                          const step = e.shiftKey ? -1 : 1;
+                          const nextIdx =
+                            (pdfMatchCursor + step + pdfSearchMatches.length) %
+                            pdfSearchMatches.length;
+                          setPdfMatchCursor(nextIdx);
+                          const targetPg = pdfSearchMatches[nextIdx];
+                          setCurrentPage(targetPg);
+                          setInputPage(String(targetPg));
+                          persistBookPage(activeBookId!, targetPg, true);
+                        }
+                      }}
+                      placeholder="Find keywords across all slides..."
+                      className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 text-[11px] font-mono">
+                    {pdfSearchQuery.trim() && (
+                      <span className="text-zinc-300">
+                        {pdfSearchMatches.length > 0
+                          ? `Slide ${pdfSearchMatches[pdfMatchCursor] || pdfSearchMatches[0]} (${pdfMatchCursor + 1}/${pdfSearchMatches.length})`
+                          : "0 matches"}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      disabled={pdfSearchMatches.length === 0}
+                      onClick={() => {
+                        const prevIdx =
+                          (pdfMatchCursor - 1 + pdfSearchMatches.length) %
+                          pdfSearchMatches.length;
+                        setPdfMatchCursor(prevIdx);
+                        const targetPg = pdfSearchMatches[prevIdx];
+                        setCurrentPage(targetPg);
+                        setInputPage(String(targetPg));
+                        persistBookPage(activeBookId!, targetPg, true);
+                      }}
+                      className="p-1 rounded-lg hover:bg-white/10 text-zinc-300 disabled:opacity-30 cursor-pointer"
+                      title="Previous match (Shift+Enter)"
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pdfSearchMatches.length === 0}
+                      onClick={() => {
+                        const nextIdx = (pdfMatchCursor + 1) % pdfSearchMatches.length;
+                        setPdfMatchCursor(nextIdx);
+                        const targetPg = pdfSearchMatches[nextIdx];
+                        setCurrentPage(targetPg);
+                        setInputPage(String(targetPg));
+                        persistBookPage(activeBookId!, targetPg, true);
+                      }}
+                      className="p-1 rounded-lg hover:bg-white/10 text-zinc-300 disabled:opacity-30 cursor-pointer"
+                      title="Next match (Enter)"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPdfSearchOpen(false);
+                        setPdfSearchQuery("");
+                      }}
+                      className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer"
+                      title="Close Find (Esc)"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div
                 className={`flex-1 min-h-0 w-full bg-black/80 overflow-hidden flex justify-center items-stretch ${
                   isFullScreen ? "p-0" : "p-2 sm:p-4"
@@ -1436,6 +1781,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     currentPage={currentPage}
                     zoom={pdfZoom}
                     setTotalPages={setTotalPages}
+                    showThumbnails={showThumbnails}
+                    searchQuery={pdfSearchQuery}
+                    onSearchMatchesChange={(hits) => {
+                      setPdfSearchMatches(hits);
+                      if (hits.length > 0 && !hits.includes(currentPage)) {
+                        setPdfMatchCursor(0);
+                      }
+                    }}
                     onPageVisible={(pg) => {
                       setCurrentPage(pg);
                       setInputPage(String(pg));

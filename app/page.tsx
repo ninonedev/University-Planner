@@ -502,6 +502,145 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   });
   const [activeTab, setActiveTab] = useState<"coursehub" | "planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
   const [hubSelectedCourse, setHubSelectedCourse] = useState<string | null>(null);
+  const handleGenerateStudyPlan = (examId: string) => {
+    const exam = examReadiness.find((e) => e.id === examId);
+    if (!exam) return;
+    const remaining = (exam.topics || []).filter((t) => !t.completed);
+    if (remaining.length === 0) {
+      triggerInAppNotification(
+        "All Topics Mastered",
+        `Every syllabus topic for "${exam.title}" is already completed!`,
+        "exam"
+      );
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const examDay = exam.examDate ? new Date(exam.examDate + "T00:00:00") : new Date(today.getTime() + 7 * 86400000);
+    const diffDays = Math.max(1, Math.floor((examDay.getTime() - today.getTime()) / 86400000));
+    const usableDays = Math.max(1, diffDays - 1);
+
+    const existingTitles = new Set(tasks.map((t) => t.title.toLowerCase()));
+    const newPlanTasks: any[] = [];
+
+    remaining.forEach((topic, idx) => {
+      const title = `Review: ${topic.title}`;
+      if (existingTitles.has(title.toLowerCase())) return;
+      const offsetDays = Math.min(
+        usableDays,
+        1 + Math.floor((idx * usableDays) / Math.max(1, remaining.length))
+      );
+      const targetDate = new Date(today.getTime() + offsetDays * 86400000);
+      newPlanTasks.push({
+        id: `plan-${Date.now()}-${idx}`,
+        course: exam.title || exam.courseCode,
+        title,
+        date: toLocalDateString(targetDate),
+        priority: diffDays <= 5 ? "high" : "medium",
+        done: false,
+      });
+    });
+
+    if (newPlanTasks.length === 0) {
+      triggerInAppNotification(
+        "Plan Already Scheduled",
+        "All remaining topics already have review tasks in Academic Planner.",
+        "info"
+      );
+      return;
+    }
+
+    setTasks((prev) => [...prev, ...newPlanTasks]);
+    triggerInAppNotification(
+      "Study Plan Generated",
+      `Scheduled ${newPlanTasks.length} spaced review task(s) for ${exam.title} up to ${exam.examDate}.`,
+      "task"
+    );
+  };
+
+  const handleLogReflectionToNote = (course: string, summary: string, durationMinutes: number) => {
+    const cleanCourse = (course || "").trim();
+    const matchedFolder = folders.find(
+      (f) =>
+        f.name.toLowerCase() === cleanCourse.toLowerCase() ||
+        f.name.toLowerCase().includes(cleanCourse.toLowerCase()) ||
+        cleanCourse.toLowerCase().includes(f.name.toLowerCase())
+    );
+    const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const todayStr = toLocalDateString(new Date());
+    const entry = `\n- **[${todayStr} ${stamp} · ${durationMinutes}m Focus]** ${summary}`;
+
+    const existingPage = matchedFolder
+      ? pages.find((p) => p.folderId === matchedFolder.id)
+      : pages.find((p) => (p.title || "").toLowerCase().includes(cleanCourse.toLowerCase()));
+
+    if (existingPage) {
+      setPages((prev) =>
+        prev.map((p) =>
+          p.id === existingPage.id
+            ? { ...p, markdown: (p.markdown || "") + entry, updatedAt: Date.now() }
+            : p
+        )
+      );
+      triggerInAppNotification(
+        "Logged to Lecture Note",
+        `Appended study reflection to "${existingPage.title}".`,
+        "info"
+      );
+    } else {
+      const newPage = {
+        id: "page-" + Date.now(),
+        title: `${cleanCourse || "Study"} — Focus Log`,
+        markdown: `# ${cleanCourse || "Study"} Focus Log\n${entry}`,
+        folderId: matchedFolder?.id,
+        color: matchedFolder?.color || "Indigo",
+        updatedAt: Date.now(),
+      };
+      setPages((prev) => [newPage, ...prev]);
+      triggerInAppNotification(
+        "Created Focus Log Note",
+        `Saved reflection to "${newPage.title}".`,
+        "info"
+      );
+    }
+  };
+
+  const getUncompletedTopicsForCourse = (course: string) => {
+    const q = (course || "").trim().toLowerCase();
+    if (!q || q === "general") return [];
+    const results: Array<{ examId: string; topicId: string; title: string }> = [];
+    examReadiness.forEach((exam) => {
+      const match =
+        (exam.title || "").toLowerCase().includes(q) ||
+        q.includes((exam.title || "").toLowerCase()) ||
+        (exam.courseCode || "").toLowerCase() === q;
+      if (match) {
+        (exam.topics || []).forEach((t) => {
+          if (!t.completed) {
+            results.push({ examId: exam.id, topicId: t.id, title: t.title });
+          }
+        });
+      }
+    });
+    return results;
+  };
+
+  const handleCompleteExamTopic = (examId: string, topicId: string) => {
+    setExamReadiness((prev) =>
+      prev.map((e) =>
+        e.id === examId
+          ? {
+              ...e,
+              topics: (e.topics || []).map((t) =>
+                t.id === topicId ? { ...t, completed: true } : t
+              ),
+            }
+          : e
+      )
+    );
+  };
+
   const handleOpenCourseHub = (courseName: string) => {
     setHubSelectedCourse(courseName);
     setActiveTab("coursehub");
@@ -3476,6 +3615,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               <CourseHubView
                 workspaceId={activeWorkspace?.id}
                 initialCourse={hubSelectedCourse}
+                onGenerateStudyPlan={handleGenerateStudyPlan}
                 scheduleClasses={scheduleClasses}
                 folders={folders}
                 pages={pages}
@@ -3498,6 +3638,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 handleOpenBook={handleOpenBook}
                 scheduleClasses={scheduleClasses}
                 onOpenCourseHub={handleOpenCourseHub}
+                onGenerateStudyPlan={handleGenerateStudyPlan}
                 onOpenLectureNote={handleOpenLectureNote}
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}
