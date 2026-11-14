@@ -525,7 +525,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     const newPlanTasks: any[] = [];
 
     remaining.forEach((topic, idx) => {
-      const title = `Review: ${topic.title}`;
+      const topicLabel = (topic as any).name || (topic as any).title || 'Topic';
+      const title = `Review: ${topicLabel}`;
       if (existingTitles.has(title.toLowerCase())) return;
       const offsetDays = Math.min(
         usableDays,
@@ -593,6 +594,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         id: "page-" + Date.now(),
         title: `${cleanCourse || "Study"} — Focus Log`,
         markdown: `# ${cleanCourse || "Study"} Focus Log\n${entry}`,
+        jsonContent: "",
         folderId: matchedFolder?.id,
         color: matchedFolder?.color || "Indigo",
         updatedAt: Date.now(),
@@ -618,7 +620,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (match) {
         (exam.topics || []).forEach((t) => {
           if (!t.completed) {
-            results.push({ examId: exam.id, topicId: t.id, title: t.title });
+            results.push({ examId: exam.id, topicId: t.id, title: (t as any).name || (t as any).title || 'Topic' });
           }
         });
       }
@@ -3638,7 +3640,6 @@ Active Content: ${activePage?.markdown || "None"}`;
                 handleOpenBook={handleOpenBook}
                 scheduleClasses={scheduleClasses}
                 onOpenCourseHub={handleOpenCourseHub}
-                onGenerateStudyPlan={handleGenerateStudyPlan}
                 onOpenLectureNote={handleOpenLectureNote}
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}

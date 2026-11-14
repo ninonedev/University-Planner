@@ -347,7 +347,7 @@ function ContinuousPdfViewer({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const textCacheRef = useRef>(new Map());
+  const textCacheRef = useRef(new Map<number, string>());
   const [matchedPages, setMatchedPages] = useState<number[]>([]);
 
   useEffect(() => {
@@ -369,19 +369,19 @@ function ContinuousPdfViewer({
       const hits: number[] = [];
       for (let p = 1; p <= numPages; p++) {
         if (cancelled) return;
-        let text = textCacheRef.current.get(p);
-        if (text === undefined) {
+        let cached: string = textCacheRef.current.get(p) ?? "";
+        if (!textCacheRef.current.has(p)) {
           try {
             const page = await doc.getPage(p);
             const tc = await page.getTextContent();
-            text = (tc.items || []).map((it: any) => it.str || "").join(" ").toLowerCase();
-            textCacheRef.current.set(p, text);
+            cached = (tc.items || []).map((it: any) => it.str || "").join(" ").toLowerCase();
+            textCacheRef.current.set(p, cached);
             try { page.cleanup?.(); } catch {}
           } catch {
-            text = "";
+            cached = "";
           }
         }
-        if (text.includes(q)) {
+        if (cached.includes(q)) {
           hits.push(p);
           if (!cancelled) {
             setMatchedPages([...hits]);
@@ -699,6 +699,7 @@ function ContinuousPdfViewer({
               defaultAspectRatio={defaultAspectRatio}
             />
           ))}
+      </div>
       </div>
     </div>
   );
