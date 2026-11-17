@@ -238,8 +238,53 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     }
   }, [initialContentJson]);
 
+  const handleUploadImageFile = async (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read image file"));
+      reader.onload = () => {
+        const rawDataUrl = reader.result as string;
+        if (!file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml") {
+          resolve(rawDataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onerror = () => resolve(rawDataUrl);
+        img.onload = () => {
+          const MAX_DIM = 1600;
+          let { width, height } = img;
+          if (width <= MAX_DIM && height <= MAX_DIM && file.size < 450 * 1024) {
+            resolve(rawDataUrl);
+            return;
+          }
+          if (width > height && width > MAX_DIM) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(rawDataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const outMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+          resolve(canvas.toDataURL(outMime, 0.85));
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const editor = useCreateBlockNote({
     initialContent: safeInitialContent,
+    uploadFile: handleUploadImageFile,
   });
 
   // Auto-Pair Brackets & Quotes
