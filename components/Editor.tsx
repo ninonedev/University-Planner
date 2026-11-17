@@ -285,15 +285,30 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleResolveImageUrl = async (url: string): Promise<string> => {
-    const trimmed = (url || "").trim();
-    if (!trimmed) return trimmed;
+    const normalizeExternalImageUrl = (rawUrl: string): string => {
+    const trimmed = (rawUrl || "").trim();
+    if (!trimmed || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) return trimmed;
     try {
       const parsed = new URL(trimmed);
-      const unwrapped = parsed.searchParams.get("imgurl") || parsed.searchParams.get("mediaurl");
-      if (unwrapped) return decodeURIComponent(unwrapped);
+      // 1. Unwrap Google / Bing / DuckDuckGo image search redirect URLs
+      const unwrapped =
+        parsed.searchParams.get("imgurl") ||
+        parsed.searchParams.get("mediaurl") ||
+        parsed.searchParams.get("uddg");
+      if (unwrapped) {
+        return decodeURIComponent(unwrapped);
+      }
+      // 2. Convert Wikimedia / Wikipedia File: viewer pages into direct raw image streams
+      const wikiMatch = parsed.pathname.match(/\/wiki\/(File:[^/?#]+)/i);
+      if (wikiMatch && (parsed.hostname.includes("wikimedia.org") || parsed.hostname.includes("wikipedia.org"))) {
+        return `${parsed.origin}/wiki/Special:FilePath/${wikiMatch[1]}`;
+      }
     } catch {}
     return trimmed;
+  };
+
+  const handleResolveImageUrl = async (url: string): Promise<string> => {
+    return normalizeExternalImageUrl(url);
   };
 
   const editor = useCreateBlockNote({
@@ -301,6 +316,45 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     uploadFile: handleUploadImageFile,
     resolveFileUrl: handleResolveImageUrl,
   });
+
+  // Automatically normalize pasted image URLs & disable referrer headers on editor <img> tags
+  useEffect(() => {
+    if (!editor) return;
+
+    const patchEditorImages = () => {
+      try {
+        for (const block of editor.document) {
+          if (block.type === "image" && typeof (block.props as any)?.url === "string") {
+            const raw = (block.props as any).url;
+            const clean = normalizeExternalImageUrl(raw);
+            if (clean && clean !== raw) {
+              editor.updateBlock(block, { props: { ...(block.props as any), url: clean } });
+            }
+          }
+        }
+      } catch {}
+
+      if (editor.domElement) {
+        editor.domElement.querySelectorAll("img").forEach((img) => {
+          if (img.getAttribute("referrerpolicy") !== "no-referrer") {
+            img.setAttribute("referrerpolicy", "no-referrer");
+            const currentSrc = img.getAttribute("src");
+            if (currentSrc && !currentSrc.startsWith("data:")) {
+              img.setAttribute("src", currentSrc);
+            }
+          }
+        });
+      }
+    };
+
+    patchEditorImages();
+    const unsub = editor.onChange(() => {
+      patchEditorImages();
+    });
+    return () => {
+      if (typeof unsub === "function") unsub();
+    };
+  }, [editor]);
 
   // Auto-Pair Brackets & Quotes
   useEffect(() => {
