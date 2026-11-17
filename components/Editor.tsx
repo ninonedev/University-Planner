@@ -282,9 +282,23 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     });
   };
 
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleResolveImageUrl = async (url: string): Promise<string> => {
+    const trimmed = (url || "").trim();
+    if (!trimmed) return trimmed;
+    try {
+      const parsed = new URL(trimmed);
+      const unwrapped = parsed.searchParams.get("imgurl") || parsed.searchParams.get("mediaurl");
+      if (unwrapped) return decodeURIComponent(unwrapped);
+    } catch {}
+    return trimmed;
+  };
+
   const editor = useCreateBlockNote({
     initialContent: safeInitialContent,
     uploadFile: handleUploadImageFile,
+    resolveFileUrl: handleResolveImageUrl,
   });
 
   // Auto-Pair Brackets & Quotes
@@ -673,9 +687,50 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             Study Mode
           </button>
         </div>
-        <span className="text-xs font-mono text-zinc-400 select-none pr-2">
-          {mode === "preview" ? "Study Mode: Rendered formulas & clean reading" : "Lecture Mode: Fast note-taking & Markdown editing"}
-        </span>
+        <div className="flex items-center gap-2.5 pr-1">
+          {mode === "edit" && (
+            <>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file || !editor) return;
+                  try {
+                    const dataUrl = await handleUploadImageFile(file);
+                    const currentBlock = editor.getTextCursorPosition()?.block;
+                    const newBlock = {
+                      type: "image" as const,
+                      props: { url: dataUrl, caption: file.name.replace(/\.[^.]+$/, "") },
+                    };
+                    if (currentBlock) {
+                      editor.insertBlocks([newBlock], currentBlock, "after");
+                    } else {
+                      editor.insertBlocks([newBlock], editor.document[editor.document.length - 1], "after");
+                    }
+                  } catch (err) {
+                    console.error("Photo insert failed:", err);
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs font-semibold transition cursor-pointer active:scale-95"
+                title="Insert Photo from Mac"
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+                <span>Photo</span>
+              </button>
+            </>
+          )}
+          <span className="hidden sm:inline text-xs font-mono text-zinc-400 select-none">
+            {mode === "preview" ? "Study Mode: Rendered formulas & clean reading" : "Lecture Mode: Fast note-taking & Markdown editing"}
+          </span>
+        </div>
       </div>
 
       <div className="w-full min-h-[500px] py-4 bg-transparent border-0 shadow-none">
