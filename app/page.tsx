@@ -401,6 +401,43 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [expandedLicenseId, setExpandedLicenseId] = useState<string | null>(null);
+  const [impressumInfo, setImpressumInfo] = useState<{
+    publisher: string;
+    location: string;
+    contact: string;
+    repoUrl: string;
+  }>({
+    publisher: "Nino (ninonedev)",
+    location: "Linz, Austria",
+    contact: "Via GitHub Issues / Repository Maintainer",
+    repoUrl: "https://github.com/ninonedev/uni-planner",
+  });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("uni_planner_legal_impressum");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          setImpressumInfo((prev) => ({ ...prev, ...parsed }));
+        }
+      }
+    } catch {}
+  }, []);
+
+  const updateImpressumField = (
+    field: "publisher" | "location" | "contact" | "repoUrl",
+    value: string
+  ) => {
+    setImpressumInfo((prev) => {
+      const next = { ...prev, [field]: value };
+      try {
+        localStorage.setItem("uni_planner_legal_impressum", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
   const [autoResumeFolderDoc, setAutoResumeFolderDoc] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_planner_auto_resume_folder_doc");
@@ -5928,14 +5965,211 @@ handleJumpToPage={handleJumpToPage}
 
 
                 {settingsTab === "about" && (
-                  <div className="space-y-4">
-                    <div className="p-4 apple-liquid-glass rounded-2xl space-y-2">
-                      <div className="font-semibold text-[var(--text-main)] text-sm">Uni Planner Professional Edition</div>
-                      <p className="text-[var(--text-muted)] leading-relaxed">
-                        Built with Tauri, Next.js, and Tailwind CSS. Designed for rigorous academic scheduling, high-speed markdown note-taking, and active recall.
+                  <div className="space-y-5 animate-in fade-in duration-150">
+                    {/* App Identity & Architecture Header */}
+                    <div className="p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="font-bold text-white text-sm">Uni Planner — Open-Source Academic Workspace</div>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                          MIT Licensed · Local-First
+                        </span>
+                      </div>
+                      <p className="text-zinc-300 leading-relaxed text-xs">
+                        Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
                       </p>
-                      <div className="pt-2 text-[11px] text-[var(--text-muted)] font-mono">
-                        System Architecture: Local-First Encrypted Vault
+                      <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 font-mono">
+                        <span>Version 0.1.0 (Desktop & Web)</span>
+                        <span>·</span>
+                        <span>Storage: On-Device IndexedDB + localStorage</span>
+                      </div>
+                    </div>
+
+                    {/* 1. Disclosure / Impressum (§ 25 MedienG / § 5 ECG) */}
+                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-indigo-300">
+                          1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
+                        </div>
+                        <span className="text-[10px] text-zinc-500 font-mono">EU / Austria</span>
+                      </div>
+                      <p className="text-[11px] text-zinc-400 leading-relaxed">
+                        Information pursuant to Austrian Media Act (§ 25 MedienG) and E-Commerce Act (§ 5 ECG) for non-commercial open-source software distribution:
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-mono uppercase text-zinc-400">Maintainer / Responsible</label>
+                          <input
+                            type="text"
+                            value={impressumInfo.publisher}
+                            onChange={(e) => updateImpressumField("publisher", e.target.value)}
+                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-mono uppercase text-zinc-400">Location / Jurisdiction</label>
+                          <input
+                            type="text"
+                            value={impressumInfo.location}
+                            onChange={(e) => updateImpressumField("location", e.target.value)}
+                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-mono uppercase text-zinc-400">Contact Channel</label>
+                          <input
+                            type="text"
+                            value={impressumInfo.contact}
+                            onChange={(e) => updateImpressumField("contact", e.target.value)}
+                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-mono uppercase text-zinc-400">Source Repository</label>
+                          <input
+                            type="text"
+                            value={impressumInfo.repoUrl}
+                            onChange={(e) => updateImpressumField("repoUrl", e.target.value)}
+                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-zinc-400 leading-relaxed">
+                        <strong className="text-zinc-200">Purpose:</strong> Free, non-commercial personal academic organization, timetable visualization, and study note management.
+                      </p>
+                    </div>
+
+                    {/* 2. Privacy Policy & GDPR (DSGVO Art. 13) */}
+                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="font-semibold text-xs uppercase tracking-wider font-mono text-emerald-300">
+                        2. Local-First Privacy Notice (GDPR / DSGVO Art. 13)
+                      </div>
+                      <ul className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
+                        <li>
+                          <strong className="text-white">100% On-Device Storage:</strong> All lecture notes, attachments, PDF slide decks, .ics timetables, tasks, flashcards, and study logs are stored strictly locally on your device inside browser/WebView <code className="text-indigo-300">localStorage</code> and <code className="text-indigo-300">IndexedDB</code>.
+                        </li>
+                        <li>
+                          <strong className="text-white">Zero Telemetry or Developer Servers:</strong> Uni Planner operates without developer-hosted cloud databases, tracking pixels, advertising identifiers, or behavioral analytics. Your academic data is never transmitted to the author.
+                        </li>
+                        <li>
+                          <strong className="text-white">Optional Bring-Your-Own-Key (BYOK) AI Features:</strong> If you voluntarily configure an API key (Google Gemini, OpenAI, or Anthropic), prompts and selected study snippets are sent directly from your device to that chosen provider under their respective privacy policy and terms.
+                        </li>
+                        <li>
+                          <strong className="text-white">Right to Export &amp; Erasure:</strong> Because all data resides locally on your hardware, you maintain full control and may export a complete <code className="text-indigo-300">.zip</code> archive or permanently wipe all records at any time in <strong>Data &amp; Backups</strong>.
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* 3. Disclaimer of Warranty & Limitation of Liability */}
+                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="font-semibold text-xs uppercase tracking-wider font-mono text-amber-300">
+                          3. Disclaimer of Warranty &amp; Limitation of Liability
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSettingsTab("data")}
+                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-semibold text-indigo-300 transition cursor-pointer"
+                        >
+                          Open Backups →
+                        </button>
+                      </div>
+                      <div className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed">
+                        <p>
+                          <strong className="text-white">&ldquo;AS-IS&rdquo; Software License (MIT):</strong> THE SOFTWARE IS PROVIDED &ldquo;AS IS&rdquo;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+                        </p>
+                        <p>
+                          <strong className="text-white">Academic &amp; Schedule Notice:</strong> Calendar imports (.ics), room assignments, exam countdowns, grade averages, and AI-generated study summaries are organizational aids only. Always verify official university examination dates, rooms, and grades through your institution&apos;s official portal.
+                        </p>
+                        <p>
+                          <strong className="text-white">Local Data Responsibility:</strong> Clearing OS/WebView site data or uninstalling the application may remove local storage. Users are strongly advised to export periodic <code className="text-indigo-300">.zip</code> workspace backups.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 4. Third-Party Open-Source Software Notices */}
+                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="font-semibold text-xs uppercase tracking-wider font-mono text-sky-300">
+                          4. Third-Party Open-Source Licenses &amp; Attributions
+                        </div>
+                        <span className="text-[10px] text-zinc-400 font-mono">Click to inspect text</span>
+                      </div>
+                      <p className="text-[11px] text-zinc-400 leading-relaxed">
+                        Uni Planner incorporates the following open-source libraries. Their respective copyright notices and permission terms apply:
+                      </p>
+
+                      <div className="space-y-2">
+                        {[
+                          {
+                            id: "mit-core",
+                            name: "Next.js, React, React DOM, Tailwind CSS, JSZip & KaTeX",
+                            license: "MIT License",
+                            holder: "Vercel, Inc. · Meta Platforms, Inc. · Tailwind Labs · Stuart Knightley · Khan Academy",
+                            text: 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.',
+                          },
+                          {
+                            id: "tauri-apache",
+                            name: "Tauri v2 (@tauri-apps/api, plugin-fs, plugin-notification) & Google Gen AI SDK",
+                            license: "Apache-2.0 / MIT",
+                            holder: "Tauri Programme within The Commons Conservancy · Google LLC",
+                            text: 'Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',
+                          },
+                          {
+                            id: "pdfjs-apache",
+                            name: "Mozilla PDF.js (pdfjs-dist)",
+                            license: "Apache-2.0",
+                            holder: "Mozilla Foundation and contributors",
+                            text: 'Licensed under the Apache License, Version 2.0. PDF rendering and text extraction components are provided by Mozilla PDF.js under Apache License 2.0 without warranties or conditions of any kind.',
+                          },
+                          {
+                            id: "blocknote-mpl",
+                            name: "BlockNote (@blocknote/core, @blocknote/react, @blocknote/mantine)",
+                            license: "MPL-2.0",
+                            holder: "TypeCellOS / BlockNote Contributors",
+                            text: "This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.",
+                          },
+                          {
+                            id: "ical-mpl",
+                            name: "ical.js (iCalendar RFC 5545 Parser)",
+                            license: "MPL-2.0",
+                            holder: "Mozilla Foundation & ical.js Contributors",
+                            text: "Subject to the Mozilla Public License, v. 2.0 (https://mozilla.org/MPL/2.0/). Used locally on-device to parse university .ics timetable feeds.",
+                          },
+                          {
+                            id: "lucide-isc",
+                            name: "Lucide Icons (lucide-react) & Mammoth.js",
+                            license: "ISC / BSD-2-Clause",
+                            holder: "Lucide Contributors · Michael Williamson",
+                            text: 'ISC License: Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES.',
+                          },
+                        ].map((pkg) => {
+                          const isOpen = expandedLicenseId === pkg.id;
+                          return (
+                            <div
+                              key={pkg.id}
+                              className="rounded-xl bg-black/35 border border-white/10 overflow-hidden"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setExpandedLicenseId(isOpen ? null : pkg.id)}
+                                className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition cursor-pointer"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-white truncate">{pkg.name}</div>
+                                  <div className="text-[10px] text-zinc-400 truncate">{pkg.holder}</div>
+                                </div>
+                                <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-sky-300">
+                                  {pkg.license}
+                                </span>
+                              </button>
+                              {isOpen && (
+                                <div className="px-3.5 py-2.5 border-t border-white/10 bg-black/40 text-[10px] font-mono text-zinc-300 leading-relaxed">
+                                  {pkg.text}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
