@@ -118,6 +118,11 @@ export default function LiquidGlassSidebar({
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  React.useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   React.useEffect(() => {
     const onToggle = () => setCollapsed((prev) => !prev);
@@ -138,9 +143,9 @@ export default function LiquidGlassSidebar({
     { id: "coursehub", label: "Course Hub", icon: Compass },
     { id: "planner", label: "Academic Planner", icon: Calendar },
     { id: "notes", label: "Lecture Notes", icon: BookOpen },
-    { id: "grades", label: "Grades & Exam Readiness", icon: GraduationCap, badge: upcomingExamsCount },
+    { id: "grades", label: "Grades & Exam Readiness", icon: GraduationCap, badge: hasMounted ? upcomingExamsCount : 0 },
     { id: "timetable", label: "Timetable", icon: Clock },
-    { id: "todos", label: "Tasks / Deadlines", icon: CheckSquare, badge: incompleteTodosCount },
+    { id: "todos", label: "Tasks / Deadlines", icon: CheckSquare, badge: hasMounted ? incompleteTodosCount : 0 },
     { id: "coursebooks", label: "Library", icon: Library },
     { id: "pomodoro", label: "Focus Timer", icon: Clock },
     { id: "flashcards", label: "Flashcards & Active Recall", icon: Layers },
@@ -542,21 +547,21 @@ export default function LiquidGlassSidebar({
         {openTrash && (
           <button
             onClick={openTrash}
-            title={collapsed ? `Trash (${trashCount})` : undefined}
+            title={collapsed ? `Trash (${hasMounted ? trashCount : 0})` : undefined}
             className={`relative flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
               collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
             <div className="relative">
               <Trash2 className="w-4 h-4 shrink-0" />
-              {collapsed && trashCount > 0 && (
+              {hasMounted && collapsed && trashCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500" />
               )}
             </div>
             {!collapsed && (
               <div className="flex items-center justify-between w-full">
                 <span>Trash</span>
-                {trashCount > 0 && (
+                {hasMounted && trashCount > 0 && (
                   <span className="px-2 py-0.5 text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold shadow-[0_0_8px_rgba(244,63,94,0.2)]">
                     {trashCount}
                   </span>
