@@ -6027,7 +6027,7 @@ handleJumpToPage={handleJumpToPage}
                           <div className="flex items-center justify-between"><span>Next / Previous Search Match</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Enter / ⇧ Enter</kbd></div>
                           <div className="flex items-center justify-between"><span>Jump to Slide Number</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">G</kbd></div>
                           <div className="flex items-center justify-between"><span>Previous / Next Slide</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">← / → or ↑ / ↓</kbd></div>
-                          <div className="flex items-center justify-between"><span>Close Search → Exit Fullscreen → Close PDF</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
+                          <div className="flex items-center justify-between"><span>Close PDF / Exit Fullscreen</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
                         </div>
                       </div>
 
@@ -6040,9 +6040,8 @@ handleJumpToPage={handleJumpToPage}
                           <span className="text-[10px] text-zinc-500 font-mono">Layered</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
-                          <div className="flex items-center justify-between"><span>Dismiss Active Modal, Review, or Dropdown</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
+                          <div className="flex items-center justify-between"><span>Close Modal or Overlay</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
                           <div className="flex items-center justify-between"><span>Navigate Spotlight Results</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">↑ / ↓ + Enter</kbd></div>
-                          <div className="flex items-center justify-between"><span>Fullscreen Exit Guard (macOS Safe)</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-emerald-300 px-2 py-0.5 rounded-lg">Active</kbd></div>
                         </div>
                       </div>
                     </div>
