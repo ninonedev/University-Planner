@@ -2487,6 +2487,26 @@ Return JSON array with properties:
       daysStudied.add(s.date);
     });
 
+    const toLocalKey = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    let computedStreak = 0;
+    const cursor = daysStudied.has(toLocalKey(today))
+      ? new Date(today)
+      : daysStudied.has(toLocalKey(yesterday))
+      ? new Date(yesterday)
+      : null;
+
+    if (cursor) {
+      while (daysStudied.has(toLocalKey(cursor))) {
+        computedStreak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+    }
+
     return {
       courseBreakdown: Object.entries(totals).map(([course, mins]) => ({
         course,
@@ -2495,7 +2515,7 @@ Return JSON array with properties:
       })),
       totalHours: (totalMinutes / 60).toFixed(1),
       totalBlocks: Math.round(totalMinutes / 25),
-      streakDays: daysStudied.size
+      streakDays: computedStreak
     };
   }, [studySessions]);
 

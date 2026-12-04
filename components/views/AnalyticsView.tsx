@@ -30,6 +30,7 @@ export interface AnalyticsData {
   totalHours: string;
   totalBlocks: number;
   streakDays: number;
+  bestStreakDays?: number;
 }
 
 interface AnalyticsViewProps {
@@ -83,10 +84,30 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
       daysStudied.add(s.date);
     });
 
+    const toLocalKey = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    let computedStreak = 0;
+    const cursor = daysStudied.has(toLocalKey(today))
+      ? new Date(today)
+      : daysStudied.has(toLocalKey(yesterday))
+      ? new Date(yesterday)
+      : null;
+
+    if (cursor) {
+      while (daysStudied.has(toLocalKey(cursor))) {
+        computedStreak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+    }
+
     return {
       totalHours: (totalMinutes / 60).toFixed(1),
       totalBlocks: Math.round(totalMinutes / 25),
-      streakDays: daysStudied.size,
+      streakDays: computedStreak,
       courseBreakdown: Object.entries(totals).map(([course, mins]) => ({
         course,
         hours: (mins / 60).toFixed(1),
@@ -94,6 +115,42 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
       })),
     };
   }, [timeRange, filteredSessions, analyticsData, studySessions.length]);
+
+  // All-time longest consecutive study streak (in days)
+  const bestStreakDays = useMemo(() => {
+    const uniqueDates = Array.from(
+      new Set(
+        studySessions
+          .map((s) => s.date)
+          .filter((d): d is string => typeof d === "string" && /^d{4}-d{2}-d{2}$/.test(d))
+      )
+    ).sort();
+
+    if (uniqueDates.length === 0) {
+      return Math.max(currentStats.streakDays, analyticsData.bestStreakDays ?? 0);
+    }
+
+    const parseLocalNoon = (iso: string) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0).getTime();
+    };
+
+    let longest = 1;
+    let currentRun = 1;
+    for (let i = 1; i < uniqueDates.length; i++) {
+      const diffDays = Math.round(
+        (parseLocalNoon(uniqueDates[i]) - parseLocalNoon(uniqueDates[i - 1])) / 86400000
+      );
+      if (diffDays === 1) {
+        currentRun += 1;
+        if (currentRun > longest) longest = currentRun;
+      } else if (diffDays > 1) {
+        currentRun = 1;
+      }
+    }
+
+    return Math.max(longest, currentStats.streakDays, analyticsData.bestStreakDays ?? 0);
+  }, [studySessions, currentStats.streakDays, analyticsData.bestStreakDays]);
 
   // Last 7 days distribution
   const last7Days = useMemo(() => {
@@ -203,7 +260,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
         <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-            <span className="uppercase tracking-wider font-mono text-[10px]">Active Days</span>
+            <span className="uppercase tracking-wider font-mono text-[10px]">Study Streak</span>
             <Flame className="w-4 h-4 text-amber-400" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
@@ -212,7 +269,13 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
             </span>
             <span className="text-xs font-semibold text-zinc-400">days</span>
           </div>
-          <span className="text-[11px] text-zinc-400 mt-2 block">Consistency tracked</span>
+          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-amber-200/80">
+            <span>Best Streak:</span>
+            <span className="font-semibold text-amber-300">
+              {bestStreakDays} {bestStreakDays === 1 ? "day" : "days"}
+            </span>
+          </div>
+          <span className="text-[11px] text-zinc-400 mt-2 block">{currentStats.streakDays > 0 ? "Consecutive days active" : "Complete a focus block today"}</span>
         </div>
 
         {/* Focus Efficiency */}
