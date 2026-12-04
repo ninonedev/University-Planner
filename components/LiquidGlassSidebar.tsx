@@ -574,8 +574,11 @@ export default function LiquidGlassSidebar({
         {!collapsed && openSettings && (
           <button
             type="button"
-            onClick={openSettings}
-            title="Storage & Backup Health"
+            onClick={() => {
+              window.dispatchEvent(new Event("uni_planner_open_backups"));
+              openSettings();
+            }}
+            title="Open Data & Backups"
             className="flex items-center justify-between w-full px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 text-[10px] font-mono text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
           >
             <span className="flex items-center gap-1.5">

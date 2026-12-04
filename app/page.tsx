@@ -2398,9 +2398,15 @@ Return JSON array with properties:
         setIsSettingsModalOpen((prev) => !prev);
       }
     };
+    const handleOpenBackupsTab = () => {
+      setSettingsTab("data");
+      setIsSettingsModalOpen(true);
+    };
+    window.addEventListener("uni_planner_open_backups", handleOpenBackupsTab);
     window.addEventListener("keydown", handleSettingsShortcut);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.removeEventListener("uni_planner_open_backups", handleOpenBackupsTab);
       window.removeEventListener("keydown", handleSettingsShortcut);
       window.removeEventListener("keydown", handleKeyDown);
     };
