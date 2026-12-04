@@ -36,6 +36,14 @@ export interface AnalyticsData {
 interface AnalyticsViewProps {
   analyticsData: AnalyticsData;
   studySessions?: StudySessionItem[];
+  studyProfile?: StudyProfile | null;
+  examReadiness?: Array<{
+    id: string;
+    title: string;
+    courseCode?: string;
+    examDate: string;
+    topics?: Array<{ id: string; name?: string; title?: string; completed: boolean }>;
+  }>;
 }
 
 const COURSE_PALETTE = [
@@ -115,6 +123,28 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
       })),
     };
   }, [timeRange, filteredSessions, analyticsData, studySessions.length]);
+
+  const calibration = studyProfile?.calibration || DEFAULT_CALIBRATION;
+
+  const continuity = useMemo(
+    () => computeContinuityStreak(studySessions, calibration),
+    [studySessions, calibration]
+  );
+
+  const examReadinessIndex = useMemo(() => {
+    const normalized = (examReadiness || []).map((e) => ({
+      id: e.id,
+      title: e.title,
+      course: e.courseCode || e.title,
+      date: e.examDate,
+      topics: (e.topics || []).map((t) => ({
+        id: t.id,
+        title: t.name || t.title || "",
+        completed: Boolean(t.completed),
+      })),
+    }));
+    return computeExamReadiness(normalized, studySessions, calibration);
+  }, [examReadiness, studySessions, calibration]);
 
   // All-time longest consecutive study streak (in days)
   const bestStreakDays = useMemo(() => {
@@ -265,7 +295,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
             <span className="text-3xl font-bold font-mono tracking-tight text-amber-300">
-              {currentStats.streakDays}
+              {continuity.currentStreak}
             </span>
             <span className="text-xs font-semibold text-zinc-400">days</span>
           </div>
@@ -275,7 +305,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
               {bestStreakDays} {bestStreakDays === 1 ? "day" : "days"}
             </span>
           </div>
-          <span className="text-[11px] text-zinc-400 mt-2 block">{currentStats.streakDays > 0 ? "Consecutive days active" : "Complete a focus block today"}</span>
+          <span className="text-[11px] text-zinc-400 mt-2 block">{continuity.needsEveningNudge ? "Target open — log 1 block before midnight" : continuity.currentStreak > 0 ? "Continuity active" : "Complete a focus block today"}</span>
         </div>
 
         {/* Focus Efficiency */}
@@ -413,6 +443,66 @@ export default function AnalyticsView({ analyticsData, studySessions = [] }: Ana
               })
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Executive Telemetry: 12-Week Consistency Matrix & Exam Readiness Index */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <ConsistencyMatrix studySessions={studySessions} calibration={calibration} />
+        </div>
+
+        <div className="apple-liquid-panel p-6 rounded-3xl shadow-xl flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-white">Exam Readiness Index</h3>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Syllabus coverage (65%) + linked focus (35%)
+              </p>
+            </div>
+          </div>
+
+          {examReadinessIndex.length === 0 ? (
+            <div className="flex-1 flex items-center justify-center text-center py-6 px-3 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
+              No upcoming exams scheduled. Add exams in Exams &amp; Grades to track live readiness.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {examReadinessIndex.map((item) => {
+                const badgeClass =
+                  item.status === "On Track"
+                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+                    : item.status === "Priority"
+                    ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
+                    : "bg-indigo-500/15 text-indigo-300 border-indigo-400/30";
+                return (
+                  <div
+                    key={item.id}
+                    className="apple-liquid-glass p-3.5 rounded-2xl space-y-2 border border-white/10"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-white truncate" title={item.title}>
+                        {item.title}
+                      </span>
+                      <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg border shrink-0 ${badgeClass}`}>
+                        {item.status}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-black/40 overflow-hidden border border-white/5">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500"
+                        style={{ width: `${Math.max(4, item.readinessPct)}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-zinc-400">
+                      <span>{item.readinessPct}% ready · {item.completedTopics}/{item.totalTopics} topics</span>
+                      <span>{item.daysRemaining === 0 ? "Today" : `${item.daysRemaining}d left`}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

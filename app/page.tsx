@@ -3983,7 +3983,7 @@ handleJumpToPage={handleJumpToPage}
         />
 
             {/* TAB 4: STUDY ANALYTICS DASHBOARD */}
-            {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} studySessions={studySessions} />}
+            {activeTab === "analytics" && <AnalyticsView analyticsData={analyticsData} studySessions={studySessions} studyProfile={studyProfile} examReadiness={examReadiness} />}
 
             {/* TAB 5: TASKS & DEADLINES PRIMARY DASHBOARD */}
             {activeTab === "todos" && (
