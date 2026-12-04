@@ -1,6 +1,0 @@
-df592da17ac7e25571ebfecd97398897a5d46619 commit	refs/heads/backup/20261005_203052_clean-core-baseline
-060b27f90f57be248ea83638092935e8c827b710 commit	refs/heads/main
-fc565bc95925931e51646a952a7295a8f87f4a91 commit	refs/heads/pre-hybrid-workspace-backup
-9ff367de7c69cac8a50859ce2f42d5cdfa8aa965 commit	refs/heads/stable-backup-v1
-c8fe98d459f12a53efb680e3e126a62415eff39f commit	refs/remotes/origin/main
-342748b8ed23f09b947edb356395c3e46a60f406 tag	refs/tags/v1.0.0-working
