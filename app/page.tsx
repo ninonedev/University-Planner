@@ -9,6 +9,12 @@ import {
   loadStudyProfile,
   toLocalDateKey,
 } from "@/lib/studyTelemetry";
+import OnboardingProfileModal from "@/components/OnboardingProfileModal";
+import { WelcomeOverlay } from "@/components/WelcomeOverlay";
+import { WorkspaceProvider, useWorkspace } from "@/lib/workspaceContext";
+import AISettingsModal from "@/components/AISettingsModal";
+import { StorageInsights } from "@/components/StorageInsights";
+import BackupRestoreManager from "@/components/BackupRestoreManager";
 import PomodoroEngine from "@/components/PomodoroEngine";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
 import { getAllBooksFromDB,
@@ -2530,7 +2536,7 @@ Return JSON array with properties:
   const todayFocusMins = studySessions
     .filter((s) => s.date === todayKey)
     .reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
-  const completedTodos = quickTodos.filter((t) => t.completed).length;
+  const completedTodos = quickTodos.filter((t) => t.done).length;
   const completedTopics = examReadiness.reduce(
     (acc, ex) => acc + (ex.topics || []).filter((tp) => tp.completed).length,
     0
@@ -4008,7 +4014,7 @@ handleJumpToPage={handleJumpToPage}
             onOpenAnalytics={() => setActiveTab("analytics")}
             onOpenProfile={() => {
               setSettingsTab("profile");
-              setIsSettingsOpen(true);
+              setIsSettingsModalOpen(true);
             }}
           />
         </div>
