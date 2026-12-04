@@ -11,7 +11,7 @@ import {
 } from "@/lib/studyTelemetry";
 import OnboardingProfileModal from "@/components/OnboardingProfileModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
-import { WorkspaceProvider, useWorkspace } from "@/lib/workspaceContext";
+import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
 import AISettingsModal from "@/components/AISettingsModal";
 import { StorageInsights } from "@/components/StorageInsights";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
@@ -408,6 +408,20 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     });
   };
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [studyProfile, setStudyProfile] = useState<StudyProfile | null>(null);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [onboardingMode, setOnboardingMode] = useState<"onboarding" | "recalibrate">("onboarding");
+
+  useEffect(() => {
+    const loadedProfile = loadStudyProfile();
+    if (loadedProfile) {
+      setStudyProfile(loadedProfile);
+    } else {
+      setOnboardingMode("onboarding");
+      setIsOnboardingOpen(true);
+    }
+  }, []);
+
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [expandedLicenseId, setExpandedLicenseId] = useState<string | null>(null);
   const [impressumInfo, setImpressumInfo] = useState<{
@@ -3501,22 +3515,12 @@ Active Content: ${activePage?.markdown || "None"}`;
     return () => window.removeEventListener("uni_planner_books_updated", handleBooksUpdate);
   }, []);
   const [isTauriDesktop, setIsTauriDesktop] = useState(false);
-  const [studyProfile, setStudyProfile] = useState<StudyProfile | null>(null);
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
-  const [onboardingMode, setOnboardingMode] = useState<"onboarding" | "recalibrate">("onboarding");
   const [vaultGuardDismissed, setVaultGuardDismissed] = useState(true);
 
   useEffect(() => {
     const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
     setIsTauriDesktop(inTauri);
     setVaultGuardDismissed(localStorage.getItem("uni_planner_vault_guard_dismissed") === "true");
-    const loadedProfile = loadStudyProfile();
-    if (loadedProfile) {
-      setStudyProfile(loadedProfile);
-    } else {
-      setOnboardingMode("onboarding");
-      setIsOnboardingOpen(true);
-    }
   }, []);
 
   const showFirstLaunchVaultGuard =
