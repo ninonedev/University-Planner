@@ -6,6 +6,7 @@ import { CheckCircle2, FileText, Sparkles, X } from "lucide-react";
 import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
 import FloatingMiniTimer from "@/components/FloatingMiniTimer";
 import type { StudySessionLog } from "@/lib/storage";
+import type { CalibrationAnswers } from "@/lib/studyTelemetry";
 
 interface PomodoroEngineProps {
   activeTab: string;
@@ -17,6 +18,8 @@ interface PomodoroEngineProps {
   onLogReflectionToNote?: (course: string, summary: string, durationMinutes: number) => void;
   uncompletedTopicsForCourse?: (course: string) => Array<{ examId: string; topicId: string; title: string }>;
   onCompleteExamTopic?: (examId: string, topicId: string) => void;
+  calibration?: CalibrationAnswers;
+  nextExamTopic?: { course: string; examTitle: string; topicTitle: string } | null;
   triggerInAppNotification: (
     title: string,
     body: string,
@@ -34,6 +37,8 @@ export default function PomodoroEngine({
   onLogReflectionToNote,
   uncompletedTopicsForCourse,
   onCompleteExamTopic,
+  calibration,
+  nextExamTopic = null,
   triggerInAppNotification,
 }: PomodoroEngineProps) {
   const [hasMounted, setHasMounted] = useState(false);
@@ -44,6 +49,18 @@ export default function PomodoroEngine({
   const [timerMode, setTimerMode] = useState<"focus" | "break">("focus");
   const [focusMins, setFocusMins] = useState<number>(25);
   const [breakMins, setBreakMins] = useState<number>(5);
+  const [chainPrompt, setChainPrompt] = useState<{ course: string; examTitle: string; topicTitle: string } | null>(null);
+
+  useEffect(() => {
+    if (!calibration || timerRunning) return;
+    setFocusMins(calibration.focusBlockMinutes);
+    setBreakMins(calibration.breakMinutes);
+    if (timerMode === "focus") {
+      setTimerSeconds(calibration.focusBlockMinutes * 60);
+    } else {
+      setTimerSeconds(calibration.breakMinutes * 60);
+    }
+  }, [calibration?.focusBlockMinutes, calibration?.breakMinutes]);
 
   const timerTargetEndRef = useRef<number | null>(null);
   const [reflectionPrompt, setReflectionPrompt] = useState<{
@@ -219,6 +236,9 @@ export default function PomodoroEngine({
             "Logged " + focusMins + "m for " + timerCourse,
             "timer"
           );
+          if (calibration?.sessionChaining && nextExamTopic) {
+            setChainPrompt(nextExamTopic);
+          }
           setTimerMode("break");
           setTimerSeconds(breakMins * 60);
           savePomodoroState(false, breakMins * 60, "break", timerCourse);
@@ -260,6 +280,49 @@ export default function PomodoroEngine({
 
   return (
     <>
+      {chainPrompt && (
+        <div className="fixed bottom-6 right-6 z-[950] max-w-sm apple-liquid-panel rounded-2xl p-4 border border-white/15 shadow-2xl space-y-3 animate-in fade-in duration-150">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+                Session Continuity
+              </div>
+              <div className="text-xs font-semibold text-white mt-0.5">
+                {chainPrompt.examTitle}
+              </div>
+              <div className="text-[11px] text-zinc-400 truncate max-w-[260px]">
+                Next: {chainPrompt.topicTitle}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChainPrompt(null)}
+              className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const targetCourse = courses.includes(chainPrompt.course) ? chainPrompt.course : timerCourse;
+              setTimerCourse(targetCourse);
+              setTimerMode("focus");
+              setTimerSeconds(focusMins * 60);
+              timerTargetEndRef.current = Date.now() + focusMins * 60 * 1000;
+              setTimerRunning(true);
+              setChainPrompt(null);
+            }}
+            className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold transition cursor-pointer"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span className="truncate">
+              Continue · {chainPrompt.topicTitle} ({focusMins}m)
+            </span>
+          </button>
+        </div>
+      )}
+
       {activeTab === "pomodoro" && (
         <FocusTimerWorkspace
           courses={courses}
