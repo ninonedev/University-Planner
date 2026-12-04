@@ -6081,40 +6081,33 @@ handleJumpToPage={handleJumpToPage}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <label className="text-[10px] font-mono uppercase text-zinc-400">Maintainer / Responsible</label>
-                          <input
-                            type="text"
-                            value={impressumInfo.publisher}
-                            onChange={(e) => updateImpressumField("publisher", e.target.value)}
-                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
-                          />
+                          <div className="text-[10px] font-mono uppercase text-zinc-400">Maintainer / Responsible</div>
+                          <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
+                            Nino (ninonedev)
+                          </div>
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-mono uppercase text-zinc-400">Location / Jurisdiction</label>
-                          <input
-                            type="text"
-                            value={impressumInfo.location}
-                            onChange={(e) => updateImpressumField("location", e.target.value)}
-                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
-                          />
+                          <div className="text-[10px] font-mono uppercase text-zinc-400">Location / Jurisdiction</div>
+                          <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
+                            Linz, Austria
+                          </div>
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-mono uppercase text-zinc-400">Contact Channel</label>
-                          <input
-                            type="text"
-                            value={impressumInfo.contact}
-                            onChange={(e) => updateImpressumField("contact", e.target.value)}
-                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
-                          />
+                          <div className="text-[10px] font-mono uppercase text-zinc-400">Contact Channel</div>
+                          <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
+                            Via GitHub Issues / Repository Maintainer
+                          </div>
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-mono uppercase text-zinc-400">Source Repository</label>
-                          <input
-                            type="text"
-                            value={impressumInfo.repoUrl}
-                            onChange={(e) => updateImpressumField("repoUrl", e.target.value)}
-                            className="w-full apple-liquid-pill rounded-xl px-3 py-1.5 text-xs text-white outline-none"
-                          />
+                          <div className="text-[10px] font-mono uppercase text-zinc-400">Source Repository</div>
+                          <a
+                            href="https://github.com/ninonedev/University-Planner"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-indigo-300 hover:text-indigo-200 underline decoration-indigo-400/40 underline-offset-2 truncate transition"
+                          >
+                            https://github.com/ninonedev/University-Planner
+                          </a>
                         </div>
                       </div>
                       <p className="text-[11px] text-zinc-400 leading-relaxed">
