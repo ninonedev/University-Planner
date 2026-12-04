@@ -5123,12 +5123,17 @@ handleJumpToPage={handleJumpToPage}
         commands={commandActions}
         pages={pages}
         tasks={tasks}
+        decks={decks}
         exams={examReadiness}
         scheduleClasses={scheduleClasses}
         onSelectPage={(id) => handleJumpToPage(id)}
         onSelectBook={(bookId) => handleOpenBook(bookId)}
         onSelectSession={(session) => handleOpenCourseHub(session.title || session.course)}
         onSelectTask={(task) => handleJumpToTask(task)}
+        onSelectDeck={(deckId) => {
+          setActiveTab("flashcards");
+          try { localStorage.setItem("uni_planner_active_deck_id", deckId); } catch {}
+        }}
         onSelectExam={(exam) => {
           setActiveTab("grades");
         }}

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { getAllBooksFromDB, StoredBook } from "@/lib/pdfStorage";
 
-export type SearchCategory = "all" | "commands" | "books" | "notes" | "timetable" | "tasks" | "exams";
+export type SearchCategory = "all" | "commands" | "books" | "notes" | "decks" | "timetable" | "tasks" | "exams";
 
 export interface CommandItem {
   id: string;
@@ -49,6 +49,13 @@ export interface SearchTaskItem {
   course?: string;
 }
 
+export interface SearchDeckItem {
+  id: string;
+  title: string;
+  course?: string;
+  cards?: any[];
+}
+
 export interface SearchExamItem {
   id: string;
   title: string;
@@ -63,12 +70,14 @@ interface SpotlightProps {
   pages: SearchPageItem[];
   tasks: SearchTaskItem[];
   workspaceId?: string;
+  decks?: SearchDeckItem[];
   exams?: SearchExamItem[];
   scheduleClasses?: any[];
   onSelectPage: (id: string) => void;
   onSelectBook?: (bookId: string) => void;
   onSelectSession?: (session: any) => void;
   onSelectTask: (task: any) => void;
+  onSelectDeck?: (deckId: string) => void;
   onSelectExam?: (exam: any) => void;
 }
 
@@ -79,12 +88,14 @@ export default function SpotlightCommandPalette({
   pages,
   tasks,
   workspaceId,
+  decks = [],
   exams = [],
   scheduleClasses = [],
   onSelectPage,
   onSelectBook,
   onSelectSession,
   onSelectTask,
+  onSelectDeck,
   onSelectExam,
 }: SpotlightProps) {
   const [query, setQuery] = useState("");
@@ -210,6 +221,24 @@ export default function SpotlightCommandPalette({
           })
       : [];
 
+    // 5b. Filter Flashcard Decks
+    const matchingDecks = (selectedCategory === "all" || selectedCategory === "decks")
+      ? decks
+          .filter((d) => !q || (d.title || "").toLowerCase().includes(q) || (d.course || "").toLowerCase().includes(q))
+          .map((d) => {
+            const count = Array.isArray(d.cards) ? d.cards.length : 0;
+            return {
+              type: "deck" as const,
+              id: d.id,
+              title: d.title || "Untitled Deck",
+              sub: `${d.course ? d.course + " • " : ""}${count} flashcard${count === 1 ? "" : "s"}`,
+              icon: Layers,
+              badge: `${count} cards`,
+              action: () => onSelectDeck?.(d.id),
+            };
+          })
+      : [];
+
     // 6. Filter Timetable Sessions & Rooms
     const matchingSessions = (selectedCategory === "all" || selectedCategory === "timetable") && q
       ? scheduleClasses
@@ -236,6 +265,7 @@ export default function SpotlightCommandPalette({
       ...matchingCommands,
       ...matchingBooks,
       ...matchingPages,
+      ...matchingDecks,
       ...matchingSessions,
       ...matchingTasks,
       ...matchingExams,
@@ -247,6 +277,7 @@ export default function SpotlightCommandPalette({
     libraryBooks,
     bookBookmarks,
     pages,
+    decks,
     scheduleClasses,
     tasks,
     exams,
@@ -254,6 +285,7 @@ export default function SpotlightCommandPalette({
     onSelectBook,
     onSelectSession,
     onSelectTask,
+    onSelectDeck,
     onSelectExam,
   ]);
 
@@ -341,6 +373,7 @@ export default function SpotlightCommandPalette({
               { id: "commands", label: "Commands" },
               { id: "books", label: "PDFs" },
               { id: "notes", label: "Notes" },
+              { id: "decks", label: "Flashcards" },
               { id: "timetable", label: "Schedule" },
               { id: "tasks", label: "Tasks" },
               { id: "exams", label: "Exams" },
@@ -423,6 +456,8 @@ export default function SpotlightCommandPalette({
                           ? "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"
                           : item.type === "page"
                           ? "bg-sky-500/15 border-sky-500/30 text-sky-300"
+                          : item.type === "deck"
+                          ? "bg-purple-500/15 border-purple-500/30 text-purple-300"
                           : item.type === "task"
                           ? "bg-teal-500/15 border-teal-500/30 text-teal-300"
                           : "bg-amber-500/15 border-amber-500/30 text-amber-300"
