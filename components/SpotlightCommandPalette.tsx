@@ -395,7 +395,7 @@ export default function SpotlightCommandPalette({
               </button>
             );
           })}
-          <div className="ml-auto text-[11px] font-mono text-zinc-500">
+          <div className="ml-auto text-[11px] font-mono text-zinc-500 whitespace-nowrap shrink-0">
             {results.length} result{results.length === 1 ? "" : "s"}
           </div>
         </div>
