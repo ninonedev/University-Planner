@@ -1,6 +1,13 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import ConsistencyMatrix from "@/components/ConsistencyMatrix";
+import {
+  DEFAULT_CALIBRATION,
+  StudyProfile,
+  computeContinuityStreak,
+  computeExamReadiness,
+} from "@/lib/studyTelemetry";
 import {
   Flame,
   Clock,
@@ -55,7 +62,10 @@ const COURSE_PALETTE = [
   { bar: "from-sky-500 to-blue-600", text: "text-sky-400", badge: "bg-sky-500/10 border-sky-400/30" },
 ];
 
-export default function AnalyticsView({ analyticsData, studySessions = [] }: AnalyticsViewProps) {
+export default function AnalyticsView({ analyticsData, studySessions = [],
+  studyProfile = null,
+  examReadiness = [],
+}: AnalyticsViewProps) {
   const [timeRange, setTimeRange] = useState<"all" | "7d" | "30d">("all");
 
   // Filter study sessions based on time range
