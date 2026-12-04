@@ -2366,6 +2366,9 @@ Return JSON array with properties:
       } else if (isCmd && e.key === "9") {
         e.preventDefault();
         setActiveTab("flashcards");
+      } else if (isCmd && e.key === "0") {
+        e.preventDefault();
+        setActiveTab("analytics");
       } else if (isCmd && e.key === "/") {
         e.preventDefault();
         setIsShortcutsOpen((prev) => !prev);
@@ -5969,29 +5972,82 @@ handleJumpToPage={handleJumpToPage}
                 )}
 
                 {settingsTab === "shortcuts" && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="p-3 apple-liquid-glass rounded-2xl space-y-2">
-                        <span className="font-semibold text-[var(--text-main)] block mb-1">Navigation</span>
-                        <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 1</span></div>
-                        <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 2</span></div>
-                        <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 3</span></div>
-                        <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 4</span></div>
-                        <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ 5</span></div>
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {/* 1. Workspace Navigation */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-indigo-300">
+                            Workspace Navigation
+                          </span>
+                          <span className="text-[10px] text-zinc-500 font-mono">10 Views</span>
+                        </div>
+                        <div className="space-y-1.5 text-xs text-zinc-300">
+                          <div className="flex items-center justify-between"><span>Course Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 1</kbd></div>
+                          <div className="flex items-center justify-between"><span>Academic Planner</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 2</kbd></div>
+                          <div className="flex items-center justify-between"><span>Lecture Notes</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 3</kbd></div>
+                          <div className="flex items-center justify-between"><span>Grades &amp; Exam Readiness</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 4</kbd></div>
+                          <div className="flex items-center justify-between"><span>Timetable</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 5</kbd></div>
+                          <div className="flex items-center justify-between"><span>Tasks / Deadlines</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 6</kbd></div>
+                          <div className="flex items-center justify-between"><span>Course Library</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 7</kbd></div>
+                          <div className="flex items-center justify-between"><span>Focus Timer</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 8</kbd></div>
+                          <div className="flex items-center justify-between"><span>Flashcards &amp; Active Recall</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 9</kbd></div>
+                          <div className="flex items-center justify-between"><span>Analytics</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 0</kbd></div>
+                        </div>
                       </div>
-                      <div className="p-3 apple-liquid-glass rounded-2xl space-y-2">
-                        <span className="font-semibold text-[var(--text-main)] block mb-1">Tools & Palette</span>
-                        <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ K</span></div>
-                        <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ N</span></div>
-                        <div className="flex justify-between"><span>Settings Menu</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ ,</span></div>
-                        <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ \\</span></div>
-                        <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded">⌘ J</span></div>
+
+                      {/* 2. Global & AI Tools */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-emerald-300">
+                            Global &amp; AI Tools
+                          </span>
+                          <span className="text-[10px] text-zinc-500 font-mono">App-Wide</span>
+                        </div>
+                        <div className="space-y-1.5 text-xs text-zinc-300">
+                          <div className="flex items-center justify-between"><span>Spotlight Command Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ K</kbd></div>
+                          <div className="flex items-center justify-between"><span>Create New Lecture Note</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ N</kbd></div>
+                          <div className="flex items-center justify-between"><span>Toggle Left Sidebar</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ \</kbd></div>
+                          <div className="flex items-center justify-between"><span>Toggle AI Study Tutor</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ J</kbd></div>
+                          <div className="flex items-center justify-between"><span>Open Settings Modal</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ ,</kbd></div>
+                          <div className="flex items-center justify-between"><span>Quick Shortcuts Cheat Sheet</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ /</kbd></div>
+                        </div>
+                      </div>
+
+                      {/* 3. Course Library & PDF Reader */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
+                            Course Library &amp; PDF Reader
+                          </span>
+                          <span className="text-[10px] text-zinc-500 font-mono">Slide Viewer</span>
+                        </div>
+                        <div className="space-y-1.5 text-xs text-zinc-300">
+                          <div className="flex items-center justify-between"><span>Search Text Inside PDF</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ F</kbd></div>
+                          <div className="flex items-center justify-between"><span>Next / Previous Search Match</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Enter / ⇧ Enter</kbd></div>
+                          <div className="flex items-center justify-between"><span>Jump to Slide Number</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">G</kbd></div>
+                          <div className="flex items-center justify-between"><span>Previous / Next Slide</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">← / → or ↑ / ↓</kbd></div>
+                          <div className="flex items-center justify-between"><span>Close Search → Exit Fullscreen → Close PDF</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
+                        </div>
+                      </div>
+
+                      {/* 4. Modals & macOS Window Safety */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-sky-300">
+                            Modals &amp; macOS Window
+                          </span>
+                          <span className="text-[10px] text-zinc-500 font-mono">Layered</span>
+                        </div>
+                        <div className="space-y-1.5 text-xs text-zinc-300">
+                          <div className="flex items-center justify-between"><span>Dismiss Active Modal, Review, or Dropdown</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
+                          <div className="flex items-center justify-between"><span>Navigate Spotlight Results</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">↑ / ↓ + Enter</kbd></div>
+                          <div className="flex items-center justify-between"><span>Fullscreen Exit Guard (macOS Safe)</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-emerald-300 px-2 py-0.5 rounded-lg">Active</kbd></div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 )}
-
-
 
                 {settingsTab === "about" && (
                   <div className="space-y-5 animate-in fade-in duration-150">
