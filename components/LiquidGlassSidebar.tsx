@@ -574,7 +574,7 @@ export default function LiquidGlassSidebar({
 
       {/* Bottom Controls */}
       <div className="pt-2.5 mt-auto border-t border-white/10 space-y-1 shrink-0">
-        {profileSlot}
+        {React.isValidElement(profileSlot) ? React.cloneElement(profileSlot as React.ReactElement<{ collapsed?: boolean }>, { collapsed }) : profileSlot}
         {openSettings && (
           <button
             onClick={openSettings}

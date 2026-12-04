@@ -3546,7 +3546,6 @@ Active Content: ${activePage?.markdown || "None"}`;
           <DailyExecutionRing
             snapshot={dailyExecutionSnapshot}
             profile={studyProfile}
-            collapsed={sidebarCollapsed}
             onOpenAnalytics={() => setActiveTab("analytics")}
             onOpenProfile={() => {
               setSettingsTab("profile");
