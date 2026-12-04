@@ -3960,6 +3960,18 @@ handleJumpToPage={handleJumpToPage}
             )}
 
             {/* Isolated Pomodoro Engine (prevents 500ms root re-renders) */}
+        {isOnboardingOpen && (
+          <OnboardingProfileModal
+            mode={onboardingMode}
+            initialProfile={studyProfile}
+            onComplete={(profile) => {
+              setStudyProfile(profile);
+              setIsOnboardingOpen(false);
+            }}
+            onClose={onboardingMode === "recalibrate" ? () => setIsOnboardingOpen(false) : undefined}
+          />
+        )}
+
         <PomodoroEngine
           activeTab={activeTab}
           setActiveTab={setActiveTab}
