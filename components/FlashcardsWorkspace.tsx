@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Layers,
   Plus,
@@ -42,6 +42,24 @@ export default function FlashcardsWorkspace({
   const [managingDeckId, setManagingDeckId] = useState<string | null>(null);
   const [cardQuestion, setCardQuestion] = useState("");
   const [cardAnswer, setCardAnswer] = useState("");
+
+  useEffect(() => {
+    if (!managingDeckId && !isAddingDeck) return;
+    const handleFlashcardsEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (managingDeckId) {
+        setManagingDeckId(null);
+        return;
+      }
+      if (isAddingDeck) {
+        setIsAddingDeck(false);
+      }
+    };
+    window.addEventListener("keydown", handleFlashcardsEscape, true);
+    return () => window.removeEventListener("keydown", handleFlashcardsEscape, true);
+  }, [managingDeckId, isAddingDeck]);
 
   const activeDeck = decks.find((d) => d.id === managingDeckId);
 

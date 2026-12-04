@@ -24,6 +24,19 @@ export default function NotesImportDropdown({
   onOpenPdfModal,
 }: NotesImportDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleDropdownEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleDropdownEscape, true);
+    return () => window.removeEventListener("keydown", handleDropdownEscape, true);
+  }, [isOpen]);
   const [isProcessing, setIsProcessing] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);

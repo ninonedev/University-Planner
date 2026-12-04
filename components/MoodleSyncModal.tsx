@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Globe, Download, Loader2, CheckCircle2 } from "lucide-react";
 import { parseIcsContent, ParsedUniversitySchedule } from "@/lib/icsParser";
 
@@ -14,6 +14,19 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
   const [urlInput, setUrlInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleModalEscapeCapture = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleModalEscapeCapture, true);
+    return () => window.removeEventListener("keydown", handleModalEscapeCapture, true);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

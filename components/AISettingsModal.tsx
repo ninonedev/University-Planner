@@ -39,6 +39,19 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleModalEscapeCapture = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleModalEscapeCapture, true);
+    return () => window.removeEventListener("keydown", handleModalEscapeCapture, true);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleProviderChange = (provider: AIProvider) => {

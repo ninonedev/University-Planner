@@ -11,6 +11,19 @@ interface SubjectFilterBarProps {
 export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBarProps) {
   const { activeSubjectFocus, setSubjectFocus } = useWorkspace();
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleDropdownEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleDropdownEscape, true);
+    return () => window.removeEventListener("keydown", handleDropdownEscape, true);
+  }, [isOpen]);
   const [mounted, setMounted] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 

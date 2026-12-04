@@ -7,6 +7,19 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 export default function WorkspaceSwitcher() {
   const { workspaces, activeWorkspace, switchWorkspace, createWorkspace, renameWorkspace, deleteWorkspace } = useWorkspace();
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleDropdownEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleDropdownEscape, true);
+    return () => window.removeEventListener("keydown", handleDropdownEscape, true);
+  }, [isOpen]);
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
