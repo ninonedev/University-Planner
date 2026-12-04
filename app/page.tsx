@@ -5382,39 +5382,6 @@ handleJumpToPage={handleJumpToPage}
                       </div>
                     </div>
 
-                    {/* Course Library Behavior */}
-                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="font-semibold text-sm text-white">Remember Last Presentation Page</div>
-                        <p className="text-xs text-zinc-400 leading-relaxed">
-                          Save your current slide page automatically and resume from that exact page whenever you reopen a presentation in the Library.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={autoResumeFolderDoc}
-                        onClick={() => {
-                          const next = !autoResumeFolderDoc;
-                          setAutoResumeFolderDoc(next);
-                          if (typeof window !== "undefined") {
-                            localStorage.setItem("uni_planner_auto_resume_folder_doc", String(next));
-                          }
-                        }}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-200 ease-in-out focus:outline-none ${
-                          autoResumeFolderDoc
-                            ? "bg-indigo-500/80 border-indigo-400/60 shadow-[0_0_12px_rgba(99,102,241,0.4)]"
-                            : "bg-white/10 border-white/15"
-                        }`}
-                      >
-                        <span
-                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
-                            autoResumeFolderDoc ? "translate-x-5" : "translate-x-0"
-                          }`}
-                        />
-                      </button>
-                    </div>
-
                     {/* Fast Jump Modules */}
                     <div className="space-y-2">
                       <div className="text-xs font-semibold text-zinc-300 px-1">Quick Navigation</div>
@@ -5542,7 +5509,38 @@ handleJumpToPage={handleJumpToPage}
                       
 
                       {/* Bracket Auto-Pair */}
-                      
+
+                    {/* Course Library Behavior */}
+                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-sm text-white">Remember Last Presentation Page</div>
+                        <p className="text-xs text-zinc-400 leading-relaxed">
+                          Save your current slide page automatically and resume from that exact page whenever you reopen a presentation in the Library.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={autoResumeFolderDoc}
+                        onClick={() => {
+                          const next = !autoResumeFolderDoc;
+                          setAutoResumeFolderDoc(next);
+                          if (typeof window !== "undefined") {
+                            localStorage.setItem("uni_planner_auto_resume_folder_doc", String(next));
+                          }
+                        }}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-200 ease-in-out focus:outline-none ${
+                          autoResumeFolderDoc
+                            ? "bg-indigo-500/80 border-indigo-400/60 shadow-[0_0_12px_rgba(99,102,241,0.4)]"
+                            : "bg-white/10 border-white/15"
+                        }`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
+                            autoResumeFolderDoc ? "translate-x-5" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
                     </div>
                   </div>
                 )}
