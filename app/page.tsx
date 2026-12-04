@@ -2385,6 +2385,30 @@ Return JSON array with properties:
     };
   }, []);
 
+  // Global Escape handler: close top-level modals & prevent macOS fullscreen exit
+  useEffect(() => {
+    const handleGlobalEscapeCapture = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (isShortcutsOpen) { e.preventDefault(); e.stopPropagation(); setIsShortcutsOpen(false); return; }
+      if (isPdfModalOpen) { e.preventDefault(); e.stopPropagation(); setIsPdfModalOpen(false); return; }
+      if (isSyncModalOpen) { e.preventDefault(); e.stopPropagation(); setIsSyncModalOpen(false); return; }
+      if (isFolderModalOpen) { e.preventDefault(); e.stopPropagation(); setIsFolderModalOpen(false); return; }
+      if (isTrashOpen) { e.preventDefault(); e.stopPropagation(); setIsTrashOpen(false); return; }
+      if (isSettingsModalOpen) { e.preventDefault(); e.stopPropagation(); setIsSettingsModalOpen(false); return; }
+    };
+    const preventBrowserFullscreenExit = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", handleGlobalEscapeCapture, true);
+    window.addEventListener("keydown", preventBrowserFullscreenExit);
+    return () => {
+      window.removeEventListener("keydown", handleGlobalEscapeCapture, true);
+      window.removeEventListener("keydown", preventBrowserFullscreenExit);
+    };
+  }, [isShortcutsOpen, isPdfModalOpen, isSyncModalOpen, isFolderModalOpen, isTrashOpen, isSettingsModalOpen]);
+
   const distinctCoursesOnly = useMemo(() => {
     // Collect proper course titles from timetable
     const fromClasses = (scheduleClasses || [])

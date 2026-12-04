@@ -1090,6 +1090,32 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeBookId, isFullScreen, closeReader]);
 
+  useEffect(() => {
+    const handleBooksEscapeCapture = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (isFolderModalOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsFolderModalOpen(false);
+        return;
+      }
+      if (isFullScreen) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsFullScreen(false);
+        setPdfZoom(100);
+        return;
+      }
+      if (activeBookId) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeReader();
+      }
+    };
+    window.addEventListener("keydown", handleBooksEscapeCapture, true);
+    return () => window.removeEventListener("keydown", handleBooksEscapeCapture, true);
+  }, [isFolderModalOpen, isFullScreen, activeBookId, closeReader]);
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;

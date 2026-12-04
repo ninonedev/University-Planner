@@ -294,25 +294,34 @@ export default function SpotlightCommandPalette({
     setSelectedIndex(0);
   }, [query, selectedCategory]);
 
-  // Keyboard navigation
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (results.length > 0 ? (prev + 1) % results.length : 0));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (results.length > 0 ? (prev - 1 + results.length) % results.length : 0));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (results[selectedIndex]) {
-        results[selectedIndex].action();
+  // Global capture-phase keyboard navigation while Command Hub is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const onWinKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         onClose();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        e.stopPropagation();
+        setSelectedIndex((prev) => (results.length > 0 ? (prev + 1) % results.length : 0));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        e.stopPropagation();
+        setSelectedIndex((prev) => (results.length > 0 ? (prev - 1 + results.length) % results.length : 0));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (results[selectedIndex]) {
+          results[selectedIndex].action();
+          onClose();
+        }
       }
-    }
-  };
+    };
+    window.addEventListener("keydown", onWinKeyDown, true);
+    return () => window.removeEventListener("keydown", onWinKeyDown, true);
+  }, [isOpen, results, selectedIndex, onClose]);
 
   // Scroll active item into view smoothly
   useEffect(() => {
@@ -345,7 +354,6 @@ export default function SpotlightCommandPalette({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
             placeholder="Search notes, deadlines, course targets, or commands..."
             className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 outline-none font-medium"
           />
@@ -395,7 +403,7 @@ export default function SpotlightCommandPalette({
               </button>
             );
           })}
-          <div className="ml-auto text-[11px] font-mono text-zinc-500 whitespace-nowrap shrink-0">
+          <div className="ml-auto text-[11px] font-mono text-zinc-500 whitespace-nowrap shrink-0 whitespace-nowrap shrink-0">
             {results.length} result{results.length === 1 ? "" : "s"}
           </div>
         </div>

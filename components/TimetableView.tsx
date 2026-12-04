@@ -139,6 +139,19 @@ export default function TimetableView({
 
   // Export Modal state
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isAddModalOpen && !isExportModalOpen) return;
+    const handleTimetableEscapeCapture = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (isAddModalOpen) setIsAddModalOpen(false);
+      if (isExportModalOpen) setIsExportModalOpen(false);
+    };
+    window.addEventListener("keydown", handleTimetableEscapeCapture, true);
+    return () => window.removeEventListener("keydown", handleTimetableEscapeCapture, true);
+  }, [isAddModalOpen, isExportModalOpen]);
   const [exportFileName, setExportFileName] = useState("university-timetable.ics");
   const [exportLocation, setExportLocation] = useState("Downloads");
 
