@@ -6,9 +6,8 @@ if (typeof window !== "undefined") {
 }
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } from "react";
-import {
-  createPortal } from "react-dom";
-import {
+import { createPortal } from "react-dom";
+import { LayoutGrid,
   BookOpen,
   Upload,
   Trash2,
@@ -29,8 +28,7 @@ import {
   ChevronRight,
   PanelLeft,
   ChevronUp,
-  ChevronDown,
-} from "lucide-react";
+  ChevronDown, } from "lucide-react";
 import {
   StoredBook,
   CustomBookFolder,
@@ -770,6 +768,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const pageInputRef = useRef<HTMLInputElement | null>(null);
   const pdfSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [showThumbnails, setShowThumbnails] = useState(false);
+  const [isLibrarySidebarCollapsed, setIsLibrarySidebarCollapsed] = useState(false);
   const [isPdfSearchOpen, setIsPdfSearchOpen] = useState(false);
   const [pdfSearchQuery, setPdfSearchQuery] = useState("");
   const [pdfSearchMatches, setPdfSearchMatches] = useState<number[]>([]);
@@ -1312,7 +1311,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
       )}
 
       <div className={isFullScreen ? "fixed inset-0 z-50 flex w-screen h-screen overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 h-[calc(100vh-170px)] min-h-[560px] max-h-[920px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10"}>
-        <div className={isFullScreen ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
+        <div className={isFullScreen || isLibrarySidebarCollapsed ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />
             <input
@@ -1506,6 +1505,20 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
             >
               <div className={`flex items-center justify-between px-4 py-2.5 border-b border-white/10 shrink-0 z-20 ${isFullScreen ? "bg-[#0d0e14]/95" : "bg-white/[0.02]"}`}>
                 <div className="flex items-center gap-2.5 truncate">
+                  {!isFullScreen && (
+                    <button
+                      type="button"
+                      onClick={() => setIsLibrarySidebarCollapsed((prev) => !prev)}
+                      className={`p-1.5 rounded-xl border transition cursor-pointer shrink-0 ${
+                        isLibrarySidebarCollapsed
+                          ? "apple-liquid-glass-active text-indigo-300 border-indigo-400/40"
+                          : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
+                      }`}
+                      title={isLibrarySidebarCollapsed ? "Show Course Library Sidebar" : "Collapse Course Library Sidebar"}
+                    >
+                      <PanelLeft className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   <FileText className="w-4 h-4 text-indigo-400 shrink-0" />
                   {isRenamingTitle ? (
                     <input
@@ -1566,7 +1579,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                     }`}
                     title="Toggle Slide Thumbnails"
                   >
-                    <PanelLeft className="w-3.5 h-3.5" />
+                    <LayoutGrid className="w-3.5 h-3.5" />
                   </button>
 
                   <button
