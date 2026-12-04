@@ -1,16 +1,13 @@
 "use client";
 
+import DailyExecutionRing from "@/components/DailyExecutionRing";
+import ProfileCalibrationPanel from "@/components/ProfileCalibrationPanel";
 import {
-  WorkspaceProvider,
-  useWorkspace } from "@/contexts/WorkspaceContext";
-import StorageInsights from "@/components/StorageInsights";
-import BackupRestoreManager from "@/components/BackupRestoreManager";
-import AISettingsModal from "@/components/AISettingsModal";
-import { WelcomeOverlay } from "@/components/WelcomeOverlay";
-import OnboardingProfileModal from "@/components/OnboardingProfileModal";
-import {
+  DEFAULT_CALIBRATION,
   StudyProfile,
+  computeDailyExecution,
   loadStudyProfile,
+  toLocalDateKey,
 } from "@/lib/studyTelemetry";
 import PomodoroEngine from "@/components/PomodoroEngine";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
@@ -469,7 +466,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   
 
-  const [settingsTab, setSettingsTab] = useState<"overview" | "editor" | "schedule" | "notifications" | "ai" | "data" | "shortcuts" | "trash" | "about">("overview");
+  const [settingsTab, setSettingsTab] = useState<"profile" | "overview" | "editor" | "schedule" | "notifications" | "ai" | "data" | "shortcuts" | "trash" | "about">("overview");
   const [editorAutoPair, setEditorAutoPair] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_pref_auto_pair");
@@ -2527,6 +2524,38 @@ Return JSON array with properties:
     };
   }, [studySessions]);
 
+  const dailyExecutionSnapshot = useMemo(() => {
+  const cal = studyProfile?.calibration || DEFAULT_CALIBRATION;
+  const todayKey = toLocalDateKey(new Date());
+  const todayFocusMins = studySessions
+    .filter((s) => s.date === todayKey)
+    .reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
+  const completedTodos = quickTodos.filter((t) => t.completed).length;
+  const completedTopics = examReadiness.reduce(
+    (acc, ex) => acc + (ex.topics || []).filter((tp) => tp.completed).length,
+    0
+  );
+  return computeDailyExecution(todayFocusMins, 0, completedTodos + completedTopics, cal);
+}, [studySessions, quickTodos, examReadiness, studyProfile]);
+
+const nextExamTopic = useMemo(() => {
+  const todayKey = toLocalDateKey(new Date());
+  const upcoming = [...examReadiness]
+    .filter((e) => e.examDate >= todayKey)
+    .sort((a, b) => a.examDate.localeCompare(b.examDate));
+  for (const ex of upcoming) {
+    const next = (ex.topics || []).find((t) => !t.completed);
+    if (next) {
+      return {
+        course: ex.courseCode || ex.title,
+        examTitle: ex.title,
+        topicTitle: next.name,
+      };
+    }
+  }
+  return null;
+}, [examReadiness]);
+
   const currentWeekDays = useMemo(() => {
     const monday = getMonday(selectedDate);
     const days = [];
@@ -3972,6 +4001,18 @@ handleJumpToPage={handleJumpToPage}
           />
         )}
 
+        <div className="fixed top-4 right-5 z-[850] pointer-events-auto">
+          <DailyExecutionRing
+            snapshot={dailyExecutionSnapshot}
+            profile={studyProfile}
+            onOpenAnalytics={() => setActiveTab("analytics")}
+            onOpenProfile={() => {
+              setSettingsTab("profile");
+              setIsSettingsOpen(true);
+            }}
+          />
+        </div>
+
         <PomodoroEngine
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -3979,6 +4020,8 @@ handleJumpToPage={handleJumpToPage}
           studySessions={studySessions}
           toLocalDateString={toLocalDateString}
           onSessionComplete={(session) => setStudySessions((prev) => [session, ...prev])}
+          calibration={studyProfile?.calibration || DEFAULT_CALIBRATION}
+          nextExamTopic={nextExamTopic}
           triggerInAppNotification={triggerInAppNotification}
         />
 
@@ -5391,6 +5434,17 @@ handleJumpToPage={handleJumpToPage}
 
               {/* Body */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-white">
+                {settingsTab === "profile" && (
+                  <ProfileCalibrationPanel
+                    profile={studyProfile}
+                    onSaveProfile={(updated) => setStudyProfile(updated)}
+                    onOpenWizard={() => {
+                      setOnboardingMode("recalibrate");
+                      setIsOnboardingOpen(true);
+                    }}
+                  />
+                )}
+
                 {settingsTab === "overview" && (
                   <div className="space-y-6 animate-in fade-in duration-150">
                     {/* Welcome Banner Card */}
