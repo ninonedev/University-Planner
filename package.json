@@ -1,6 +1,6 @@
 {
   "name": "uni-planner",
-  "version": "0.1.0",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,8 @@
     "lint": "eslint",
     "checkpoint": "bash scripts/checkpoint.sh",
     "autosave": "bash scripts/autosave.sh",
-    "restore": "git reset --hard"
+    "restore": "git reset --hard",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@blocknote/core": "^0.55.0",

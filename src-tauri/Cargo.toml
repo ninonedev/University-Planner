@@ -1,10 +1,10 @@
 [package]
 name = "app"
-version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
-license = ""
-repository = ""
+version = "2.4.0"
+description = "Uni Planner — Local-First Academic Workspace"
+authors = ["Nino (ninonedev)"]
+license = "MIT"
+repository = "https://github.com/ninonedev/University-Planner"
 edition = "2024"
 rust-version = "1.90"
 

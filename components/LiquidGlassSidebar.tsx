@@ -119,6 +119,12 @@ export default function LiquidGlassSidebar({
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [isMacDesktop, setIsMacDesktop] = useState(false);
+
+  React.useEffect(() => {
+    const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+    setIsMacDesktop(inTauri && /Mac/i.test(navigator.platform || navigator.userAgent || ""));
+  }, []);
   const [storageUsageLabel, setStorageUsageLabel] = useState<string>("Local");
   const [backupDaysLabel, setBackupDaysLabel] = useState<string>("No .zip");
 
@@ -183,8 +189,15 @@ export default function LiquidGlassSidebar({
     <aside
       className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
         collapsed ? "w-16" : "w-80"
-      }`}
+      } ${isMacDesktop ? "pt-9" : ""}`}
     >
+      {isMacDesktop && (
+        <div
+          data-tauri-drag-region
+          className="absolute top-0 left-0 right-0 h-8 rounded-t-3xl z-40"
+        />
+      )}
+
       {/* Header: Workspace Switcher */}
       {collapsed ? (
         <div className="pb-2.5 border-b border-white/10 shrink-0 flex justify-center">

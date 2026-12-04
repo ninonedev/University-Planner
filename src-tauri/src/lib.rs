@@ -11,6 +11,11 @@ pub fn run() {
             .build(),
         )?;
       }
+      #[cfg(target_os = "macos")]
+      {
+        let menu = tauri::menu::Menu::default(app.handle())?;
+        app.set_menu(menu)?;
+      }
       Ok(())
     })
     .run(tauri::generate_context!())

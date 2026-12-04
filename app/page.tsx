@@ -3437,15 +3437,12 @@ Active Content: ${activePage?.markdown || "None"}`;
     window.addEventListener("uni_planner_books_updated", handleBooksUpdate);
     return () => window.removeEventListener("uni_planner_books_updated", handleBooksUpdate);
   }, []);
-
-  const [isMacDesktop, setIsMacDesktop] = useState(false);
   const [isTauriDesktop, setIsTauriDesktop] = useState(false);
   const [vaultGuardDismissed, setVaultGuardDismissed] = useState(true);
 
   useEffect(() => {
     const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
     setIsTauriDesktop(inTauri);
-    setIsMacDesktop(inTauri && /Mac/i.test(navigator.platform || navigator.userAgent || ""));
     setVaultGuardDismissed(localStorage.getItem("uni_planner_vault_guard_dismissed") === "true");
   }, []);
 
@@ -3511,9 +3508,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           {/* Top Bar Header - Always stable & fixed on top across all tabs */}
           <div
             data-tauri-drag-region
-            className={`w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0 ${
-              isMacDesktop ? "pl-16" : ""
-            }`}
+            className="w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0"
           >
             <div className="flex items-center gap-2.5">
               <div
@@ -6106,7 +6101,7 @@ handleJumpToPage={handleJumpToPage}
                         Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
                       </p>
                       <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 font-mono">
-                        <span>Version 0.1.0 (Desktop & Web)</span>
+                        <span>Version 2.4.0 (Desktop & Web)</span>
                         <span>·</span>
                         <span>Storage: On-Device IndexedDB + localStorage</span>
                       </div>
