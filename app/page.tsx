@@ -5543,6 +5543,7 @@ handleJumpToPage={handleJumpToPage}
                       </button>
                     </div>
                   </div>
+                  </div>
                 )}
 
                 {settingsTab === "schedule" && (
