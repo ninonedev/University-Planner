@@ -13,6 +13,7 @@ import {
   Compass,
   FileText,
   GraduationCap,
+  HardDrive,
   Layers,
   Library,
   Moon,
@@ -118,6 +119,32 @@ export default function LiquidGlassSidebar({
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [storageUsageLabel, setStorageUsageLabel] = useState<string>("Local");
+  const [backupDaysLabel, setBackupDaysLabel] = useState<string>("No .zip");
+
+  React.useEffect(() => {
+    const refreshHealth = async () => {
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
+          setStorageUsageLabel(`${usedMb} MB`);
+        }
+      } catch {}
+      try {
+        const lastRaw = localStorage.getItem("uni_planner_last_backup_at");
+        if (lastRaw) {
+          const days = Math.floor((Date.now() - Number(lastRaw)) / (1000 * 60 * 60 * 24));
+          setBackupDaysLabel(days === 0 ? "Backed up today" : `Backup ${days}d ago`);
+        } else {
+          setBackupDaysLabel("Backup due");
+        }
+      } catch {}
+    };
+    refreshHealth();
+    window.addEventListener("uni_planner_backup_updated", refreshHealth);
+    return () => window.removeEventListener("uni_planner_backup_updated", refreshHealth);
+  }, []);
   const [hasMounted, setHasMounted] = useState(false);
 
   React.useEffect(() => {
@@ -541,6 +568,23 @@ export default function LiquidGlassSidebar({
           >
             <Settings className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Settings</span>}
+          </button>
+        )}
+
+        {!collapsed && openSettings && (
+          <button
+            type="button"
+            onClick={openSettings}
+            title="Storage & Backup Health"
+            className="flex items-center justify-between w-full px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 text-[10px] font-mono text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <HardDrive className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span>{storageUsageLabel}</span>
+            </span>
+            <span className={backupDaysLabel === "Backup due" ? "text-amber-300" : "text-zinc-400"}>
+              {backupDaysLabel}
+            </span>
           </button>
         )}
 

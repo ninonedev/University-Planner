@@ -719,6 +719,20 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     if (soundEffectsEnabled) {
       playChime();
     }
+    if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window && (type === "timer" || type === "exam")) {
+      import("@tauri-apps/plugin-notification")
+        .then(async ({ isPermissionGranted, requestPermission, sendNotification }) => {
+          let granted = await isPermissionGranted();
+          if (!granted) {
+            const perm = await requestPermission();
+            granted = perm === "granted";
+          }
+          if (granted) {
+            sendNotification({ title, body });
+          }
+        })
+        .catch(() => {});
+    }
     if (!inAppToastAlerts) return;
     const newAlert: InAppAlert = {
       id: "alert-" + Date.now(),
@@ -2317,6 +2331,10 @@ Return JSON array with properties:
       link.download = `UniPlanner_Backup_${dateStr}.zip`;
       link.click();
       URL.revokeObjectURL(url);
+      try {
+        localStorage.setItem("uni_planner_last_backup_at", String(Date.now()));
+        window.dispatchEvent(new Event("uni_planner_backup_updated"));
+      } catch {}
       triggerInAppNotification("Backup Complete", "Downloaded UniPlanner .zip archive.", "info");
     } catch (err) {
       triggerInAppNotification("Backup Error", "Failed to package backup.", "info");
@@ -3414,6 +3432,22 @@ Active Content: ${activePage?.markdown || "None"}`;
     return () => window.removeEventListener("uni_planner_books_updated", handleBooksUpdate);
   }, []);
 
+  const isMacDesktop =
+    typeof window !== "undefined" &&
+    "__TAURI_INTERNALS__" in window &&
+    /Mac/i.test(navigator.platform || navigator.userAgent || "");
+  const isTauriDesktop =
+    typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  const [vaultGuardDismissed, setVaultGuardDismissed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("uni_planner_vault_guard_dismissed") === "true";
+  });
+  const showFirstLaunchVaultGuard =
+    isTauriDesktop &&
+    !vaultGuardDismissed &&
+    pages.length <= 1 &&
+    scheduleClasses.length === 0;
+
   const safeTrashedCount =
     (trashedPages?.length || 0) +
     (trashedFolders?.length || 0) +
@@ -3468,7 +3502,12 @@ Active Content: ${activePage?.markdown || "None"}`;
         <section className="flex-1 flex flex-col liquid-glass-panel rounded-2xl overflow-hidden p-4 pb-2 relative transition-all duration-300">
           
           {/* Top Bar Header - Always stable & fixed on top across all tabs */}
-          <div className="w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0">
+          <div
+            data-tauri-drag-region
+            className={`w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0 ${
+              isMacDesktop ? "pl-16" : ""
+            }`}
+          >
             <div className="flex items-center gap-2.5">
               <div
                 title={saveStatus === "saving" ? "Saving changes..." : "All changes saved to disk"}
