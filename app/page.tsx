@@ -3680,11 +3680,11 @@ Active Content: ${activePage?.markdown || "None"}`;
                 initialCourse={hubSelectedCourse}
                 onGenerateStudyPlan={handleGenerateStudyPlan}
                 scheduleClasses={scheduleClasses}
+                decks={decks}
                 folders={folders}
                 pages={pages}
                 tasks={tasks}
                 examReadiness={examReadiness}
-                decks={decks}
                 studySessions={studySessions}
                 onToggleTask={toggleTask}
                 onJumpToPage={handleJumpToPage}

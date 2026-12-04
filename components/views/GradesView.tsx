@@ -21,6 +21,7 @@ import {
   CalendarPlus,
 } from "lucide-react";
 import type { ExamReadinessCourse } from "@/app/page";
+import type { FlashcardDeck } from "@/lib/storage";
 
 interface NoteFolder {
   id: string;
@@ -42,6 +43,7 @@ interface GradesViewProps {
   examReadiness: ExamReadinessCourse[];
   setExamReadiness: React.Dispatch<React.SetStateAction<ExamReadinessCourse[]>>;
   setTrashedExams: React.Dispatch<React.SetStateAction<ExamReadinessCourse[]>>;
+  decks?: FlashcardDeck[];
   folders: NoteFolder[];
   pages: PageDoc[];
   setActivePageId: (id: string) => void;
@@ -71,6 +73,7 @@ export default function GradesView({
   examReadiness,
   setExamReadiness,
   setTrashedExams,
+  decks = [],
   folders,
   pages,
   setActivePageId,
@@ -684,18 +687,46 @@ export default function GradesView({
                 </div>
 
                 {/* Progress Bar with Liquid Glow */}
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs text-zinc-400 font-mono">
-                    <span>Revision Progress ({finishedCount}/{totalCount} topics)</span>
-                    <span className="text-white font-semibold">{pct}%</span>
-                  </div>
-                  <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden border border-white/5 p-[1px]">
-                    <div
-                      className="bg-gradient-to-r from-amber-500 via-emerald-400 to-indigo-500 h-full rounded-full transition-all duration-300"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
+                {(() => {
+                  const codeKey = (exam.courseCode || "").trim().toLowerCase();
+                  const titleKey = (exam.title || "").trim().toLowerCase();
+                  const matchedDecks = (decks || []).filter((d) => {
+                    const hay = `${d.course || ""} ${d.subject || ""} ${d.title || ""}`.toLowerCase();
+                    return (codeKey && hay.includes(codeKey)) || (titleKey && hay.includes(titleKey));
+                  });
+                  const allLinkedCards = matchedDecks.flatMap((d) => d.cards || []);
+                  const totalLinked = allLinkedCards.length;
+                  const masteredLinked = allLinkedCards.filter(
+                    (c) => (c.intervalDays || 0) >= 3 || (c.easeFactor || 2.5) >= 2.6
+                  ).length;
+                  const flashcardMastery = totalLinked > 0 ? Math.round((masteredLinked / totalLinked) * 100) : null;
+                  return (
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 font-mono tabular-nums">
+                        <span>Revision Progress ({finishedCount}/{totalCount} topics)</span>
+                        <div className="flex items-center gap-2.5">
+                          {flashcardMastery !== null && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab("flashcards")}
+                              className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 hover:bg-indigo-500/25 transition cursor-pointer"
+                              title="Open linked flashcard decks"
+                            >
+                              Flashcard Mastery: {flashcardMastery}% ({masteredLinked}/{totalLinked})
+                            </button>
+                          )}
+                          <span className="text-white font-semibold">{pct}%</span>
+                        </div>
+                      </div>
+                      <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden border border-white/5 p-[1px]">
+                        <div
+                          className="bg-gradient-to-r from-amber-500 via-emerald-400 to-indigo-500 h-full rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Topics Checklist */}
                 <div className="space-y-2 pt-1">

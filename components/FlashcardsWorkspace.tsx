@@ -203,6 +203,13 @@ export default function FlashcardsWorkspace({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {decks.map((deck) => {
             const cardCount = deck.cards?.length || 0;
+            const nowMs = Date.now();
+            const dueCount = (deck.cards || []).filter(
+              (c) => !c.nextReviewDate || new Date(c.nextReviewDate).getTime() <= nowMs
+            ).length;
+            const masteredCount = (deck.cards || []).filter(
+              (c) => (c.intervalDays || 0) >= 3 || (c.easeFactor || 2.5) >= 2.6
+            ).length;
             return (
               <div
                 key={deck.id}
@@ -232,9 +239,22 @@ export default function FlashcardsWorkspace({
                   <h4 className="text-sm font-semibold text-white leading-snug drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                     {deck.title}
                   </h4>
-                  <p className="text-[11px] text-zinc-400 font-mono mt-1">
-                    {cardCount} {cardCount === 1 ? "card" : "cards"}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    <span className="text-[11px] text-zinc-400 font-mono tabular-nums">
+                      {cardCount} {cardCount === 1 ? "card" : "cards"}
+                    </span>
+                    {cardCount > 0 && (
+                      dueCount > 0 ? (
+                        <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                          {dueCount} due today
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                          All caught up ({masteredCount}/{cardCount} mastered)
+                        </span>
+                      )
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-2 pt-3 border-t border-white/[0.08]">
