@@ -3432,16 +3432,17 @@ Active Content: ${activePage?.markdown || "None"}`;
     return () => window.removeEventListener("uni_planner_books_updated", handleBooksUpdate);
   }, []);
 
-  const isMacDesktop =
-    typeof window !== "undefined" &&
-    "__TAURI_INTERNALS__" in window &&
-    /Mac/i.test(navigator.platform || navigator.userAgent || "");
-  const isTauriDesktop =
-    typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-  const [vaultGuardDismissed, setVaultGuardDismissed] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    return localStorage.getItem("uni_planner_vault_guard_dismissed") === "true";
-  });
+  const [isMacDesktop, setIsMacDesktop] = useState(false);
+  const [isTauriDesktop, setIsTauriDesktop] = useState(false);
+  const [vaultGuardDismissed, setVaultGuardDismissed] = useState(true);
+
+  useEffect(() => {
+    const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+    setIsTauriDesktop(inTauri);
+    setIsMacDesktop(inTauri && /Mac/i.test(navigator.platform || navigator.userAgent || ""));
+    setVaultGuardDismissed(localStorage.getItem("uni_planner_vault_guard_dismissed") === "true");
+  }, []);
+
   const showFirstLaunchVaultGuard =
     isTauriDesktop &&
     !vaultGuardDismissed &&
