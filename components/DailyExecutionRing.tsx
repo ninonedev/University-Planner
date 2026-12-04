@@ -12,6 +12,7 @@ interface DailyExecutionRingProps {
   profile: StudyProfile | null;
   onOpenAnalytics: () => void;
   onOpenProfile: () => void;
+  collapsed?: boolean;
 }
 
 export default function DailyExecutionRing({
@@ -19,25 +20,99 @@ export default function DailyExecutionRing({
   profile,
   onOpenAnalytics,
   onOpenProfile,
+  collapsed = false,
 }: DailyExecutionRingProps) {
   const radius = 7;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, snapshot.score));
   const dashOffset = circumference - (clamped / 100) * circumference;
 
+  if (collapsed) {
+    return (
+      <div className="flex flex-col items-center gap-1.5 mb-1.5">
+        {profile && (
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            title={`${profile.name} · Profile & Calibration`}
+            className="w-8 h-8 rounded-xl overflow-hidden bg-indigo-500/20 border border-white/15 flex items-center justify-center hover:border-white/30 transition cursor-pointer"
+          >
+            {profile.avatarDataUrl ? (
+              <img src={profile.avatarDataUrl} alt={profile.name} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-[10px] font-mono font-bold text-indigo-200">
+                {getInitials(profile.name)}
+              </span>
+            )}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onOpenAnalytics}
+          title={`Daily Target: ${clamped}%`}
+          className="p-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer"
+        >
+          <svg className="w-[18px] h-[18px] -rotate-90" viewBox="0 0 18 18">
+            <circle cx="9" cy="9" r={radius} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2.2" />
+            <circle
+              cx="9"
+              cy="9"
+              r={radius}
+              fill="none"
+              stroke={snapshot.isComplete ? "#34d399" : "#818cf8"}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+              className="transition-all duration-500"
+            />
+          </svg>
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-1.5 shrink-0">
+    <div className="flex items-center justify-between gap-1.5 w-full mb-1.5">
+      {profile ? (
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          title="Profile & Calibration Settings"
+          className="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer active:scale-[0.98]"
+        >
+          <div className="w-6 h-6 rounded-lg overflow-hidden bg-indigo-500/20 border border-white/15 flex items-center justify-center shrink-0">
+            {profile.avatarDataUrl ? (
+              <img
+                src={profile.avatarDataUrl}
+                alt={profile.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-[10px] font-mono font-bold text-indigo-200">
+                {getInitials(profile.name)}
+              </span>
+            )}
+          </div>
+          <span className="text-xs font-medium text-zinc-200 truncate">
+            {profile.name}
+          </span>
+        </button>
+      ) : (
+        <div className="flex-1" />
+      )}
+
       <button
         type="button"
         onClick={onOpenAnalytics}
         title={`Daily Target: ${clamped}% · Focus ${snapshot.focusMinutes}/${snapshot.focusTarget}m · Output ${snapshot.outputCount}/${snapshot.outputTarget}`}
-        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition cursor-pointer backdrop-blur-md active:scale-95 ${
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer shrink-0 active:scale-95 ${
           snapshot.isComplete
-            ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200 shadow-[0_0_14px_rgba(52,211,153,0.22)]"
+            ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
             : "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-zinc-200"
         }`}
       >
-        <svg className="w-[18px] h-[18px] -rotate-90 shrink-0" viewBox="0 0 18 18">
+        <svg className="w-[16px] h-[16px] -rotate-90 shrink-0" viewBox="0 0 18 18">
           <circle
             cx="9"
             cy="9"
@@ -63,32 +138,6 @@ export default function DailyExecutionRing({
           {clamped}%
         </span>
       </button>
-
-      {profile && (
-        <button
-          type="button"
-          onClick={onOpenProfile}
-          title="Profile & Calibration Settings"
-          className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer backdrop-blur-md active:scale-95"
-        >
-          <div className="w-5 h-5 rounded-lg overflow-hidden bg-indigo-500/20 border border-white/15 flex items-center justify-center shrink-0">
-            {profile.avatarDataUrl ? (
-              <img
-                src={profile.avatarDataUrl}
-                alt={profile.name}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="text-[9px] font-mono font-bold text-indigo-200">
-                {getInitials(profile.name)}
-              </span>
-            )}
-          </div>
-          <span className="text-[11px] font-medium text-zinc-200 max-w-[96px] truncate hidden sm:inline">
-            {profile.name}
-          </span>
-        </button>
-      )}
     </div>
   );
 }

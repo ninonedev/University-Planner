@@ -3542,6 +3542,18 @@ Active Content: ${activePage?.markdown || "None"}`;
     <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`}>
       {/* Floating Liquid Glass Sidebar */}
       <LiquidGlassSidebar
+        profileSlot={
+          <DailyExecutionRing
+            snapshot={dailyExecutionSnapshot}
+            profile={studyProfile}
+            collapsed={sidebarCollapsed}
+            onOpenAnalytics={() => setActiveTab("analytics")}
+            onOpenProfile={() => {
+              setSettingsTab("profile");
+              setIsSettingsModalOpen(true);
+            }}
+          />
+        }
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         openSettings={() => setIsSettingsModalOpen(true)}
@@ -4011,19 +4023,7 @@ handleJumpToPage={handleJumpToPage}
           />
         )}
 
-        <div className="fixed top-4 right-5 z-[850] pointer-events-auto">
-          <DailyExecutionRing
-            snapshot={dailyExecutionSnapshot}
-            profile={studyProfile}
-            onOpenAnalytics={() => setActiveTab("analytics")}
-            onOpenProfile={() => {
-              setSettingsTab("profile");
-              setIsSettingsModalOpen(true);
-            }}
-          />
-        </div>
-
-        <PomodoroEngine
+<PomodoroEngine
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           courses={distinctCoursesOnly}

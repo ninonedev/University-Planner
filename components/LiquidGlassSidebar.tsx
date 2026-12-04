@@ -54,6 +54,7 @@ interface LiquidGlassSidebarProps {
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   openSettings?: () => void;
+  profileSlot?: React.ReactNode;
   openSearch?: () => void;
   openTrash?: () => void;
   trashCount?: number;
@@ -98,6 +99,7 @@ export default function LiquidGlassSidebar({
   activeTab,
   setActiveTab,
   openSettings,
+  profileSlot,
   openSearch,
   openTrash,
   trashCount = 0,
@@ -572,6 +574,7 @@ export default function LiquidGlassSidebar({
 
       {/* Bottom Controls */}
       <div className="pt-2.5 mt-auto border-t border-white/10 space-y-1 shrink-0">
+        {profileSlot}
         {openSettings && (
           <button
             onClick={openSettings}
