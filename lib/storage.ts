@@ -709,6 +709,10 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
     // 1. Pack workspaces configuration
     const workspacesJson = localStorage.getItem("uni_planner_workspaces") || "[]";
     zip.file("workspaces.json", workspacesJson);
+    const profileJson = localStorage.getItem("uni_planner_study_profile");
+    if (profileJson) {
+      zip.file("profile_calibration.json", profileJson);
+    }
 
     // 2. Package ALL data files from Documents/UniPlanner/data/ (tasks, grades, quick_todos for all workspaces)
     const dataFolder = zip.folder("data");
@@ -839,6 +843,11 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
     if (wsFile) {
       const wsText = await wsFile.async("text");
       localStorage.setItem("uni_planner_workspaces", wsText);
+    }
+    const profileFile = zip.file("profile_calibration.json");
+    if (profileFile) {
+      const profileText = await profileFile.async("text");
+      localStorage.setItem("uni_planner_study_profile", profileText);
     }
 
     // 2. Restore all data/ files (handles all semesters/workspaces)

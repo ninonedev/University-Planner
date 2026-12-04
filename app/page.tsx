@@ -2366,6 +2366,95 @@ Return JSON array with properties:
     }
   };
 
+  const handleImportWorkspaceBackup = async (file: File) => {
+    try {
+      const zip = await JSZip.loadAsync(file);
+      let restoredCount = 0;
+
+      const profileFile = zip.file("profile_calibration.json");
+      if (profileFile) {
+        const rawProfile = await profileFile.async("text");
+        const parsedProfile = JSON.parse(rawProfile);
+        if (parsedProfile && typeof parsedProfile === "object") {
+          localStorage.setItem("uni_planner_study_profile", JSON.stringify(parsedProfile));
+          setStudyProfile(parsedProfile);
+          setIsOnboardingOpen(false);
+          restoredCount++;
+        }
+      }
+
+      const wsFile = zip.file("workspaces.json");
+      if (wsFile) {
+        const wsText = await wsFile.async("text");
+        localStorage.setItem("uni_planner_workspaces", wsText);
+        restoredCount++;
+      }
+
+      const tasksFile = zip.file("tasks.json");
+      if (tasksFile) {
+        const parsed = JSON.parse(await tasksFile.async("text"));
+        if (Array.isArray(parsed)) { setTasks(parsed); restoredCount++; }
+      }
+
+      const gradesFile = zip.file("grades.json");
+      if (gradesFile) {
+        const parsed = JSON.parse(await gradesFile.async("text"));
+        if (Array.isArray(parsed)) { setCourseGrades(parsed); restoredCount++; }
+      }
+
+      const analyticsFile = zip.file("study_analytics.json");
+      if (analyticsFile) {
+        const parsed = JSON.parse(await analyticsFile.async("text"));
+        if (Array.isArray(parsed)) { setStudySessions(parsed); restoredCount++; }
+      }
+
+      const decksFile = zip.file("flashcards.json");
+      if (decksFile) {
+        const parsed = JSON.parse(await decksFile.async("text"));
+        if (Array.isArray(parsed)) { setDecks(parsed); restoredCount++; }
+      }
+
+      const foldersFile = zip.file("folders.json");
+      if (foldersFile) {
+        const parsed = JSON.parse(await foldersFile.async("text"));
+        if (Array.isArray(parsed)) { setFolders(parsed); restoredCount++; }
+      }
+
+      const todosFile = zip.file("quick_todos.json");
+      if (todosFile) {
+        const parsed = JSON.parse(await todosFile.async("text"));
+        if (Array.isArray(parsed)) { setQuickTodos(parsed); restoredCount++; }
+      }
+
+      const noteJsonKeys = Object.keys(zip.files).filter(
+        (k) => (k.startsWith("Notes/") || k.startsWith("notes/")) && k.endsWith(".json")
+      );
+      if (noteJsonKeys.length > 0) {
+        const restoredPages = [];
+        for (const k of noteJsonKeys) {
+          try {
+            const pObj = JSON.parse(await zip.files[k].async("text"));
+            if (pObj && pObj.id) restoredPages.push(pObj);
+          } catch {}
+        }
+        if (restoredPages.length > 0) {
+          setPages(restoredPages);
+          setActivePageId(restoredPages[0].id);
+          restoredCount++;
+        }
+      }
+
+      triggerInAppNotification(
+        "Backup Restored",
+        `Restored ${restoredCount} workspace datasets & local profile from ${file.name}.`,
+        "info"
+      );
+    } catch (err) {
+      console.error("Backup import failed:", err);
+      triggerInAppNotification("Restore Error", "Could not read backup .zip archive.", "info");
+    }
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const isCmd = e.metaKey || e.ctrlKey;
@@ -6110,7 +6199,7 @@ handleJumpToPage={handleJumpToPage}
                     <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Full Workspace Backup (.zip)</div>
-                        <p className="text-[var(--text-muted)]">Download a complete snapshot of all notes, tasks, grades, and attachments.</p>
+                        <p className="text-[var(--text-muted)]">Download a complete snapshot of your local profile, calibration, notes, tasks, grades, and analytics.</p>
                       </div>
                       <button
                         onClick={() => handleExportWorkspaceBackup()}
@@ -6119,6 +6208,27 @@ handleJumpToPage={handleJumpToPage}
                         <Archive className="w-3.5 h-3.5 text-cyan-400" />
                         <span>Download .zip</span>
                       </button>
+                    </div>
+
+                    <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-[var(--text-main)]">Restore Backup (.zip)</div>
+                        <p className="text-[var(--text-muted)]">Import a saved .zip archive on a new PC to restore your local profile, calibration, and all workspace data.</p>
+                      </div>
+                      <label className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm">
+                        <UploadCloud className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Import .zip</span>
+                        <input
+                          type="file"
+                          accept=".zip"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleImportWorkspaceBackup(f);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
                     </div>
                   </div>
                 )}
