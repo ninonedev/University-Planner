@@ -709,7 +709,7 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
     // 1. Pack workspaces configuration
     const workspacesJson = localStorage.getItem("uni_planner_workspaces") || "[]";
     zip.file("workspaces.json", workspacesJson);
-    const profileJson = localStorage.getItem("uni_planner_study_profile");
+    const profileJson = localStorage.getItem("uni_planner_profile_v1");
     if (profileJson) {
       zip.file("profile_calibration.json", profileJson);
     }
@@ -847,7 +847,7 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
     const profileFile = zip.file("profile_calibration.json");
     if (profileFile) {
       const profileText = await profileFile.async("text");
-      localStorage.setItem("uni_planner_study_profile", profileText);
+      localStorage.setItem("uni_planner_profile_v1", profileText);
     }
 
     // 2. Restore all data/ files (handles all semesters/workspaces)
