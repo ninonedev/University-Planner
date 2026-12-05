@@ -4108,6 +4108,7 @@ handleJumpToPage={handleJumpToPage}
               setIsOnboardingOpen(false);
             }}
             onClose={onboardingMode === "recalibrate" ? () => setIsOnboardingOpen(false) : undefined}
+            onRestoreBackup={handleImportWorkspaceBackup}
           />
         )}
 

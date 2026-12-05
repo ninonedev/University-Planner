@@ -9,6 +9,7 @@ import {
   Lock,
   Sliders,
   Trash2,
+  UploadCloud,
   User,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ interface OnboardingProfileModalProps {
   initialProfile?: StudyProfile | null;
   onComplete: (profile: StudyProfile) => void;
   onClose?: () => void;
+  onRestoreBackup?: (file: File) => Promise<void> | void;
 }
 
 export default function OnboardingProfileModal({
@@ -33,6 +35,7 @@ export default function OnboardingProfileModal({
   initialProfile,
   onComplete,
   onClose,
+  onRestoreBackup,
 }: OnboardingProfileModalProps) {
   const [step, setStep] = useState<number>(mode === "recalibrate" ? 1 : 0);
   const [name, setName] = useState<string>(initialProfile?.name || "");
@@ -44,6 +47,8 @@ export default function OnboardingProfileModal({
   );
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
+  const [isRestoringBackup, setIsRestoringBackup] = useState(false);
 
   const totalSteps = 4; // 0: Identity, 1: Rhythm (Q1-Q4), 2: Output (Q5-Q8), 3: Continuity (Q9-Q12)
 
@@ -189,6 +194,45 @@ export default function OnboardingProfileModal({
                   Used locally in your workspace header and telemetry summaries. No email or password required.
                 </p>
               </div>
+
+              {mode === "onboarding" && onRestoreBackup && (
+                <div className="pt-3 border-t border-white/10">
+                  <div className="apple-liquid-glass p-3.5 rounded-2xl border border-white/10 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white">Switching PCs?</div>
+                      <p className="text-[11px] text-zinc-400 mt-0.5">
+                        Restore your local profile, calibration, notes, and tasks from a saved .zip backup.
+                      </p>
+                    </div>
+                    <input
+                      ref={backupInputRef}
+                      type="file"
+                      accept=".zip"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        setIsRestoringBackup(true);
+                        try {
+                          await onRestoreBackup(f);
+                        } finally {
+                          setIsRestoringBackup(false);
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={isRestoringBackup}
+                      onClick={() => backupInputRef.current?.click()}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-50 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer shrink-0"
+                    >
+                      <UploadCloud className="w-3.5 h-3.5" />
+                      <span>{isRestoringBackup ? "Restoring..." : "Restore from .zip"}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
