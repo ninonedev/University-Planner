@@ -113,6 +113,7 @@ import { Compass,
   ListTodo,
   Star,
   BookMarked,
+  Sliders,
 } from "lucide-react";
 import type { EditorHandle } from "@/components/Editor";
 import { 
