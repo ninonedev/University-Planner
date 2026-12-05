@@ -5,6 +5,7 @@ import ProfileCalibrationPanel from "@/components/ProfileCalibrationPanel";
 import {
   DEFAULT_CALIBRATION,
   StudyProfile,
+  computeContinuityStreak,
   computeDailyExecution,
   loadStudyProfile,
   toLocalDateKey,
@@ -1278,6 +1279,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [generatingQuiz, setGeneratingQuiz] = useState(false);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [dismissEveningNudge, setDismissEveningNudge] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isTrashOpen, setIsTrashOpen] = useState(false);
@@ -3433,62 +3435,107 @@ Active Content: ${activePage?.markdown || "None"}`;
   const commandActions = [
     {
       id: "cmd-pomodoro-toggle",
-      title: "Toggle Pomodoro Focus Timer",
+      title: `Toggle Focus Timer (${studyProfile?.calibration?.focusBlockMinutes || 25}m Block)`,
+      keywords: "focus timer pomodoro start pause 25m 45m 50m 60m",
       category: "Timer",
       icon: Play,
       action: () => {
+        setActiveTab("pomodoro");
         window.dispatchEvent(new CustomEvent("toggle-pomodoro"));
         setIsSearchOpen(false);
       }
     },
     {
+      id: "cmd-recalibrate",
+      title: "Recalibrate Study Profile & Daily Targets",
+      keywords: "recalibrate calibrate profile wizard onboarding targets off",
+      category: "Profile",
+      icon: Sliders,
+      action: () => {
+        setOnboardingMode("recalibrate");
+        setIsOnboardingOpen(true);
+        setIsSearchOpen(false);
+      }
+    },
+    {
       id: "cmd-view-todos",
-      title: "View Tasks",
+      title: "View Tasks & Deadlines",
+      keywords: "tasks todos deadlines checklist",
       category: "Tasks",
       icon: ListTodo,
-      action: () => setActiveTab("todos")
+      action: () => { setActiveTab("todos"); setIsSearchOpen(false); }
     },
     {
       id: "cmd-new-note",
       title: "Create New Lecture Note",
+      keywords: "note markdown write lecture",
       category: "Notes",
       icon: FilePlus,
-      action: () => handleCreatePageInFolder()
+      action: () => { handleCreatePageInFolder(); setIsSearchOpen(false); }
     },
     {
       id: "cmd-new-folder",
       title: "Create New Notes Folder",
+      keywords: "folder organize notes",
       category: "Notes",
       icon: FolderPlus,
-      action: () => handleOpenCreateFolderModal()
+      action: () => { handleOpenCreateFolderModal(); setIsSearchOpen(false); }
     },
     {
       id: "cmd-flashcards",
-      title: "Generate Flashcard Deck from Note",
+      title: "New Flashcard Deck / Active Recall",
+      keywords: "flashcards deck active recall cards study",
       category: "Study",
       icon: Layers,
-      action: () => setIsFlashcardConfigOpen(true)
+      action: () => { setIsFlashcardConfigOpen(true); setIsSearchOpen(false); }
+    },
+    {
+      id: "cmd-coursebooks",
+      title: "Open Course Library & PDF Slides",
+      keywords: "pdf books slides library coursebooks",
+      category: "Library",
+      icon: BookOpen,
+      action: () => { setActiveTab("coursebooks"); setIsSearchOpen(false); }
+    },
+    {
+      id: "cmd-timetable",
+      title: "Open Class Timetable & Study Slots",
+      keywords: "timetable calendar schedule classes ics",
+      category: "Schedule",
+      icon: Calendar,
+      action: () => { setActiveTab("timetable"); setIsSearchOpen(false); }
+    },
+    {
+      id: "cmd-exams",
+      title: "Open Grades & Exam Readiness",
+      keywords: "exams grades readiness topics",
+      category: "Exams",
+      icon: GraduationCap,
+      action: () => { setActiveTab("grades"); setIsSearchOpen(false); }
     },
     {
       id: "cmd-import-pdf",
       title: "Import PDF Slide Deck",
+      keywords: "import upload pdf slides",
       category: "Tools",
       icon: FileUp,
-      action: () => setIsPdfModalOpen(true)
+      action: () => { setIsPdfModalOpen(true); setIsSearchOpen(false); }
     },
     {
       id: "cmd-analytics",
-      title: "View Study Time & Course Hours",
+      title: "View Study Analytics & Consistency Matrix",
+      keywords: "analytics stats streak matrix hours",
       category: "Analytics",
       icon: BarChart2,
-      action: () => setActiveTab("analytics")
+      action: () => { setActiveTab("analytics"); setIsSearchOpen(false); }
     },
     {
       id: "cmd-backup",
-      title: "Download Full Workspace Backup (.zip)",
+      title: "Export Full Workspace Backup (.zip)",
+      keywords: "export backup zip download save pc",
       category: "Export",
       icon: Archive,
-      action: () => handleExportWorkspaceBackup()
+      action: () => { handleExportWorkspaceBackup(); setIsSearchOpen(false); }
     }
   ];
 
@@ -3496,9 +3543,12 @@ Active Content: ${activePage?.markdown || "None"}`;
     if (!searchQuery.trim()) return commandActions;
     const query = searchQuery.toLowerCase();
     return commandActions.filter(
-      (cmd) => cmd.title.toLowerCase().includes(query) || cmd.category.toLowerCase().includes(query)
+      (cmd) =>
+        cmd.title.toLowerCase().includes(query) ||
+        cmd.category.toLowerCase().includes(query) ||
+        (cmd.keywords && cmd.keywords.toLowerCase().includes(query))
     );
-  }, [searchQuery]);
+  }, [searchQuery, studyProfile]);
 
   
   const handleCourseColorSync = (courseTitle: string, colorKey: string) => {
@@ -3682,6 +3732,21 @@ Active Content: ${activePage?.markdown || "None"}`;
     (trashedDecks?.length || 0) +
     (trashedSessions?.length || 0);
   const totalTrashCount = safeTrashedCount;
+
+  const continuityStreak = useMemo(
+    () =>
+      computeContinuityStreak(
+        studySessions,
+        studyProfile?.calibration || DEFAULT_CALIBRATION
+      ),
+    [studySessions, studyProfile]
+  );
+
+  const remainingFocusMinutesToday = Math.max(
+    0,
+    (studyProfile?.calibration?.dailyFocusMinutes || DEFAULT_CALIBRATION.dailyFocusMinutes) -
+      dailyExecutionSnapshot.focusMinutes
+  );
 
   return (
     <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`}>
@@ -4167,6 +4232,41 @@ handleJumpToPage={handleJumpToPage}
             onRestoreBackup={handleImportWorkspaceBackup}
           />
         )}
+
+{!dismissEveningNudge &&
+          !dailyExecutionSnapshot.isComplete &&
+          continuityStreak.needsEveningNudge &&
+          remainingFocusMinutesToday > 0 && (
+            <div className="fixed bottom-5 right-5 z-[90] max-w-sm apple-liquid-panel rounded-2xl border border-indigo-400/30 p-3.5 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
+              <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold text-white">
+                  Evening Continuity Cutoff ({studyProfile?.calibration?.cutoffHour}:00)
+                </div>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Log <span className="text-indigo-300 font-mono">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("pomodoro");
+                  setDismissEveningNudge(true);
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[11px] font-semibold text-indigo-200 transition cursor-pointer shrink-0"
+              >
+                Focus
+              </button>
+              <button
+                type="button"
+                onClick={() => setDismissEveningNudge(true)}
+                className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 transition cursor-pointer shrink-0"
+                title="Dismiss"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
 <PomodoroEngine
           activeTab={activeTab}
