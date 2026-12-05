@@ -2482,42 +2482,6 @@ Return JSON array with properties:
         } catch {}
       }
 
-      const classesFile = zip.file("schedule_classes.json");
-      if (classesFile) {
-        const parsed = JSON.parse(await classesFile.async("text"));
-        if (Array.isArray(parsed)) {
-          setScheduleClasses(parsed);
-          try { localStorage.setItem("uni_planner_classes", JSON.stringify(parsed)); } catch {}
-          restoredCount++;
-        }
-      }
-
-      const examsFile = zip.file("exam_readiness.json");
-      if (examsFile) {
-        const parsed = JSON.parse(await examsFile.async("text"));
-        if (Array.isArray(parsed)) { setExamReadiness(parsed); restoredCount++; }
-      }
-
-      const bookmarksFile = zip.file("book_bookmarks.json");
-      if (bookmarksFile) {
-        const rawBm = await bookmarksFile.async("text");
-        try {
-          JSON.parse(rawBm);
-          localStorage.setItem("uni_planner_book_bookmarks", rawBm);
-          restoredCount++;
-        } catch {}
-      }
-
-      const pomoFile = zip.file("pomodoro_settings.json");
-      if (pomoFile) {
-        const rawPomo = await pomoFile.async("text");
-        try {
-          JSON.parse(rawPomo);
-          localStorage.setItem("uni_planner_pomodoro_settings", rawPomo);
-          restoredCount++;
-        } catch {}
-      }
-
       const noteJsonKeys = Object.keys(zip.files).filter(
         (k) => (k.startsWith("Notes/") || k.startsWith("notes/")) && k.endsWith(".json")
       );
