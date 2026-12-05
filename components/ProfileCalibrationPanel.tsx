@@ -220,14 +220,14 @@ export default function ProfileCalibrationPanel({
                 </button>
               ))}
               <span className="text-zinc-600 self-center">·</span>
-              {[1, 2, 3].map((o) => (
+              {[0, 1, 2, 3].map((o) => (
                 <button
                   key={o}
                   type="button"
                   onClick={() => setCal((c) => ({ ...c, dailyOutputItems: o }))}
                   className={pillBtn(cal.dailyOutputItems === o)}
                 >
-                  {o} item{o > 1 ? "s" : ""}
+                  {o === 0 ? "Off" : `${o} item${o > 1 ? "s" : ""}`}
                 </button>
               ))}
             </div>
@@ -247,14 +247,14 @@ export default function ProfileCalibrationPanel({
                 </button>
               ))}
               <span className="text-zinc-600 self-center">·</span>
-              {[17, 19, 21].map((h) => (
+              {[0, 17, 19, 21].map((h) => (
                 <button
                   key={h}
                   type="button"
                   onClick={() => setCal((c) => ({ ...c, cutoffHour: h }))}
                   className={pillBtn(cal.cutoffHour === h)}
                 >
-                  {h}:00
+                  {h === 0 ? "Off" : `${h}:00`}
                 </button>
               ))}
             </div>

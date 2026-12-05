@@ -5,11 +5,11 @@ export interface CalibrationAnswers {
   weeklyStudyDays: number; // 3 | 4 | 5 | 6 | 7
   peakWindow: "morning" | "midday" | "evening" | "late_night";
   dailyRecallCards: number; // 0 | 10 | 20 | 35
-  dailyOutputItems: number; // 1 | 2 | 3
+  dailyOutputItems: number; // 0 | 1 | 2 | 3
   primaryWorkflow: "deep_reading" | "active_recall" | "problem_solving" | "balanced";
   examLeadDays: number; // 7 | 14 | 21 | 30
   reserveCadenceDays: number; // 3 | 4 | 5
-  cutoffHour: number; // 17 | 19 | 21
+  cutoffHour: number; // 0 | 17 | 19 | 21 (0 = Off)
   sessionChaining: boolean;
 }
 
@@ -169,17 +169,26 @@ export function computeDailyExecution(
 ): DailyExecutionSnapshot {
   const focusTarget = Math.max(15, calibration.dailyFocusMinutes);
   const recallTarget = Math.max(0, calibration.dailyRecallCards);
-  const outputTarget = Math.max(1, calibration.dailyOutputItems);
+  const outputTarget = Math.max(0, calibration.dailyOutputItems);
 
   const focusRatio = Math.min(1, focusMinutes / focusTarget);
   const recallRatio = recallTarget > 0 ? Math.min(1, recallCount / recallTarget) : 1;
-  const outputRatio = Math.min(1, outputCount / outputTarget);
+  const outputRatio = outputTarget > 0 ? Math.min(1, outputCount / outputTarget) : 1;
 
-  const wFocus = recallTarget > 0 ? 0.5 : 0.65;
-  const wRecall = recallTarget > 0 ? 0.25 : 0;
-  const wOutput = recallTarget > 0 ? 0.25 : 0.35;
+  // Dynamically allocate weights only across enabled targets so disabling recall or tasks never caps score below 100%
+  const rawFocusW = 0.55;
+  const rawRecallW = recallTarget > 0 ? 0.225 : 0;
+  const rawOutputW = outputTarget > 0 ? 0.225 : 0;
+  const totalW = rawFocusW + rawRecallW + rawOutputW;
 
-  const score = Math.round((focusRatio * wFocus + recallRatio * wRecall + outputRatio * wOutput) * 100);
+  const wFocus = rawFocusW / totalW;
+  const wRecall = rawRecallW / totalW;
+  const wOutput = rawOutputW / totalW;
+
+  const score = Math.min(
+    100,
+    Math.round((focusRatio * wFocus + recallRatio * wRecall + outputRatio * wOutput) * 100)
+  );
   return {
     score,
     focusMinutes,
@@ -207,7 +216,7 @@ export function computeContinuityStreak(
   const today = new Date();
   const todayKey = toLocalDateKey(today);
   const studiedToday = activeDates.has(todayKey);
-  const needsEveningNudge = !studiedToday && today.getHours() >= calibration.cutoffHour;
+  const needsEveningNudge = calibration.cutoffHour > 0 && !studiedToday && today.getHours() >= calibration.cutoffHour;
 
   if (sorted.length === 0) {
     return {
@@ -349,7 +358,7 @@ export function computeExamReadiness(
       const linkedHours = Number((linkedMinutes / 60).toFixed(1));
       const hoursRatio = Math.min(1, linkedHours / targetHours);
 
-      const readinessPct = Math.round((topicRatio * 0.65 + hoursRatio * 0.35) * 100);
+      const readinessPct = totalTopics > 0 ? Math.round((topicRatio * 0.65 + hoursRatio * 0.35) * 100) : Math.round(hoursRatio * 100);
       const status: "On Track" | "Building" | "Priority" =
         readinessPct >= 75 ? "On Track" : daysRemaining <= 7 && readinessPct < 55 ? "Priority" : "Building";
 
