@@ -162,7 +162,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
       new Set(
         studySessions
           .map((s) => s.date)
-          .filter((d): d is string => typeof d === "string" && /^d{4}-d{2}-d{2}$/.test(d))
+          .filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
       )
     ).sort();
 
@@ -199,7 +199,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(now.getDate() - i);
-      const dateStr = d.toISOString().split("T")[0];
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
 
       const dayMins = studySessions

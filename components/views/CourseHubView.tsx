@@ -158,7 +158,7 @@ export default function CourseHubView({
       };
     }
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const nowLocal = new Date(); const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
 
     const sessions = scheduleClasses
       .filter((c) => matchesCourse(c.title || c.course, activeCourse))

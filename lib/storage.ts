@@ -746,7 +746,7 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
     const zipContent = await zip.generateAsync({ type: "uint8array" });
 
     // 5. Save to Documents/UniPlanner/backups/
-    const dateStr = new Date().toISOString().split("T")[0];
+    const nowLocal = new Date(); const dateStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
     const backupFileName = `${BACKUPS_DIR}/backup_${dateStr}_${Date.now()}.zip`;
 
     await writeFile(backupFileName, zipContent, {

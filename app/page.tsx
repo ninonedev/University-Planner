@@ -790,7 +790,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleOpenLectureNote = (session: ParsedClassSession, colorThemeName: string) => {
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = toLocalDateString(new Date());
     const sessionDate = session.dateStr || todayStr;
     
     const rawSubject = (session.title || session.course || "General").trim();

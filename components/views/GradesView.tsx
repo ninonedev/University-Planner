@@ -247,7 +247,7 @@ export default function GradesView({
                 id: newId,
                 courseCode: "COURSE",
                 title: "New Exam",
-                examDate: new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0],
+                examDate: (() => { const d = new Date(Date.now() + 14 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })(),
                 confidence: 3,
                 ects: 3.0,
                 grade: scale === "eu_ects" ? 4.0 : scale === "austrian" ? 1.0 : scale === "gpa4" ? 4.0 : 90,
