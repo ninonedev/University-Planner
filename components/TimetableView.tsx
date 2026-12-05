@@ -185,6 +185,7 @@ export default function TimetableView({
     interface StudyGapItem {
       id: string;
       category: GapCategory;
+      weekNumber: number;
       dayName: string;
       dateLabel: string;
       dateStr: string;
@@ -229,6 +230,7 @@ export default function TimetableView({
       const mondayIdx = (jsDay + 6) % 7;
       const dayName = DAY_NAMES[mondayIdx];
       const dateLabel = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      const weekNumber = getCalendarWeekNumber(d);
 
       for (const period of PERIOD_WINDOWS) {
         let bestCandidate: StudyGapItem | null = null;
@@ -282,6 +284,7 @@ export default function TimetableView({
             bestCandidate = {
               id: `gap_${dStr}_${period.key}_${cursor}`,
               category: period.key,
+              weekNumber,
               dayName,
               dateLabel,
               dateStr: dStr,
@@ -759,10 +762,15 @@ export default function TimetableView({
                                     className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition"
                                   >
                                     <div className="min-w-0">
-                                      <div className="text-xs font-semibold text-white truncate">
-                                        {gap.dayName} ({gap.dateLabel}) •{" "}
-                                        {formatTimeString(gap.startTime, timeFormat)}–
-                                        {formatTimeString(gap.endTime, timeFormat)}
+                                      <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
+                                        <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-emerald-300 shrink-0">
+                                          KW{gap.weekNumber}
+                                        </span>
+                                        <span className="truncate">
+                                          {gap.dayName} ({gap.dateLabel}) •{" "}
+                                          {formatTimeString(gap.startTime, timeFormat)}–
+                                          {formatTimeString(gap.endTime, timeFormat)}
+                                        </span>
                                       </div>
                                       <div className="text-[10px] text-zinc-400 truncate">
                                         {gap.course} • {gap.reason}
