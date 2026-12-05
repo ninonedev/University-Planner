@@ -4225,7 +4225,7 @@ Rules:
                     const rawResponse = await callUniversalAI({
                       prompt,
                       systemInstruction:
-                        "You generate concise, rigorous university exam flashcards in strict JSON format: {"question": "...", "answer": "..."}.",
+                        'You generate concise, rigorous university exam flashcards in strict JSON format: {"question": "...", "answer": "..."}.',
                       jsonMode: true,
                       temperatureOverride: 0.4,
                     });
