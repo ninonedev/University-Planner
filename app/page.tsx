@@ -1247,6 +1247,18 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [activeReviewDeck, setActiveReviewDeck] = useState<FlashcardDeck | null>(null);
   const [reviewCardIndex, setReviewCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [todayRecallCount, setTodayRecallCount] = useState<number>(() => {
+    if (typeof window === "undefined") return 0;
+    try {
+      const todayKey = toLocalDateKey(new Date());
+      const raw = localStorage.getItem("uni_planner_daily_recall");
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.[todayKey] || 0);
+    } catch {
+      return 0;
+    }
+  });
   const [generatingDeck, setGeneratingDeck] = useState(false);
   const [isFlashcardConfigOpen, setIsFlashcardConfigOpen] = useState(false);
   useEffect(() => {
@@ -2227,6 +2239,18 @@ ${noteText}`;
     setActiveReviewDeck(updatedDeck);
     setDecks((prev) => prev.map((d) => (d.id === updatedDeck.id ? updatedDeck : d)));
 
+    setTodayRecallCount((prev) => {
+      const next = prev + 1;
+      try {
+        const todayKey = toLocalDateKey(new Date());
+        const raw = localStorage.getItem("uni_planner_daily_recall");
+        const map = raw ? JSON.parse(raw) : {};
+        map[todayKey] = next;
+        localStorage.setItem("uni_planner_daily_recall", JSON.stringify(map));
+      } catch {}
+      return next;
+    });
+
     if (reviewCardIndex + 1 < activeReviewDeck.cards.length) {
       setReviewCardIndex((prev) => prev + 1);
       setIsFlipped(false);
@@ -2703,8 +2727,8 @@ Return JSON array with properties:
     (acc, ex) => acc + (ex.topics || []).filter((tp) => tp.completed).length,
     0
   );
-  return computeDailyExecution(todayFocusMins, 0, completedTodos + completedTopics, cal);
-}, [studySessions, quickTodos, examReadiness, studyProfile]);
+  return computeDailyExecution(todayFocusMins, todayRecallCount, completedTodos + completedTopics, cal);
+}, [studySessions, todayRecallCount, quickTodos, examReadiness, studyProfile]);
 
 const nextExamTopic = useMemo(() => {
   const todayKey = toLocalDateKey(new Date());
