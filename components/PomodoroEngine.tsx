@@ -239,6 +239,11 @@ export default function PomodoroEngine({
           if (calibration?.sessionChaining && nextExamTopic) {
             setChainPrompt(nextExamTopic);
           }
+          const matchingTopics = uncompletedTopicsForCourse ? uncompletedTopicsForCourse(timerCourse) : [];
+          if (onLogReflectionToNote || (matchingTopics.length > 0 && onCompleteExamTopic)) {
+            setReflectionPrompt({ course: timerCourse, durationMinutes: focusMins });
+            setReflectionText("");
+          }
           setTimerMode("break");
           setTimerSeconds(breakMins * 60);
           savePomodoroState(false, breakMins * 60, "break", timerCourse);
@@ -264,6 +269,11 @@ export default function PomodoroEngine({
     breakMins,
     toLocalDateString,
     onSessionComplete,
+    onLogReflectionToNote,
+    uncompletedTopicsForCourse,
+    onCompleteExamTopic,
+    calibration?.sessionChaining,
+    nextExamTopic,
     triggerInAppNotification,
   ]);
 
@@ -320,6 +330,95 @@ export default function PomodoroEngine({
               Continue · {chainPrompt.topicTitle} ({focusMins}m)
             </span>
           </button>
+        </div>
+      )}
+
+      {reflectionPrompt && (
+        <div
+          className={`fixed ${chainPrompt ? "bottom-44" : "bottom-6"} right-6 z-[950] w-80 apple-liquid-panel rounded-2xl p-4 border border-white/15 shadow-2xl space-y-3 animate-in fade-in duration-150`}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-indigo-300">
+                Focus Block Wrap-Up · {reflectionPrompt.durationMinutes}m
+              </div>
+              <div className="text-xs font-semibold text-white mt-0.5 truncate max-w-[230px]">
+                {reflectionPrompt.course}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReflectionPrompt(null)}
+              className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {uncompletedTopicsForCourse &&
+            onCompleteExamTopic &&
+            uncompletedTopicsForCourse(reflectionPrompt.course).length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-mono uppercase text-zinc-400">
+                  Mark Exam Topic Completed
+                </div>
+                <div className="max-h-24 overflow-y-auto space-y-1 pr-0.5">
+                  {uncompletedTopicsForCourse(reflectionPrompt.course)
+                    .slice(0, 4)
+                    .map((tp) => (
+                      <button
+                        key={`${tp.examId}-${tp.topicId}`}
+                        type="button"
+                        onClick={() => {
+                          onCompleteExamTopic(tp.examId, tp.topicId);
+                          triggerInAppNotification(
+                            "Topic Mastered",
+                            `Checked off "${tp.title}"`,
+                            "exam"
+                          );
+                        }}
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl apple-liquid-pill hover:border-emerald-400/40 text-left text-[11px] text-zinc-200 hover:text-white transition cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span className="truncate">{tp.title}</span>
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )}
+
+          {onLogReflectionToNote && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!reflectionText.trim()) return;
+                onLogReflectionToNote(
+                  reflectionPrompt.course,
+                  reflectionText.trim(),
+                  reflectionPrompt.durationMinutes
+                );
+                setReflectionText("");
+                setReflectionPrompt(null);
+              }}
+              className="space-y-2"
+            >
+              <textarea
+                rows={2}
+                value={reflectionText}
+                onChange={(e) => setReflectionText(e.target.value)}
+                placeholder="Log key takeaway to Notes..."
+                className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 resize-none focus:outline-none focus:border-indigo-400/50"
+              />
+              <button
+                type="submit"
+                disabled={!reflectionText.trim()}
+                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 disabled:opacity-40 text-indigo-200 border border-indigo-400/40 text-xs font-semibold transition cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Save Reflection Note</span>
+              </button>
+            </form>
+          )}
         </div>
       )}
 

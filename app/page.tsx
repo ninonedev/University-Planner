@@ -2366,16 +2366,6 @@ Return JSON array with properties:
       zip.file("quick_todos.json", JSON.stringify(quickTodos, null, 2));
       zip.file("schedule_classes.json", JSON.stringify(scheduleClasses, null, 2));
       zip.file("exam_readiness.json", JSON.stringify(examReadiness, null, 2));
-      try {
-        const bookmarksRaw = localStorage.getItem("uni_planner_book_bookmarks");
-        if (bookmarksRaw) zip.file("book_bookmarks.json", bookmarksRaw);
-        const pomoRaw = localStorage.getItem("uni_planner_pomodoro_settings");
-        if (pomoRaw) zip.file("pomodoro_settings.json", pomoRaw);
-        const wsRaw = localStorage.getItem("uni_planner_workspaces");
-        if (wsRaw) zip.file("workspaces.json", wsRaw);
-      } catch {}
-      zip.file("schedule_classes.json", JSON.stringify(scheduleClasses, null, 2));
-      zip.file("exam_readiness.json", JSON.stringify(examReadiness, null, 2));
       if (studyProfile) {
         zip.file("profile_calibration.json", JSON.stringify(studyProfile, null, 2));
       }
@@ -2386,6 +2376,20 @@ Return JSON array with properties:
         if (pomoRaw) zip.file("pomodoro_settings.json", pomoRaw);
         const wsRaw = localStorage.getItem("uni_planner_workspaces");
         if (wsRaw) zip.file("workspaces.json", wsRaw);
+
+        const extraPrefs: Record<string, string> = {};
+        [
+          "uni_planner_daily_recall",
+          "uni_planner_course_colors",
+          "uni_planner_grading_scale",
+          "uni_planner_layout",
+        ].forEach((k) => {
+          const v = localStorage.getItem(k);
+          if (v !== null) extraPrefs[k] = v;
+        });
+        if (Object.keys(extraPrefs).length > 0) {
+          zip.file("preferences_and_telemetry.json", JSON.stringify(extraPrefs, null, 2));
+        }
       } catch {}
 
       const notesFolder = zip.folder("Notes");
@@ -2473,7 +2477,27 @@ Return JSON array with properties:
         if (Array.isArray(parsed)) { setQuickTodos(parsed); restoredCount++; }
       }
 
-      const classesFile = zip.file("schedule_classes.json");
+      const prefsFile = zip.file("preferences_and_telemetry.json");
+      if (prefsFile) {
+        const parsedPrefs = JSON.parse(await prefsFile.async("text"));
+        if (parsedPrefs && typeof parsedPrefs === "object") {
+          Object.entries(parsedPrefs).forEach(([k, v]) => {
+            if (typeof v === "string") {
+              localStorage.setItem(k, v);
+              if (k === "uni_planner_daily_recall") {
+                try {
+                  const todayKey = toLocalDateKey(new Date());
+                  const map = JSON.parse(v);
+                  setTodayRecallCount(Number(map?.[todayKey] || 0));
+                } catch {}
+              }
+            }
+          });
+          restoredCount++;
+        }
+      }
+
+            const classesFile = zip.file("schedule_classes.json");
       if (classesFile) {
         const parsed = JSON.parse(await classesFile.async("text"));
         if (Array.isArray(parsed)) {
