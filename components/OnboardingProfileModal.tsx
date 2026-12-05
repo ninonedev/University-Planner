@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Camera,
   Check,
@@ -30,6 +30,170 @@ interface OnboardingProfileModalProps {
   onRestoreBackup?: (file: File) => Promise<void> | void;
 }
 
+interface QuestionSpec<K extends keyof CalibrationAnswers = keyof CalibrationAnswers> {
+  key: K;
+  category: string;
+  prompt: string;
+  hint: string;
+  columns: string;
+  options: { value: CalibrationAnswers[K]; label: string; sub?: string }[];
+}
+
+const CALIBRATION_QUESTIONS: QuestionSpec[] = [
+  {
+    key: "dailyFocusMinutes",
+    category: "Study Rhythm",
+    prompt: "Target daily deep-work volume",
+    hint: "Sets the 100% completion baseline for your Daily Execution Ring.",
+    columns: "grid-cols-5",
+    options: [
+      { value: 25, label: "25m" },
+      { value: 50, label: "50m" },
+      { value: 75, label: "75m" },
+      { value: 100, label: "100m" },
+      { value: 120, label: "120m" },
+    ],
+  },
+  {
+    key: "focusBlockMinutes",
+    category: "Study Rhythm",
+    prompt: "Preferred focus block duration",
+    hint: "Configures your default Pomodoro timer session length.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 25, label: "25 min" },
+      { value: 45, label: "45 min" },
+      { value: 50, label: "50 min" },
+      { value: 60, label: "60 min" },
+    ],
+  },
+  {
+    key: "breakMinutes",
+    category: "Study Rhythm",
+    prompt: "Recovery break between blocks",
+    hint: "Sets the rest interval after completing a deep-work block.",
+    columns: "grid-cols-3",
+    options: [
+      { value: 5, label: "5 min" },
+      { value: 10, label: "10 min" },
+      { value: 15, label: "15 min" },
+    ],
+  },
+  {
+    key: "weeklyStudyDays",
+    category: "Study Rhythm",
+    prompt: "Weekly study cadence",
+    hint: "Calibrates your 12-week Consistency Matrix weekly pacing.",
+    columns: "grid-cols-5",
+    options: [
+      { value: 3, label: "3d/wk" },
+      { value: 4, label: "4d/wk" },
+      { value: 5, label: "5d/wk" },
+      { value: 6, label: "6d/wk" },
+      { value: 7, label: "7d/wk" },
+    ],
+  },
+  {
+    key: "peakWindow",
+    category: "Output & Workflow",
+    prompt: "Peak cognitive window",
+    hint: "Highlights your highest-energy block for demanding coursework.",
+    columns: "grid-cols-2",
+    options: [
+      { value: "morning", label: "Morning", sub: "06:00 – 11:30" },
+      { value: "midday", label: "Midday", sub: "11:30 – 16:30" },
+      { value: "evening", label: "Evening", sub: "16:30 – 21:30" },
+      { value: "late_night", label: "Late Night", sub: "21:30 – 02:00" },
+    ],
+  },
+  {
+    key: "dailyRecallCards",
+    category: "Output & Workflow",
+    prompt: "Daily active recall target",
+    hint: "Daily flashcard review benchmark factored into your study telemetry.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 0, label: "Off" },
+      { value: 10, label: "10 cards" },
+      { value: 20, label: "20 cards" },
+      { value: 35, label: "35 cards" },
+    ],
+  },
+  {
+    key: "dailyOutputItems",
+    category: "Output & Workflow",
+    prompt: "Daily syllabus / priority task target",
+    hint: "Number of completed exam topics or priority todos to close daily output.",
+    columns: "grid-cols-3",
+    options: [
+      { value: 1, label: "1 item" },
+      { value: 2, label: "2 items" },
+      { value: 3, label: "3 items" },
+    ],
+  },
+  {
+    key: "primaryWorkflow",
+    category: "Output & Workflow",
+    prompt: "Primary study workflow",
+    hint: "Weights how your study actions contribute to readiness insights.",
+    columns: "grid-cols-2",
+    options: [
+      { value: "deep_reading", label: "Deep Reading & Notes" },
+      { value: "active_recall", label: "Active Recall & Decks" },
+      { value: "problem_solving", label: "Problem Sets & Labs" },
+      { value: "balanced", label: "Balanced Mix" },
+    ],
+  },
+  {
+    key: "examLeadDays",
+    category: "Continuity & Pacing",
+    prompt: "Exam readiness ramp-up window",
+    hint: "How early upcoming exams activate readiness tracking before test day.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 7, label: "7 days" },
+      { value: 14, label: "14 days" },
+      { value: 21, label: "21 days" },
+      { value: 30, label: "30 days" },
+    ],
+  },
+  {
+    key: "reserveCadenceDays",
+    category: "Continuity & Pacing",
+    prompt: "Recovery Reserve cadence",
+    hint: "Consecutive target days needed to bank 1 streak-protecting rest day (max 2).",
+    columns: "grid-cols-3",
+    options: [
+      { value: 3, label: "1 per 3d" },
+      { value: 4, label: "1 per 4d" },
+      { value: 5, label: "1 per 5d" },
+    ],
+  },
+  {
+    key: "cutoffHour",
+    category: "Continuity & Pacing",
+    prompt: "End-of-day continuity cutoff",
+    hint: "Evening threshold for wrapping up your daily execution target.",
+    columns: "grid-cols-3",
+    options: [
+      { value: 17, label: "17:00" },
+      { value: 19, label: "19:00" },
+      { value: 21, label: "21:00" },
+    ],
+  },
+  {
+    key: "sessionChaining",
+    category: "Continuity & Pacing",
+    prompt: "Auto-suggest next exam topic when a focus block ends",
+    hint: "Enables zero-friction session chaining inside the Focus Timer.",
+    columns: "grid-cols-2",
+    options: [
+      { value: true, label: "Enabled", sub: "Auto-queue next exam topic" },
+      { value: false, label: "Manual", sub: "Choose topic manually" },
+    ],
+  },
+];
+
 export default function OnboardingProfileModal({
   mode,
   initialProfile,
@@ -37,7 +201,11 @@ export default function OnboardingProfileModal({
   onClose,
   onRestoreBackup,
 }: OnboardingProfileModalProps) {
-  const [step, setStep] = useState<number>(mode === "recalibrate" ? 1 : 0);
+  const minStep = mode === "recalibrate" ? 1 : 0;
+  const maxStep = CALIBRATION_QUESTIONS.length; // 12 (step 0 = profile, steps 1..12 = Q1..Q12)
+
+  const [step, setStep] = useState<number>(minStep);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [name, setName] = useState<string>(initialProfile?.name || "");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(
     initialProfile?.avatarDataUrl || null
@@ -46,11 +214,29 @@ export default function OnboardingProfileModal({
     initialProfile?.calibration || DEFAULT_CALIBRATION
   );
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [isRestoringBackup, setIsRestoringBackup] = useState(false);
 
-  const totalSteps = 4; // 0: Identity, 1: Rhythm (Q1-Q4), 2: Output (Q5-Q8), 3: Continuity (Q9-Q12)
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
+
+  const goToStep = (next: number) => {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+    const clamped = Math.max(minStep, Math.min(maxStep, next));
+    setDirection(clamped >= step ? "forward" : "backward");
+    setStep(clamped);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+    };
+  }, []);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -78,418 +264,286 @@ export default function OnboardingProfileModal({
     onComplete(profile);
   };
 
-  const optionBtn = (active: boolean) =>
-    `px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer border text-left ${
-      active
-        ? "apple-liquid-glass-active text-white border-indigo-400/50 shadow-md"
-        : "bg-white/[0.03] hover:bg-white/[0.07] text-zinc-300 border-white/10"
-    }`;
+  const selectAnswer = <K extends keyof CalibrationAnswers>(
+    key: K,
+    value: CalibrationAnswers[K],
+    autoAdvance = true
+  ) => {
+    setCalibration((prev) => ({ ...prev, [key]: value }));
+    if (autoAdvance && step < maxStep) {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+      advanceTimerRef.current = window.setTimeout(() => {
+        setDirection("forward");
+        setStep((s) => Math.min(maxStep, s + 1));
+        advanceTimerRef.current = null;
+      }, 190);
+    }
+  };
+
+  const currentQuestion = step >= 1 ? CALIBRATION_QUESTIONS[step - 1] : null;
+  const progressPercent =
+    mode === "recalibrate"
+      ? (step / maxStep) * 100
+      : ((step + 1) / (maxStep + 1)) * 100;
 
   return (
     <div className="fixed inset-0 z-[1000] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+      <style>{`
+        @keyframes stepSlideForward {
+          from { opacity: 0; transform: translateX(18px) scale(0.99); }
+          to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes stepSlideBackward {
+          from { opacity: 0; transform: translateX(-18px) scale(0.99); }
+          to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes optionPopIn {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .step-enter-forward {
+          animation: stepSlideForward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .step-enter-backward {
+          animation: stepSlideBackward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .option-stagger {
+          animation: optionPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+      `}</style>
+
       <div className="apple-liquid-panel rounded-3xl w-full max-w-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
               {step === 0 ? <User className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
             </div>
-            <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
-                {step === 0
-                  ? "Local Workspace Profile"
-                  : step === 1
-                  ? "Study Rhythm Calibration (1 / 3)"
-                  : step === 2
-                  ? "Output & Workflow Calibration (2 / 3)"
-                  : "Continuity & Exam Pacing (3 / 3)"}
-              </h2>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-white tracking-tight truncate">
+                  {step === 0
+                    ? "Local Workspace Profile"
+                    : currentQuestion?.category || "Telemetry Calibration"}
+                </h2>
+                {step >= 1 && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 shrink-0">
+                    {String(step).padStart(2, "0")} / {maxStep}
+                  </span>
+                )}
+              </div>
               <p className="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1.5">
-                <Lock className="w-3 h-3 text-emerald-400" />
-                <span>100% local on this device — zero accounts, zero cloud telemetry.</span>
+                <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span className="truncate">
+                  100% local on this device — zero accounts, zero cloud telemetry.
+                </span>
               </p>
             </div>
           </div>
+
           {mode === "recalibrate" && onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+              className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Progress Bar */}
+        {/* Smooth Progress Bar */}
         <div className="px-6 pt-3">
           <div className="w-full h-1 rounded-full bg-white/[0.06] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300"
-              style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
+              className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300 ease-out"
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
-        {/* Body */}
-        <div className="p-6 space-y-5 max-h-[68vh] overflow-y-auto">
-          {step === 0 && (
-            <div className="space-y-5">
-              <div className="flex items-center gap-4 apple-liquid-glass p-4 rounded-2xl border border-white/10">
-                <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
-                  {avatarDataUrl ? (
-                    <img src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-lg font-bold font-mono text-indigo-200">
-                      {getInitials(name || "UP")}
-                    </span>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0 space-y-2">
-                  <div className="text-xs font-semibold text-white">Profile Photo (Optional)</div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={handlePhotoUpload}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-zinc-200 transition cursor-pointer"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{avatarDataUrl ? "Change Photo" : "Choose Photo"}</span>
-                    </button>
-                    {avatarDataUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setAvatarDataUrl(null)}
-                        className="p-1.5 rounded-xl text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 transition cursor-pointer"
-                        title="Remove photo"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+        {/* Animated Single-Step Body */}
+        <div className="p-6 min-h-[250px] flex flex-col justify-center overflow-hidden">
+          <div
+            key={step}
+            className={
+              direction === "forward" ? "step-enter-forward" : "step-enter-backward"
+            }
+          >
+            {step === 0 && (
+              <div className="space-y-5">
+                <div className="flex items-center gap-4 apple-liquid-glass p-4 rounded-2xl border border-white/10">
+                  <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
+                    {avatarDataUrl ? (
+                      <img src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-lg font-bold font-mono text-indigo-200">
+                        {getInitials(name || "UP")}
+                      </span>
                     )}
                   </div>
-                  {uploadError && <p className="text-[11px] text-rose-400">{uploadError}</p>}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-200 block">
-                  Display Name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
-                  autoFocus
-                  className="w-full apple-liquid-pill rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-400/50"
-                />
-                <p className="text-[11px] text-zinc-400">
-                  Used locally in your workspace header and telemetry summaries. No email or password required.
-                </p>
-              </div>
-
-              {mode === "onboarding" && onRestoreBackup && (
-                <div className="pt-3 border-t border-white/10">
-                  <div className="apple-liquid-glass p-3.5 rounded-2xl border border-white/10 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-white">Switching PCs?</div>
-                      <p className="text-[11px] text-zinc-400 mt-0.5">
-                        Restore your local profile, calibration, notes, and tasks from a saved .zip backup.
-                      </p>
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="text-xs font-semibold text-white">Profile Photo (Optional)</div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handlePhotoUpload}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-zinc-200 transition cursor-pointer"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>{avatarDataUrl ? "Change Photo" : "Choose Photo"}</span>
+                      </button>
+                      {avatarDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setAvatarDataUrl(null)}
+                          className="p-1.5 rounded-xl text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 transition cursor-pointer"
+                          title="Remove photo"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
-                    <input
-                      ref={backupInputRef}
-                      type="file"
-                      accept=".zip"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        setIsRestoringBackup(true);
-                        try {
-                          await onRestoreBackup(f);
-                        } finally {
-                          setIsRestoringBackup(false);
-                          e.target.value = "";
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      disabled={isRestoringBackup}
-                      onClick={() => backupInputRef.current?.click()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-50 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer shrink-0"
-                    >
-                      <UploadCloud className="w-3.5 h-3.5" />
-                      <span>{isRestoringBackup ? "Restoring..." : "Restore from .zip"}</span>
-                    </button>
+                    {uploadError && <p className="text-[11px] text-rose-400">{uploadError}</p>}
                   </div>
                 </div>
-              )}
-            </div>
-          )}
 
-          {step === 1 && (
-            <div className="space-y-4">
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  1. Target daily deep-work volume
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-zinc-200 block">
+                    Display Name
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && name.trim()) {
+                        e.preventDefault();
+                        goToStep(1);
+                      }
+                    }}
+                    placeholder="Enter your name"
+                    autoFocus
+                    className="w-full apple-liquid-pill rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-400/50"
+                  />
+                  <p className="text-[11px] text-zinc-400">
+                    Used locally in your workspace sidebar and telemetry summaries.
+                  </p>
                 </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {[25, 50, 75, 100, 120].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, dailyFocusMinutes: m }))}
-                      className={`${optionBtn(calibration.dailyFocusMinutes === m)} font-mono tabular-nums text-center`}
-                    >
-                      {m}m
-                    </button>
-                  ))}
+
+                {mode === "onboarding" && onRestoreBackup && (
+                  <div className="pt-3 border-t border-white/10">
+                    <div className="apple-liquid-glass p-3.5 rounded-2xl border border-white/10 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white">Switching PCs?</div>
+                        <p className="text-[11px] text-zinc-400 mt-0.5">
+                          Restore your local profile, calibration, notes, and tasks from a saved .zip backup.
+                        </p>
+                      </div>
+                      <input
+                        ref={backupInputRef}
+                        type="file"
+                        accept=".zip"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          setIsRestoringBackup(true);
+                          try {
+                            await onRestoreBackup(f);
+                          } finally {
+                            setIsRestoringBackup(false);
+                            e.target.value = "";
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        disabled={isRestoringBackup}
+                        onClick={() => backupInputRef.current?.click()}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-50 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer shrink-0"
+                      >
+                        <UploadCloud className="w-3.5 h-3.5" />
+                        <span>{isRestoringBackup ? "Restoring..." : "Restore from .zip"}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {currentQuestion && (
+              <div className="space-y-5">
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-semibold text-white tracking-tight">
+                    {currentQuestion.prompt}
+                  </h3>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    {currentQuestion.hint}
+                  </p>
+                </div>
+
+                <div className={`grid ${currentQuestion.columns} gap-2.5`}>
+                  {currentQuestion.options.map((opt, idx) => {
+                    const isSelected = calibration[currentQuestion.key] === opt.value;
+                    return (
+                      <button
+                        key={String(opt.value)}
+                        type="button"
+                        style={{ animationDelay: `${idx * 35}ms` }}
+                        onClick={() =>
+                          selectAnswer(
+                            currentQuestion.key,
+                            opt.value as CalibrationAnswers[typeof currentQuestion.key],
+                            step < maxStep
+                          )
+                        }
+                        className={`option-stagger group relative px-3.5 py-3 rounded-2xl text-xs font-medium transition-all duration-150 cursor-pointer border active:scale-[0.97] ${
+                          opt.sub ? "text-left" : "text-center font-mono tabular-nums"
+                        } ${
+                          isSelected
+                            ? "apple-liquid-glass-active text-white border-indigo-400/60 shadow-[0_0_20px_rgba(99,102,241,0.22)] scale-[1.01]"
+                            : "bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 border-white/10 hover:border-white/20"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className={opt.sub ? "font-semibold" : "w-full text-center"}>
+                            {opt.label}
+                          </span>
+                          {opt.sub && isSelected && (
+                            <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          )}
+                        </div>
+                        {opt.sub && (
+                          <div className="text-[10px] text-zinc-400 mt-0.5 font-mono">
+                            {opt.sub}
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  2. Preferred focus block duration
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[25, 45, 50, 60].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, focusBlockMinutes: m }))}
-                      className={`${optionBtn(calibration.focusBlockMinutes === m)} font-mono tabular-nums text-center`}
-                    >
-                      {m} min
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  3. Recovery break between blocks
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[5, 10, 15].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, breakMinutes: m }))}
-                      className={`${optionBtn(calibration.breakMinutes === m)} font-mono tabular-nums text-center`}
-                    >
-                      {m} min
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  4. Weekly study cadence
-                </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {[3, 4, 5, 6, 7].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, weeklyStudyDays: d }))}
-                      className={`${optionBtn(calibration.weeklyStudyDays === d)} font-mono tabular-nums text-center`}
-                    >
-                      {d}d/wk
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-4">
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  5. Peak cognitive window
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {(
-                    [
-                      ["morning", "Morning"],
-                      ["midday", "Midday"],
-                      ["evening", "Evening"],
-                      ["late_night", "Late Night"],
-                    ] as const
-                  ).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, peakWindow: val }))}
-                      className={`${optionBtn(calibration.peakWindow === val)} text-center`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  6. Daily active recall target (flashcards)
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[0, 10, 20, 35].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, dailyRecallCards: n }))}
-                      className={`${optionBtn(calibration.dailyRecallCards === n)} font-mono tabular-nums text-center`}
-                    >
-                      {n === 0 ? "Off" : `${n} cards`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  7. Daily syllabus / priority task target
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[1, 2, 3].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, dailyOutputItems: n }))}
-                      className={`${optionBtn(calibration.dailyOutputItems === n)} font-mono tabular-nums text-center`}
-                    >
-                      {n} {n === 1 ? "item" : "items"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  8. Primary study workflow
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      ["deep_reading", "Deep Reading & Notes"],
-                      ["active_recall", "Active Recall & Decks"],
-                      ["problem_solving", "Problem Sets & Labs"],
-                      ["balanced", "Balanced Mix"],
-                    ] as const
-                  ).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, primaryWorkflow: val }))}
-                      className={optionBtn(calibration.primaryWorkflow === val)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-4">
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  9. Exam readiness ramp-up window
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[7, 14, 21, 30].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, examLeadDays: d }))}
-                      className={`${optionBtn(calibration.examLeadDays === d)} font-mono tabular-nums text-center`}
-                    >
-                      {d} days
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  10. Recovery Reserve cadence (max 2 banked days)
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[3, 4, 5].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, reserveCadenceDays: d }))}
-                      className={`${optionBtn(calibration.reserveCadenceDays === d)} font-mono tabular-nums text-center`}
-                    >
-                      1 per {d}d
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  11. End-of-day continuity reminder cutoff
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[17, 19, 21].map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => setCalibration((c) => ({ ...c, cutoffHour: h }))}
-                      className={`${optionBtn(calibration.cutoffHour === h)} font-mono tabular-nums text-center`}
-                    >
-                      {h}:00
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-zinc-200 mb-2">
-                  12. Auto-suggest next exam topic when a focus block ends
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCalibration((c) => ({ ...c, sessionChaining: true }))}
-                    className={optionBtn(calibration.sessionChaining)}
-                  >
-                    Enabled (Session Chaining)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCalibration((c) => ({ ...c, sessionChaining: false }))}
-                    className={optionBtn(!calibration.sessionChaining)}
-                  >
-                    Manual Selection
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Footer Controls */}
         <div className="px-6 py-4 border-t border-white/10 bg-black/20 flex items-center justify-between gap-3">
           <div>
-            {step > (mode === "recalibrate" ? 1 : 0) ? (
+            {step > minStep ? (
               <button
                 type="button"
-                onClick={() => setStep((s) => s - 1)}
+                onClick={() => goToStep(step - 1)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 transition cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -508,14 +562,14 @@ export default function OnboardingProfileModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {step < totalSteps - 1 ? (
+            {step < maxStep ? (
               <button
                 type="button"
                 disabled={step === 0 && !name.trim()}
-                onClick={() => setStep((s) => s + 1)}
+                onClick={() => goToStep(step + 1)}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 disabled:opacity-40 text-indigo-200 border border-indigo-400/40 text-xs font-semibold transition cursor-pointer"
               >
-                <span>Continue</span>
+                <span>{step === 0 ? "Start Calibration" : "Next"}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             ) : (
