@@ -4191,6 +4191,79 @@ handleJumpToPage={handleJumpToPage}
                 )}
                 initialSubject={selectedBookSubject}
                 workspaceId={activeWorkspace?.id}
+                onCreateSlideNote={({ course, bookTitle, pageNumber, slideText }) => {
+                  const matchingFolder = folders.find(
+                    (f) => f.name.toLowerCase().includes(course.toLowerCase()) || course.toLowerCase().includes(f.name.toLowerCase())
+                  );
+                  const noteTitle = `${bookTitle} — Slide ${pageNumber}`;
+                  const excerpt = slideText
+                    ? slideText.slice(0, 900) + (slideText.length > 900 ? "..." : "")
+                    : "_No selectable text detected on this slide._";
+                  const md = `# ${noteTitle}\n\n> **Source:** ${bookTitle} (Slide ${pageNumber}) • **Course:** ${course}\n\n## Slide Extract\n${excerpt}\n\n## Key Takeaways\n- `;
+                  const newPage: PageDoc = {
+                    id: "page-" + Date.now(),
+                    title: noteTitle,
+                    jsonContent: "",
+                    markdown: md,
+                    folderId: matchingFolder?.id,
+                    color: matchingFolder?.color || "indigo",
+                    workspaceId: activeWorkspace?.id || "ws_default",
+                  };
+                  setPages((prev) => [...prev, newPage]);
+                  setActivePageId(newPage.id);
+                  setActiveTab("notes");
+                  saveNoteFile(newPage.id, newPage.title, "", md, {
+                    folderId: newPage.folderId,
+                    color: newPage.color,
+                    workspaceId: activeWorkspace?.id || "ws_default",
+                  });
+                  triggerInAppNotification(
+                    "Slide Linked to Note",
+                    `Created "${noteTitle}" in Notes.`,
+                    "info"
+                  );
+                }}
+                onCreateSlideFlashcard={({ course, bookTitle, pageNumber, slideText }) => {
+                  const question = `[${bookTitle} • Slide ${pageNumber}] Explain the key concept on this slide:`;
+                  const answer = slideText
+                    ? slideText.slice(0, 600) + (slideText.length > 600 ? "..." : "")
+                    : `Review ${bookTitle}, Slide ${pageNumber}.`;
+                  const newCard = {
+                    id: "card-" + Date.now(),
+                    question,
+                    answer,
+                    easeFactor: 2.5,
+                    intervalDays: 1,
+                    nextReviewDate: toLocalDateKey(new Date()),
+                  };
+                  setDecks((prev) => {
+                    const existingIdx = prev.findIndex(
+                      (d) =>
+                        (d.course || d.subject || d.title || "").toLowerCase().includes(course.toLowerCase()) ||
+                        course.toLowerCase().includes((d.course || d.subject || d.title || "").toLowerCase())
+                    );
+                    if (existingIdx !== -1) {
+                      return prev.map((d, idx) =>
+                        idx === existingIdx ? { ...d, cards: [...d.cards, newCard] } : d
+                      );
+                    }
+                    return [
+                      ...prev,
+                      {
+                        id: "deck-" + Date.now(),
+                        title: `${course} — Slide Deck`,
+                        course,
+                        subject: course,
+                        cards: [newCard],
+                      },
+                    ];
+                  });
+                  triggerInAppNotification(
+                    "Slide Flashcard Created",
+                    `Added Slide ${pageNumber} card to ${course} deck.`,
+                    "info"
+                  );
+                }}
               />
             </div>
           )}

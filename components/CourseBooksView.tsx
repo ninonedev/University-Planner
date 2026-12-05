@@ -28,7 +28,9 @@ import { LayoutGrid,
   ChevronRight,
   PanelLeft,
   ChevronUp,
-  ChevronDown, } from "lucide-react";
+  ChevronDown,   FilePlus,
+  Layers,
+} from "lucide-react";
 import {
   StoredBook,
   CustomBookFolder,
@@ -41,10 +43,19 @@ import {
   saveCustomFolders,
 } from "@/lib/pdfStorage";
 
+export interface SlideLinkPayload {
+  course: string;
+  bookTitle: string;
+  pageNumber: number;
+  slideText: string;
+}
+
 interface CourseBooksViewProps {
   courses: string[];
   initialSubject?: string | null;
   workspaceId?: string;
+  onCreateSlideNote?: (payload: SlideLinkPayload) => void;
+  onCreateSlideFlashcard?: (payload: SlideLinkPayload) => void;
 }
 
 const PRESET_COLORS = [
@@ -703,7 +714,13 @@ function ContinuousPdfViewer({
   );
 }
 
-export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initialSubject, workspaceId }) => {
+export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
+  courses,
+  initialSubject,
+  workspaceId,
+  onCreateSlideNote,
+  onCreateSlideFlashcard,
+}) => {
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
@@ -947,6 +964,55 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
   const activeBook = useMemo(() => {
     return books.find((b) => b.id === activeBookId) || null;
   }, [books, activeBookId]);
+
+  const [isExtractingSlide, setIsExtractingSlide] = useState(false);
+
+  const extractCurrentSlideText = useCallback(async (): Promise<string> => {
+    if (!activeBook?.blob) return "";
+    try {
+      const buf = await activeBook.blob.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf) });
+      const pdf = await loadingTask.promise;
+      const safePage = Math.max(1, Math.min(pdf.numPages, currentPage));
+      const pageObj = await pdf.getPage(safePage);
+      const textContent = await pageObj.getTextContent();
+      const joined = (textContent.items || [])
+        .map((it: any) => (typeof it.str === "string" ? it.str : ""))
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      try { await pdf.destroy(); } catch {}
+      return joined;
+    } catch (err) {
+      console.error("Failed to extract slide text:", err);
+      return "";
+    }
+  }, [activeBook, currentPage]);
+
+  const handleSlideAction = useCallback(
+    async (mode: "note" | "flashcard") => {
+      if (!activeBook || isExtractingSlide) return;
+      setIsExtractingSlide(true);
+      try {
+        const slideText = await extractCurrentSlideText();
+        const payload: SlideLinkPayload = {
+          course: (activeBook.course || activeBook.folderId || "General").trim(),
+          bookTitle: activeBook.title || "Untitled Deck",
+          pageNumber: currentPage,
+          slideText,
+        };
+        if (mode === "note" && onCreateSlideNote) {
+          onCreateSlideNote(payload);
+        } else if (mode === "flashcard" && onCreateSlideFlashcard) {
+          onCreateSlideFlashcard(payload);
+        }
+      } finally {
+        setIsExtractingSlide(false);
+      }
+    },
+    [activeBook, currentPage, extractCurrentSlideText, isExtractingSlide, onCreateSlideFlashcard, onCreateSlideNote]
+  );
+
 
   const initialPageForActiveBook = useMemo(() => {
     if (!activeBookId) return 1;
@@ -1713,6 +1779,35 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({ courses, initi
                       <ZoomIn className="w-3.5 h-3.5" />
                     </button>
                   </div>
+
+                  {(onCreateSlideNote || onCreateSlideFlashcard) && (
+                    <div className="flex items-center gap-1 bg-black/40 px-1.5 py-1 rounded-xl border border-white/10 mr-1">
+                      {onCreateSlideNote && (
+                        <button
+                          type="button"
+                          disabled={isExtractingSlide}
+                          onClick={() => handleSlideAction("note")}
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-indigo-500/20 text-[11px] font-medium text-indigo-200 hover:text-white disabled:opacity-40 transition cursor-pointer"
+                          title="Create linked lecture note stamped with current slide"
+                        >
+                          <FilePlus className="w-3.5 h-3.5 text-indigo-400" />
+                          <span className="hidden sm:inline">Slide → Note</span>
+                        </button>
+                      )}
+                      {onCreateSlideFlashcard && (
+                        <button
+                          type="button"
+                          disabled={isExtractingSlide}
+                          onClick={() => handleSlideAction("flashcard")}
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-emerald-500/20 text-[11px] font-medium text-emerald-200 hover:text-white disabled:opacity-40 transition cursor-pointer"
+                          title="Create active-recall flashcard from current slide"
+                        >
+                          <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="hidden sm:inline">Slide → Card</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <button
                     type="button"
