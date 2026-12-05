@@ -132,6 +132,22 @@ export default function TimetableView({
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [isGapFinderOpen, setIsGapFinderOpen] = useState(false);
   const [gapRefreshSeed, setGapRefreshSeed] = useState(0);
+  const [gapPeriodFilter, setGapPeriodFilter] = useState<"all" | "morning" | "midday" | "evening">("all");
+  const [selectedGapCourse, setSelectedGapCourse] = useState<string>("");
+
+  const availableGapCourses = useMemo(() => {
+    const set = new Set<string>();
+    (examReadiness || []).forEach((ex) => {
+      if (ex.course?.trim()) set.add(ex.course.trim());
+    });
+    classes.forEach((c) => {
+      if (c.courseType !== "STUDY_BLOCK") {
+        const name = (c.title || c.course || "").trim();
+        if (name) set.add(name);
+      }
+    });
+    return Array.from(set);
+  }, [classes, examReadiness]);
 
   const smartStudyGaps = useMemo(() => {
     const cal = studyProfile?.calibration || DEFAULT_CALIBRATION;
@@ -142,17 +158,12 @@ export default function TimetableView({
         : [1, 2, 3, 4, 5]
     );
 
-    const windowRange: [number, number] =
-      cal.peakWindow === "morning"
-        ? [8 * 60, 12 * 60]
-        : cal.peakWindow === "midday"
-        ? [12 * 60, 17 * 60]
-        : cal.peakWindow === "evening"
-        ? [17 * 60, 21 * 60]
-        : [19 * 60, 23 * 60];
-
-    const nowMs = Date.now();
+    const now = new Date();
+    const todayStr = formatDateStr(now);
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const nowMs = now.getTime();
     const leadDays = cal.examLeadDays || 14;
+
     const urgentExam = (examReadiness || [])
       .map((ex) => {
         const rawDate = ex.examDate || ex.date || "";
@@ -163,14 +174,19 @@ export default function TimetableView({
       .filter((ex) => ex.daysAway >= 0 && ex.daysAway <= leadDays)
       .sort((a, b) => a.daysAway - b.daysAway)[0];
 
-    const fallbackCourse =
+    const defaultCourse =
+      selectedGapCourse ||
       urgentExam?.course ||
-      classes.find((c) => c.courseType !== "STUDY_BLOCK")?.course ||
+      availableGapCourses[0] ||
       "Focused Study";
 
-    const suggestions: {
+    type GapCategory = "morning" | "midday" | "evening";
+
+    interface StudyGapItem {
       id: string;
+      category: GapCategory;
       dayName: string;
+      dateLabel: string;
       dateStr: string;
       startTime: string;
       endTime: string;
@@ -178,74 +194,116 @@ export default function TimetableView({
       endMinutes: number;
       course: string;
       reason: string;
-    }[] = [];
+      score: number;
+    }
 
     const fmtMin = (m: number) =>
       `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-    for (let offset = 0; offset < 7; offset++) {
-      const d = new Date(currentMonday);
-      d.setDate(currentMonday.getDate() + offset);
+    const PERIOD_WINDOWS: Array<{ key: GapCategory; start: number; end: number; label: string }> = [
+      { key: "morning", start: 9 * 60, end: 12 * 60, label: "Morning" },
+      { key: "midday", start: 12 * 60, end: 17 * 60, label: "Midday" },
+      { key: "evening", start: 17 * 60, end: 21 * 60 + 30, label: "Evening" },
+    ];
+
+    // Scan from today (or currentMonday if viewing a future week) across 14 days
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const scanStart = currentMonday > todayStart ? currentMonday : todayStart;
+
+    const results: StudyGapItem[] = [];
+    const shiftMinutes = (gapRefreshSeed % 2) * 30;
+
+    for (let dayOffset = 0; dayOffset < 14; dayOffset++) {
+      const d = new Date(scanStart);
+      d.setDate(scanStart.getDate() + dayOffset);
       const jsDay = d.getDay();
       if (!allowedDays.has(jsDay)) continue;
+
       const dStr = formatDateStr(d);
+      if (dStr < todayStr) continue;
+
       const dayClasses = classes
         .filter((c) => c.dateStr === dStr)
         .sort((a, b) => a.startMinutes - b.startMinutes);
 
-      const [winStart, winEnd] = windowRange;
-      let foundForDay = false;
-      const seedShift = (gapRefreshSeed % 3) * 30;
-      for (let cursor = winStart + seedShift; cursor + blockDuration <= winEnd; cursor += 30) {
-        const endCursor = cursor + blockDuration;
-        const overlaps = dayClasses.some(
-          (c) => cursor < c.endMinutes + 15 && endCursor > c.startMinutes - 15
-        );
-        if (!overlaps) {
-          suggestions.push({
-            id: `gap_${dStr}_${cursor}`,
-            dayName: DAY_NAMES[offset],
-            dateStr: dStr,
-            startTime: fmtMin(cursor),
-            endTime: fmtMin(endCursor),
-            startMinutes: cursor,
-            endMinutes: endCursor,
-            course: fallbackCourse,
-            reason: urgentExam
-              ? `Exam in ${urgentExam.daysAway}d • ${cal.peakWindow} peak`
-              : `Open ${cal.peakWindow} peak slot`,
-          });
-          foundForDay = true;
-          break;
-        }
-      }
+      const mondayIdx = (jsDay + 6) % 7;
+      const dayName = DAY_NAMES[mondayIdx];
+      const dateLabel = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
-      if (!foundForDay) {
-        for (let cursor = 9 * 60; cursor + blockDuration <= 20 * 60; cursor += 60) {
+      for (const period of PERIOD_WINDOWS) {
+        let bestCandidate: StudyGapItem | null = null;
+
+        for (
+          let cursor = period.start + shiftMinutes;
+          cursor + blockDuration <= period.end;
+          cursor += 30
+        ) {
+          if (dStr === todayStr && cursor < nowMinutes + 20) continue;
           const endCursor = cursor + blockDuration;
+
           const overlaps = dayClasses.some(
             (c) => cursor < c.endMinutes + 15 && endCursor > c.startMinutes - 15
           );
-          if (!overlaps) {
-            suggestions.push({
-              id: `gap_${dStr}_${cursor}`,
-              dayName: DAY_NAMES[offset],
+          if (overlaps) continue;
+
+          // Score slots higher when adjacent to a campus class (eliminates dead gap time)
+          const rightAfterClass = dayClasses.some(
+            (c) => cursor >= c.endMinutes + 15 && cursor <= c.endMinutes + 45
+          );
+          const rightBeforeClass = dayClasses.some(
+            (c) => endCursor >= c.startMinutes - 45 && endCursor <= c.startMinutes - 15
+          );
+          const isPeakMatch =
+            (period.key === "morning" && cal.peakWindow === "morning") ||
+            (period.key === "midday" && cal.peakWindow === "midday") ||
+            (period.key === "evening" && (cal.peakWindow === "evening" || cal.peakWindow === "late_night"));
+
+          let score = 10;
+          let reason = `${period.label} open window`;
+          if (rightAfterClass && rightBeforeClass) {
+            score += 40;
+            reason = "Between lectures";
+          } else if (rightAfterClass) {
+            score += 25;
+            reason = "Right after class";
+          } else if (rightBeforeClass) {
+            score += 20;
+            reason = "Before lecture";
+          } else if (isPeakMatch) {
+            score += 15;
+            reason = `Calibrated ${period.label.toLowerCase()} peak`;
+          }
+
+          if (urgentExam && !selectedGapCourse) {
+            reason += ` • Exam in ${urgentExam.daysAway}d`;
+          }
+
+          if (!bestCandidate || score > bestCandidate.score) {
+            bestCandidate = {
+              id: `gap_${dStr}_${period.key}_${cursor}`,
+              category: period.key,
+              dayName,
+              dateLabel,
               dateStr: dStr,
               startTime: fmtMin(cursor),
               endTime: fmtMin(endCursor),
               startMinutes: cursor,
               endMinutes: endCursor,
-              course: fallbackCourse,
-              reason: urgentExam ? `Exam in ${urgentExam.daysAway}d` : "Open gap between classes",
-            });
-            break;
+              course: defaultCourse,
+              reason,
+              score,
+            };
           }
+        }
+
+        if (bestCandidate) {
+          results.push(bestCandidate);
         }
       }
     }
 
-    return suggestions.slice(0, 5);
-  }, [classes, currentMonday, examReadiness, studyProfile, gapRefreshSeed]);
+    return results;
+  }, [classes, currentMonday, examReadiness, studyProfile, gapRefreshSeed, selectedGapCourse, availableGapCourses]);
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
 
   // Add Session modal state
@@ -575,7 +633,7 @@ export default function TimetableView({
                 type="button"
                 onClick={() => setIsGapFinderOpen((prev) => !prev)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
-                title="Find open study gaps based on your calibrated peak window and exam deadlines"
+                title="Find open Morning, Midday, and Evening study gaps across the next 14 days"
               >
                 <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Smart Gaps</span>
@@ -592,15 +650,15 @@ export default function TimetableView({
                     className="fixed inset-0 z-[90]"
                     onClick={() => setIsGapFinderOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-80 rounded-2xl apple-liquid-panel p-3 z-[100] shadow-2xl backdrop-blur-2xl border border-white/15 animate-in fade-in zoom-in-95 duration-100">
-                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+                  <div className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel p-3.5 z-[100] shadow-2xl backdrop-blur-2xl border border-white/15 animate-in fade-in zoom-in-95 duration-100">
+                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
                       <div>
                         <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>Auto-Plan Study Blocks</span>
+                          <span>Smart Study Gaps (Next 14 Days)</span>
                         </div>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
-                          Calibrated to your study days &amp; peak focus window
+                          Morning (09–12), Midday (12–17) &amp; Evening (17–21:30)
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
@@ -608,7 +666,7 @@ export default function TimetableView({
                           type="button"
                           onClick={() => setGapRefreshSeed((s) => s + 1)}
                           className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-300 hover:bg-white/10 transition cursor-pointer"
-                          title="Refresh available study gaps"
+                          title="Shift & refresh available study gaps"
                         >
                           <RotateCw className="w-3.5 h-3.5" />
                         </button>
@@ -623,51 +681,121 @@ export default function TimetableView({
                       </div>
                     </div>
 
+                    {/* Course selector + Morning / Midday / Evening filter tabs */}
+                    <div className="flex flex-col gap-2 mb-2.5">
+                      {availableGapCourses.length > 0 && (
+                        <select
+                          value={selectedGapCourse}
+                          onChange={(e) => setSelectedGapCourse(e.target.value)}
+                          className="w-full rounded-xl bg-black/50 border border-white/10 px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-400/50"
+                        >
+                          <option value="">Auto-Prioritize Nearest Exam / Course</option>
+                          {availableGapCourses.map((c) => (
+                            <option key={c} value={c}>
+                              Subject: {c}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+
+                      <div className="grid grid-cols-4 gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+                        {(
+                          [
+                            { id: "all", label: "All" },
+                            { id: "morning", label: "Morning" },
+                            { id: "midday", label: "Midday" },
+                            { id: "evening", label: "Evening" },
+                          ] as const
+                        ).map((tab) => {
+                          const count =
+                            tab.id === "all"
+                              ? smartStudyGaps.length
+                              : smartStudyGaps.filter((g) => g.category === tab.id).length;
+                          const active = gapPeriodFilter === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setGapPeriodFilter(tab.id)}
+                              className={`px-2 py-1 rounded-lg text-[10px] font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${
+                                active
+                                  ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40"
+                                  : "text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              <span>{tab.label}</span>
+                              <span className="font-mono opacity-75">({count})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     {smartStudyGaps.length === 0 ? (
-                      <p className="text-xs text-zinc-400 py-3 text-center">
-                        No open study gaps found on your calibrated study days this week.
+                      <p className="text-xs text-zinc-400 py-4 text-center">
+                        No open study gaps found on your calibrated study days over the next 2 weeks.
                       </p>
                     ) : (
-                      <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto">
-                        {smartStudyGaps.map((gap) => (
-                          <div
-                            key={gap.id}
-                            className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-semibold text-white truncate">
-                                {gap.dayName} • {formatTimeString(gap.startTime, timeFormat)}–{formatTimeString(gap.endTime, timeFormat)}
+                      <div className="flex flex-col gap-3 max-h-80 overflow-y-auto pr-0.5">
+                        {(["morning", "midday", "evening"] as const)
+                          .filter((cat) => gapPeriodFilter === "all" || gapPeriodFilter === cat)
+                          .map((cat) => {
+                            const items = smartStudyGaps.filter((g) => g.category === cat);
+                            if (items.length === 0) return null;
+                            const heading =
+                              cat === "morning"
+                                ? "Morning (09:00 – 12:00)"
+                                : cat === "midday"
+                                ? "Midday (12:00 – 17:00)"
+                                : "Evening (17:00 – 21:30)";
+                            return (
+                              <div key={cat} className="flex flex-col gap-1.5">
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300/80 px-1">
+                                  {heading}
+                                </div>
+                                {items.map((gap) => (
+                                  <div
+                                    key={gap.id}
+                                    className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-semibold text-white truncate">
+                                        {gap.dayName} ({gap.dateLabel}) •{" "}
+                                        {formatTimeString(gap.startTime, timeFormat)}–
+                                        {formatTimeString(gap.endTime, timeFormat)}
+                                      </div>
+                                      <div className="text-[10px] text-zinc-400 truncate">
+                                        {gap.course} • {gap.reason}
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onAddSession({
+                                          id: `study_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                                          course: gap.course,
+                                          courseType: "STUDY_BLOCK",
+                                          courseCodeId: "STUDY",
+                                          title: `Focus: ${gap.course}`,
+                                          instructor: "Self-Study",
+                                          dayOfWeek: new Date(gap.dateStr + "T12:00:00").getDay(),
+                                          dateStr: gap.dateStr,
+                                          startTime: gap.startTime,
+                                          endTime: gap.endTime,
+                                          startMinutes: gap.startMinutes,
+                                          endMinutes: gap.endMinutes,
+                                          room: "Deep Focus",
+                                        });
+                                      }}
+                                      className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200 transition cursor-pointer shrink-0"
+                                    >
+                                      + Insert
+                                    </button>
+                                  </div>
+                                ))}
                               </div>
-                              <div className="text-[10px] text-zinc-400 truncate">
-                                {gap.course} ({gap.reason})
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onAddSession({
-                                  id: `study_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                                  course: gap.course,
-                                  courseType: "STUDY_BLOCK",
-                                  courseCodeId: "STUDY",
-                                  title: `Focus: ${gap.course}`,
-                                  instructor: "Self-Study",
-                                  dayOfWeek: new Date(gap.dateStr + "T12:00:00").getDay(),
-                                  dateStr: gap.dateStr,
-                                  startTime: gap.startTime,
-                                  endTime: gap.endTime,
-                                  startMinutes: gap.startMinutes,
-                                  endMinutes: gap.endMinutes,
-                                  room: "Deep Focus",
-                                });
-                                setIsGapFinderOpen(false);
-                              }}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200 transition cursor-pointer shrink-0"
-                            >
-                              + Insert
-                            </button>
-                          </div>
-                        ))}
+                            );
+                          })}
                       </div>
                     )}
                   </div>
