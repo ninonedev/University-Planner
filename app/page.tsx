@@ -4205,53 +4205,46 @@ handleJumpToPage={handleJumpToPage}
                   let question = `What is the core principle illustrated on Slide ${pageNumber} of ${bookTitle}?`;
                   let answer = cleanedSlide.slice(0, 320);
 
-                  const geminiKey = getActiveGeminiKey();
-                  if (geminiKey) {
-                    try {
-                      const ai = new GoogleGenAI({ apiKey: geminiKey });
-                      const prompt = `You are a university professor writing a single high-yield active-recall flashcard from one lecture slide.
+                  try {
+                    const aiConfig = loadAISettings();
+                    if (!aiConfig.apiKey && aiConfig.provider !== "custom") {
+                      setIsAiSettingsOpen(true);
+                    }
+
+                    const prompt = `You are a university professor writing ONE high-yield active-recall flashcard from a lecture slide.
 Course: ${course}
 Deck: ${bookTitle} (Slide ${pageNumber})
 Slide text:
 ${cleanedSlide.slice(0, 2500)}
 
 Rules:
-- Create ONE conceptual or application question that tests understanding (do NOT ask "What does this slide say?" and do NOT copy-paste the whole slide).
+- Write ONE conceptual or application question that tests understanding (do NOT ask "What does this slide say?" and do NOT copy-paste the whole slide).
 - Write a clear, concise answer (1-3 sentences) directly answering the question.
-Return strict JSON object with 'question' and 'answer' strings.`;
+- Return ONLY a valid JSON object with "question" and "answer" string fields, no markdown fences or extra text.`;
 
-                      const response = await callGeminiSafe((modelName) =>
-                        ai.models.generateContent({
-                          model: modelName,
-                          contents: prompt,
-                          config: {
-                            responseMimeType: "application/json",
-                            responseSchema: {
-                              type: Type.OBJECT,
-                              properties: {
-                                question: { type: Type.STRING },
-                                answer: { type: Type.STRING },
-                              },
-                              required: ["question", "answer"],
-                            },
-                          },
-                        })
-                      );
+                    const rawResponse = await callUniversalAI({
+                      prompt,
+                      systemInstruction:
+                        "You generate concise, rigorous university exam flashcards in strict JSON format: {"question": "...", "answer": "..."}.",
+                      jsonMode: true,
+                      temperatureOverride: 0.4,
+                    });
 
-                      if (response?.text) {
-                        let raw = response.text.trim();
-                        if (raw.startsWith("```")) {
-                          raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-                        }
-                        const parsed = JSON.parse(raw);
-                        if (parsed?.question && parsed?.answer) {
-                          question = String(parsed.question).trim();
-                          answer = String(parsed.answer).trim();
-                        }
-                      }
-                    } catch (err) {
-                      console.error("AI slide flashcard generation failed, using fallback:", err);
+                    let cleanJson = (rawResponse || "").trim();
+                    if (cleanJson.startsWith("```")) {
+                      cleanJson = cleanJson.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
                     }
+                    const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                      cleanJson = jsonMatch[0];
+                    }
+                    const parsed = JSON.parse(cleanJson);
+                    if (parsed?.question && parsed?.answer) {
+                      question = String(parsed.question).trim();
+                      answer = String(parsed.answer).trim();
+                    }
+                  } catch (err) {
+                    console.error("Universal AI slide flashcard generation failed, using fallback:", err);
                   }
 
                   const newCard = {
