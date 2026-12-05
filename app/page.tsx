@@ -2858,6 +2858,26 @@ const nextExamTopic = useMemo(() => {
   const incompleteTodosCount = useMemo(() => quickTodos.filter((t) => !t.done).length, [quickTodos]);
 
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const pendingNoteSaveRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const flushPendingNoteSave = () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      if (pendingNoteSaveRef.current) {
+        const fn = pendingNoteSaveRef.current;
+        pendingNoteSaveRef.current = null;
+        fn();
+      }
+    };
+    window.addEventListener("beforeunload", flushPendingNoteSave);
+    return () => {
+      flushPendingNoteSave();
+      window.removeEventListener("beforeunload", flushPendingNoteSave);
+    };
+  }, [activePageId, activeWorkspace?.id]);
 
   const handleOpenHistory = () => {
     if (!activePage) return;
@@ -2945,7 +2965,7 @@ const nextExamTopic = useMemo(() => {
       )
     );
 
-    // 2. Debounce writing to disk/storage
+    // 2. Debounce writing to disk/storage with flush-on-switch guarantee
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
     }
@@ -2954,14 +2974,20 @@ const nextExamTopic = useMemo(() => {
     const targetFolderId = activePage.folderId;
     const targetColor = activePage.color;
     const targetLinkedTaskId = activePage.linkedTaskId;
-    const autoSaveCadenceMs = editorAutoSaveCadence === "instant" ? 150 : editorAutoSaveCadence === "30s" ? 30000 : 5000;
-    autoSaveTimerRef.current = setTimeout(() => {
+    const targetWorkspaceId = activeWorkspace?.id;
+    const performSave = () => {
       saveNoteFile(targetId, targetTitle, markdown, json, {
         folderId: targetFolderId,
         color: targetColor,
         linkedTaskId: targetLinkedTaskId,
-        workspaceId: activeWorkspace?.id,
+        workspaceId: targetWorkspaceId,
       });
+    };
+    pendingNoteSaveRef.current = performSave;
+    const autoSaveCadenceMs = editorAutoSaveCadence === "instant" ? 150 : editorAutoSaveCadence === "30s" ? 30000 : 5000;
+    autoSaveTimerRef.current = setTimeout(() => {
+      pendingNoteSaveRef.current = null;
+      performSave();
     }, autoSaveCadenceMs);
   };
 

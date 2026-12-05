@@ -265,8 +265,19 @@ export async function saveNoteFile(
       current.push(notePayload);
     }
     localStorage.setItem("uni_planner_pages", JSON.stringify(current));
-  } catch (e) {
+  } catch (e: any) {
     console.error("localStorage save failed for note", e);
+    if (typeof window !== "undefined" && e?.name === "QuotaExceededError") {
+      window.dispatchEvent(
+        new CustomEvent("app-notification", {
+          detail: {
+            title: "Browser Storage Full",
+            body: "Note could not be saved because localStorage quota was exceeded. Remove large embedded images or export a backup.",
+            type: "info",
+          },
+        })
+      );
+    }
   }
 }
 
@@ -889,6 +900,7 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
       }
     }
 
+    cachedMetadata = null;
     console.log("[Restore] Successfully restored multi-workspace backup:", filename);
     return true;
   } catch (err) {

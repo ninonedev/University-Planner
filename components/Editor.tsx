@@ -191,6 +191,9 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const isLoadedRef = useRef(false);
   const [editorTheme, setEditorTheme] = useState<"light" | "dark">("dark");
   const lastActiveBlockRef = useRef<any>(null);
+  const onChangeDocRef = useRef(onChangeDoc);
+  onChangeDocRef.current = onChangeDoc;
+  const modeRef = useRef<"edit" | "preview">("edit");
   const [mode, setMode] = useState<"edit" | "preview">(() => {
     if (typeof window !== "undefined") {
       // If we are on a lecture page or split view is in URL/DOM, default to edit
@@ -200,6 +203,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     }
     return "edit"; // Default to edit mode so writing notes is immediate
   });
+  modeRef.current = mode;
   const [markdownContent, setMarkdownContent] = useState<string>(initialMarkdown || "");
 
   useEffect(() => {
@@ -547,28 +551,43 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [editor, initialContentJson, initialMarkdown, onChangeDoc]);
 
   useEffect(() => {
-    let debounceTimer: any = null;
-    const emitChanges = () => {
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        try {
-          const json = JSON.stringify(editor.document);
-          const md = editor.blocksToMarkdownLossy(editor.document);
-          if (mode === "preview") {
-            setMarkdownContent(md);
-          }
-          onChangeDoc(json, md);
-        } catch (err) {
-          console.error("Change sync error:", err);
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let hasPendingFlush = false;
+
+    const flushDoc = () => {
+      hasPendingFlush = false;
+      try {
+        const json = JSON.stringify(editor.document);
+        const md = editor.blocksToMarkdownLossy(editor.document);
+        if (modeRef.current === "preview") {
+          setMarkdownContent(md);
         }
-      }, 350);
+        onChangeDocRef.current(json, md);
+      } catch (err) {
+        console.error("Change sync error:", err);
+      }
     };
 
-    editor.onEditorContentChange(emitChanges);
-    return () => {
+    const emitChanges = () => {
+      hasPendingFlush = true;
       if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(flushDoc, 350);
     };
-  }, [editor, onChangeDoc]);
+
+    const unsubscribe = editor.onEditorContentChange(emitChanges);
+    return () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      if (hasPendingFlush) {
+        flushDoc();
+      }
+      if (typeof unsubscribe === "function") {
+        unsubscribe();
+      }
+    };
+  }, [editor]);
 
   const extractMarkdown = async (): Promise<string> => {
     if (!editor) return markdownContent || "";
@@ -630,31 +649,45 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   
   useEffect(() => {
-    const handleInsertPin = (e: any) => {
+    const trackCursor = () => {
+      if (!editor) return;
+      try {
+        const pos = editor.getTextCursorPosition();
+        if (pos?.block) {
+          lastActiveBlockRef.current = pos.block;
+        }
+      } catch {}
+    };
+
+    const handleInsertPin = async (e: any) => {
       const page = e.detail?.page;
       if (!page) return;
       const tag = " [Slide " + page + "] ";
 
-      if (mode === "edit" && editor) {
+      if (editor) {
         try {
-          // 1. Try current cursor, fall back to last active block, only then use bottom block
-          const activeBlock =
-            editor.getTextCursorPosition()?.block ||
-            lastActiveBlockRef.current ||
-            editor.document[editor.document.length - 1];
+          let targetBlock = null;
+          try {
+            targetBlock = editor.getTextCursorPosition()?.block || null;
+          } catch {}
+          if (!targetBlock && lastActiveBlockRef.current?.id) {
+            targetBlock =
+              editor.document.find((b: any) => b.id === lastActiveBlockRef.current.id) ||
+              null;
+          }
+          if (!targetBlock) {
+            targetBlock = editor.document[editor.document.length - 1];
+          }
 
-          if (activeBlock) {
-            // Insert inline into current block if it has text content
-            const content = Array.isArray(activeBlock.content) ? [...activeBlock.content] : [];
-            editor.updateBlock(activeBlock, {
-              content: [...content, { type: "text", text: tag, styles: {} }],
+          if (targetBlock && Array.isArray(targetBlock.content)) {
+            editor.updateBlock(targetBlock, {
+              content: [...targetBlock.content, { type: "text", text: tag, styles: {} }],
             });
-            // Keep active block tracking intact
-            lastActiveBlockRef.current = activeBlock;
-          } else {
+            lastActiveBlockRef.current = targetBlock;
+          } else if (targetBlock) {
             editor.insertBlocks(
               [{ type: "paragraph", content: [{ type: "text", text: tag, styles: {} }] }],
-              editor.document[editor.document.length - 1],
+              targetBlock,
               "after"
             );
           }
@@ -662,36 +695,31 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           const md = editor.blocksToMarkdownLossy(editor.document);
           const json = JSON.stringify(editor.document);
           setMarkdownContent(md);
-          onChangeDoc(json, md);
+          onChangeDocRef.current(json, md);
+          return;
         } catch (err) {
-          console.error("Error inserting slide pin:", err);
-        }
-      } else {
-        setMarkdownContent((prev) => {
-          const updated = prev + tag;
-          onChangeDoc("[]", updated);
-          return updated;
-        });
-      }
-    };
-
-    // Track active block as the user clicks/types in editor
-    const trackCursor = () => {
-      if (editor) {
-        const pos = editor.getTextCursorPosition();
-        if (pos?.block) {
-          lastActiveBlockRef.current = pos.block;
+          console.error("Error inserting slide pin into editor:", err);
         }
       }
+
+      setMarkdownContent((prev) => {
+        const updated = prev + tag;
+        const preservedJson = initialContentJson || "[]";
+        onChangeDocRef.current(preservedJson, updated);
+        return updated;
+      });
     };
 
-    // removed selectionchange loop
+    const dom = editor?.domElement;
+    dom?.addEventListener("pointerup", trackCursor);
+    dom?.addEventListener("keyup", trackCursor);
     window.addEventListener("insert-slide-pin", handleInsertPin);
     return () => {
-      // removed selectionchange loop
+      dom?.removeEventListener("pointerup", trackCursor);
+      dom?.removeEventListener("keyup", trackCursor);
       window.removeEventListener("insert-slide-pin", handleInsertPin);
     };
-  }, [editor, mode, onChangeDoc]);
+  }, [editor, initialContentJson]);
 
   const renderedHtml = useMemo(() => {
     if (mode !== "preview") return "";
