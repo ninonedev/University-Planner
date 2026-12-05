@@ -1,14 +1,3 @@
-export async function getBookByIdFromDB(id: string): Promise<StoredBook | null> {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.get(id);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => reject(req.error);
-  });
-}
-
 export interface StoredBook {
   workspaceId?: string;
   id: string;
@@ -37,11 +26,17 @@ const DB_NAME = "UniPlannerBooksDB";
 const STORE_NAME = "books";
 const DB_VERSION = 1;
 
+let dbInstancePromise: Promise<IDBDatabase> | null = null;
+
 function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    if (typeof window === "undefined" || !window.indexedDB) {
-      return reject(new Error("IndexedDB not supported in this environment"));
-    }
+  if (typeof window === "undefined" || !window.indexedDB) {
+    return Promise.reject(new Error("IndexedDB not supported in this environment"));
+  }
+  if (dbInstancePromise) {
+    return dbInstancePromise;
+  }
+
+  dbInstancePromise = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -49,8 +44,38 @@ function openDB(): Promise<IDBDatabase> {
         db.createObjectStore(STORE_NAME, { keyPath: "id" });
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        try { db.close(); } catch {}
+        dbInstancePromise = null;
+      };
+      db.onclose = () => {
+        dbInstancePromise = null;
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      dbInstancePromise = null;
+      reject(request.error || new Error("Failed to open IndexedDB"));
+    };
+    request.onblocked = () => {
+      dbInstancePromise = null;
+      reject(new Error("IndexedDB connection blocked by another open tab"));
+    };
+  });
+
+  return dbInstancePromise;
+}
+
+export async function getBookByIdFromDB(id: string): Promise<StoredBook | null> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
   });
 }
 
@@ -60,8 +85,18 @@ export async function saveBookToDB(book: StoredBook): Promise<void> {
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
     const req = store.put(book);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
+
+    const formatStorageError = (err: DOMException | null | undefined) => {
+      if (err?.name === "QuotaExceededError") {
+        return new Error("Browser storage quota exceeded. Free up disk space or delete unused PDFs from the Recycle Bin.");
+      }
+      return err || new Error("Failed to save document to IndexedDB");
+    };
+
+    req.onerror = () => reject(formatStorageError(req.error));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(formatStorageError(tx.error));
+    tx.onabort = () => reject(formatStorageError(tx.error));
   });
 }
 
@@ -115,13 +150,29 @@ export async function deleteBookFromDB(id: string, workspaceId?: string): Promis
     delete meta[id];
     setTrashedMeta(meta, workspaceId);
   }
+  if (typeof window !== "undefined") {
+    try {
+      const bmRaw = localStorage.getItem("uni_planner_book_bookmarks");
+      if (bmRaw) {
+        const bmMap = JSON.parse(bmRaw);
+        if (bmMap && typeof bmMap === "object" && id in bmMap) {
+          delete bmMap[id];
+          localStorage.setItem("uni_planner_book_bookmarks", JSON.stringify(bmMap));
+        }
+      }
+      if (localStorage.getItem("uni_planner_active_book_id") === id) {
+        localStorage.removeItem("uni_planner_active_book_id");
+      }
+    } catch {}
+  }
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
     const req = store.delete(id);
-    req.onsuccess = () => resolve();
+    tx.oncomplete = () => resolve();
     req.onerror = () => reject(req.error);
+    tx.onerror = () => reject(tx.error);
   });
 }
 

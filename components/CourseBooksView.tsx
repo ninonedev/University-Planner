@@ -330,6 +330,7 @@ function ContinuousPdfViewer({
   initialPage,
   currentPage,
   onPageVisible,
+  onDocReady,
   zoom,
   setTotalPages,
   showThumbnails = false,
@@ -340,7 +341,8 @@ function ContinuousPdfViewer({
   pdfUrl?: string | null;
   initialPage: number;
   currentPage: number;
-  onPageVisible: (page: number) => void;
+  onPageVisible: (page: number, explicit?: boolean) => void;
+  onDocReady?: (doc: any) => void;
   zoom: number;
   setTotalPages: (total: number) => void;
   showThumbnails?: boolean;
@@ -454,6 +456,7 @@ function ContinuousPdfViewer({
 
         if (cancelled) return;
         setDoc(loadedDoc);
+        onDocReady?.(loadedDoc);
         setNumPages(loadedDoc.numPages);
         setTotalPages(loadedDoc.numPages);
       } catch (err: any) {
@@ -468,6 +471,7 @@ function ContinuousPdfViewer({
 
     return () => {
       cancelled = true;
+      onDocReady?.(null);
       if (loadingTask) {
         try { loadingTask.destroy(); } catch {}
       }
@@ -647,11 +651,11 @@ function ContinuousPdfViewer({
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
         userInteractedRef.current = true;
-        if (currentPage < numPages) onPageVisible(currentPage + 1);
+        if (currentPage < numPages) onPageVisible(currentPage + 1, true);
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
         e.preventDefault();
         userInteractedRef.current = true;
-        if (currentPage > 1) onPageVisible(currentPage - 1);
+        if (currentPage > 1) onPageVisible(currentPage - 1, true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -683,7 +687,7 @@ function ContinuousPdfViewer({
                 defaultAspectRatio={defaultAspectRatio}
                 onSelect={(targetPg) => {
                   userInteractedRef.current = true;
-                  onPageVisible(targetPg);
+                  onPageVisible(targetPg, true);
                 }}
               />
             );
@@ -964,13 +968,33 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   }, [books, activeBookId]);
 
   const [isExtractingSlide, setIsExtractingSlide] = useState(false);
+  const loadedPdfDocRef = useRef<any>(null);
 
   const extractCurrentSlideText = useCallback(async (): Promise<string> => {
+    const existingDoc = loadedPdfDocRef.current;
+    if (existingDoc) {
+      try {
+        const safePage = Math.max(1, Math.min(existingDoc.numPages || 1, currentPage));
+        const pageObj = await existingDoc.getPage(safePage);
+        const textContent = await pageObj.getTextContent();
+        const joined = (textContent.items || [])
+          .map((it: any) => (typeof it.str === "string" ? it.str : ""))
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+        try { pageObj.cleanup?.(); } catch {}
+        return joined;
+      } catch (err) {
+        console.warn("Falling back to blob slide extraction:", err);
+      }
+    }
+
     if (!activeBook?.blob) return "";
+    let pdf: any = null;
     try {
       const buf = await activeBook.blob.arrayBuffer();
       const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf) });
-      const pdf = await loadingTask.promise;
+      pdf = await loadingTask.promise;
       const safePage = Math.max(1, Math.min(pdf.numPages, currentPage));
       const pageObj = await pdf.getPage(safePage);
       const textContent = await pageObj.getTextContent();
@@ -979,11 +1003,15 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
-      try { await (pdf as any).destroy?.(); } catch {}
+      try { pageObj.cleanup?.(); } catch {}
       return joined;
     } catch (err) {
       console.error("Failed to extract slide text:", err);
       return "";
+    } finally {
+      if (pdf) {
+        try { await pdf.destroy?.(); } catch {}
+      }
     }
   }, [activeBook, currentPage]);
 
@@ -1217,7 +1245,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
         fileType: isPptx ? "pptx" : "pdf",
       };
 
-      await saveBookToDB(newBook);
+      try {
+        await saveBookToDB(newBook);
+      } catch (err: any) {
+        alert(err?.message || `Failed to save "${file.name}" to local storage.`);
+        break;
+      }
     }
 
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -1920,10 +1953,13 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         setPdfMatchCursor(0);
                       }
                     }}
-                    onPageVisible={(pg) => {
+                    onDocReady={(loadedDoc) => {
+                      loadedPdfDocRef.current = loadedDoc;
+                    }}
+                    onPageVisible={(pg, explicit = false) => {
                       setCurrentPage(pg);
                       setInputPage(String(pg));
-                      persistBookPage(activeBookId, pg, true);
+                      persistBookPage(activeBookId, pg, explicit);
                     }}
                   />
                 )}
