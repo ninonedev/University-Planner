@@ -5438,58 +5438,58 @@ Rules:
       {/* Flashcard Spaced Repetition Modal */}
       {activeReviewDeck && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="apple-liquid-panel rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl flex flex-col">
-            <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-indigo-400" />
-                <h3 className="font-semibold text-sm text-[var(--text-main)]">{activeReviewDeck.title}</h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--bg-card)] text-[var(--text-muted)]">
+          <div className="apple-liquid-panel rounded-3xl max-w-2xl w-full p-7 md:p-8 space-y-6 shadow-2xl flex flex-col">
+            <div className="flex justify-between items-center gap-3 border-b border-[var(--border-color)] pb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Layers className="w-4 h-4 text-indigo-400 shrink-0" />
+                <h3 className="font-semibold text-base text-[var(--text-main)] truncate">{activeReviewDeck.title}</h3>
+                <span className="text-xs font-mono tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] shrink-0">
                   {reviewCardIndex + 1} / {activeReviewDeck.cards.length}
                 </span>
               </div>
-              <button onClick={() => setActiveReviewDeck(null)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
+              <button onClick={() => setActiveReviewDeck(null)} className="p-1.5 rounded-xl text-[#888] hover:text-[var(--text-main)] hover:bg-white/10 transition cursor-pointer shrink-0"><X className="w-4 h-4" /></button>
             </div>
 
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className="min-h-[220px] p-6 rounded-2xl apple-liquid-glass hover:border-indigo-400/40 flex flex-col justify-between cursor-pointer transition select-none text-center"
+              className="min-h-[290px] md:min-h-[320px] p-8 md:p-10 rounded-2xl apple-liquid-glass hover:border-indigo-400/40 flex flex-col justify-between gap-6 cursor-pointer transition select-none text-center"
             >
-              <div className="text-[10px] font-mono text-[#666] uppercase">
+              <div className="text-[11px] font-mono tracking-wider text-zinc-400 uppercase">
                 {isFlipped ? "Answer" : "Question (Click to flip)"}
               </div>
-              <div className="my-auto text-sm md:text-base font-medium text-[var(--text-main)] leading-relaxed">
+              <div className="my-auto max-w-xl mx-auto text-base md:text-lg font-medium text-[var(--text-main)] leading-relaxed tracking-normal">
                 {isFlipped
                   ? activeReviewDeck.cards[reviewCardIndex]?.answer
                   : activeReviewDeck.cards[reviewCardIndex]?.question}
               </div>
-              <div className="text-[10px] text-[#555] font-mono">
+              <div className="text-[11px] text-zinc-500 font-mono">
                 {isFlipped ? "Rate your recall below" : "Click anywhere to reveal answer"}
               </div>
             </div>
 
             {isFlipped ? (
-              <div className="grid grid-cols-4 gap-2 pt-2">
+              <div className="grid grid-cols-4 gap-3 pt-1">
                 <button
                   onClick={() => handleGradeCard("again")}
-                  className="py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-semibold cursor-pointer"
+                  className="py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-semibold transition cursor-pointer"
                 >
                   Again (1d)
                 </button>
                 <button
                   onClick={() => handleGradeCard("hard")}
-                  className="py-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-800 text-amber-300 text-xs font-semibold cursor-pointer"
+                  className="py-2.5 rounded-xl bg-amber-950/70 hover:bg-amber-900 border border-amber-800 text-amber-300 text-xs font-semibold transition cursor-pointer"
                 >
                   Hard
                 </button>
                 <button
                   onClick={() => handleGradeCard("good")}
-                  className="py-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 text-xs font-semibold cursor-pointer"
+                  className="py-2.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 text-xs font-semibold transition cursor-pointer"
                 >
                   Good
                 </button>
                 <button
                   onClick={() => handleGradeCard("easy")}
-                  className="py-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-800 text-indigo-300 text-xs font-semibold cursor-pointer"
+                  className="py-2.5 rounded-xl bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-800 text-indigo-300 text-xs font-semibold transition cursor-pointer"
                 >
                   Easy
                 </button>
