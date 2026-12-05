@@ -143,7 +143,7 @@ export default function TimetableView({
     const windowRange: [number, number] =
       cal.peakWindow === "morning"
         ? [8 * 60, 12 * 60]
-        : cal.peakWindow === "afternoon"
+        : cal.peakWindow === "midday"
         ? [12 * 60, 17 * 60]
         : cal.peakWindow === "evening"
         ? [17 * 60, 21 * 60]

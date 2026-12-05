@@ -981,7 +981,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
-      try { await pdf.destroy(); } catch {}
+      try { await (pdf as any).destroy?.(); } catch {}
       return joined;
     } catch (err) {
       console.error("Failed to extract slide text:", err);
@@ -995,9 +995,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
       setIsExtractingSlide(true);
       try {
         const slideText = await extractCurrentSlideText();
+        const matchedFolder = customFolders.find((f) => f.id === activeBook.folderId);
+        const resolvedCourse = (matchedFolder?.name || activeBook.folderId || "General").trim();
+        const cleanBookTitle = (activeBook.name || "Untitled Deck").replace(/\.pdf$/i, "");
         const payload: SlideLinkPayload = {
-          course: (activeBook.course || activeBook.folderId || "General").trim(),
-          bookTitle: activeBook.title || "Untitled Deck",
+          course: resolvedCourse,
+          bookTitle: cleanBookTitle,
           pageNumber: currentPage,
           slideText,
         };
@@ -1010,7 +1013,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
         setIsExtractingSlide(false);
       }
     },
-    [activeBook, currentPage, extractCurrentSlideText, isExtractingSlide, onCreateSlideFlashcard, onCreateSlideNote]
+    [activeBook, currentPage, customFolders, extractCurrentSlideText, isExtractingSlide, onCreateSlideFlashcard, onCreateSlideNote]
   );
 
 
