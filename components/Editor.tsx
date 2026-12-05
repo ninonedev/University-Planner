@@ -574,7 +574,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       debounceTimer = setTimeout(flushDoc, 350);
     };
 
-    const unsubscribe = editor.onEditorContentChange(emitChanges);
+    const unsubscribe: unknown = editor.onEditorContentChange(emitChanges);
     return () => {
       if (debounceTimer) {
         clearTimeout(debounceTimer);
