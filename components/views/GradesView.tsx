@@ -738,9 +738,13 @@ export default function GradesView({
                       >
                         <button
                           onClick={() => {
-                            const updated = exam.topics.map((t) =>
-                              t.id === topic.id ? { ...t, completed: !t.completed } : t
-                            );
+                            const now = new Date();
+                            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+                            const updated = exam.topics.map((t) => {
+                              if (t.id !== topic.id) return t;
+                              const nextCompleted = !t.completed;
+                              return { ...t, completed: nextCompleted, completedAt: nextCompleted ? todayStr : undefined };
+                            });
                             setExamReadiness(
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, topics: updated } : x))
                             );

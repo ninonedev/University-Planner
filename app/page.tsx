@@ -221,6 +221,7 @@ interface Task {
   date: string;
   priority: Priority;
   done: boolean;
+  completedAt?: string;
   linkedNoteIds?: string[];
   attachments?: TaskAttachment[];
 }
@@ -229,6 +230,7 @@ interface QuickTodoItem {
   id: string;
   text: string;
   done: boolean;
+  completedAt?: string;
   linkedNoteIds?: string[];
 }
 
@@ -255,6 +257,7 @@ export interface ExamTopicItem {
   id: string;
   name: string;
   completed: boolean;
+  completedAt?: string;
 }
 
 export interface ExamReadinessCourse {
@@ -696,7 +699,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           ? {
               ...e,
               topics: (e.topics || []).map((t) =>
-                t.id === topicId ? { ...t, completed: true } : t
+                t.id === topicId ? { ...t, completed: true, completedAt: toLocalDateString(new Date()) } : t
               ),
             }
           : e
@@ -1621,7 +1624,14 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleToggleQuickTodo = (id: string) => {
-    setQuickTodos(quickTodos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+    const todayStr = toLocalDateString(new Date());
+    setQuickTodos((prev) =>
+      prev.map((t) => {
+        if (t.id !== id) return t;
+        const nextDone = !t.done;
+        return { ...t, done: nextDone, completedAt: nextDone ? todayStr : undefined };
+      })
+    );
   };
 
   const handleDeleteQuickTodo = (id: string) => {
@@ -2746,13 +2756,19 @@ Return JSON array with properties:
   const todayFocusMins = studySessions
     .filter((s) => s.date === todayKey)
     .reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
-  const completedTodos = quickTodos.filter((t) => t.done).length;
-  const completedTopics = examReadiness.reduce(
-    (acc, ex) => acc + (ex.topics || []).filter((tp) => tp.completed).length,
+  const todayCompletedTasks = tasks.filter((t) => t.done && t.completedAt === todayKey).length;
+  const todayCompletedTodos = quickTodos.filter((t) => t.done && t.completedAt === todayKey).length;
+  const todayCompletedTopics = examReadiness.reduce(
+    (acc, ex) => acc + (ex.topics || []).filter((tp) => tp.completed && tp.completedAt === todayKey).length,
     0
   );
-  return computeDailyExecution(todayFocusMins, todayRecallCount, completedTodos + completedTopics, cal);
-}, [studySessions, todayRecallCount, quickTodos, examReadiness, studyProfile]);
+  return computeDailyExecution(
+    todayFocusMins,
+    todayRecallCount,
+    todayCompletedTasks + todayCompletedTodos + todayCompletedTopics,
+    cal
+  );
+}, [studySessions, todayRecallCount, tasks, quickTodos, examReadiness, studyProfile]);
 
 const nextExamTopic = useMemo(() => {
   const todayKey = toLocalDateKey(new Date());
@@ -3004,7 +3020,12 @@ const nextExamTopic = useMemo(() => {
     if (!target) return;
     const nextDone = !target.done;
 
-    setTasks(tasks.map((t) => (t.id === id ? { ...t, done: nextDone } : t)));
+    const todayStr = toLocalDateString(new Date());
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, done: nextDone, completedAt: nextDone ? todayStr : undefined } : t
+      )
+    );
     if (nextDone) {
       triggerInAppNotification("Task Completed", `Marked "${target.title}" as complete!`, "task");
     }
