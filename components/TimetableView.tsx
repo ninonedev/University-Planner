@@ -28,6 +28,7 @@ import {
   Download,
   Trash2,
   Sparkles,
+  RotateCw,
 } from "lucide-react";
 import { ParsedClassSession } from "@/lib/icsParser";
 import { StudyProfile, DEFAULT_CALIBRATION } from "@/lib/studyTelemetry";
@@ -130,6 +131,7 @@ export default function TimetableView({
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [isGapFinderOpen, setIsGapFinderOpen] = useState(false);
+  const [gapRefreshSeed, setGapRefreshSeed] = useState(0);
 
   const smartStudyGaps = useMemo(() => {
     const cal = studyProfile?.calibration || DEFAULT_CALIBRATION;
@@ -193,7 +195,8 @@ export default function TimetableView({
 
       const [winStart, winEnd] = windowRange;
       let foundForDay = false;
-      for (let cursor = winStart; cursor + blockDuration <= winEnd; cursor += 30) {
+      const seedShift = (gapRefreshSeed % 3) * 30;
+      for (let cursor = winStart + seedShift; cursor + blockDuration <= winEnd; cursor += 30) {
         const endCursor = cursor + blockDuration;
         const overlaps = dayClasses.some(
           (c) => cursor < c.endMinutes + 15 && endCursor > c.startMinutes - 15
@@ -242,7 +245,7 @@ export default function TimetableView({
     }
 
     return suggestions.slice(0, 5);
-  }, [classes, currentMonday, examReadiness, studyProfile]);
+  }, [classes, currentMonday, examReadiness, studyProfile, gapRefreshSeed]);
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
 
   // Add Session modal state
@@ -600,13 +603,24 @@ export default function TimetableView({
                           Calibrated to your study days &amp; peak focus window
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsGapFinderOpen(false)}
-                        className="p-1 rounded-lg text-zinc-500 hover:text-white cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setGapRefreshSeed((s) => s + 1)}
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-300 hover:bg-white/10 transition cursor-pointer"
+                          title="Refresh available study gaps"
+                        >
+                          <RotateCw className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsGapFinderOpen(false)}
+                          className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                          title="Close"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     {smartStudyGaps.length === 0 ? (

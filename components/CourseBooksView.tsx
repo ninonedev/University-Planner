@@ -28,8 +28,8 @@ import { LayoutGrid,
   ChevronRight,
   PanelLeft,
   ChevronUp,
-  ChevronDown,   FilePlus,
-  Layers,
+  ChevronDown,   Layers,
+  Loader2,
 } from "lucide-react";
 import {
   StoredBook,
@@ -54,8 +54,7 @@ interface CourseBooksViewProps {
   courses: string[];
   initialSubject?: string | null;
   workspaceId?: string;
-  onCreateSlideNote?: (payload: SlideLinkPayload) => void;
-  onCreateSlideFlashcard?: (payload: SlideLinkPayload) => void;
+  onCreateSlideFlashcard?: (payload: SlideLinkPayload) => void | Promise<void>;
 }
 
 const PRESET_COLORS = [
@@ -718,7 +717,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   courses,
   initialSubject,
   workspaceId,
-  onCreateSlideNote,
   onCreateSlideFlashcard,
 }) => {
   const [books, setBooks] = useState<StoredBook[]>([]);
@@ -989,32 +987,24 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
     }
   }, [activeBook, currentPage]);
 
-  const handleSlideAction = useCallback(
-    async (mode: "note" | "flashcard") => {
-      if (!activeBook || isExtractingSlide) return;
-      setIsExtractingSlide(true);
-      try {
-        const slideText = await extractCurrentSlideText();
-        const matchedFolder = customFolders.find((f) => f.id === activeBook.folderId);
-        const resolvedCourse = (matchedFolder?.name || activeBook.folderId || "General").trim();
-        const cleanBookTitle = (activeBook.name || "Untitled Deck").replace(/\.pdf$/i, "");
-        const payload: SlideLinkPayload = {
-          course: resolvedCourse,
-          bookTitle: cleanBookTitle,
-          pageNumber: currentPage,
-          slideText,
-        };
-        if (mode === "note" && onCreateSlideNote) {
-          onCreateSlideNote(payload);
-        } else if (mode === "flashcard" && onCreateSlideFlashcard) {
-          onCreateSlideFlashcard(payload);
-        }
-      } finally {
-        setIsExtractingSlide(false);
-      }
-    },
-    [activeBook, currentPage, customFolders, extractCurrentSlideText, isExtractingSlide, onCreateSlideFlashcard, onCreateSlideNote]
-  );
+  const handleSlideAction = useCallback(async () => {
+    if (!activeBook || isExtractingSlide || !onCreateSlideFlashcard) return;
+    setIsExtractingSlide(true);
+    try {
+      const slideText = await extractCurrentSlideText();
+      const matchedFolder = customFolders.find((f) => f.id === activeBook.folderId);
+      const resolvedCourse = (matchedFolder?.name || activeBook.folderId || "General").trim();
+      const cleanBookTitle = (activeBook.name || "Untitled Deck").replace(/\.pdf$/i, "");
+      await onCreateSlideFlashcard({
+        course: resolvedCourse,
+        bookTitle: cleanBookTitle,
+        pageNumber: currentPage,
+        slideText,
+      });
+    } finally {
+      setIsExtractingSlide(false);
+    }
+  }, [activeBook, currentPage, customFolders, extractCurrentSlideText, isExtractingSlide, onCreateSlideFlashcard]);
 
 
   const initialPageForActiveBook = useMemo(() => {
@@ -1783,33 +1773,23 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     </button>
                   </div>
 
-                  {(onCreateSlideNote || onCreateSlideFlashcard) && (
-                    <div className="flex items-center gap-1 bg-black/40 px-1.5 py-1 rounded-xl border border-white/10 mr-1">
-                      {onCreateSlideNote && (
-                        <button
-                          type="button"
-                          disabled={isExtractingSlide}
-                          onClick={() => handleSlideAction("note")}
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-indigo-500/20 text-[11px] font-medium text-indigo-200 hover:text-white disabled:opacity-40 transition cursor-pointer"
-                          title="Create linked lecture note stamped with current slide"
-                        >
-                          <FilePlus className="w-3.5 h-3.5 text-indigo-400" />
-                          <span className="hidden sm:inline">Slide → Note</span>
-                        </button>
+                  {onCreateSlideFlashcard && (
+                    <button
+                      type="button"
+                      disabled={isExtractingSlide}
+                      onClick={handleSlideAction}
+                      className="flex items-center gap-1.5 bg-black/40 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl border border-white/10 hover:border-emerald-400/40 text-[11px] font-medium text-emerald-200 hover:text-white disabled:opacity-50 transition cursor-pointer mr-1"
+                      title="Generate an AI active-recall flashcard from the current slide"
+                    >
+                      {isExtractingSlide ? (
+                        <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+                      ) : (
+                        <Layers className="w-3.5 h-3.5 text-emerald-400" />
                       )}
-                      {onCreateSlideFlashcard && (
-                        <button
-                          type="button"
-                          disabled={isExtractingSlide}
-                          onClick={() => handleSlideAction("flashcard")}
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-emerald-500/20 text-[11px] font-medium text-emerald-200 hover:text-white disabled:opacity-40 transition cursor-pointer"
-                          title="Create active-recall flashcard from current slide"
-                        >
-                          <Layers className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="hidden sm:inline">Slide → Card</span>
-                        </button>
-                      )}
-                    </div>
+                      <span className="hidden sm:inline">
+                        {isExtractingSlide ? "Generating..." : "Slide → Card"}
+                      </span>
+                    </button>
                   )}
 
                   <button

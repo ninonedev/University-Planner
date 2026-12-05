@@ -4191,43 +4191,69 @@ handleJumpToPage={handleJumpToPage}
                 )}
                 initialSubject={selectedBookSubject}
                 workspaceId={activeWorkspace?.id}
-                onCreateSlideNote={({ course, bookTitle, pageNumber, slideText }) => {
-                  const matchingFolder = folders.find(
-                    (f) => f.name.toLowerCase().includes(course.toLowerCase()) || course.toLowerCase().includes(f.name.toLowerCase())
-                  );
-                  const noteTitle = `${bookTitle} — Slide ${pageNumber}`;
-                  const excerpt = slideText
-                    ? slideText.slice(0, 900) + (slideText.length > 900 ? "..." : "")
-                    : "_No selectable text detected on this slide._";
-                  const md = `# ${noteTitle}\n\n> **Source:** ${bookTitle} (Slide ${pageNumber}) • **Course:** ${course}\n\n## Slide Extract\n${excerpt}\n\n## Key Takeaways\n- `;
-                  const newPage: PageDoc = {
-                    id: "page-" + Date.now(),
-                    title: noteTitle,
-                    jsonContent: "",
-                    markdown: md,
-                    folderId: matchingFolder?.id,
-                    color: matchingFolder?.color || "indigo",
-                    workspaceId: activeWorkspace?.id || "ws_default",
-                  };
-                  setPages((prev) => [...prev, newPage]);
-                  setActivePageId(newPage.id);
-                  setActiveTab("notes");
-                  saveNoteFile(newPage.id, newPage.title, "", md, {
-                    folderId: newPage.folderId,
-                    color: newPage.color,
-                    workspaceId: activeWorkspace?.id || "ws_default",
-                  });
-                  triggerInAppNotification(
-                    "Slide Linked to Note",
-                    `Created "${noteTitle}" in Notes.`,
-                    "info"
-                  );
-                }}
-                onCreateSlideFlashcard={({ course, bookTitle, pageNumber, slideText }) => {
-                  const question = `[${bookTitle} • Slide ${pageNumber}] Explain the key concept on this slide:`;
-                  const answer = slideText
-                    ? slideText.slice(0, 600) + (slideText.length > 600 ? "..." : "")
-                    : `Review ${bookTitle}, Slide ${pageNumber}.`;
+                onCreateSlideFlashcard={async ({ course, bookTitle, pageNumber, slideText }) => {
+                  const cleanedSlide = (slideText || "").trim();
+                  if (!cleanedSlide) {
+                    triggerInAppNotification(
+                      "Empty Slide",
+                      `No readable text found on Slide ${pageNumber} of "${bookTitle}".`,
+                      "info"
+                    );
+                    return;
+                  }
+
+                  let question = `What is the core principle illustrated on Slide ${pageNumber} of ${bookTitle}?`;
+                  let answer = cleanedSlide.slice(0, 320);
+
+                  const geminiKey = getActiveGeminiKey();
+                  if (geminiKey) {
+                    try {
+                      const ai = new GoogleGenAI({ apiKey: geminiKey });
+                      const prompt = `You are a university professor writing a single high-yield active-recall flashcard from one lecture slide.
+Course: ${course}
+Deck: ${bookTitle} (Slide ${pageNumber})
+Slide text:
+${cleanedSlide.slice(0, 2500)}
+
+Rules:
+- Create ONE conceptual or application question that tests understanding (do NOT ask "What does this slide say?" and do NOT copy-paste the whole slide).
+- Write a clear, concise answer (1-3 sentences) directly answering the question.
+Return strict JSON object with 'question' and 'answer' strings.`;
+
+                      const response = await callGeminiSafe((modelName) =>
+                        ai.models.generateContent({
+                          model: modelName,
+                          contents: prompt,
+                          config: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                              type: Type.OBJECT,
+                              properties: {
+                                question: { type: Type.STRING },
+                                answer: { type: Type.STRING },
+                              },
+                              required: ["question", "answer"],
+                            },
+                          },
+                        })
+                      );
+
+                      if (response?.text) {
+                        let raw = response.text.trim();
+                        if (raw.startsWith("```")) {
+                          raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+                        }
+                        const parsed = JSON.parse(raw);
+                        if (parsed?.question && parsed?.answer) {
+                          question = String(parsed.question).trim();
+                          answer = String(parsed.answer).trim();
+                        }
+                      }
+                    } catch (err) {
+                      console.error("AI slide flashcard generation failed, using fallback:", err);
+                    }
+                  }
+
                   const newCard = {
                     id: "card-" + Date.now(),
                     question,
@@ -4236,6 +4262,7 @@ handleJumpToPage={handleJumpToPage}
                     intervalDays: 1,
                     nextReviewDate: toLocalDateKey(new Date()),
                   };
+
                   setDecks((prev) => {
                     const existingIdx = prev.findIndex(
                       (d) =>
@@ -4258,9 +4285,10 @@ handleJumpToPage={handleJumpToPage}
                       },
                     ];
                   });
+
                   triggerInAppNotification(
-                    "Slide Flashcard Created",
-                    `Added Slide ${pageNumber} card to ${course} deck.`,
+                    "AI Flashcard Created",
+                    `Q: "${question.slice(0, 68)}${question.length > 68 ? "..." : ""}"`,
                     "info"
                   );
                 }}
