@@ -14,6 +14,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
   const [urlInput, setUrlInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -31,7 +32,16 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
   if (!isOpen) return null;
 
   const handleProcessIcsText = (raw: string) => {
+    setErrorMsg(null);
+    if (!raw || !raw.includes("BEGIN:VCALENDAR")) {
+      setErrorMsg("Invalid calendar file: missing VCALENDAR header. Ensure you exported a valid .ics file.");
+      return;
+    }
     const parsed = parseIcsContent(raw);
+    if (parsed.classes.length === 0 && parsed.deadlines.length === 0) {
+      setErrorMsg("No classes or deadlines were found inside this .ics file.");
+      return;
+    }
     onImportSuccess(parsed);
     onClose();
   };
@@ -39,14 +49,22 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
   const handleSyncFromUrl = async () => {
     if (!urlInput.trim()) return;
     setLoading(true);
+    setErrorMsg(null);
     try {
       const targetUrl = urlInput.trim().replace(/^webcal:\/\//i, "https://");
       const res = await fetch(targetUrl);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
       const text = await res.text();
+      if (!text.includes("BEGIN:VCALENDAR")) {
+        setErrorMsg("Feed URL returned a web page instead of an .ics calendar (login may be required). Download the .ics file and drop it above.");
+        return;
+      }
       handleProcessIcsText(text);
       setUrlInput("");
     } catch {
-      alert("Direct URL fetch failed due to CORS. Please download the .ics file from Moodle/Canvas and drop it below.");
+      setErrorMsg("Direct URL fetch failed (CORS or authentication required). Download the .ics file from Moodle/Canvas and drop it above.");
     } finally {
       setLoading(false);
     }
@@ -141,6 +159,12 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
             </button>
           </div>
         </div>
+
+        {errorMsg && (
+          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs leading-relaxed">
+            {errorMsg}
+          </div>
+        )}
 
         <div className="flex justify-end pt-2 border-t border-[#2C2C30]">
           <button onClick={onClose} className="px-4 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-[var(--text-main)] text-xs cursor-pointer">

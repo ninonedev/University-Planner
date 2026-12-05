@@ -779,16 +779,53 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   };
 
   const handleImportSchedule = (data: ParsedUniversitySchedule) => {
-    setScheduleClasses(data.classes);
-    const added = syncExamsFromCalendar(data.classes);
-    if (added > 0) { triggerInAppNotification("Exams Detected", `${added} upcoming exam(s) synced from timetable.`, "exam"); }
-    if (typeof window !== "undefined") {
-      try {
-        safeSetLocalStorage(getClassesStorageKey(activeWorkspace?.id), JSON.stringify(data.classes));
-        saveAppMetadata({ classes: data.classes });
-      } catch (err) {
-        console.warn("Could not mirror classes to storage:", err);
+    if (data.classes.length > 0) {
+      setScheduleClasses(data.classes);
+      if (typeof window !== "undefined") {
+        try {
+          safeSetLocalStorage(getClassesStorageKey(activeWorkspace?.id), JSON.stringify(data.classes));
+          saveAppMetadata({ classes: data.classes });
+        } catch (err) {
+          console.warn("Could not mirror classes to storage:", err);
+        }
       }
+    }
+
+    if (data.deadlines && data.deadlines.length > 0) {
+      setTasks((prev) => {
+        const existingKeys = new Set(
+          prev.map((t) => `${t.title.trim().toLowerCase()}|${t.date}`)
+        );
+        const newTasks: Task[] = [];
+        data.deadlines.forEach((dl, i) => {
+          const key = `${dl.title.trim().toLowerCase()}|${dl.date}`;
+          if (!existingKeys.has(key)) {
+            existingKeys.add(key);
+            newTasks.push({
+              id: `ics-task-${Date.now()}-${i}`,
+              course: dl.course || "",
+              title: dl.title,
+              date: dl.date,
+              priority: dl.priority || "medium",
+              done: false,
+            });
+          }
+        });
+        if (newTasks.length > 0) {
+          triggerInAppNotification(
+            "Deadlines Imported",
+            `Added ${newTasks.length} assignment/deadline(s) to Academic Planner.`,
+            "task"
+          );
+          return [...prev, ...newTasks];
+        }
+        return prev;
+      });
+    }
+
+    const added = syncExamsFromCalendar(data.classes);
+    if (added > 0) {
+      triggerInAppNotification("Exams Detected", `${added} upcoming exam(s) synced from timetable.`, "exam");
     }
   };
 
@@ -1227,8 +1264,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
             examDate: session.dateStr,
             confidence: 3,
             topics: [
-              { id: "top-cal-1-" + Date.now(), name: "Review Core Lecture Material", completed: false },
-              { id: "top-cal-2-" + Date.now(), name: "Practice Past Exams & Problem Sets", completed: false }
+              { id: "top-cal-1-" + Math.random().toString(36).substring(2, 9), name: "Review Core Lecture Material", completed: false },
+              { id: "top-cal-2-" + Math.random().toString(36).substring(2, 9), name: "Practice Past Exams & Problem Sets", completed: false }
             ]
           });
         }

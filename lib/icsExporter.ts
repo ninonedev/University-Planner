@@ -4,6 +4,14 @@ function pad(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
 
+function escapeICSText(val: string): string {
+  return val
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
 function formatICSDate(dateStr: string, timeStr: string): string {
   // dateStr: YYYY-MM-DD, timeStr: HH:mm
   const [year, month, day] = dateStr.split("-").map(Number);
@@ -21,11 +29,11 @@ export function generateICSContent(sessions: ParsedClassSession[]): string {
     const dtstart = formatICSDate(s.dateStr, s.startTime);
     const dtend = formatICSDate(s.dateStr, s.endTime);
     const summary = s.course ? `${s.course} (${s.courseType || "Class"})` : s.title;
-    const location = s.room ? s.room.replace(/,/g, "\\,") : "";
+    const location = s.room ? escapeICSText(s.room) : "";
     const description = [
       s.title !== s.course ? s.title : "",
       s.instructor ? `Instructor: ${s.instructor}` : "",
-      s.description || ""
+      s.description ? escapeICSText(s.description) : ""
     ].filter(Boolean).join("\\n");
 
     return [
@@ -34,7 +42,7 @@ export function generateICSContent(sessions: ParsedClassSession[]): string {
       `DTSTAMP:${dtstamp}`,
       `DTSTART:${dtstart}`,
       `DTEND:${dtend}`,
-      `SUMMARY:${summary.replace(/,/g, "\\,")}`,
+      `SUMMARY:${escapeICSText(summary)}`,
       location ? `LOCATION:${location}` : "",
       description ? `DESCRIPTION:${description}` : "",
       "STATUS:CONFIRMED",
