@@ -218,7 +218,6 @@ export default function TimetableView({
       const d = new Date(scanStart);
       d.setDate(scanStart.getDate() + dayOffset);
       const jsDay = d.getDay();
-      if (!allowedDays.has(jsDay)) continue;
 
       const dStr = formatDateStr(d);
       if (dStr < todayStr) continue;
@@ -226,6 +225,9 @@ export default function TimetableView({
       const dayClasses = classes
         .filter((c) => c.dateStr === dStr)
         .sort((a, b) => a.startMinutes - b.startMinutes);
+
+      const isWeekendWithEvents = (jsDay === 0 || jsDay === 6) && dayClasses.length > 0;
+      if (!allowedDays.has(jsDay) && !isWeekendWithEvents) continue;
 
       const mondayIdx = (jsDay + 6) % 7;
       const dayName = DAY_NAMES[mondayIdx];
