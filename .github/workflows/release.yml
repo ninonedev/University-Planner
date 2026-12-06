@@ -47,3 +47,18 @@ jobs:
           files: |
             Uni-Planner-macOS.tar.gz
             Uni-Planner-macOS.tar.gz.sha256
+
+      - name: Update Homebrew Tap SHA256
+        if: env.TAP_TOKEN != ''
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          SHA=$(awk '{print $1}' src-tauri/target/universal-apple-darwin/release/bundle/macos/Uni-Planner-macOS.tar.gz.sha256)
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/ninonedev/homebrew-tap.git" /tmp/tap
+          node -e 'const fs=require("fs");let c=fs.readFileSync("/tmp/tap/Casks/uni-planner.rb","utf8");c=c.replace(/version "[^"]+"/,"version \""+process.argv[1]+"\"").replace(/sha256 (:no_check|"[^"]+")/,"sha256 \""+process.argv[2]+"\"");fs.writeFileSync("/tmp/tap/Casks/uni-planner.rb",c);' "$VERSION" "$SHA"
+          cd /tmp/tap
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Casks/uni-planner.rb
+          git diff --cached --quiet || (git commit -m "Sync uni-planner v${VERSION} sha256" && git push origin main)
