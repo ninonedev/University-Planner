@@ -2723,7 +2723,8 @@ Return JSON array with properties:
             }
             if (restoredBooksCount > 0) {
               const refreshedBooks = await getAllBooksFromDB(targetWs);
-              setStoredBooks(refreshedBooks);
+              setTrashedBooks(refreshedBooks.filter((b) => b.trashed));
+              window.dispatchEvent(new Event("uni_planner_books_updated"));
               restoredCount++;
             }
           }
