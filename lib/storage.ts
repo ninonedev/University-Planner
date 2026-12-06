@@ -890,7 +890,8 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
   try {
     const { readFile, writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
     const JSZip = (await import("jszip")).default;
-    const fileBytes = await readFile(`${BACKUPS_DIR}/${filename}`, { baseDir: BaseDirectory.Document });
+    const safeBackupName = filename.split("/").pop() || filename;
+    const fileBytes = await readFile(`${BACKUPS_DIR}/${safeBackupName}`, { baseDir: BaseDirectory.Document });
     const zip = await JSZip.loadAsync(fileBytes);
 
     // 1. Restore Workspaces definitions
@@ -908,10 +909,12 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
     // 2. Restore all data/ files (handles all semesters/workspaces)
     const dataZip = zip.folder("data");
     if (dataZip) {
-      const files = Object.keys(zip.files).filter((p) => p.startsWith("data/") && p.endsWith(".json"));
+      const files = Object.keys(zip.files).filter((p) => p.startsWith("data/") && p.endsWith(".json") && !zip.files[p].dir);
       for (const p of files) {
-        const fileName = p.replace("data/", "");
+        const fileName = (p.split("/").pop() || "").replace(/[^a-zA-Z0-9._-]/g, "_");
+        if (!fileName || fileName.startsWith(".")) continue;
         const content = await zip.files[p].async("text");
+        JSON.parse(content); // Validate JSON integrity before writing
         await writeTextFile(`${DATA_DIR}/${fileName}`, content, { baseDir: BaseDirectory.Document });
       }
     } else {
@@ -936,10 +939,12 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
     // 3. Restore notes
     const notesZip = zip.folder("notes");
     if (notesZip) {
-      const noteFiles = Object.keys(zip.files).filter((p) => p.startsWith("notes/") && p.endsWith(".json"));
+      const noteFiles = Object.keys(zip.files).filter((p) => p.startsWith("notes/") && p.endsWith(".json") && !zip.files[p].dir);
       for (const p of noteFiles) {
-        const fileName = p.replace("notes/", "");
+        const fileName = (p.split("/").pop() || "").replace(/[^a-zA-Z0-9._-]/g, "_");
+        if (!fileName || fileName.startsWith(".")) continue;
         const content = await zip.files[p].async("text");
+        JSON.parse(content); // Validate JSON integrity before writing
         await writeTextFile(`${NOTES_DIR}/${fileName}`, content, { baseDir: BaseDirectory.Document });
       }
     }

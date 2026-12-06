@@ -519,9 +519,14 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       return markdownContent || initialMarkdown || "";
     },
     async loadMarkdown(md: string) {
-      if (!md) return;
-      setMarkdownContent(md);
-      const blocks = await editor.tryParseMarkdownToBlocks(md);
+      const safeMd = typeof md === "string" ? md : "";
+      setMarkdownContent(safeMd);
+      if (!safeMd.trim()) {
+        editor.replaceBlocks(editor.document, [{ type: "paragraph", content: [] }]);
+        onChangeDoc("[]", "");
+        return;
+      }
+      const blocks = await editor.tryParseMarkdownToBlocks(safeMd);
       editor.replaceBlocks(editor.document, blocks);
       const lossy = editor.blocksToMarkdownLossy(blocks);
       onChangeDoc(JSON.stringify(blocks), lossy);
