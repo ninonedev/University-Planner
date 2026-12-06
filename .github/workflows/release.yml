@@ -1,0 +1,49 @@
+name: Release macOS App
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Universal macOS App Bundle
+        run: npx tauri build --bundles app --target universal-apple-darwin
+
+      - name: Package Uni-Planner-macOS.tar.gz and Checksum
+        run: |
+          APP_DIR="src-tauri/target/universal-apple-darwin/release/bundle/macos"
+          codesign --force --deep --sign - "$APP_DIR/Uni Planner.app"
+          tar -czf Uni-Planner-macOS.tar.gz -C "$APP_DIR" "Uni Planner.app"
+          shasum -a 256 Uni-Planner-macOS.tar.gz > Uni-Planner-macOS.tar.gz.sha256
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            Uni-Planner-macOS.tar.gz
+            Uni-Planner-macOS.tar.gz.sha256
