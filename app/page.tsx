@@ -146,7 +146,7 @@ import {
   NoteFolder,
   AIChatSession,
   loadChatSessions,
-  saveChatSessions
+  saveChatSessions,
   isTauri,
 } from "@/lib/storage";
 import { callUniversalAI, loadAISettings, saveAISettings, AIProvider, DEFAULT_MODELS } from "@/lib/aiService";
