@@ -6014,10 +6014,6 @@ Rules:
                   About & System
                 </button>
               </div>
-              <div className="p-3 apple-liquid-glass rounded-2xl text-[11px] text-zinc-400 space-y-1">
-                <div className="font-semibold text-[var(--text-main)]">Uni Planner v2.4</div>
-                <div>Tauri & Web Native</div>
-              </div>
             </div>
 
             {/* Right Content Pane */}
@@ -6059,9 +6055,9 @@ Rules:
                 {settingsTab === "overview" && (
                   <div className="space-y-6 animate-in fade-in duration-150">
                     {/* Welcome Banner Card */}
-                    <div className="p-5 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl relative overflow-hidden flex items-center justify-between shadow-xl">
-                      <div className="space-y-1.5 z-10">
-                        <div className="flex items-center gap-2">
+                    <div className="p-6 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
+                      <div className="space-y-3 z-10 min-w-0 flex-1">
+                        <div className="flex items-center gap-2.5">
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                             Workspace Ready
                           </span>
@@ -6070,25 +6066,28 @@ Rules:
                             Local Vault Active
                           </span>
                         </div>
-                        <h2 className="text-xl font-bold text-white tracking-tight">Academic Command Center</h2>
-                        <p className="text-xs text-zinc-400 max-w-lg leading-relaxed">
-                          All notes, schedules, and active recall decks are encrypted and stored locally on your Mac.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSettingsModalOpen(false);
-                            setIsTutorialOpen(true);
-                          }}
-                          className="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-xs font-semibold text-indigo-200 transition cursor-pointer"
-                        >
-                          Launch App Walkthrough
-                        </button>
-                        <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner">
-                          <Compass className="w-6 h-6" />
+                        <div className="space-y-1">
+                          <h2 className="text-xl font-bold text-white tracking-tight">Academic Command Center</h2>
+                          <p className="text-xs text-zinc-400 leading-relaxed">
+                            All notes, schedules, and active recall decks are encrypted and stored locally on your Mac.
+                          </p>
                         </div>
+                        <div className="pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsSettingsModalOpen(false);
+                              setIsTutorialOpen(true);
+                            }}
+                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs font-semibold text-indigo-200 transition cursor-pointer"
+                          >
+                            <Compass className="w-3.5 h-3.5 text-indigo-300" />
+                            <span>Launch App Walkthrough</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner shrink-0">
+                        <Compass className="w-6 h-6" />
                       </div>
                     </div>
 
