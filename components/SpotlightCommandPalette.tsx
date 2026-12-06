@@ -240,7 +240,7 @@ export default function SpotlightCommandPalette({
       : [];
 
     // 6. Filter Timetable Sessions & Rooms
-    const matchingSessions = (selectedCategory === "all" || selectedCategory === "timetable") && q
+    const matchingSessions = (selectedCategory === "timetable" || (selectedCategory === "all" && Boolean(q)))
       ? scheduleClasses
           .filter(
             (s) =>

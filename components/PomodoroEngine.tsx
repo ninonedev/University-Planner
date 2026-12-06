@@ -101,18 +101,32 @@ export default function PomodoroEngine({
           if (parsedState.mode === "focus" || parsedState.mode === "break") {
             setTimerMode(parsedState.mode);
           }
+          const restoredMode: "focus" | "break" = parsedState.mode === "break" ? "break" : "focus";
+          const defaultSec = restoredMode === "focus" ? activeFocus * 60 : activeBreak * 60;
           if (!parsedState.running) {
-            const initialSec =
-              (parsedState.mode || "focus") === "focus"
-                ? activeFocus * 60
-                : activeBreak * 60;
-            setTimerSeconds(initialSec);
-          } else {
-            setTimerSeconds(parsedState.secondsLeft);
+            setTimerSeconds(defaultSec);
+          } else if (typeof parsedState.endTime === "number" && parsedState.endTime > Date.now() + 1000) {
+            const remainingSec = Math.max(1, Math.round((parsedState.endTime - Date.now()) / 1000));
+            setTimerSeconds(remainingSec);
             setTimerRunning(true);
-            if (parsedState.endTime) {
-              timerTargetEndRef.current = parsedState.endTime;
-            }
+            timerTargetEndRef.current = parsedState.endTime;
+          } else {
+            // Timer expired while app/tab was closed — reset cleanly without false completion
+            setTimerSeconds(defaultSec);
+            setTimerRunning(false);
+            timerTargetEndRef.current = null;
+            try {
+              localStorage.setItem(
+                "uni_planner_pomodoro_state",
+                JSON.stringify({
+                  running: false,
+                  mode: restoredMode,
+                  secondsLeft: defaultSec,
+                  endTime: null,
+                  course: parsedState.course || "GENERAL",
+                })
+              );
+            } catch {}
           }
         }
       } else {
@@ -145,12 +159,13 @@ export default function PomodoroEngine({
     setShowFloatingTimer(true);
     setTimerRunning((prev) => {
       const next = !prev;
+      const currentSecs = timerSecondsRef.current;
       if (next) {
-        timerTargetEndRef.current = Date.now() + timerSecondsRef.current * 1000;
-        savePomodoroState(true, timerSeconds, timerMode, timerCourse);
+        timerTargetEndRef.current = Date.now() + currentSecs * 1000;
+        savePomodoroState(true, currentSecs, timerMode, timerCourse);
       } else {
         timerTargetEndRef.current = null;
-        savePomodoroState(false, timerSeconds, timerMode, timerCourse);
+        savePomodoroState(false, currentSecs, timerMode, timerCourse);
       }
       return next;
     });
@@ -161,7 +176,7 @@ export default function PomodoroEngine({
     const onStartCourseEvent = (e: Event) => {
       const detail = (e as CustomEvent<{ course?: string }>).detail;
       const targetCourse = (detail?.course || "").trim() || "GENERAL";
-      const secs = timerMode === "focus" ? timerSeconds : (focusMins || 25) * 60;
+      const secs = timerMode === "focus" ? timerSecondsRef.current : (focusMins || 25) * 60;
       setTimerCourse(targetCourse);
       setTimerMode("focus");
       setTimerSeconds(secs);
@@ -176,7 +191,7 @@ export default function PomodoroEngine({
       window.removeEventListener("toggle-pomodoro", onToggleEvent);
       window.removeEventListener("start-pomodoro-course", onStartCourseEvent);
     };
-  });
+  }, [timerMode, timerCourse, focusMins]);
 
   const handleResetTimer = () => {
     setTimerRunning(false);
@@ -323,6 +338,7 @@ export default function PomodoroEngine({
               setTimerSeconds(focusMins * 60);
               timerTargetEndRef.current = Date.now() + focusMins * 60 * 1000;
               setTimerRunning(true);
+              savePomodoroState(true, focusMins * 60, "focus", targetCourse);
               setChainPrompt(null);
             }}
             className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold transition cursor-pointer"
