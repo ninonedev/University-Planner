@@ -24,7 +24,7 @@ export default function FloatingMiniTimer({
   onReset,
   onOpenWorkspace,
 }: FloatingMiniTimerProps) {
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);

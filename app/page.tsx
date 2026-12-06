@@ -4629,7 +4629,7 @@ Rules:
           !dailyExecutionSnapshot.isComplete &&
           continuityStreak.needsEveningNudge &&
           remainingFocusMinutesToday > 0 && (
-            <div className="fixed bottom-5 right-5 z-[90] max-w-sm apple-liquid-panel rounded-2xl border border-indigo-400/30 p-3.5 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
+            <div className="fixed bottom-24 right-6 z-[140] max-w-sm apple-liquid-panel rounded-2xl border border-indigo-400/30 p-3.5 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
               <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-white">
