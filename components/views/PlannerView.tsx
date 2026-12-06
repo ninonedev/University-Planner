@@ -59,6 +59,7 @@ export interface PageDoc {
 }
 
 interface PlannerViewProps {
+  workspaceId?: string;
   scheduleClasses?: any[];
   onOpenCourseHub?: (courseName: string) => void;
   onOpenLectureNote?: (session: any, colorThemeName: string) => void;
@@ -103,6 +104,7 @@ interface PlannerViewProps {
 }
 
 export default function PlannerView({
+  workspaceId,
   scheduleClasses = [],
   onOpenCourseHub,
   onOpenLectureNote,
@@ -145,7 +147,7 @@ export default function PlannerView({
 
   useEffect(() => {
     let mounted = true;
-    getAllBooksFromDB()
+    getAllBooksFromDB(workspaceId)
       .then((books) => {
         if (mounted) {
           setLibraryBooks(books.filter((b) => !b.trashed));
@@ -155,7 +157,7 @@ export default function PlannerView({
     return () => {
       mounted = false;
     };
-  }, [activePickerTaskId]);
+  }, [activePickerTaskId, workspaceId]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

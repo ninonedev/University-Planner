@@ -106,9 +106,15 @@ export default function GradesView({
     } catch (e) {}
   };
 
+  const isGradeValidForScale = (g: number) => {
+    if (scale === "eu_ects" || scale === "gpa4") return g >= 0 && g <= 4.0;
+    if (scale === "austrian") return g >= 1.0 && g <= 5.0;
+    return g >= 0 && g <= 100;
+  };
+
   const computeWeightedAverage = () => {
     const graded = examReadiness.filter(
-      (e) => typeof e.grade === "number" && !isNaN(e.grade) && (e.ects || 0) > 0
+      (e) => typeof e.grade === "number" && !isNaN(e.grade) && isGradeValidForScale(e.grade) && (e.ects || 0) > 0
     );
     if (graded.length === 0) return { avg: null, totalEcts: 0, count: 0 };
 

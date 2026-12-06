@@ -4338,6 +4338,7 @@ Active Content: ${activePage?.markdown || "None"}`;
             {/* TAB 1: ACADEMIC PLANNER */}
             {activeTab === "planner" && (
               <PlannerView
+                workspaceId={activeWorkspace?.id}
                 handleOpenBook={handleOpenBook}
                 scheduleClasses={scheduleClasses}
                 onOpenCourseHub={handleOpenCourseHub}

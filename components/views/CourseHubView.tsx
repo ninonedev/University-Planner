@@ -67,7 +67,13 @@ function matchesCourse(candidate: string | undefined, target: string): boolean {
   const a = normalizeMatch(candidate || "");
   const b = normalizeMatch(target);
   if (!a || !b) return false;
-  return a === b || a.includes(b) || b.includes(a);
+  if (a === b) return true;
+  if (a.length < 4 || b.length < 4) return false;
+  const escapeRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return (
+    new RegExp(`(^|[^a-z0-9])${escapeRx(b)}([^a-z0-9]|$)`).test(a) ||
+    new RegExp(`(^|[^a-z0-9])${escapeRx(a)}([^a-z0-9]|$)`).test(b)
+  );
 }
 
 export default function CourseHubView({
