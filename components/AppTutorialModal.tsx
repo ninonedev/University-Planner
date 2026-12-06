@@ -13,7 +13,6 @@ import {
   FileText,
   Keyboard,
   Layers,
-  ShieldCheck,
   Sparkles,
   Timer,
   X,
@@ -282,7 +281,6 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
   const step = TUTORIAL_STEPS[stepIndex];
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === TUTORIAL_STEPS.length - 1;
-  const progressPct = ((stepIndex + 1) / TUTORIAL_STEPS.length) * 100;
 
   const finishTutorial = (tab?: string) => {
     try {
@@ -328,26 +326,20 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
           </button>
         </div>
 
-        {/* Step Progress Strip */}
-        <div className="px-6 pt-3">
-          <div className="w-full h-1 rounded-full bg-white/[0.07] overflow-hidden">
-            <div
-              className={`h-full bg-gradient-to-r ${step.accent} transition-all duration-300 ease-out`}
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-1.5 mt-2.5">
+        {/* Segmented Step Progress Strip */}
+        <div className="px-6 pt-3.5">
+          <div className="flex items-center justify-between gap-1.5">
             {TUTORIAL_STEPS.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setStepIndex(idx)}
                 title={s.title}
-                className={`h-1.5 flex-1 rounded-full transition-all cursor-pointer ${
+                className={`h-1.5 flex-1 rounded-full transition-all duration-300 cursor-pointer ${
                   idx === stepIndex
-                    ? "bg-white scale-y-125"
+                    ? `bg-gradient-to-r ${step.accent} scale-y-125 shadow-sm`
                     : idx < stepIndex
-                    ? "bg-indigo-400/60"
+                    ? `bg-gradient-to-r ${step.accent} opacity-60 hover:opacity-85`
                     : "bg-white/10 hover:bg-white/25"
                 }`}
               />
@@ -388,10 +380,6 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
             <span className="hidden sm:inline-flex items-center gap-1 font-mono">
               <Keyboard className="w-3.5 h-3.5 text-zinc-500" />
               <span>← / → to navigate</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-emerald-400/90">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Clean workspace ready</span>
             </span>
           </div>
 
