@@ -370,7 +370,11 @@ export async function saveLocalTasks(tasks: any[], workspaceId?: string): Promis
       console.warn("Tauri write failed for tasks, falling back to localStorage", e);
     }
   }
-  localStorage.setItem(storageKey, JSON.stringify(tasks));
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(tasks));
+  } catch (e) {
+    console.error("localStorage save failed for tasks", e);
+  }
 }
 
 export async function loadLocalTasks<T = any[]>(workspaceId?: string): Promise<T | null> {
@@ -390,8 +394,13 @@ export async function loadLocalTasks<T = any[]>(workspaceId?: string): Promise<T
       console.warn("Tauri read failed for tasks, falling back to localStorage", e);
     }
   }
-  const raw = localStorage.getItem(storageKey);
-  return raw ? (JSON.parse(raw) as T) : null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch (e) {
+    console.error("Corrupted tasks JSON in localStorage:", e);
+    return null;
+  }
 }
 
 // -------------------------------------------------------------
@@ -414,7 +423,11 @@ export async function saveLocalGrades(grades: any[], workspaceId?: string): Prom
       console.warn("Tauri write failed for grades, falling back to localStorage", e);
     }
   }
-  localStorage.setItem(storageKey, JSON.stringify(grades));
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(grades));
+  } catch (e) {
+    console.error("localStorage save failed for grades", e);
+  }
 }
 
 export async function loadLocalGrades<T = any[]>(workspaceId?: string): Promise<T | null> {
@@ -434,8 +447,13 @@ export async function loadLocalGrades<T = any[]>(workspaceId?: string): Promise<
       console.warn("Tauri read failed for grades, falling back to localStorage", e);
     }
   }
-  const raw = localStorage.getItem(storageKey);
-  return raw ? (JSON.parse(raw) as T) : null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch (e) {
+    console.error("Corrupted grades JSON in localStorage:", e);
+    return null;
+  }
 }
 
 // -------------------------------------------------------------
@@ -454,7 +472,11 @@ export async function saveStudySessions(sessions: StudySessionLog[]): Promise<vo
       console.warn("Tauri write failed for study sessions, falling back", e);
     }
   }
-  localStorage.setItem("uni_planner_study_sessions", JSON.stringify(sessions));
+  try {
+    localStorage.setItem("uni_planner_study_sessions", JSON.stringify(sessions));
+  } catch (e) {
+    console.error("localStorage save failed for study sessions", e);
+  }
 }
 
 export async function loadStudySessions(): Promise<StudySessionLog[] | null> {
@@ -470,8 +492,13 @@ export async function loadStudySessions(): Promise<StudySessionLog[] | null> {
       console.warn("Tauri read failed for study sessions, falling back", e);
     }
   }
-  const raw = localStorage.getItem("uni_planner_study_sessions");
-  return raw ? JSON.parse(raw) : null;
+  try {
+    const raw = localStorage.getItem("uni_planner_study_sessions");
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    console.error("Corrupted study sessions JSON in localStorage:", e);
+    return null;
+  }
 }
 
 // -------------------------------------------------------------
@@ -518,8 +545,13 @@ export async function loadDecks(workspaceId?: string): Promise<FlashcardDeck[] |
       console.warn("Tauri read failed for decks, falling back", e);
     }
   }
-  const raw = localStorage.getItem(storageKey);
-  return raw ? JSON.parse(raw) : null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    console.error("Corrupted flashcard decks JSON in localStorage:", e);
+    return null;
+  }
 }
 
 // -------------------------------------------------------------
@@ -1074,6 +1106,7 @@ export async function purgeWorkspaceData(workspaceId: string): Promise<void> {
       const filesToRemove = [
         `${DATA_DIR}/tasks_${workspaceId}.json`,
         `${DATA_DIR}/grades_${workspaceId}.json`,
+        `${DATA_DIR}/flashcards_${workspaceId}.json`,
         `${DATA_DIR}/quick_todos_${workspaceId}.json`
       ];
 
@@ -1105,24 +1138,45 @@ export async function purgeWorkspaceData(workspaceId: string): Promise<void> {
     }
   }
 
-  // 2. Remove Books in IndexedDB for this workspace
+  // 2. Remove Books in IndexedDB for this workspace (awaited + db.close())
   try {
     if (typeof window !== "undefined" && window.indexedDB) {
-      const openReq = window.indexedDB.open("UniPlannerBooksDB", 1);
-      openReq.onsuccess = () => {
-        const db = openReq.result;
-        const tx = db.transaction("books", "readwrite");
-        const store = tx.objectStore("books");
-        const getAllReq = store.getAll();
-        getAllReq.onsuccess = () => {
-          const books = getAllReq.result || [];
-          for (const b of books) {
-            if (b.workspaceId === workspaceId) {
-              store.delete(b.id);
+      await new Promise<void>((resolve) => {
+        const openReq = window.indexedDB.open("UniPlannerBooksDB", 1);
+        openReq.onerror = () => resolve();
+        openReq.onsuccess = () => {
+          const db = openReq.result;
+          try {
+            if (!db.objectStoreNames.contains("books")) {
+              db.close();
+              resolve();
+              return;
             }
+            const tx = db.transaction("books", "readwrite");
+            const store = tx.objectStore("books");
+            const getAllReq = store.getAll();
+            getAllReq.onsuccess = () => {
+              const books = getAllReq.result || [];
+              for (const b of books) {
+                if (b.workspaceId === workspaceId) {
+                  store.delete(b.id);
+                }
+              }
+            };
+            tx.oncomplete = () => {
+              try { db.close(); } catch {}
+              resolve();
+            };
+            tx.onerror = () => {
+              try { db.close(); } catch {}
+              resolve();
+            };
+          } catch {
+            try { db.close(); } catch {}
+            resolve();
           }
         };
-      };
+      });
     }
   } catch (e) {
     console.warn("Failed to delete workspace books from IndexedDB:", e);
@@ -1136,6 +1190,7 @@ export async function purgeWorkspaceData(workspaceId: string): Promise<void> {
       `uni_planner_${workspaceId}_folders`,
       `uni_planner_tasks_${workspaceId}`,
       `uni_planner_grades_${workspaceId}`,
+      `uni_planner_flashcard_decks_${workspaceId}`,
       `uni_planner_quick_todos_${workspaceId}`,
       `uni_planner_exam_readiness_${workspaceId}`,
       `uni_planner_book_custom_folders_${workspaceId}`,
