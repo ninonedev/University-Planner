@@ -8,7 +8,7 @@ export function initWorkspaces(): { workspaces: Workspace[]; activeId: string } 
   if (typeof window === "undefined") {
     const defaultWs: Workspace = {
       id: "ws_default",
-      name: "Winter 2026",
+      name: "My Semester",
       icon: "🎓",
       createdAt: Date.now(),
     };
@@ -21,7 +21,7 @@ export function initWorkspaces(): { workspaces: Workspace[]; activeId: string } 
     if (!savedWorkspaces) {
       const defaultWs: Workspace = {
         id: "ws_default",
-        name: "Winter 2026",
+        name: "My Semester",
         icon: "🎓",
         createdAt: Date.now(),
       };
@@ -47,7 +47,7 @@ export function initWorkspaces(): { workspaces: Workspace[]; activeId: string } 
     console.error("Failed to initialize workspaces:", e);
     const fallbackWs: Workspace = {
       id: "ws_default",
-      name: "Winter 2026",
+      name: "My Semester",
       icon: "🎓",
       createdAt: Date.now(),
     };

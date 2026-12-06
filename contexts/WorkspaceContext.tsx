@@ -24,7 +24,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     workspaces.find((w) => w.id === activeWorkspaceId) ||
     workspaces[0] || {
       id: "ws_default",
-      name: "Winter 2026",
+      name: "My Semester",
       icon: "🎓",
       createdAt: Date.now(),
     };

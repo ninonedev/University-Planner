@@ -11,6 +11,7 @@ import {
   toLocalDateKey,
 } from "@/lib/studyTelemetry";
 import OnboardingProfileModal from "@/components/OnboardingProfileModal";
+import AppTutorialModal, { TUTORIAL_STORAGE_KEY } from "@/components/AppTutorialModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
 import AISettingsModal from "@/components/AISettingsModal";
@@ -418,6 +419,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [studyProfile, setStudyProfile] = useState<StudyProfile | null>(null);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState<"onboarding" | "recalibrate">("onboarding");
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
   useEffect(() => {
     const loadedProfile = loadStudyProfile();
@@ -1214,33 +1216,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const colorPickerRef = useRef<HTMLDivElement>(null);
 
   const [courseGrades, setCourseGrades] = useState<CourseGrade[]>([]);
-  const [examReadiness, setExamReadiness] = useState<ExamReadinessCourse[]>([
-    {
-      id: "exam-1",
-      courseCode: "CS 201",
-      title: "Data Structures & Algorithms",
-      examDate: "2026-11-15",
-      confidence: 3,
-      topics: [
-        { id: "top-1", name: "Red-Black & AVL Tree Rotations", completed: true },
-        { id: "top-2", name: "Dijkstra & A* Pathfinding Complexity", completed: true },
-        { id: "top-3", name: "Dynamic Programming Memoization vs Tabulation", completed: false },
-        { id: "top-4", name: "Graph Minimum Spanning Trees (Kruskal/Prim)", completed: false }
-      ]
-    },
-    {
-      id: "exam-2",
-      courseCode: "MATH 104",
-      title: "Linear Algebra & Vector Spaces",
-      examDate: "2026-11-28",
-      confidence: 2,
-      topics: [
-        { id: "top-5", name: "Eigenvalues, Eigenvectors & Diagonalization", completed: true },
-        { id: "top-6", name: "Gram-Schmidt Orthogonalization", completed: false },
-        { id: "top-7", name: "Singular Value Decomposition (SVD)", completed: false }
-      ]
-    }
-  ]);
+  const [examReadiness, setExamReadiness] = useState<ExamReadinessCourse[]>([]);
   const [newTopicText, setNewTopicText] = useState<Record<string, string>>({});
   const [linkingExam, setLinkingExam] = useState<ExamReadinessCourse | null>(null);
 
@@ -1502,21 +1478,12 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (diskTasks !== null) {
         loadedTasks = diskTasks;
         setTasks(diskTasks);
-      } else if (!isInitialized) {
-        // Only seed sample tasks if app has never been run before
-        const today = new Date();
-        const inThreeDays = new Date(today);
-        inThreeDays.setDate(today.getDate() + 3);
-        loadedTasks = [
-          { id: "1", course: "CS 201", title: "Midterm: Binary Search Trees & Graphs", date: toLocalDateString(inThreeDays), priority: "high", done: false, linkedNoteIds: [] },
-          { id: "2", course: "MATH 150", title: "Linear Algebra Problem Set 4", date: toLocalDateString(today), priority: "medium", done: false, linkedNoteIds: [] },
-        ];
-        setTasks(loadedTasks);
-        saveLocalTasks(loadedTasks);
-        if (typeof window !== "undefined") localStorage.setItem("uni_planner_initialized", "true");
       } else {
         loadedTasks = [];
         setTasks([]);
+        if (typeof window !== "undefined" && !isInitialized) {
+          localStorage.setItem("uni_planner_initialized", "true");
+        }
       }
 
       const todayStr = toLocalDateString(new Date());
@@ -1539,18 +1506,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (diskGrades) {
         setCourseGrades(diskGrades);
       } else {
-        setCourseGrades([
-          {
-            id: "grade-1",
-            courseCode: "CS 201",
-            targetGrade: 90,
-            items: [
-              { id: "g1", name: "Problem Sets", weight: 30, score: 92 },
-              { id: "g2", name: "Midterm Exam", weight: 30, score: 85 },
-              { id: "g3", name: "Final Project", weight: 40, score: null },
-            ]
-          }
-        ]);
+        setCourseGrades([]);
       }
 
       const savedSessions = await loadStudySessions();
@@ -1564,12 +1520,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       const initialTodos = await loadWorkspaceQuickTodos<QuickTodoItem[]>(activeWorkspace?.id);
       if (initialTodos && initialTodos.length > 0) {
         setQuickTodos(initialTodos);
-      } else if (!isInitialized) {
-        setQuickTodos([
-          { id: "t1", text: "Print lecture syllabus", done: true },
-          { id: "t2", text: "Review Chapter 4 notes for 15 mins", done: false },
-          { id: "t3", text: "Send lab partner question 2 solution", done: false }
-        ]);
       } else {
         setQuickTodos([]);
       }
@@ -1620,15 +1570,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           }
         } catch (e) { console.error(e); }
       } else {
-        const defaultPage: PageDoc = {
-          id: "page-1",
-          title: "Lecture Notes & Brainstorming",
-          jsonContent: "",
-          markdown: "# Lecture Notes\n\nStart typing notes using `/` commands...",
-          color: "indigo"
-        };
-        setPages([defaultPage]);
-        setActivePageId(defaultPage.id);
+        setPages([]);
+        setActivePageId("");
       }
 
       hydratedWsIdRef.current = activeWorkspace?.id || "ws_default";
@@ -4621,11 +4564,28 @@ Rules:
             onComplete={(profile) => {
               setStudyProfile(profile);
               setIsOnboardingOpen(false);
+              if (
+                onboardingMode === "onboarding" &&
+                typeof window !== "undefined" &&
+                localStorage.getItem(TUTORIAL_STORAGE_KEY) !== "true"
+              ) {
+                setIsTutorialOpen(true);
+              }
             }}
             onClose={onboardingMode === "recalibrate" ? () => setIsOnboardingOpen(false) : undefined}
             onRestoreBackup={handleImportWorkspaceBackup}
           />
         )}
+
+        <AppTutorialModal
+          isOpen={isTutorialOpen}
+          onClose={(targetTab) => {
+            setIsTutorialOpen(false);
+            if (targetTab) {
+              setActiveTab(targetTab as any);
+            }
+          }}
+        />
 
 {!dismissEveningNudge &&
           !dailyExecutionSnapshot.isComplete &&
@@ -6113,8 +6073,20 @@ Rules:
                           All notes, schedules, and active recall decks are encrypted and stored locally on your Mac.
                         </p>
                       </div>
-                      <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner">
-                        <Compass className="w-6 h-6" />
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsSettingsModalOpen(false);
+                            setIsTutorialOpen(true);
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-xs font-semibold text-indigo-200 transition cursor-pointer"
+                        >
+                          Launch App Walkthrough
+                        </button>
+                        <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner">
+                          <Compass className="w-6 h-6" />
+                        </div>
                       </div>
                     </div>
 
