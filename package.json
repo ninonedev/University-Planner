@@ -10,7 +10,8 @@
     "checkpoint": "bash scripts/checkpoint.sh",
     "autosave": "bash scripts/autosave.sh",
     "restore": "git reset --hard",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "update": "bash scripts/update-app.sh"
   },
   "dependencies": {
     "@blocknote/core": "^0.55.0",
