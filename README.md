@@ -1,5 +1,22 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+
+## Install on macOS
+
+### Option 1: Homebrew (Recommended)
+```bash
+brew install --cask ninonedev/tap/uni-planner
+```
+To update later:
+```bash
+brew upgrade --cask uni-planner
+```
+
+### Option 2: One-Line Terminal Installer (No Homebrew Required)
+```bash
+curl -fsSL https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.sh | bash
+```
+
 ## Getting Started
 
 First, run the development server:
