@@ -3,6 +3,7 @@
 import DailyExecutionRing from "@/components/DailyExecutionRing";
 import ProfileCalibrationPanel from "@/components/ProfileCalibrationPanel";
 import {
+import UpdateBadge from "@/components/UpdateBadge";
   DEFAULT_CALIBRATION,
   StudyProfile,
   computeContinuityStreak,
