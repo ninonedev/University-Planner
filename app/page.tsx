@@ -6944,7 +6944,7 @@ Rules:
                         Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
                       </p>
                       <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 font-mono">
-                        <span>Version 2.4.0 (Desktop & Web)</span>
+                        <span>{"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0") + " (Desktop & Web)"}</span>
                         <span>·</span>
                         <span>Storage: On-Device IndexedDB + localStorage</span>
                       </div>
