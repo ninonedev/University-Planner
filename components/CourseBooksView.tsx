@@ -883,13 +883,20 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
       }
     };
 
+    const handleBooksUpdated = () => {
+      loadBooks();
+      setCustomFolders(getCustomFolders(workspaceId));
+    };
+
     window.addEventListener("uni_planner_open_book", handleCustomOpen);
+    window.addEventListener("uni_planner_books_updated", handleBooksUpdated);
     window.addEventListener("storage", syncFromStorage);
     return () => {
       window.removeEventListener("uni_planner_open_book", handleCustomOpen);
+      window.removeEventListener("uni_planner_books_updated", handleBooksUpdated);
       window.removeEventListener("storage", syncFromStorage);
     };
-  }, []);
+  }, [loadBooks, workspaceId]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

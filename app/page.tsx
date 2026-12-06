@@ -2529,8 +2529,10 @@ Return JSON array with properties:
       const dateStr = toLocalDateString(new Date());
       link.href = url;
       link.download = `UniPlanner_Backup_${dateStr}.zip`;
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       try {
         localStorage.setItem("uni_planner_last_backup_at", String(Date.now()));
         window.dispatchEvent(new Event("uni_planner_backup_updated"));
@@ -2560,18 +2562,23 @@ Return JSON array with properties:
 
       const wsFile = zip.file("workspaces.json");
       if (wsFile) {
-        const wsText = await wsFile.async("text");
-        localStorage.setItem("uni_planner_workspaces", wsText);
-        restoredCount++;
+        try {
+          const wsText = await wsFile.async("text");
+          const parsedWs = JSON.parse(wsText);
+          if (Array.isArray(parsedWs) && parsedWs.length > 0) {
+            localStorage.setItem("uni_planner_workspaces", JSON.stringify(parsedWs));
+            restoredCount++;
+          }
+        } catch {}
       }
 
-      const tasksFile = zip.file("tasks.json");
+      const tasksFile = zip.file("tasks.json") || zip.file("data/tasks.json");
       if (tasksFile) {
         const parsed = JSON.parse(await tasksFile.async("text"));
         if (Array.isArray(parsed)) { setTasks(parsed); restoredCount++; }
       }
 
-      const gradesFile = zip.file("grades.json");
+      const gradesFile = zip.file("grades.json") || zip.file("data/grades.json");
       if (gradesFile) {
         const parsed = JSON.parse(await gradesFile.async("text"));
         if (Array.isArray(parsed)) { setCourseGrades(parsed); restoredCount++; }
