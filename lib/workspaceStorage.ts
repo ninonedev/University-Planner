@@ -1,5 +1,20 @@
 import { Workspace } from "@/types/workspace";
 
+export function ensureCleanSlateMigration(): boolean {
+  if (typeof window === "undefined") return false;
+  if (localStorage.getItem("uni_planner_clean_slate_v1") === "true") return false;
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("uni_planner_") && k !== "uni_planner_clean_slate_v1") {
+      keysToRemove.push(k);
+    }
+  }
+  keysToRemove.forEach((k) => localStorage.removeItem(k));
+  localStorage.setItem("uni_planner_clean_slate_v1", "true");
+  return true;
+}
+
 export function getWorkspaceKey(workspaceId: string, key: string): string {
   return `uni_planner_${workspaceId}_${key}`;
 }
@@ -16,6 +31,7 @@ export function initWorkspaces(): { workspaces: Workspace[]; activeId: string } 
   }
 
   try {
+    ensureCleanSlateMigration();
     const savedWorkspaces = localStorage.getItem("uni_planner_workspaces");
 
     if (!savedWorkspaces) {

@@ -14,6 +14,7 @@ import OnboardingProfileModal from "@/components/OnboardingProfileModal";
 import AppTutorialModal, { TUTORIAL_STORAGE_KEY } from "@/components/AppTutorialModal";
 import { WelcomeOverlay } from "@/components/WelcomeOverlay";
 import { WorkspaceProvider, useWorkspace } from "@/contexts/WorkspaceContext";
+import { ensureCleanSlateMigration } from "@/lib/workspaceStorage";
 import AISettingsModal from "@/components/AISettingsModal";
 import { StorageInsights } from "@/components/StorageInsights";
 import BackupRestoreManager from "@/components/BackupRestoreManager";
@@ -422,6 +423,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
   useEffect(() => {
+    if (ensureCleanSlateMigration()) { window.location.reload(); return; }
     const loadedProfile = loadStudyProfile();
     if (loadedProfile) {
       setStudyProfile(loadedProfile);
