@@ -11,7 +11,7 @@ cask "uni-planner" do
 
   postflight_steps do
     system_command "/usr/bin/xattr",
-                   args: ["-cr", "#{appdir}/Uni Planner.app"],
+                   args: ["-cr", "#{config.appdir}/Uni Planner.app"],
                    sudo: false
   end
 
