@@ -19,6 +19,7 @@ import {
   SplitSquareVertical
 } from "lucide-react";
 import { getAllBooksFromDB, getBookByIdFromDB, restoreBookFromDB, StoredBook } from "@/lib/pdfStorage";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 if (typeof window !== "undefined") { pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"; }
 
@@ -92,6 +93,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     }
 
     let isCancelled = false;
+    let loadedDoc: any = null;
     (async () => {
       setLoading(true);
       setErrorMessage(null);
@@ -106,7 +108,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
         if (book.blob) {
           const arrayBuffer = await book.blob.arrayBuffer();
           if (isCancelled) return;
-          loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
+          loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) });
         } else if (book.url) {
           loadingTask = pdfjsLib.getDocument({ url: book.url });
         } else {
@@ -114,9 +116,18 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
         }
 
         const doc = await loadingTask.promise;
-        if (isCancelled) return;
+        if (isCancelled) {
+          try { await doc.destroy(); } catch {}
+          return;
+        }
+        loadedDoc = doc;
 
-        setPdfDoc(doc);
+        setPdfDoc((prevDoc: any) => {
+          if (prevDoc && prevDoc !== doc) {
+            try { prevDoc.destroy(); } catch {}
+          }
+          return doc;
+        });
         setTotalPages(doc.numPages);
       } catch (err: any) {
         if (!isCancelled) {
@@ -133,6 +144,9 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     return () => {
       isCancelled = true;
       lastRenderSignatureRef.current = "";
+      if (loadedDoc) {
+        try { loadedDoc.destroy(); } catch {}
+      }
     };
   }, [tabState.bookId]);
 
@@ -540,6 +554,8 @@ function generateTabId(): string {
 }
 
 export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; noteId?: string }) {
+  const { activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.id || "ws_default";
   const [storedBooks, setStoredBooks] = useState<StoredBook[]>([]);
   const [tabs, setTabs] = useState<TabState[]>(() => {
     if (typeof window !== "undefined" && noteId) {
@@ -588,11 +604,11 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
     }
   }, [tabs, noteId]);
 
-  // Load books catalog
+  // Load books catalog scoped to active workspace
   useEffect(() => {
     (async () => {
       try {
-        const books = await getAllBooksFromDB();
+        const books = await getAllBooksFromDB(workspaceId);
         const validPdfBooks = (books || []).filter(
           (b) => !b.trashed && (b.fileType === "pdf" || !b.fileType || b.name.toLowerCase().endsWith(".pdf"))
         );
@@ -625,7 +641,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
         console.error("Failed to load stored course books:", err);
       }
     })();
-  }, [noteId]);
+  }, [noteId, workspaceId]);
 
   const updateTab = (tabId: string, updated: Partial<TabState>) => {
     setTabs((prev) =>
