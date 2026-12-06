@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Uni Planner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "identifier": "dev.ninone.uniplanner",
   "build": {
     "frontendDist": "../out",
