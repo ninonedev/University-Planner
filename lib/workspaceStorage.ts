@@ -2,16 +2,21 @@ import { Workspace } from "@/types/workspace";
 
 export function ensureCleanSlateMigration(): boolean {
   if (typeof window === "undefined") return false;
-  if (localStorage.getItem("uni_planner_clean_slate_v2") === "true") return false;
+  if (localStorage.getItem("uni_planner_clean_slate_v3") === "true") return false;
   const keysToRemove: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith("uni_planner_") && k !== "uni_planner_clean_slate_v2") {
+    if (k && k.startsWith("uni_planner_") && k !== "uni_planner_clean_slate_v3") {
       keysToRemove.push(k);
     }
   }
   keysToRemove.forEach((k) => localStorage.removeItem(k));
-  localStorage.setItem("uni_planner_clean_slate_v2", "true");
+  try {
+    if (window.indexedDB) {
+      window.indexedDB.deleteDatabase("UniPlannerBooksDB");
+    }
+  } catch {}
+  localStorage.setItem("uni_planner_clean_slate_v3", "true");
   return true;
 }
 
