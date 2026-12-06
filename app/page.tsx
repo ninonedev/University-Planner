@@ -147,6 +147,7 @@ import {
   AIChatSession,
   loadChatSessions,
   saveChatSessions
+  isTauri,
 } from "@/lib/storage";
 import { callUniversalAI, loadAISettings, saveAISettings, AIProvider, DEFAULT_MODELS } from "@/lib/aiService";
 import { extractTextFromPdf } from "@/lib/pdf";
@@ -1182,7 +1183,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   }, [activeWorkspace?.id, loaded]);
 
   useEffect(() => {
-    // Purge obsolete bulk data from localStorage (now permanently stored on disk)
+    // Purge obsolete bulk data from localStorage only when native Tauri disk storage is active
+    if (!isTauri()) return;
     try {
       localStorage.removeItem("uni_planner_pages");
       localStorage.removeItem("uni_planner_trash");
@@ -1980,13 +1982,17 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         trashedSessions: []
       });
 
-      // 3. Purge custom book folders
+      // 3. Purge custom book folders for active workspace
       try {
-        const rawFolders = localStorage.getItem("uni_planner_book_custom_folders");
+        const wsId = activeWorkspace?.id || "ws_default";
+        const customFoldersKey = wsId === "ws_default"
+          ? "uni_planner_book_custom_folders"
+          : `uni_planner_book_custom_folders_${wsId}`;
+        const rawFolders = localStorage.getItem(customFoldersKey);
         if (rawFolders) {
           const parsed = JSON.parse(rawFolders);
           const activeOnly = parsed.filter((f: any) => !f.trashed);
-          safeSetLocalStorage("uni_planner_book_custom_folders", JSON.stringify(activeOnly));
+          safeSetLocalStorage(customFoldersKey, JSON.stringify(activeOnly));
         }
       } catch (e) {
         console.error("Failed to clean custom folders:", e);
