@@ -1,6 +1,6 @@
 cask "uni-planner" do
   version "1.0.0"
-  sha256 :no_check
+  sha256 "271d17d8b36c1008f28ef78e741620b1ad9afd4dfc09c4f425f9d6a83499c3c5"
 
   url "https://github.com/ninonedev/University-Planner/releases/download/v#{version}/Uni-Planner-macOS.tar.gz"
   name "Uni Planner"
@@ -9,7 +9,7 @@ cask "uni-planner" do
 
   app "Uni Planner.app"
 
-  postflight do
+  postflight_steps do
     system_command "/usr/bin/xattr",
                    args: ["-cr", "#{appdir}/Uni Planner.app"],
                    sudo: false

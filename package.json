@@ -11,7 +11,8 @@
     "autosave": "bash scripts/autosave.sh",
     "restore": "git reset --hard",
     "tauri": "tauri",
-    "update": "bash scripts/update-app.sh"
+    "update": "bash scripts/update-app.sh",
+    "release": "bash scripts/release.sh"
   },
   "dependencies": {
     "@blocknote/core": "^0.55.0",
