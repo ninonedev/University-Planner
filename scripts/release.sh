@@ -27,9 +27,10 @@ git tag -f "v${VERSION}"
 git push -f origin "v${VERSION}"
 
 TMP_TAP=$(mktemp -d)
+git clone https://github.com/ninonedev/homebrew-tap.git "$TMP_TAP"
 mkdir -p "$TMP_TAP/Casks"
 cp Casks/uni-planner.rb "$TMP_TAP/Casks/uni-planner.rb"
-(cd "$TMP_TAP" && git init -b main && git add . && git commit -m "Update uni-planner to v${VERSION}" && git remote add origin https://github.com/ninonedev/homebrew-tap.git && git push -f -u origin main)
+(cd "$TMP_TAP" && git add Casks/uni-planner.rb && (git diff --cached --quiet || git commit -m "Update uni-planner to v${VERSION}") && git push origin main)
 rm -rf "$TMP_TAP"
 
 echo "🚀 Release v${VERSION} pushed! GitHub Actions is building the macOS app now."
