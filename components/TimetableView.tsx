@@ -150,6 +150,7 @@ export default function TimetableView({
   }, [classes, examReadiness]);
 
   const smartStudyGaps = useMemo(() => {
+    if (!classes || classes.length === 0) return [];
     const cal = studyProfile?.calibration || DEFAULT_CALIBRATION;
     const blockDuration = Math.max(30, Math.min(90, cal.focusBlockMinutes || 50));
     const allowedDays = new Set<number>(
@@ -738,7 +739,7 @@ export default function TimetableView({
 
                     {smartStudyGaps.length === 0 ? (
                       <p className="text-xs text-zinc-400 py-4 text-center">
-                        No open study gaps found on your calibrated study days over the next 2 weeks.
+                        {classes.length === 0 ? "Import an .ics university calendar or add classes first to detect optimal study gaps." : "No open study gaps found on your calibrated study days over the next 2 weeks."}
                       </p>
                     ) : (
                       <div className="flex flex-col gap-3 max-h-80 overflow-y-auto pr-0.5">

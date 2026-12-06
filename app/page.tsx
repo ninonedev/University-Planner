@@ -1572,8 +1572,44 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           }
         } catch (e) { console.error(e); }
       } else {
-        setPages([]);
-        setActivePageId("");
+        const welcomeGuide: PageDoc = {
+          id: "page-welcome-guide",
+          title: "Getting Started with UniPlanner Notes",
+          jsonContent: "",
+          markdown: [
+            "# Getting Started with UniPlanner Notes",
+            "",
+            "Welcome to your local-first academic notebook. Everything you write is saved automatically to **~/Documents/UniPlanner/Notes** as portable Markdown with version snapshots.",
+            "",
+            "## 1. Fast Formatting & Slash Commands",
+            "- Type **/** anywhere on a new line to insert headings, bullet lists, numbered steps, checklists, quotes, or code blocks.",
+            "- Use standard Markdown shortcuts (**#** for H1, **##** for H2, **-** for bullets, **[]** for tasks, **>** for callouts).",
+            "- Headings (**#**, **##**, **###**) automatically populate the **Outline** panel on the right for instant navigation.",
+            "",
+            "## 2. Workspace Modes (Top-Right Switcher)",
+            "- **Notes**: Distraction-free block editor for structured lecture notes and summaries.",
+            "- **Split**: View your notes side-by-side while referencing materials.",
+            "- **Slides**: Open any uploaded course PDF deck alongside your note and insert clickable **Slide X** jump badges.",
+            "",
+            "## 3. Lecture Mode vs. Study Mode",
+            "- **Lecture Mode**: Optimized for fast capture during live classes.",
+            "- **Study Mode**: Designed for active review, condensing key concepts, and exam prep.",
+            "",
+            "## 4. Connect Everything to Your Courses",
+            "- **Folders & Colors**: Organize pages into color-coded subject folders in the left sidebar.",
+            "- **Course & Task Linking**: Tag a note to a course or assignment from the toolbar above so it appears in **Course Hub** and **Academic Planner**.",
+            "- **1-Click Flashcards**: Click **Flashcards** in the top bar to generate active-recall cards directly from your note.",
+            "- **Version History & Export**: Restore earlier revisions anytime via **History**, or export clean **.md** files via **Export**."
+          ].join("\n"),
+          color: "indigo",
+          workspaceId: activeWorkspace?.id || "ws_default"
+        };
+        setPages([welcomeGuide]);
+        setActivePageId(welcomeGuide.id);
+        saveNoteFile(welcomeGuide.id, welcomeGuide.title, welcomeGuide.markdown, "", {
+          color: "indigo",
+          workspaceId: activeWorkspace?.id || "ws_default"
+        });
       }
 
       hydratedWsIdRef.current = activeWorkspace?.id || "ws_default";
