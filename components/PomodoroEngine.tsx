@@ -63,6 +63,8 @@ export default function PomodoroEngine({
   }, [calibration?.focusBlockMinutes, calibration?.breakMinutes]);
 
   const timerTargetEndRef = useRef<number | null>(null);
+  const timerSecondsRef = useRef<number>(timerSeconds);
+  timerSecondsRef.current = timerSeconds;
   const [reflectionPrompt, setReflectionPrompt] = useState<{
     course: string;
     durationMinutes: number;
@@ -144,7 +146,7 @@ export default function PomodoroEngine({
     setTimerRunning((prev) => {
       const next = !prev;
       if (next) {
-        timerTargetEndRef.current = Date.now() + timerSeconds * 1000;
+        timerTargetEndRef.current = Date.now() + timerSecondsRef.current * 1000;
         savePomodoroState(true, timerSeconds, timerMode, timerCourse);
       } else {
         timerTargetEndRef.current = null;

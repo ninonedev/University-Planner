@@ -453,7 +453,7 @@ export default function TimetableView({
       list.push(formatGridHour(h, timeFormat));
     }
     return list;
-  }, [gridStartHour, gridEndHour]);
+  }, [gridStartHour, gridEndHour, timeFormat]);
 
   const liveStatus = useMemo(() => {
     if (classes.length === 0) return null;

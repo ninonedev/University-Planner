@@ -1132,13 +1132,18 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         console.warn("Could not load workspace notes:", err);
         return [];
       }),
-      loadWorkspaceQuickTodos<QuickTodoItem[]>(targetWsId).catch(() => [])
-    ]).then(([wsTasks, wsGrades, wsPages, wsTodos]) => {
+      loadWorkspaceQuickTodos<QuickTodoItem[]>(targetWsId).catch(() => []),
+      loadDecks(targetWsId).catch((err) => {
+        console.warn("Could not load workspace flashcard decks:", err);
+        return [];
+      })
+    ]).then(([wsTasks, wsGrades, wsPages, wsTodos, wsDecks]) => {
       // Abort applying state if the user switched workspaces again while loading
       if (activeWorkspace.id !== targetWsId) return;
 
       setTasks(wsTasks || []);
       setCourseGrades(wsGrades || []);
+      setDecks(wsDecks || []);
 
       const loadedPages = wsPages || [];
       setPages(loadedPages);
@@ -1301,6 +1306,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }
   });
   const [generatingDeck, setGeneratingDeck] = useState(false);
+  const handleGradeCardRef = useRef<(rating: "again" | "hard" | "good" | "easy") => void>(() => {});
 
   useEffect(() => {
     if (!activeReviewDeck) return;
@@ -1318,15 +1324,15 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           setIsFlipped(true);
         }
       } else if (isFlipped) {
-        if (e.key === "1") { e.preventDefault(); handleGradeCard("again"); }
-        else if (e.key === "2") { e.preventDefault(); handleGradeCard("hard"); }
-        else if (e.key === "3") { e.preventDefault(); handleGradeCard("good"); }
-        else if (e.key === "4") { e.preventDefault(); handleGradeCard("easy"); }
+        if (e.key === "1") { e.preventDefault(); handleGradeCardRef.current("again"); }
+        else if (e.key === "2") { e.preventDefault(); handleGradeCardRef.current("hard"); }
+        else if (e.key === "3") { e.preventDefault(); handleGradeCardRef.current("good"); }
+        else if (e.key === "4") { e.preventDefault(); handleGradeCardRef.current("easy"); }
       }
     };
     window.addEventListener("keydown", onReviewKeyDown, true);
     return () => window.removeEventListener("keydown", onReviewKeyDown, true);
-  }, [activeReviewDeck, isFlipped, reviewCardIndex]);
+  }, [activeReviewDeck, isFlipped]);
   const [isFlashcardConfigOpen, setIsFlashcardConfigOpen] = useState(false);
   useEffect(() => {
     if (isFlashcardConfigOpen) {
@@ -2340,6 +2346,7 @@ ${noteText}`;
       setActiveReviewDeck(null);
     }
   };
+  handleGradeCardRef.current = handleGradeCard;
 
   const handleAttachFileToTask = async (taskId: string, file: globalThis.File) => {
     const savedPath = await saveAttachmentFile(file);
@@ -3394,7 +3401,7 @@ ${extractedText}`;
   const handleSaveChatAsNote = async () => {
     if (chatMessages.length === 0) return;
 
-    let targetFolder = folders.find(
+    const targetFolder = folders.find(
       (f) => f.name.toLowerCase() === "ai tutor sessions" || f.name.toLowerCase() === "ai dialogues"
     );
     let targetFolderId = targetFolder ? targetFolder.id : undefined;
