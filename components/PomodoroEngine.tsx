@@ -296,14 +296,7 @@ export default function PomodoroEngine({
 
   if (!hasMounted) return null;
 
-  const isMiniVisible =
-    activeTab !== "pomodoro" &&
-    (activeTab === "coursebooks" ||
-      showFloatingTimer ||
-      timerRunning ||
-      (timerMode === "focus"
-        ? timerSeconds !== focusMins * 60
-        : timerSeconds !== breakMins * 60));
+  const isMiniVisible = activeTab !== "pomodoro";
 
   return (
     <>
