@@ -1300,6 +1300,32 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }
   });
   const [generatingDeck, setGeneratingDeck] = useState(false);
+
+  useEffect(() => {
+    if (!activeReviewDeck) return;
+    const onReviewKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target as HTMLElement)?.isContentEditable) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveReviewDeck(null);
+      } else if (e.key === " " || e.key === "Enter") {
+        if (!isFlipped) {
+          e.preventDefault();
+          setIsFlipped(true);
+        }
+      } else if (isFlipped) {
+        if (e.key === "1") { e.preventDefault(); handleGradeCard("again"); }
+        else if (e.key === "2") { e.preventDefault(); handleGradeCard("hard"); }
+        else if (e.key === "3") { e.preventDefault(); handleGradeCard("good"); }
+        else if (e.key === "4") { e.preventDefault(); handleGradeCard("easy"); }
+      }
+    };
+    window.addEventListener("keydown", onReviewKeyDown, true);
+    return () => window.removeEventListener("keydown", onReviewKeyDown, true);
+  }, [activeReviewDeck, isFlipped, reviewCardIndex]);
   const [isFlashcardConfigOpen, setIsFlashcardConfigOpen] = useState(false);
   useEffect(() => {
     if (isFlashcardConfigOpen) {
@@ -1521,7 +1547,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       const savedSessions = await loadStudySessions();
       if (savedSessions) setStudySessions(savedSessions);
 
-      const savedDecks = await loadDecks();
+      const savedDecks = await loadDecks(activeWorkspace?.id);
       if (savedDecks) setDecks(savedDecks);
 
       const meta = await loadAppMetadata();
@@ -1612,7 +1638,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       saveLocalTasks(tasks, activeWorkspace?.id);
       saveLocalGrades(courseGrades, activeWorkspace?.id);
       saveStudySessions(studySessions);
-      saveDecks(decks);
+      saveDecks(decks, activeWorkspace?.id);
 
       saveWorkspaceFolders(folders, activeWorkspace?.id);
       saveWorkspaceQuickTodos(quickTodos, activeWorkspace?.id);
@@ -2252,24 +2278,31 @@ ${noteText}`;
     }
   };
 
-  const handleGradeCard = (rating: "again" | "hard" | "good" | "easy") => {
-    if (!activeReviewDeck) return;
-    const currentCard = activeReviewDeck.cards[reviewCardIndex];
-    let newInterval = currentCard.intervalDays;
-    let newEase = currentCard.easeFactor;
+  const computeNextInterval = (card: Flashcard, rating: "again" | "hard" | "good" | "easy") => {
+    const baseInterval = Math.max(1, card.intervalDays || 1);
+    let newEase = card.easeFactor || 2.5;
+    let newInterval = baseInterval;
 
     if (rating === "again") {
       newInterval = 1;
-      newEase = Math.max(1.3, newEase - 0.2);
+      newEase = Math.max(1.3, Number((newEase - 0.2).toFixed(2)));
     } else if (rating === "hard") {
-      newInterval = Math.max(1, Math.round(newInterval * 1.2));
-      newEase = Math.max(1.3, newEase - 0.15);
+      newInterval = baseInterval === 1 ? 2 : Math.max(baseInterval + 1, Math.round(baseInterval * 1.2));
+      newEase = Math.max(1.3, Number((newEase - 0.15).toFixed(2)));
     } else if (rating === "good") {
-      newInterval = Math.round(newInterval * newEase);
+      newInterval = baseInterval === 1 ? 3 : Math.max(baseInterval + 1, Math.round(baseInterval * newEase));
     } else if (rating === "easy") {
-      newInterval = Math.round(newInterval * newEase * 1.3);
-      newEase += 0.15;
+      newEase = Number((newEase + 0.15).toFixed(2));
+      newInterval = baseInterval === 1 ? 4 : Math.max(baseInterval + 2, Math.round(baseInterval * newEase * 1.3));
     }
+    return { newInterval, newEase };
+  };
+
+  const handleGradeCard = (rating: "again" | "hard" | "good" | "easy") => {
+    if (!activeReviewDeck) return;
+    const currentCard = activeReviewDeck.cards[reviewCardIndex];
+    if (!currentCard) return;
+    const { newInterval, newEase } = computeNextInterval(currentCard, rating);
 
     const nextDate = new Date();
     nextDate.setDate(nextDate.getDate() + newInterval);
@@ -4389,11 +4422,12 @@ Rules:
                   };
 
                   setDecks((prev) => {
-                    const existingIdx = prev.findIndex(
-                      (d) =>
-                        (d.course || d.subject || d.title || "").toLowerCase().includes(course.toLowerCase()) ||
-                        course.toLowerCase().includes((d.course || d.subject || d.title || "").toLowerCase())
-                    );
+                    const normCourse = course.trim().toLowerCase();
+                    const existingIdx = prev.findIndex((d) => {
+                      const dCourse = (d.course || d.subject || "").trim().toLowerCase();
+                      const dTitle = (d.title || "").trim().toLowerCase();
+                      return (dCourse && dCourse === normCourse) || (normCourse.length >= 4 && dTitle === `${normCourse} — slide deck`);
+                    });
                     if (existingIdx !== -1) {
                       return prev.map((d, idx) =>
                         idx === existingIdx ? { ...d, cards: [...d.cards, newCard] } : d

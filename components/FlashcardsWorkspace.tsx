@@ -38,6 +38,12 @@ export default function FlashcardsWorkspace({
   const [selectedCourse, setSelectedCourse] = useState(courses[0] || "General");
   const [isAddingDeck, setIsAddingDeck] = useState(false);
 
+  useEffect(() => {
+    if (courses.length > 0 && (!selectedCourse || selectedCourse === "General" || !courses.includes(selectedCourse))) {
+      setSelectedCourse(courses[0]);
+    }
+  }, [courses, selectedCourse]);
+
   // Card Management Modal State
   const [managingDeckId, setManagingDeckId] = useState<string | null>(null);
   const [cardQuestion, setCardQuestion] = useState("");

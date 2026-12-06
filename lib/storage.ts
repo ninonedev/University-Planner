@@ -478,11 +478,15 @@ export async function loadStudySessions(): Promise<StudySessionLog[] | null> {
 // Flashcard Decks Storage
 // -------------------------------------------------------------
 
-export async function saveDecks(decks: FlashcardDeck[]): Promise<void> {
+export async function saveDecks(decks: FlashcardDeck[], workspaceId?: string): Promise<void> {
+  const isDefault = !workspaceId || workspaceId === "ws_default";
+  const fileName = isDefault ? "flashcards.json" : `flashcards_${workspaceId}.json`;
+  const storageKey = isDefault ? "uni_planner_flashcard_decks" : `uni_planner_flashcard_decks_${workspaceId}`;
+
   if (isTauri()) {
     try {
       const { writeTextFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      await writeTextFile(`${DATA_DIR}/flashcards.json`, JSON.stringify(decks, null, 2), {
+      await writeTextFile(`${DATA_DIR}/${fileName}`, JSON.stringify(decks, null, 2), {
         baseDir: BaseDirectory.Document,
       });
       return;
@@ -490,14 +494,22 @@ export async function saveDecks(decks: FlashcardDeck[]): Promise<void> {
       console.warn("Tauri write failed for decks, falling back", e);
     }
   }
-  localStorage.setItem("uni_planner_flashcard_decks", JSON.stringify(decks));
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(decks));
+  } catch (e) {
+    console.error("localStorage save failed for decks", e);
+  }
 }
 
-export async function loadDecks(): Promise<FlashcardDeck[] | null> {
+export async function loadDecks(workspaceId?: string): Promise<FlashcardDeck[] | null> {
+  const isDefault = !workspaceId || workspaceId === "ws_default";
+  const fileName = isDefault ? "flashcards.json" : `flashcards_${workspaceId}.json`;
+  const storageKey = isDefault ? "uni_planner_flashcard_decks" : `uni_planner_flashcard_decks_${workspaceId}`;
+
   if (isTauri()) {
     try {
       const { readTextFile, exists, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-      const filePath = `${DATA_DIR}/flashcards.json`;
+      const filePath = `${DATA_DIR}/${fileName}`;
       if (await exists(filePath, { baseDir: BaseDirectory.Document })) {
         const raw = await readTextFile(filePath, { baseDir: BaseDirectory.Document });
         return JSON.parse(raw);
@@ -506,7 +518,7 @@ export async function loadDecks(): Promise<FlashcardDeck[] | null> {
       console.warn("Tauri read failed for decks, falling back", e);
     }
   }
-  const raw = localStorage.getItem("uni_planner_flashcard_decks");
+  const raw = localStorage.getItem(storageKey);
   return raw ? JSON.parse(raw) : null;
 }
 
