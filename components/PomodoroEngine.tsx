@@ -10,6 +10,7 @@ import type { CalibrationAnswers } from "@/lib/studyTelemetry";
 
 interface PomodoroEngineProps {
   activeTab: string;
+  hideFloatingTimer?: boolean;
   setActiveTab: (tab: any) => void;
   courses: string[];
   studySessions: StudySessionLog[];
@@ -29,6 +30,7 @@ interface PomodoroEngineProps {
 
 export default function PomodoroEngine({
   activeTab,
+  hideFloatingTimer = false,
   setActiveTab,
   courses,
   studySessions,
@@ -296,7 +298,7 @@ export default function PomodoroEngine({
 
   if (!hasMounted) return null;
 
-  const isMiniVisible = activeTab !== "pomodoro";
+  const isMiniVisible = activeTab !== "pomodoro" && !hideFloatingTimer;
 
   return (
     <>

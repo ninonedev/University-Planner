@@ -1346,6 +1346,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [dismissEveningNudge, setDismissEveningNudge] = useState(false);
+  const [welcomeFinished, setWelcomeFinished] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isTrashOpen, setIsTrashOpen] = useState(false);
@@ -4629,7 +4630,8 @@ Rules:
           }}
         />
 
-{!dismissEveningNudge &&
+{welcomeFinished &&
+          !dismissEveningNudge &&
           !dailyExecutionSnapshot.isComplete &&
           continuityStreak.needsEveningNudge &&
           remainingFocusMinutesToday > 0 && (
@@ -4666,6 +4668,7 @@ Rules:
 
 <PomodoroEngine
           activeTab={activeTab}
+          hideFloatingTimer={!welcomeFinished}
           setActiveTab={setActiveTab}
           courses={distinctCoursesOnly}
           studySessions={studySessions}
@@ -7428,7 +7431,7 @@ Rules:
           </div>
         </div>
       )}
-      <WelcomeOverlay loaded={loaded} classes={scheduleClasses} tasksCount={tasks.filter((t: any) => !t.completed).length} />
+      <WelcomeOverlay loaded={loaded} classes={scheduleClasses} tasksCount={tasks.filter((t: any) => !t.completed).length} onFinished={() => setWelcomeFinished(true)} />
     </div>
   );
 }
