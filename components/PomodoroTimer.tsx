@@ -203,7 +203,7 @@ export default function PomodoroTimer({
           <option value="General Study" className="bg-[#121218] text-white">
             General Study
           </option>
-          {courses.map((courseName) => (
+          {courses.filter((c) => c.trim().toLowerCase() !== "general study").map((courseName) => (
             <option
               key={courseName}
               value={courseName}
