@@ -390,7 +390,7 @@ import LiquidGlassSidebar from "@/components/LiquidGlassSidebar";
 import SpotlightCommandPalette from "@/components/SpotlightCommandPalette";
 
 function InnerUniPlanner() {
-  const { activeWorkspace, activeSubjectFocus, setSubjectFocus } = useWorkspace();
+  const { activeWorkspace, activeSubjectFocus, setSubjectFocus, trashedWorkspaces, restoreWorkspace, permanentlyDeleteWorkspace, emptyTrashedWorkspaces } = useWorkspace();
 
   const getClassesStorageKey = (wsId?: string) => {
     return !wsId || wsId === "ws_default" ? "uni_planner_classes" : "uni_planner_classes_" + wsId;
@@ -1949,6 +1949,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
           if (p?.id) await deleteNoteFile(p.id);
         }
       }
+
+      // Purge trashed workspaces
+      await emptyTrashedWorkspaces();
 
       // Wipe React state
       setTrashedPages([]);
@@ -4009,7 +4012,8 @@ Active Content: ${activePage?.markdown || "None"}`;
     (trashedExams?.length || 0) +
     (trashedBooks?.length || 0) +
     (trashedDecks?.length || 0) +
-    (trashedSessions?.length || 0);
+    (trashedSessions?.length || 0) +
+    (trashedWorkspaces?.length || 0);
   const totalTrashCount = safeTrashedCount;
 
   const continuityStreak = useMemo(
@@ -5116,6 +5120,58 @@ Rules:
                 <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
               ) : (
                 <>
+                  {trashedWorkspaces.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                          <GraduationCap className="w-3.5 h-3.5" />
+                          <span>Semesters & Workspaces</span>
+                        </div>
+                        <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                          {trashedWorkspaces.length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {trashedWorkspaces.map((ws) => (
+                          <div
+                            key={ws.id}
+                            className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
+                          >
+                            <div className="flex items-center gap-2.5 truncate pr-2">
+                              <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 shrink-0">
+                                <GraduationCap className="w-3.5 h-3.5" />
+                              </div>
+                              <span className="truncate text-white font-medium">{ws.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={() => {
+                                  restoreWorkspace(ws.id);
+                                  triggerInAppNotification("Workspace Restored", `"${ws.name}" restored to switcher.`, "info");
+                                }}
+                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition flex items-center gap-1.5 cursor-pointer text-xs font-medium"
+                                title="Restore Workspace"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  await permanentlyDeleteWorkspace(ws.id);
+                                  triggerInAppNotification("Workspace Deleted", `Permanently deleted "${ws.name}".`, "info");
+                                }}
+                                className="p-1.5 text-[#71717A] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                                title="Delete Permanently"
+                              >
+                                <Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {trashedDecks.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between px-1">

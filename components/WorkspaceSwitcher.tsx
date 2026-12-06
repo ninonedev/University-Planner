@@ -5,7 +5,7 @@ import { ChevronDown, Plus, Check, Trash2, Edit3, Sparkles , GraduationCap } fro
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 export default function WorkspaceSwitcher() {
-  const { workspaces, activeWorkspace, switchWorkspace, createWorkspace, renameWorkspace, deleteWorkspace } = useWorkspace();
+  const { workspaces, activeWorkspace, switchWorkspace, createWorkspace, renameWorkspace, trashWorkspace } = useWorkspace();
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -130,12 +130,10 @@ export default function WorkspaceSwitcher() {
                       </button>
                       {workspaces.length > 1 && (
                         <button
-                          title="Delete Workspace"
+                          title="Move Workspace to Trash"
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (confirm(`Delete "${ws.name}"? Data in this semester will no longer be active.`)) {
-                              deleteWorkspace(ws.id);
-                            }
+                            trashWorkspace(ws.id);
                           }}
                           className="opacity-0 group-hover/item:opacity-100 p-1 hover:bg-red-500/20 text-red-400 rounded transition"
                         >
