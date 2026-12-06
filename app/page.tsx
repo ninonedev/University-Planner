@@ -19,6 +19,7 @@ import BackupRestoreManager from "@/components/BackupRestoreManager";
 import PomodoroEngine from "@/components/PomodoroEngine";
 import FlashcardsWorkspace from "@/components/FlashcardsWorkspace";
 import { getAllBooksFromDB,
+  saveBookToDB,
   restoreBookFromDB,
   deleteBookFromDB,
   StoredBook } from "@/lib/pdfStorage";
@@ -2472,12 +2473,42 @@ Return JSON array with properties:
         }
       } catch {}
 
+      const targetWs = activeWorkspace?.id || "ws_default";
+      const bookFoldersKey = targetWs === "ws_default"
+        ? "uni_planner_book_custom_folders"
+        : `uni_planner_book_custom_folders_${targetWs}`;
+      const bookFoldersRaw = localStorage.getItem(bookFoldersKey);
+      if (bookFoldersRaw) {
+        zip.file("book_custom_folders.json", bookFoldersRaw);
+      }
+
       const notesFolder = zip.folder("Notes");
       pages.forEach((page) => {
         const safeTitle = (page.title || "Untitled").replace(/[/\\?%*:|"<>]/g, "_");
         notesFolder?.file(`${safeTitle}.md`, page.markdown || "");
-        notesFolder?.file(`${page.id}.json`, JSON.stringify(page, null, 2));
+        notesFolder?.file(`${page.id}.json`, JSON.stringify({ ...page, workspaceId: targetWs }, null, 2));
       });
+
+      try {
+        const wsBooks = await getAllBooksFromDB(targetWs);
+        if (wsBooks && wsBooks.length > 0) {
+          const booksFolder = zip.folder("CourseBooks");
+          const manifest = [];
+          for (const b of wsBooks) {
+            const { blob, ...meta } = b;
+            let binaryFile: string | undefined;
+            if (blob) {
+              binaryFile = `${b.id}.bin`;
+              const buf = await blob.arrayBuffer();
+              booksFolder?.file(binaryFile, buf);
+            }
+            manifest.push({ ...meta, binaryFile });
+          }
+          booksFolder?.file("manifest.json", JSON.stringify(manifest, null, 2));
+        }
+      } catch (bookExportErr) {
+        console.warn("Could not package IndexedDB books into backup:", bookExportErr);
+      }
 
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
@@ -2577,12 +2608,32 @@ Return JSON array with properties:
         }
       }
 
-            const classesFile = zip.file("schedule_classes.json");
+      const targetWs = activeWorkspace?.id || "ws_default";
+
+      const bookFoldersFile = zip.file("book_custom_folders.json");
+      if (bookFoldersFile) {
+        const rawBf = await bookFoldersFile.async("text");
+        try {
+          const parsedBf = JSON.parse(rawBf);
+          if (Array.isArray(parsedBf)) {
+            const bfKey = targetWs === "ws_default"
+              ? "uni_planner_book_custom_folders"
+              : `uni_planner_book_custom_folders_${targetWs}`;
+            localStorage.setItem(bfKey, JSON.stringify(parsedBf.map((f: any) => ({ ...f, workspaceId: targetWs }))));
+            restoredCount++;
+          }
+        } catch {}
+      }
+
+      const classesFile = zip.file("schedule_classes.json");
       if (classesFile) {
         const parsed = JSON.parse(await classesFile.async("text"));
         if (Array.isArray(parsed)) {
           setScheduleClasses(parsed);
-          try { localStorage.setItem("uni_planner_classes", JSON.stringify(parsed)); } catch {}
+          try {
+            const clsKey = targetWs === "ws_default" ? "uni_planner_classes" : `uni_planner_classes_${targetWs}`;
+            localStorage.setItem(clsKey, JSON.stringify(parsed));
+          } catch {}
           restoredCount++;
         }
       }
@@ -2621,13 +2672,63 @@ Return JSON array with properties:
         for (const k of noteJsonKeys) {
           try {
             const pObj = JSON.parse(await zip.files[k].async("text"));
-            if (pObj && pObj.id) restoredPages.push(pObj);
+            if (pObj && pObj.id) {
+              const scopedNote = { ...pObj, workspaceId: targetWs };
+              restoredPages.push(scopedNote);
+              await saveNoteFile(
+                scopedNote.id,
+                scopedNote.title || "Untitled",
+                scopedNote.markdown || "",
+                scopedNote.jsonContent || "[]",
+                {
+                  folderId: scopedNote.folderId,
+                  color: scopedNote.color,
+                  linkedTaskId: scopedNote.linkedTaskId,
+                  workspaceId: targetWs,
+                }
+              );
+            }
           } catch {}
         }
         if (restoredPages.length > 0) {
           setPages(restoredPages);
           setActivePageId(restoredPages[0].id);
           restoredCount++;
+        }
+      }
+
+      const booksManifestFile = zip.file("CourseBooks/manifest.json");
+      if (booksManifestFile) {
+        try {
+          const manifest = JSON.parse(await booksManifestFile.async("text"));
+          if (Array.isArray(manifest)) {
+            let restoredBooksCount = 0;
+            for (const entry of manifest) {
+              if (!entry?.id) continue;
+              let restoredBlob: Blob | undefined;
+              if (entry.binaryFile) {
+                const binEntry = zip.file(`CourseBooks/${entry.binaryFile}`);
+                if (binEntry) {
+                  const arrBuf = await binEntry.async("arraybuffer");
+                  restoredBlob = new Blob([arrBuf], { type: "application/pdf" });
+                }
+              }
+              const { binaryFile: _ignored, ...bookMeta } = entry;
+              await saveBookToDB({
+                ...bookMeta,
+                workspaceId: targetWs,
+                blob: restoredBlob,
+              });
+              restoredBooksCount++;
+            }
+            if (restoredBooksCount > 0) {
+              const refreshedBooks = await getAllBooksFromDB(targetWs);
+              setStoredBooks(refreshedBooks);
+              restoredCount++;
+            }
+          }
+        } catch (bookImportErr) {
+          console.warn("Could not restore IndexedDB course books from backup:", bookImportErr);
         }
       }
 
@@ -2905,10 +3006,20 @@ const nextExamTopic = useMemo(() => {
         fn();
       }
     };
+    const cancelPendingForRestore = () => {
+      isSwitchingWsRef.current = true;
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      pendingNoteSaveRef.current = null;
+    };
     window.addEventListener("beforeunload", flushPendingNoteSave);
+    window.addEventListener("uni_planner_before_restore", cancelPendingForRestore);
     return () => {
       flushPendingNoteSave();
       window.removeEventListener("beforeunload", flushPendingNoteSave);
+      window.removeEventListener("uni_planner_before_restore", cancelPendingForRestore);
     };
   }, [activePageId, activeWorkspace?.id]);
 

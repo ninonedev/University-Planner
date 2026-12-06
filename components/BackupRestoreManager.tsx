@@ -43,6 +43,9 @@ export default function BackupRestoreManager() {
 
     setRestoringFile(filename);
     setStatusMsg(null);
+    try {
+      window.dispatchEvent(new Event("uni_planner_before_restore"));
+    } catch {}
 
     const success = await restoreFromBackupFile(filename);
     if (success) {

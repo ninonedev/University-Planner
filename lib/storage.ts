@@ -913,6 +913,21 @@ export async function restoreFromBackupFile(filename: string): Promise<boolean> 
     }
 
     cachedMetadata = null;
+    try {
+      [
+        "uni_planner_folders",
+        "uni_planner_ws_default_folders",
+        "uni_planner_trash",
+        "uni_planner_trashed_folders",
+        "uni_planner_trashed_exams",
+        "uni_planner_trashed_sessions",
+        "uni_planner_classes",
+        "uni_planner_quick_todos",
+        "uni_planner_ws_default_quick_todos",
+        "uni_planner_exam_readiness",
+        "uni_planner_ws_default_exam_readiness",
+      ].forEach((k) => localStorage.removeItem(k));
+    } catch {}
     console.log("[Restore] Successfully restored multi-workspace backup:", filename);
     return true;
   } catch (err) {
