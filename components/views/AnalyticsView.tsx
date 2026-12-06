@@ -76,7 +76,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
     const cutoff = new Date(now.getTime() - daysLimit * 24 * 60 * 60 * 1000);
 
     return studySessions.filter((s) => {
-      const sessionDate = new Date(s.date);
+      if (!s.date) return false;
+      const sessionDate = new Date(s.date.includes("T") ? s.date : `${s.date}T12:00:00`);
       return !isNaN(sessionDate.getTime()) && sessionDate >= cutoff;
     });
   }, [studySessions, timeRange]);
