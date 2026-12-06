@@ -134,12 +134,10 @@ export function WelcomeOverlay({
     <div
       onClick={dismiss}
       title="Click or press Esc to dismiss"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-between py-12 px-6 bg-[var(--bg-main,#09090B)]/95 backdrop-blur-md transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-between py-12 px-6 bg-[#07080C] bg-[radial-gradient(circle_at_50%_45%,rgba(59,130,246,0.11)_0%,rgba(7,8,12,0)_60%)] transition-opacity duration-300 ${
         isFadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* Ambient radial glow */}
-      <div className="absolute top-1/3 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none -translate-y-1/2" />
 
       {/* Top Bar: KW Badge & Date */}
       <div className="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-card,#18181B)] border border-[var(--border-color,#27272A)] text-xs text-[var(--text-muted,#71717A)]">
@@ -155,7 +153,7 @@ export function WelcomeOverlay({
       </div>
 
       {/* Center Hero */}
-      <div className="relative flex flex-col items-center text-center space-y-4 max-w-lg animate-in fade-in zoom-in-95 duration-500 z-10 px-4">
+      <div className="relative flex flex-col items-center text-center space-y-4 max-w-lg z-10 px-4">
         <div className="w-14 h-14 rounded-2xl bg-[var(--bg-card,#18181B)] border border-[var(--border-color,#27272A)] flex items-center justify-center shadow-lg shadow-blue-500/5">
           <GraduationCap className="w-7 h-7 text-blue-400 stroke-[1.75]" />
         </div>
@@ -183,7 +181,7 @@ export function WelcomeOverlay({
 
         {/* Minimal loading bar */}
         <div className="w-28 h-0.5 bg-[var(--border-color,#27272A)] rounded-full overflow-hidden mt-2">
-          <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full animate-pulse w-full" />
+          <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full w-full" />
         </div>
       </div>
 
