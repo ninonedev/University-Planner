@@ -2002,7 +2002,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       if (Array.isArray(trashedBooks) && trashedBooks.length > 0) {
         for (const b of trashedBooks) {
           try {
-            await deleteBookFromDB(b.id);
+            await deleteBookFromDB(b.id, activeWorkspace?.id);
           } catch (err) {
             console.error("Failed to delete book:", b.id, err);
           }
@@ -3968,7 +3968,7 @@ Active Content: ${activePage?.markdown || "None"}`;
   
   const loadTrashedBooks = async () => {
     try {
-      const all = await getAllBooksFromDB();
+      const all = await getAllBooksFromDB(activeWorkspace?.id);
       setTrashedBooks(all.filter((b) => b.trashed));
     } catch (e) {
       console.error(e);

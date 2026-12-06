@@ -117,7 +117,11 @@ function getTrashedMeta(workspaceId?: string): Record<string, string> {
 
 function setTrashedMeta(meta: Record<string, string>, workspaceId?: string): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(getTrashMetaKey(workspaceId), JSON.stringify(meta));
+  try {
+    localStorage.setItem(getTrashMetaKey(workspaceId), JSON.stringify(meta));
+  } catch (e) {
+    console.error("Failed to save trashed book metadata:", e);
+  }
 }
 
 export async function getAllBooksFromDB(workspaceId?: string): Promise<StoredBook[]> {
@@ -194,7 +198,11 @@ export function saveCustomFolders(folders: CustomBookFolder[], workspaceId?: str
   const key = !workspaceId || workspaceId === "ws_default"
     ? "uni_planner_book_custom_folders"
     : `uni_planner_book_custom_folders_${workspaceId}`;
-  localStorage.setItem(key, JSON.stringify(folders));
+  try {
+    localStorage.setItem(key, JSON.stringify(folders));
+  } catch (e) {
+    console.error("Failed to save custom book folders:", e);
+  }
 }
 
 export async function softDeleteBookFromDB(id: string, workspaceId?: string): Promise<void> {

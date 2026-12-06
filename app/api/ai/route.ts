@@ -1,21 +1,44 @@
 import { NextResponse } from "next/server";
 
+async function safeParseJson(res: Response): Promise<any> {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: { message: text.slice(0, 300) } };
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const {
       prompt,
       systemInstruction,
+      history = [],
       temperature,
       apiKey: clientApiKey,
       model,
+      baseUrl,
+      jsonMode = false,
       provider = "gemini",
     } = body;
+
+    if (!prompt || typeof prompt !== "string") {
+      return NextResponse.json({ error: "Prompt is required." }, { status: 400 });
+    }
 
     const validTemp =
       typeof temperature === "number" && !isNaN(temperature)
         ? Math.max(0, Math.min(1.2, temperature))
         : 0.7;
+
+    const normalizedHistory = Array.isArray(history)
+      ? history
+          .filter((m: any) => m && typeof m.content === "string" && m.content.trim())
+          .slice(-20)
+      : [];
 
     // 1. GOOGLE GEMINI ROUTE
     if (provider === "gemini") {
@@ -31,7 +54,6 @@ export async function POST(req: Request) {
         );
       }
 
-      // Default to the available active generation model
       let targetModel = (model || "").trim();
       if (
         !targetModel ||
@@ -42,18 +64,25 @@ export async function POST(req: Request) {
         targetModel = "gemini-3.5-flash-lite";
       }
 
-      const contents: any[] = [
-        {
-          role: "user",
-          parts: [{ text: prompt }],
-        },
-      ];
+      const contents: any[] = normalizedHistory.map((m: any) => ({
+        role: m.role === "assistant" || m.role === "model" ? "model" : "user",
+        parts: [{ text: m.content }],
+      }));
+      contents.push({
+        role: "user",
+        parts: [{ text: prompt }],
+      });
+
+      const generationConfig: any = {
+        temperature: validTemp,
+      };
+      if (jsonMode) {
+        generationConfig.responseMimeType = "application/json";
+      }
 
       const payload: any = {
         contents,
-        generationConfig: {
-          temperature: validTemp,
-        },
+        generationConfig,
       };
 
       if (systemInstruction && systemInstruction.trim()) {
@@ -72,17 +101,16 @@ export async function POST(req: Request) {
       };
 
       let response = await sendGeminiRequest(targetModel);
-      let data = await response.json();
+      let data = await safeParseJson(response);
 
-      // If needed, try gemini-3.5-flash
       if (!response.ok && targetModel !== "gemini-3.5-flash") {
         response = await sendGeminiRequest("gemini-3.5-flash");
-        data = await response.json();
+        data = await safeParseJson(response);
       }
 
       if (!response.ok) {
         return NextResponse.json(
-          { error: data?.error?.message || "Google Gemini API error" },
+          { error: data?.error?.message || `Google Gemini API error (${response.status})` },
           { status: response.status }
         );
       }
@@ -92,13 +120,44 @@ export async function POST(req: Request) {
       return NextResponse.json({ text: replyText });
     }
 
-    // 2. OPENAI / CHATGPT ROUTE
-    if (provider === "openai" || provider === "chatgpt") {
-      const apiKey = clientApiKey || process.env.OPENAI_API_KEY;
+    // 2. OPENAI / CHATGPT / XAI GROK / CUSTOM OPENAI-COMPATIBLE ROUTE
+    if (
+      provider === "openai" ||
+      provider === "chatgpt" ||
+      provider === "grok" ||
+      provider === "custom"
+    ) {
+      let apiKey = clientApiKey || "";
+      let endpoint = "https://api.openai.com/v1/chat/completions";
+      let defaultModel = "gpt-4o-mini";
+      let providerLabel = "OpenAI";
+
+      if (provider === "grok") {
+        apiKey = apiKey || process.env.XAI_API_KEY || process.env.GROK_API_KEY || "";
+        endpoint = "https://api.x.ai/v1/chat/completions";
+        defaultModel = "grok-2";
+        providerLabel = "xAI Grok";
+      } else if (provider === "custom") {
+        const cleanBase = (baseUrl || "").trim().replace(/\/+$/, "");
+        if (!cleanBase) {
+          return NextResponse.json(
+            { error: "Custom provider Base URL is missing. Configure it in Settings." },
+            { status: 400 }
+          );
+        }
+        endpoint = cleanBase.endsWith("/chat/completions")
+          ? cleanBase
+          : `${cleanBase}/chat/completions`;
+        defaultModel = "deepseek-chat";
+        providerLabel = "Custom AI";
+        apiKey = apiKey || "local-no-key";
+      } else {
+        apiKey = apiKey || process.env.OPENAI_API_KEY || "";
+      }
 
       if (!apiKey) {
         return NextResponse.json(
-          { error: "OpenAI API key is missing. Add it in Settings." },
+          { error: `${providerLabel} API key is missing. Add it in Settings.` },
           { status: 400 }
         );
       }
@@ -107,25 +166,36 @@ export async function POST(req: Request) {
       if (systemInstruction && systemInstruction.trim()) {
         messages.push({ role: "system", content: systemInstruction.trim() });
       }
+      for (const m of normalizedHistory) {
+        messages.push({
+          role: m.role === "assistant" || m.role === "model" ? "assistant" : "user",
+          content: m.content,
+        });
+      }
       messages.push({ role: "user", content: prompt });
 
-      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      const reqBody: any = {
+        model: (model || "").trim() || defaultModel,
+        temperature: validTemp,
+        messages,
+      };
+      if (jsonMode && provider !== "custom") {
+        reqBody.response_format = { type: "json_object" };
+      }
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify({
-          model: model || "gpt-4o-mini",
-          temperature: validTemp,
-          messages,
-        }),
+        body: JSON.stringify(reqBody),
       });
 
-      const data = await response.json();
+      const data = await safeParseJson(response);
       if (!response.ok) {
         return NextResponse.json(
-          { error: data?.error?.message || "OpenAI API error" },
+          { error: data?.error?.message || `${providerLabel} API error (${response.status})` },
           { status: response.status }
         );
       }
@@ -145,11 +215,17 @@ export async function POST(req: Request) {
         );
       }
 
+      const messages: any[] = normalizedHistory.map((m: any) => ({
+        role: m.role === "assistant" || m.role === "model" ? "assistant" : "user",
+        content: m.content,
+      }));
+      messages.push({ role: "user", content: prompt });
+
       const payload: any = {
-        model: model || "claude-3-5-haiku-latest",
+        model: (model || "").trim() || "claude-3-5-haiku-latest",
         max_tokens: 4096,
         temperature: validTemp,
-        messages: [{ role: "user", content: prompt }],
+        messages,
       };
 
       if (systemInstruction && systemInstruction.trim()) {
@@ -166,10 +242,10 @@ export async function POST(req: Request) {
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      const data = await safeParseJson(response);
       if (!response.ok) {
         return NextResponse.json(
-          { error: data?.error?.message || "Anthropic Claude API error" },
+          { error: data?.error?.message || `Anthropic Claude API error (${response.status})` },
           { status: response.status }
         );
       }
