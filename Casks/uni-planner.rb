@@ -9,11 +9,6 @@ cask "uni-planner" do
 
   app "Uni Planner.app"
 
-  postflight_steps do
-    system_command "/usr/bin/xattr",
-                   args: ["-cr", "#{config.appdir}/Uni Planner.app"],
-                   sudo: false
-  end
 
   zap trash: [
     "~/Library/Application Support/dev.ninone.uniplanner",
