@@ -52,17 +52,9 @@ jobs:
         if: env.TAP_TOKEN != ''
         env:
           TAP_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          TAR_FILE=$(find . -maxdepth 6 -name "*macOS*.tar.gz" -o -name "*.app.tar.gz" 2>/dev/null | head -n 1)
-          if [ -z "$TAR_FILE" ]; then
-            mkdir -p /tmp/rel-assets
-            gh release download "v${VERSION}" --pattern "*.tar.gz" --dir /tmp/rel-assets
-            TAR_FILE=$(find /tmp/rel-assets -name "*.tar.gz" | head -n 1)
-          fi
-          [ -n "$TAR_FILE" ] || { echo "Could not locate release .tar.gz"; exit 1; }
-          SHA=$(shasum -a 256 "$TAR_FILE" | awk '{print $1}')
+          SHA=$(awk '{print $1}' Uni-Planner-macOS.tar.gz.sha256)
           echo "Resolved SHA256: $SHA"
           git clone "https://x-access-token:${TAP_TOKEN}@github.com/ninonedev/homebrew-tap.git" /tmp/tap
           node -e 'const fs=require("fs");let c=fs.readFileSync("/tmp/tap/Casks/uni-planner.rb","utf8");c=c.replace(/version "[^"]+"/,"version \""+process.argv[1]+"\"").replace(/sha256 (:no_check|"[^"]+")/,"sha256 \""+process.argv[2]+"\"");fs.writeFileSync("/tmp/tap/Casks/uni-planner.rb",c);' "$VERSION" "$SHA"
