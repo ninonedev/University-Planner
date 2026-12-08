@@ -50,7 +50,7 @@ brew upgrade --cask uni-planner
 
 **Option 2: One-Line Terminal Installer**
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.sh](https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.sh) | bash
+curl -fsSL https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.sh | bash
 ```
 
 ---
@@ -63,7 +63,7 @@ curl -fsSL [https://raw.githubusercontent.com/ninonedev/University-Planner/main/
 
 **Option 2: One-Line PowerShell Installer**
 ```powershell
-irm [https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.ps1](https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.ps1) | iex
+irm https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.ps1 | iex
 ```
 
 ---
