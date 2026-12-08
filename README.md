@@ -4,12 +4,12 @@
   <p><strong>A local-first desktop academic workspace, timetable, and PDF reader for university students.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Release-v1.0.4-6366f1?style=for-the-badge" alt="Latest Release v1.0.4" />
-      <img src="https://img.shields.io/github/v/release/ninonedev/University-Planner?style=for-the-badge&color=6366f1&label=Latest%20Release" alt="Latest Release" />
+    <img src="./.github/badges/release.svg" alt="Latest Release v1.0.4" />
+      <img src="./.github/badges/release.svg" alt="Latest Release" />
     </a>
-    <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-18181b?style=for-the-badge" alt="Platform: macOS | Windows" />
-    <img src="https://img.shields.io/badge/Built%20With-Tauri%20v2%20%2B%20Next.js-0f172a?style=for-the-badge" alt="Built with Tauri v2 and Next.js" />
-    <img src="https://img.shields.io/badge/Privacy-100%25%20Local--First-10b981?style=for-the-badge" alt="100% Local-First" />
+    <img src="./.github/badges/platform.svg" alt="Platform: macOS | Windows" />
+    <img src="./.github/badges/stack.svg" alt="Built with Tauri v2 and Next.js" />
+    <img src="./.github/badges/privacy.svg" alt="100% Local-First" />
   </p>
 
   <p>
