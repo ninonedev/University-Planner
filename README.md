@@ -4,11 +4,11 @@
   <p><strong>A local-first desktop academic workspace, timetable, and PDF reader for university students.</strong></p>
 
   <p>
-    <img src="./.github/badges/release.svg" alt="Latest Release v1.0.4" />
-      <img src="./.github/badges/release.svg" alt="Latest Release" />
+    <a href="https://github.com/ninonedev/University-Planner/releases/latest">
+      <img src="./.github/badges/release.svg" alt="Release v1.0.4" />
     </a>
     <img src="./.github/badges/platform.svg" alt="Platform: macOS | Windows" />
-    <img src="./.github/badges/stack.svg" alt="Built with Tauri v2 and Next.js" />
+    <img src="./.github/badges/stack.svg" alt="Built with Tauri v2 + Next.js" />
     <img src="./.github/badges/privacy.svg" alt="100% Local-First" />
   </p>
 
