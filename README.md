@@ -4,7 +4,7 @@
   <p><strong>A local-first desktop academic workspace, timetable, and PDF reader for university students.</strong></p>
 
   <p>
-    <a href="https://github.com/ninonedev/University-Planner/releases/latest">
+    <img src="https://img.shields.io/badge/Release-v1.0.4-6366f1?style=for-the-badge" alt="Latest Release v1.0.4" />
       <img src="https://img.shields.io/github/v/release/ninonedev/University-Planner?style=for-the-badge&color=6366f1&label=Latest%20Release" alt="Latest Release" />
     </a>
     <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-18181b?style=for-the-badge" alt="Platform: macOS | Windows" />
