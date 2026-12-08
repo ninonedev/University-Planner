@@ -392,6 +392,7 @@ import LiquidGlassSidebar from "@/components/LiquidGlassSidebar";
 import SpotlightCommandPalette from "@/components/SpotlightCommandPalette";
 
 function InnerUniPlanner() {
+  const isWindows = useIsWindows();
   const { activeWorkspace, activeSubjectFocus, setSubjectFocus, trashedWorkspaces, restoreWorkspace, permanentlyDeleteWorkspace, emptyTrashedWorkspaces } = useWorkspace();
 
   const getClassesStorageKey = (wsId?: string) => {
