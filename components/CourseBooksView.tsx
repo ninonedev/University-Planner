@@ -80,6 +80,7 @@ function PdfPageCanvas({
   containerWidth: number;
   defaultAspectRatio: number;
 }) {
+  const isWindows = useIsWindows();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
@@ -724,6 +725,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   workspaceId,
   onCreateSlideFlashcard,
 }) => {
+  const isWindows = useIsWindows();
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [customFolders, setCustomFolders] = useState<CustomBookFolder[]>([]);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
