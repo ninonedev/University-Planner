@@ -1,6 +1,7 @@
 "use client";
 
 import * as pdfjsLib from "pdfjs-dist";
+import { useIsWindows, formatShortcut } from "../lib/platform";
 if (typeof window !== "undefined") {
   pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 }
@@ -1711,7 +1712,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         ? "apple-liquid-glass-active text-amber-300 border-amber-400/40"
                         : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                     }`}
-                    title="Search inside PDF (⌘F)"
+                    title={formatShortcut("Search inside PDF (⌘F)", isWindows)}
                   >
                     <Search className="w-3.5 h-3.5" />
                   </button>

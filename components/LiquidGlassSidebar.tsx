@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useIsWindows, formatShortcut } from "../lib/platform";
 import {
   BarChart2,
   BookOpen,
@@ -120,6 +121,7 @@ export default function LiquidGlassSidebar({
   onOpenPdfModal,
   onRenameFolder,
 }: LiquidGlassSidebarProps) {
+  const isWindows = useIsWindows();
   const [collapsed, setCollapsed] = useState(false);
   const [isMacDesktop, setIsMacDesktop] = useState(false);
 

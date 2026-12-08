@@ -1,6 +1,7 @@
 "use client";
 
 import DailyExecutionRing from "@/components/DailyExecutionRing";
+import { useIsWindows, formatShortcut } from "../lib/platform";
 import ProfileCalibrationPanel from "@/components/ProfileCalibrationPanel";
 import UpdateBadge from "@/components/UpdateBadge";
 import {
@@ -4283,7 +4284,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   type="button"
                   onClick={() => setIsRightSidebarOpen(true)}
                   className="p-2 rounded-xl apple-liquid-pill hover:border-white/25 hover:bg-white/[0.08] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center group"
-                  title="Open AI Tutor (⌘J)"
+                  title={formatShortcut("Open AI Tutor (⌘J)", isWindows)}
                 >
                   <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_8px_rgba(142,113,255,0.45)] group-hover:scale-110 transition-transform" />
                 </button>
@@ -4795,7 +4796,7 @@ Rules:
                   type="button"
                   onClick={() => setIsRightSidebarOpen(false)}
                   className="p-1.5 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
-                  title="Collapse assistant (⌘J)"
+                  title={formatShortcut("Collapse assistant (⌘J)", isWindows)}
                 >
                   <PanelRightClose className="w-3.5 h-3.5" />
                 </button>
@@ -6865,16 +6866,16 @@ Rules:
                           <span className="text-[10px] text-zinc-500 font-mono">10 Views</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
-                          <div className="flex items-center justify-between"><span>Course Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 1</kbd></div>
-                          <div className="flex items-center justify-between"><span>Academic Planner</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 2</kbd></div>
-                          <div className="flex items-center justify-between"><span>Lecture Notes</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 3</kbd></div>
-                          <div className="flex items-center justify-between"><span>Grades &amp; Exam Readiness</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 4</kbd></div>
-                          <div className="flex items-center justify-between"><span>Timetable</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 5</kbd></div>
-                          <div className="flex items-center justify-between"><span>Tasks / Deadlines</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 6</kbd></div>
-                          <div className="flex items-center justify-between"><span>Course Library</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 7</kbd></div>
-                          <div className="flex items-center justify-between"><span>Focus Timer</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 8</kbd></div>
-                          <div className="flex items-center justify-between"><span>Flashcards &amp; Active Recall</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 9</kbd></div>
-                          <div className="flex items-center justify-between"><span>Analytics</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ 0</kbd></div>
+                          <div className="flex items-center justify-between"><span>Course Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 1", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Academic Planner</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 2", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Lecture Notes</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 3", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Grades &amp; Exam Readiness</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 4", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Timetable</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 5", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Tasks / Deadlines</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 6", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Course Library</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 7", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Focus Timer</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 8", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Flashcards &amp; Active Recall</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 9", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Analytics</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 0", isWindows)}</kbd></div>
                         </div>
                       </div>
 
@@ -6887,12 +6888,12 @@ Rules:
                           <span className="text-[10px] text-zinc-500 font-mono">App-Wide</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
-                          <div className="flex items-center justify-between"><span>Spotlight Command Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ K</kbd></div>
-                          <div className="flex items-center justify-between"><span>Create New Lecture Note</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ N</kbd></div>
-                          <div className="flex items-center justify-between"><span>Toggle Left Sidebar</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ \</kbd></div>
-                          <div className="flex items-center justify-between"><span>Toggle AI Study Tutor</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ J</kbd></div>
-                          <div className="flex items-center justify-between"><span>Open Settings Modal</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ ,</kbd></div>
-                          <div className="flex items-center justify-between"><span>Quick Shortcuts Cheat Sheet</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ /</kbd></div>
+                          <div className="flex items-center justify-between"><span>Spotlight Command Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ K", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Create New Lecture Note</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ N", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Toggle Left Sidebar</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ \\", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Toggle AI Study Tutor</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ J", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Open Settings Modal</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ ,", isWindows)}</kbd></div>
+                          <div className="flex items-center justify-between"><span>Quick Shortcuts Cheat Sheet</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ /", isWindows)}</kbd></div>
                         </div>
                       </div>
 
@@ -6905,7 +6906,7 @@ Rules:
                           <span className="text-[10px] text-zinc-500 font-mono">Slide Viewer</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
-                          <div className="flex items-center justify-between"><span>Search Text Inside PDF</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">⌘ F</kbd></div>
+                          <div className="flex items-center justify-between"><span>Search Text Inside PDF</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ F", isWindows)}</kbd></div>
                           <div className="flex items-center justify-between"><span>Next / Previous Search Match</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Enter / ⇧ Enter</kbd></div>
                           <div className="flex items-center justify-between"><span>Jump to Slide Number</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">G</kbd></div>
                           <div className="flex items-center justify-between"><span>Previous / Next Slide</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">← / → or ↑ / ↓</kbd></div>
@@ -7345,19 +7346,19 @@ Rules:
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-[var(--text-main)] block mb-1">Navigation</span>
-                <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 1</span></div>
-                <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 2</span></div>
-                <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 3</span></div>
-                <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 4</span></div>
-                <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ 5</span></div>
+                <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 1", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 2", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 3", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 4", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 5", isWindows)}</span></div>
               </div>
               <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-[var(--text-main)] block mb-1">Tools & Palette</span>
-                <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ K</span></div>
-                <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ N</span></div>
-                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ \</span></div>
-                <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ J</span></div>
-                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">⌘ /</span></div>
+                <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ K", isWindows)}</span></div>
+                <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ N", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ \\", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ J", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ /", isWindows)}</span></div>
               </div>
             </div>
             <div className="flex justify-end pt-1">
@@ -7439,6 +7440,7 @@ Rules:
 
 
 export default function UniPlanner(props: any) {
+  const isWindows = useIsWindows();
   return (
     <WorkspaceProvider>
       <InnerUniPlanner {...props} />

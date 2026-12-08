@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useIsWindows, formatShortcut } from "../lib/platform";
 import {
   BarChart3,
   BookOpen,
@@ -248,6 +249,7 @@ interface AppTutorialModalProps {
 }
 
 export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalProps) {
+  const isWindows = useIsWindows();
   const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
@@ -306,7 +308,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
                 </span>
                 {step.shortcut && (
                   <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-zinc-300">
-                    Shortcut: {step.shortcut}
+                    Shortcut: {formatShortcut(step.shortcut, isWindows)}
                   </span>
                 )}
               </div>
