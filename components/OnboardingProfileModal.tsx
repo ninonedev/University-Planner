@@ -2,40 +2,384 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  Sliders,
+  Trash2,
+  UploadCloud,
+  User,
+  X,
+} from "lucide-react";
+import {
+  CalibrationAnswers,
+  DEFAULT_CALIBRATION,
+  StudyProfile,
+  compressAvatarFile,
+  getInitials,
+  saveStudyProfile,
+} from "@/lib/studyTelemetry";
 
-function SafeAvatarImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
-  const [safeSrc, setSafeSrc] = React.useState<string>("");
+interface OnboardingProfileModalProps {
+  mode: "onboarding" | "recalibrate";
+  initialProfile?: StudyProfile | null;
+  onComplete: (profile: StudyProfile) => void;
+  onClose?: () => void;
+  onRestoreBackup?: (file: File) => Promise<void> | void;
+}
 
-  React.useEffect(() => {
-    let revokedUrl: string | null = null;
-    const trimmed = (src || "").trim();
-    const match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([a-zA-Z0-9+/=]+)$/i.exec(trimmed);
-    if (match) {
-      try {
-        const mime = match[1].toLowerCase() === "jpg" ? "jpeg" : match[1].toLowerCase();
-        const binary = atob(match[2]);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        const blob = new Blob([bytes], { type: `image/${mime}` });
-        revokedUrl = URL.createObjectURL(blob);
-        setSafeSrc(revokedUrl);
-      } catch {
-        setSafeSrc("");
-      }
-    } else if (/^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9/._-]*$/.test(trimmed)) {
-      setSafeSrc(trimmed);
-    } else {
-      setSafeSrc("");
+interface QuestionSpec<K extends keyof CalibrationAnswers = keyof CalibrationAnswers> {
+  key: K;
+  category: string;
+  prompt: string;
+  hint: string;
+  columns: string;
+  options: { value: CalibrationAnswers[K]; label: string; sub?: string }[];
+}
+
+const CALIBRATION_QUESTIONS: QuestionSpec[] = [
+  {
+    key: "dailyFocusMinutes",
+    category: "Study Rhythm",
+    prompt: "Target daily deep-work volume",
+    hint: "Sets the 100% completion baseline for your Daily Execution Ring.",
+    columns: "grid-cols-5",
+    options: [
+      { value: 25, label: "25m" },
+      { value: 50, label: "50m" },
+      { value: 75, label: "75m" },
+      { value: 100, label: "100m" },
+      { value: 120, label: "120m" },
+    ],
+  },
+  {
+    key: "focusBlockMinutes",
+    category: "Study Rhythm",
+    prompt: "Preferred focus block duration",
+    hint: "Configures your default Pomodoro timer session length.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 25, label: "25 min" },
+      { value: 45, label: "45 min" },
+      { value: 50, label: "50 min" },
+      { value: 60, label: "60 min" },
+    ],
+  },
+  {
+    key: "breakMinutes",
+    category: "Study Rhythm",
+    prompt: "Recovery break between blocks",
+    hint: "Sets the rest interval after completing a deep-work block.",
+    columns: "grid-cols-3",
+    options: [
+      { value: 5, label: "5 min" },
+      { value: 10, label: "10 min" },
+      { value: 15, label: "15 min" },
+    ],
+  },
+  {
+    key: "weeklyStudyDays",
+    category: "Study Rhythm",
+    prompt: "Weekly study cadence",
+    hint: "Calibrates your 12-week Consistency Matrix weekly pacing.",
+    columns: "grid-cols-5",
+    options: [
+      { value: 3, label: "3d/wk" },
+      { value: 4, label: "4d/wk" },
+      { value: 5, label: "5d/wk" },
+      { value: 6, label: "6d/wk" },
+      { value: 7, label: "7d/wk" },
+    ],
+  },
+  {
+    key: "peakWindow",
+    category: "Output & Workflow",
+    prompt: "Peak cognitive window",
+    hint: "Highlights your highest-energy block for demanding coursework.",
+    columns: "grid-cols-2",
+    options: [
+      { value: "morning", label: "Morning", sub: "06:00 – 11:30" },
+      { value: "midday", label: "Midday", sub: "11:30 – 16:30" },
+      { value: "evening", label: "Evening", sub: "16:30 – 21:30" },
+      { value: "late_night", label: "Late Night", sub: "21:30 – 02:00" },
+    ],
+  },
+  {
+    key: "dailyRecallCards",
+    category: "Output & Workflow",
+    prompt: "Daily active recall target",
+    hint: "Daily flashcard review benchmark factored into your study telemetry.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 0, label: "Off" },
+      { value: 10, label: "10 cards" },
+      { value: 20, label: "20 cards" },
+      { value: 35, label: "35 cards" },
+    ],
+  },
+  {
+    key: "dailyOutputItems",
+    category: "Output & Workflow",
+    prompt: "Daily syllabus / priority task target",
+    hint: "Number of completed exam topics or priority todos to close daily output (or Off to score 100% purely from focus/recall).",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 0, label: "Off" },
+      { value: 1, label: "1 item" },
+      { value: 2, label: "2 items" },
+      { value: 3, label: "3 items" },
+    ],
+  },
+  {
+    key: "primaryWorkflow",
+    category: "Output & Workflow",
+    prompt: "Primary study workflow",
+    hint: "Weights how your study actions contribute to readiness insights.",
+    columns: "grid-cols-2",
+    options: [
+      { value: "deep_reading", label: "Deep Reading & Notes" },
+      { value: "active_recall", label: "Active Recall & Decks" },
+      { value: "problem_solving", label: "Problem Sets & Labs" },
+      { value: "balanced", label: "Balanced Mix" },
+    ],
+  },
+  {
+    key: "examLeadDays",
+    category: "Continuity & Pacing",
+    prompt: "Exam readiness ramp-up window",
+    hint: "How early upcoming exams activate readiness tracking before test day.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 7, label: "7 days" },
+      { value: 14, label: "14 days" },
+      { value: 21, label: "21 days" },
+      { value: 30, label: "30 days" },
+    ],
+  },
+  {
+    key: "reserveCadenceDays",
+    category: "Continuity & Pacing",
+    prompt: "Recovery Reserve cadence",
+    hint: "Consecutive target days needed to bank 1 streak-protecting rest day (max 2).",
+    columns: "grid-cols-3",
+    options: [
+      { value: 3, label: "1 per 3d" },
+      { value: 4, label: "1 per 4d" },
+      { value: 5, label: "1 per 5d" },
+    ],
+  },
+  {
+    key: "cutoffHour",
+    category: "Continuity & Pacing",
+    prompt: "End-of-day continuity cutoff",
+    hint: "Evening threshold for wrapping up your daily execution target, or Off for zero evening reminders.",
+    columns: "grid-cols-2 sm:grid-cols-4",
+    options: [
+      { value: 0, label: "Off" },
+      { value: 17, label: "17:00" },
+      { value: 19, label: "19:00" },
+      { value: 21, label: "21:00" },
+    ],
+  },
+  {
+    key: "sessionChaining",
+    category: "Continuity & Pacing",
+    prompt: "Auto-suggest next exam topic when a focus block ends",
+    hint: "Enables zero-friction session chaining inside the Focus Timer.",
+    columns: "grid-cols-2",
+    options: [
+      { value: true, label: "Enabled", sub: "Auto-queue next exam topic" },
+      { value: false, label: "Manual", sub: "Choose topic manually" },
+    ],
+  },
+];
+
+export default function OnboardingProfileModal({
+  mode,
+  initialProfile,
+  onComplete,
+  onClose,
+  onRestoreBackup,
+}: OnboardingProfileModalProps) {
+  const minStep = mode === "recalibrate" ? 1 : 0;
+  const maxStep = CALIBRATION_QUESTIONS.length; // 12 (step 0 = profile, steps 1..12 = Q1..Q12)
+
+  const [step, setStep] = useState<number>(minStep);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
+  const [name, setName] = useState<string>(initialProfile?.name || "");
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(
+    initialProfile?.avatarDataUrl || null
+  );
+  const [calibration, setCalibration] = useState<CalibrationAnswers>(
+    initialProfile?.calibration || DEFAULT_CALIBRATION
+  );
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isRestoringBackup, setIsRestoringBackup] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
+
+  const goToStep = (next: number) => {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
     }
-    return () => {
-      if (revokedUrl) URL.revokeObjectURL(revokedUrl);
-    };
-  }, [src]);
+    const clamped = Math.max(minStep, Math.min(maxStep, next));
+    setDirection(clamped >= step ? "forward" : "backward");
+    setStep(clamped);
+  };
 
-  if (!safeSrc) return null;
-  return <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+    try {
+      const compressed = await compressAvatarFile(file);
+      setAvatarDataUrl(compressed);
+    } catch {
+      setUploadError("Could not process image. Please select a PNG, JPG, or WebP file.");
+    }
+  };
+
+  const handleFinish = (useDefaults = false) => {
+    const finalName = name.trim() || initialProfile?.name || "Student";
+    const now = Date.now();
+    const profile: StudyProfile = {
+      name: finalName,
+      avatarDataUrl,
+      calibration: useDefaults ? DEFAULT_CALIBRATION : calibration,
+      createdAt: initialProfile?.createdAt || now,
+      updatedAt: now,
+    };
+    saveStudyProfile(profile);
+    onComplete(profile);
+  };
+
+  const selectAnswer = <K extends keyof CalibrationAnswers>(
+    key: K,
+    value: CalibrationAnswers[K],
+    autoAdvance = true
+  ) => {
+    setCalibration((prev) => ({ ...prev, [key]: value }));
+    if (autoAdvance && step < maxStep) {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+      advanceTimerRef.current = window.setTimeout(() => {
+        setDirection("forward");
+        setStep((s) => Math.min(maxStep, s + 1));
+        advanceTimerRef.current = null;
+      }, 190);
+    }
+  };
+
+  const currentQuestion = step >= 1 ? CALIBRATION_QUESTIONS[step - 1] : null;
+  const progressPercent =
+    mode === "recalibrate"
+      ? (step / maxStep) * 100
+      : ((step + 1) / (maxStep + 1)) * 100;
+
+  return (
+    <div className="fixed inset-0 z-[1000] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+      <style>{`
+        @keyframes stepSlideForward {
+          from { opacity: 0; transform: translateX(18px) scale(0.99); }
+          to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes stepSlideBackward {
+          from { opacity: 0; transform: translateX(-18px) scale(0.99); }
+          to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes optionPopIn {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .step-enter-forward {
+          animation: stepSlideForward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .step-enter-backward {
+          animation: stepSlideBackward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .option-stagger {
+          animation: optionPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+      `}</style>
+
+      <div className="apple-liquid-panel rounded-3xl w-full max-w-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
+              {step === 0 ? <User className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-white tracking-tight truncate">
+                  {step === 0
+                    ? "Local Workspace Profile"
+                    : currentQuestion?.category || "Telemetry Calibration"}
+                </h2>
+                {step >= 1 && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 shrink-0">
+                    {String(step).padStart(2, "0")} / {maxStep}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1.5">
+                <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span className="truncate">
+                  100% local on this device — zero accounts, zero cloud telemetry.
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {mode === "recalibrate" && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Smooth Progress Bar */}
+        <div className="px-6 pt-3">
+          <div className="w-full h-1 rounded-full bg-white/[0.06] overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Animated Single-Step Body */}
+        <div className="p-6 min-h-[250px] flex flex-col justify-center overflow-hidden">
+          <div
+            key={step}
+            className={
+              direction === "forward" ? "step-enter-forward" : "step-enter-backward"
+            }
+          >
+            {step === 0 && (
+              <div className="space-y-5">
+                <div className="flex items-center gap-4 apple-liquid-glass p-4 rounded-2xl border border-white/10">
+                  <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
+                    {avatarDataUrl ? (
+            <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-bold font-mono text-indigo-200">
                         {getInitials(name || "UP")}
@@ -245,4 +589,39 @@ function SafeAvatarImage({ src, alt, className }: { src: string; alt: string; cl
       </div>
     </div>
   );
+}
+
+function SafeAvatarImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [safeSrc, setSafeSrc] = React.useState<string>("");
+
+  React.useEffect(() => {
+    let revokedUrl: string | null = null;
+    const trimmed = (src || "").trim();
+    const match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([a-zA-Z0-9+/=]+)$/i.exec(trimmed);
+    if (match) {
+      try {
+        const mime = match[1].toLowerCase() === "jpg" ? "jpeg" : match[1].toLowerCase();
+        const binary = atob(match[2]);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: `image/${mime}` });
+        revokedUrl = URL.createObjectURL(blob);
+        setSafeSrc(revokedUrl);
+      } catch {
+        setSafeSrc("");
+      }
+    } else if (/^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9/._-]*$/.test(trimmed)) {
+      setSafeSrc(trimmed);
+    } else {
+      setSafeSrc("");
+    }
+    return () => {
+      if (revokedUrl) URL.revokeObjectURL(revokedUrl);
+    };
+  }, [src]);
+
+  if (!safeSrc) return null;
+  return <img src={safeSrc} alt={alt} className={className} />;
 }
