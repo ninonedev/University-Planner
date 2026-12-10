@@ -379,7 +379,15 @@ export default function OnboardingProfileModal({
                 <div className="flex items-center gap-4 apple-liquid-glass p-4 rounded-2xl border border-white/10">
                   <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
                     {avatarDataUrl ? (
-                      <img src={/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(avatarDataUrl) ? avatarDataUrl : ""} alt="Profile" className="w-full h-full object-cover" />
+                      <img src={(() => {
+              const m = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([a-zA-Z0-9+/=]+)$/i.exec(avatarDataUrl.trim());
+              if (m) return `data:image/${m[1].toLowerCase()};base64,${m[2]}`;
+              try {
+                const u = new URL(avatarDataUrl.trim());
+                if (u.protocol === "https:") return `https://${u.host}${u.pathname}${u.search}`;
+              } catch {}
+              return "";
+            })()} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-bold font-mono text-indigo-200">
                         {getInitials(name || "UP")}

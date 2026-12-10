@@ -195,19 +195,43 @@ export async function POST(req: Request) {
       } catch {
         return NextResponse.json({ error: "Invalid AI provider endpoint URL." }, { status: 400 });
       }
-      const isLocalLoopback =
-        parsedEndpoint.hostname === "localhost" || parsedEndpoint.hostname === "127.0.0.1";
-      if (
-        parsedEndpoint.protocol !== "https:" &&
-        !(parsedEndpoint.protocol === "http:" && isLocalLoopback)
-      ) {
+
+      const ALLOWED_AI_HOSTS: Record<string, string> = {
+        "api.openai.com": "api.openai.com",
+        "api.x.ai": "api.x.ai",
+        "api.deepseek.com": "api.deepseek.com",
+        "api.groq.com": "api.groq.com",
+        "api.mistral.ai": "api.mistral.ai",
+        "openrouter.ai": "openrouter.ai",
+        "api.together.xyz": "api.together.xyz",
+        "generativelanguage.googleapis.com": "generativelanguage.googleapis.com",
+        "localhost": "localhost",
+        "127.0.0.1": "127.0.0.1",
+      };
+
+      const safeHost = ALLOWED_AI_HOSTS[parsedEndpoint.hostname.toLowerCase()];
+      if (!safeHost) {
         return NextResponse.json(
-          { error: "Endpoint must use HTTPS (or HTTP on localhost)." },
+          { error: "Unsupported AI provider host. Use an approved provider or localhost." },
           { status: 400 }
         );
       }
 
-      const response = await fetch(parsedEndpoint.toString(), {
+      const isLoopback = safeHost === "localhost" || safeHost === "127.0.0.1";
+      const safeProtocol = isLoopback && parsedEndpoint.protocol === "http:" ? "http:" : "https:";
+      if (!isLoopback && parsedEndpoint.protocol !== "https:") {
+        return NextResponse.json(
+          { error: "Remote AI endpoints must use HTTPS." },
+          { status: 400 }
+        );
+      }
+
+      const safePort =
+        isLoopback && /^[0-9]{1,5}$/.test(parsedEndpoint.port) ? `:${parsedEndpoint.port}` : "";
+      const safePath = parsedEndpoint.pathname.replace(/[^a-zA-Z0-9/._-]/g, "");
+      const safeFetchUrl = `${safeProtocol}//${safeHost}${safePort}${safePath}`;
+
+      const response = await fetch(safeFetchUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

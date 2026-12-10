@@ -55,55 +55,33 @@ export function csvToMarkdownTable(csvText: string): string {
 }
 
 export function htmlToCleanMarkdown(htmlText: string): string {
-  if (typeof window === "undefined") return htmlText;
+  const decodeEntities = (str: string): string =>
+    str
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'");
 
-  const tpl = document.createElement("template");
-  tpl.innerHTML = htmlText;
-  const doc = tpl.content;
-  doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed").forEach((el) => el.remove());
+  let text = htmlText
+    .replace(/<(script|style|noscript|iframe|object|embed)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(link|meta)[^>]*>/gi, "")
+    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "\n\n# $1\n\n")
+    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, "\n\n## $1\n\n")
+    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, "\n\n### $1\n\n")
+    .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, "\n\n```\n$1\n```\n\n")
+    .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, "\n\n> $1\n\n")
+    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, "* $1\n")
+    .replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, " **$2** ")
+    .replace(/<(em|i)[^>]*>([\s\S]*?)<\/\1>/gi, " *$2* ")
+    .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, " `$1` ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/?(p|div|ul|ol|section|article|header|footer|tr)[^>]*>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "");
 
-  const processNode = (node: Node): string => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return node.textContent || "";
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) return "";
-
-    const el = node as HTMLElement;
-    const tag = el.tagName.toLowerCase();
-    const children = Array.from(el.childNodes).map(processNode).join("");
-
-    switch (tag) {
-      case "h1":
-        return `\n\n# ${children.trim()}\n\n`;
-      case "h2":
-        return `\n\n## ${children.trim()}\n\n`;
-      case "h3":
-        return `\n\n### ${children.trim()}\n\n`;
-      case "p":
-        return `\n\n${children.trim()}\n\n`;
-      case "li":
-        return `* ${children.trim()}\n`;
-      case "ul":
-      case "ol":
-        return `\n\n${children}\n\n`;
-      case "strong":
-      case "b":
-        return ` **${children.trim()}** `;
-      case "em":
-      case "i":
-        return ` *${children.trim()}* `;
-      case "code":
-        return ` \`${children.trim()}\` `;
-      case "pre":
-        return `\n\n\`\`\`\n${children.trim()}\n\`\`\`\n\n`;
-      case "blockquote":
-        return `\n\n> ${children.trim()}\n\n`;
-      default:
-        return children;
-    }
-  };
-
-  return processNode(doc).replace(/\n{3,}/g, "\n\n").trim();
+  text = decodeEntities(text);
+  return text.replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export async function parseFileToNote(file: File): Promise<ImportedNotePayload> {
