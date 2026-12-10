@@ -248,19 +248,22 @@ export default function LiquidGlassSidebar({
         <div className="pt-2.5 pb-2 shrink-0">
           <button
             onClick={openSearch}
-            className={`flex items-center w-full gap-2.5 px-3 py-2 rounded-2xl text-xs text-zinc-300 hover:text-white apple-liquid-pill transition cursor-pointer hover:border-white/25 active:scale-[0.98] ${
-              collapsed ? "justify-center px-1.5" : ""
-            }`}
+            title={collapsed ? "Quick Search (⌘K)" : undefined}
+            className="flex items-center w-full h-9 gap-2.5 pl-[11px] pr-2.5 rounded-2xl text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition cursor-pointer hover:border-white/25 active:scale-[0.98]"
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
-            {!collapsed && (
-              <div className="flex items-center justify-between w-full">
-                <span className="font-medium">Quick Search</span>
-                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/40 rounded-lg border border-white/10 text-zinc-400 shadow-sm">
-                  ⌘K
-                </kbd>
-              </div>
-            )}
+            <div
+              className={`flex items-center justify-between flex-1 min-w-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed
+                  ? "opacity-0 -translate-x-1 pointer-events-none"
+                  : "opacity-100 translate-x-0 delay-75"
+              }`}
+            >
+              <span className="font-medium">Quick Search</span>
+              <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/40 rounded-lg border border-white/10 text-zinc-400 shadow-sm">
+                ⌘K
+              </kbd>
+            </div>
           </button>
         </div>
       )}
@@ -336,7 +339,7 @@ export default function LiquidGlassSidebar({
 
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
               {!collapsed && isNotes && isNotesDropdownOpen && (
-                <div className="pt-1 pb-2 pl-1">
+                <div className="pt-1 pb-2 pl-1 animate-in fade-in duration-200">
                   <div className="mb-2">
                     <NotesHeaderActions
                       availableSubjects={folders.map((f) => f.name)}
