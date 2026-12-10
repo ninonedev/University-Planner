@@ -266,3 +266,139 @@ body {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
+
+
+/* ==========================================================================
+   Obsidian Liquid Glass Motion System (160ms–220ms, Interruptible Physics)
+   ========================================================================== */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.25, 1, 0.35, 1);
+  --duration-fast: 160ms;
+  --duration-base: 220ms;
+}
+
+@keyframes lg-pop-origin {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes lg-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes lg-stagger-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lg-burst-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes lg-peak-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.motion-pop-origin {
+  animation: lg-pop-origin var(--duration-base) var(--ease-spring) both;
+}
+
+.motion-shake {
+  animation: lg-shake 280ms var(--ease-out-expo);
+}
+
+.motion-stagger {
+  animation: lg-stagger-in var(--duration-base) var(--ease-out-expo) both;
+  animation-delay: min(calc(var(--stagger-i, 0) * 32ms), 220ms);
+}
+
+.motion-peak-check {
+  animation: lg-peak-pop 260ms var(--ease-spring) both;
+}
+
+.motion-burst {
+  position: relative;
+}
+.motion-burst::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1.5px solid rgba(52, 211, 153, 0.7);
+  pointer-events: none;
+  animation: lg-burst-ring 340ms var(--ease-out-expo) forwards;
+}
+
+/* Subtle 3D Solid Drawing specular highlight card */
+.lg-tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, box-shadow 180ms ease;
+}
+.lg-tilt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.09),
+    transparent 70%
+  );
+}
+.lg-tilt-card:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-pop-origin,
+  .motion-shake,
+  .motion-stagger,
+  .motion-peak-check,
+  .motion-burst::after {
+    animation: none !important;
+  }
+  .lg-tilt-card {
+    transform: none !important;
+    transition: none !important;
+  }
+}

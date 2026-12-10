@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useIsWindows, formatShortcut } from "../lib/platform";
+import { useGlidingIndicator } from "../lib/motion";
 import {
   BarChart2,
   BookOpen,
@@ -123,6 +124,13 @@ export default function LiquidGlassSidebar({
 }: LiquidGlassSidebarProps) {
   const isWindows = useIsWindows();
   const [collapsed, setCollapsed] = useState(false);
+  const [isTogglingCollapse, setIsTogglingCollapse] = useState(false);
+
+  const handleSetCollapsed = React.useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    setIsTogglingCollapse(true);
+    setCollapsed(next);
+    window.setTimeout(() => setIsTogglingCollapse(false), 260);
+  }, []);
   const [isMacDesktop, setIsMacDesktop] = useState(false);
 
   React.useEffect(() => {
@@ -162,11 +170,16 @@ export default function LiquidGlassSidebar({
   }, []);
 
   React.useEffect(() => {
-    const onToggle = () => setCollapsed((prev) => !prev);
+    const onToggle = () => handleSetCollapsed((prev) => !prev);
     window.addEventListener("toggle-left-sidebar", onToggle);
     return () => window.removeEventListener("toggle-left-sidebar", onToggle);
   }, []);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+  const {
+    containerRef: navRef,
+    setItemRef: setNavItemRef,
+    rect: activePillRect,
+  } = useGlidingIndicator<NavTab>(activeTab, [collapsed, isNotesDropdownOpen, folders.length, pages.length, Object.keys(expandedFolders).join(",")]);
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -191,7 +204,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel will-change-[width] rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -207,7 +220,7 @@ export default function LiquidGlassSidebar({
         <div className="pb-2.5 border-b border-white/10 shrink-0 flex justify-center">
           <button
             type="button"
-            onClick={() => setCollapsed(false)}
+            onClick={() => handleSetCollapsed(false)}
             className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
             title="Expand sidebar"
           >
@@ -221,7 +234,7 @@ export default function LiquidGlassSidebar({
           </div>
           <button
             type="button"
-            onClick={() => setCollapsed(true)}
+            onClick={() => handleSetCollapsed(true)}
             className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
             title="Collapse sidebar"
           >
@@ -253,7 +266,23 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Nav items list */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar pr-0.5">
+      <nav
+        ref={navRef as React.RefObject<HTMLElement>}
+        className="relative flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar pr-0.5"
+      >
+        {activePillRect.ready && (
+          <div
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(0, ${activePillRect.top}px, 0)`,
+              height: `${activePillRect.height}px`,
+              transition: isTogglingCollapse
+                ? "none"
+                : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+            className="pointer-events-none absolute top-0 left-0 right-0.5 rounded-2xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
+          />
+        )}
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -262,13 +291,14 @@ export default function LiquidGlassSidebar({
           return (
             <div key={item.id} className="space-y-1">
               <div
+                ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-medium transition-all duration-150 cursor-pointer ${
+                className={`group relative z-10 flex items-center h-10 gap-2.5 px-3 rounded-2xl text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
                   collapsed ? "justify-center px-1.5" : ""
                 } ${
                   isActive
-                    ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-                    : "text-zinc-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                    ? "text-white font-semibold"
+                    : "text-zinc-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
                 }`}
               >
                 <Icon
