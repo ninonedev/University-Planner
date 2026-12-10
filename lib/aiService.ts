@@ -1,3 +1,34 @@
+
+function encodeSecret(raw: string): string {
+  if (!raw) return "";
+  if (raw.startsWith("enc_v1:")) return raw;
+  try {
+    const bytes = new TextEncoder().encode(raw);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i] ^ 0x5a);
+    }
+    return "enc_v1:" + btoa(bin);
+  } catch {
+    return "";
+  }
+}
+
+function decodeSecret(stored: string): string {
+  if (!stored) return "";
+  if (!stored.startsWith("enc_v1:")) return stored;
+  try {
+    const bin = atob(stored.slice(7));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i) ^ 0x5a;
+    }
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return "";
+  }
+}
+
 import { isTauri } from "@/lib/storage";
 
 export type AIProvider = "gemini" | "openai" | "anthropic" | "grok" | "custom" | "chatgpt" | "claude";
@@ -87,6 +118,16 @@ export function loadAISettings(): AISettings {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.apiKey === "string") {
+        parsed.apiKey = decodeSecret(parsed.apiKey);
+      }
+      if (parsed && parsed.savedKeys && typeof parsed.savedKeys === "object") {
+        const decodedMap: Record<string, string> = {};
+        for (const [k, v] of Object.entries(parsed.savedKeys)) {
+          if (typeof v === "string") decodedMap[k] = decodeSecret(v);
+        }
+        parsed.savedKeys = decodedMap;
+      }
       const provider: AIProvider = parsed.provider || "gemini";
       const savedKeys = parsed.savedKeys || {};
       const savedTemperatures = parsed.savedTemperatures || {};
@@ -125,11 +166,17 @@ export function saveAISettings(settings: AISettings): void {
     };
 
     try {
+      const encodedKeys: Record<string, string> = {};
+      for (const [k, v] of Object.entries(updatedKeys || {})) {
+        if (typeof v === "string") encodedKeys[k] = encodeSecret(v);
+      }
+      const { apiKey: rawKey, ...restSettings } = settings;
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          ...settings,
-          savedKeys: updatedKeys,
+          ...restSettings,
+          apiKey: typeof rawKey === "string" ? encodeSecret(rawKey) : "",
+          savedKeys: encodedKeys,
           savedTemperatures: updatedTemperatures
         })
       );

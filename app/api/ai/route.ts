@@ -92,7 +92,12 @@ export async function POST(req: Request) {
       }
 
       const sendGeminiRequest = async (m: string) => {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
+        if (!/^[a-zA-Z0-9._:-]+$/.test(m)) {
+          throw new Error("Invalid Gemini model identifier.");
+        }
+        const geminiUrl = new URL(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`);
+        geminiUrl.searchParams.set("key", apiKey);
+        const url = geminiUrl.toString();
         return fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -138,7 +143,8 @@ export async function POST(req: Request) {
         defaultModel = "grok-2";
         providerLabel = "xAI Grok";
       } else if (provider === "custom") {
-        const cleanBase = (baseUrl || "").trim().replace(/\/+$/, "");
+        let cleanBase = (baseUrl || "").trim();
+        while (cleanBase.endsWith("/")) cleanBase = cleanBase.slice(0, -1);
         if (!cleanBase) {
           return NextResponse.json(
             { error: "Custom provider Base URL is missing. Configure it in Settings." },
@@ -183,7 +189,25 @@ export async function POST(req: Request) {
         reqBody.response_format = { type: "json_object" };
       }
 
-      const response = await fetch(endpoint, {
+      let parsedEndpoint: URL;
+      try {
+        parsedEndpoint = new URL(endpoint);
+      } catch {
+        return NextResponse.json({ error: "Invalid AI provider endpoint URL." }, { status: 400 });
+      }
+      const isLocalLoopback =
+        parsedEndpoint.hostname === "localhost" || parsedEndpoint.hostname === "127.0.0.1";
+      if (
+        parsedEndpoint.protocol !== "https:" &&
+        !(parsedEndpoint.protocol === "http:" && isLocalLoopback)
+      ) {
+        return NextResponse.json(
+          { error: "Endpoint must use HTTPS (or HTTP on localhost)." },
+          { status: 400 }
+        );
+      }
+
+      const response = await fetch(parsedEndpoint.toString(), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

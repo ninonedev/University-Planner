@@ -96,7 +96,7 @@ export default function ProfileCalibrationPanel({
       <div className="apple-liquid-glass p-4 rounded-2xl border border-white/10 flex flex-wrap items-center gap-4">
         <div className="w-14 h-14 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
           {avatarDataUrl ? (
-            <img src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
+            <img src={/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(avatarDataUrl) ? avatarDataUrl : ""} alt="Profile" className="w-full h-full object-cover" />
           ) : (
             <span className="text-base font-bold font-mono text-indigo-200">
               {getInitials(name || "UP")}

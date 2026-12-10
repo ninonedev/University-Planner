@@ -44,7 +44,7 @@ export function csvToMarkdownTable(csvText: string): string {
   const padRow = (r: string[]) => {
     const padded = [...r];
     while (padded.length < maxCols) padded.push("");
-    return `| ${padded.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |`;
+    return `| ${padded.map((c) => c.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")).join(" | ")} |`;
   };
 
   const header = padRow(parsed[0]);
@@ -57,10 +57,10 @@ export function csvToMarkdownTable(csvText: string): string {
 export function htmlToCleanMarkdown(htmlText: string): string {
   if (typeof window === "undefined") return htmlText;
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(htmlText, "text/html");
-
-  doc.querySelectorAll("script, style, link, meta, noscript").forEach((el) => el.remove());
+  const tpl = document.createElement("template");
+  tpl.innerHTML = htmlText;
+  const doc = tpl.content;
+  doc.querySelectorAll("script, style, link, meta, noscript, iframe, object, embed").forEach((el) => el.remove());
 
   const processNode = (node: Node): string => {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -103,7 +103,7 @@ export function htmlToCleanMarkdown(htmlText: string): string {
     }
   };
 
-  return processNode(doc.body).replace(/\n{3,}/g, "\n\n").trim();
+  return processNode(doc).replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export async function parseFileToNote(file: File): Promise<ImportedNotePayload> {

@@ -304,7 +304,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       }
       // 2. Convert Wikimedia / Wikipedia File: viewer pages into direct raw image streams
       const wikiMatch = parsed.pathname.match(/\/wiki\/(File:[^/?#]+)/i);
-      if (wikiMatch && (parsed.hostname.includes("wikimedia.org") || parsed.hostname.includes("wikipedia.org"))) {
+      if (wikiMatch && (parsed.hostname === "wikimedia.org" || parsed.hostname.endsWith(".wikimedia.org") || parsed.hostname === "wikipedia.org" || parsed.hostname.endsWith(".wikipedia.org"))) {
         return `${parsed.origin}/wiki/Special:FilePath/${wikiMatch[1]}`;
       }
     } catch {}
