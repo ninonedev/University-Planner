@@ -17,94 +17,39 @@ interface ProfileCalibrationPanelProps {
   onOpenWizard: () => void;
 }
 
-export default function ProfileCalibrationPanel({
-  profile,
-  onSaveProfile,
-  onOpenWizard,
-}: ProfileCalibrationPanelProps) {
-  const [name, setName] = useState(profile?.name || "");
-  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(
-    profile?.avatarDataUrl || null
-  );
-  const [cal, setCal] = useState<CalibrationAnswers>(
-    profile?.calibration || DEFAULT_CALIBRATION
-  );
-  const [savedToast, setSavedToast] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
+function SafeAvatarImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [safeSrc, setSafeSrc] = React.useState<string>("");
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadError(null);
-    try {
-      const compressed = await compressAvatarFile(file);
-      setAvatarDataUrl(compressed);
-    } catch {
-      setUploadError("Unsupported image format. Use PNG, JPG, or WebP.");
+  React.useEffect(() => {
+    let revokedUrl: string | null = null;
+    const trimmed = (src || "").trim();
+    const match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([a-zA-Z0-9+/=]+)$/i.exec(trimmed);
+    if (match) {
+      try {
+        const mime = match[1].toLowerCase() === "jpg" ? "jpeg" : match[1].toLowerCase();
+        const binary = atob(match[2]);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: `image/${mime}` });
+        revokedUrl = URL.createObjectURL(blob);
+        setSafeSrc(revokedUrl);
+      } catch {
+        setSafeSrc("");
+      }
+    } else if (/^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9/._-]*$/.test(trimmed)) {
+      setSafeSrc(trimmed);
+    } else {
+      setSafeSrc("");
     }
-  };
-
-  const handleSave = () => {
-    const now = Date.now();
-    const updated: StudyProfile = {
-      name: name.trim() || "Student",
-      avatarDataUrl,
-      calibration: cal,
-      createdAt: profile?.createdAt || now,
-      updatedAt: now,
+    return () => {
+      if (revokedUrl) URL.revokeObjectURL(revokedUrl);
     };
-    saveStudyProfile(updated);
-    onSaveProfile(updated);
-    setSavedToast(true);
-    setTimeout(() => setSavedToast(false), 2000);
-  };
+  }, [src]);
 
-  const weeklyHours = ((cal.dailyFocusMinutes * cal.weeklyStudyDays) / 60).toFixed(1);
-
-  const pillBtn = (active: boolean) =>
-    `px-2.5 py-1.5 rounded-xl text-[11px] font-mono tabular-nums transition cursor-pointer border ${
-      active
-        ? "apple-liquid-glass-active text-white border-indigo-400/50 shadow-sm"
-        : "bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400 hover:text-zinc-200 border-white/10"
-    }`;
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold text-white tracking-tight">
-            Profile &amp; Study Calibration
-          </h3>
-          <p className="text-xs text-zinc-400 mt-0.5 flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Stored 100% locally on this device and included in .zip backups.</span>
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenWizard}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-200 transition cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Re-run 12-Question Wizard</span>
-        </button>
-      </div>
-
-      {/* Local Identity Card */}
-      <div className="apple-liquid-glass p-4 rounded-2xl border border-white/10 flex flex-wrap items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
-          {avatarDataUrl ? (
-            <img src={(() => {
-              const m = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([a-zA-Z0-9+/=]+)$/i.exec(avatarDataUrl.trim());
-              if (m) return `data:image/${m[1].toLowerCase()};base64,${m[2]}`;
-              try {
-                const u = new URL(avatarDataUrl.trim());
-                if (u.protocol === "https:") return `https://${u.host}${u.pathname}${u.search}`;
-              } catch {}
-              return "";
-            })()} alt="Profile" className="w-full h-full object-cover" />
+  if (!safeSrc) return null;
+  return <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
           ) : (
             <span className="text-base font-bold font-mono text-indigo-200">
               {getInitials(name || "UP")}
