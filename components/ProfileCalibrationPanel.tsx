@@ -3,19 +3,6 @@
 import React, { useRef, useState } from "react";
 import { Camera, Check, Lock, RotateCcw, Sliders, Trash2 } from "lucide-react";
 import {
-  CalibrationAnswers,
-  DEFAULT_CALIBRATION,
-  StudyProfile,
-  compressAvatarFile,
-  getInitials,
-  saveStudyProfile,
-} from "@/lib/studyTelemetry";
-
-interface ProfileCalibrationPanelProps {
-  profile: StudyProfile | null;
-  onSaveProfile: (profile: StudyProfile) => void;
-  onOpenWizard: () => void;
-}
 
 function SafeAvatarImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
   const [safeSrc, setSafeSrc] = React.useState<string>("");
