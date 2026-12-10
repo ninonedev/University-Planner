@@ -129,7 +129,7 @@ export default function LiquidGlassSidebar({
   const handleSetCollapsed = React.useCallback((next: boolean | ((prev: boolean) => boolean)) => {
     setIsTogglingCollapse(true);
     setCollapsed(next);
-    window.setTimeout(() => setIsTogglingCollapse(false), 260);
+    window.setTimeout(() => setIsTogglingCollapse(false), 310);
   }, []);
   const [isMacDesktop, setIsMacDesktop] = useState(false);
 
@@ -204,7 +204,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel will-change-[width] rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -270,15 +270,14 @@ export default function LiquidGlassSidebar({
         ref={navRef as React.RefObject<HTMLElement>}
         className="relative flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar pr-0.5"
       >
-        {activePillRect.ready && (
+        {activePillRect.ready && !isTogglingCollapse && (
           <div
             aria-hidden="true"
             style={{
               transform: `translate3d(0, ${activePillRect.top}px, 0)`,
               height: `${activePillRect.height}px`,
-              transition: isTogglingCollapse
-                ? "none"
-                : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms cubic-bezier(0.22, 1, 0.36, 1)",
+              transition:
+                "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
             className="pointer-events-none absolute top-0 left-0 right-0.5 rounded-2xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
           />
