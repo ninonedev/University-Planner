@@ -1376,6 +1376,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
   const [isHistoryViewOpen, setIsHistoryViewOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [copiedAiMsgIdx, setCopiedAiMsgIdx] = useState<number | null>(null);
   const [aiPrompt, setAiPrompt] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
 
@@ -4167,7 +4168,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                 {isNotificationCenterOpen && (
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute right-0 top-11 w-[21.5rem] apple-liquid-panel rounded-2xl p-3.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden"
+                    style={{ transformOrigin: "top right" }}
+                    className="absolute right-0 top-11 w-[21.5rem] apple-liquid-panel rounded-2xl p-3.5 z-50 motion-pop-origin overflow-hidden"
                   >
                     {/* Subtle Specular Ambient Glow */}
                     <div className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-amber-500/10 blur-3xl" />
@@ -4724,7 +4726,7 @@ Rules:
 
         {/* AI Tutor Right Sidebar */}
         {isRightSidebarOpen && (
-          <aside className="w-[21.5rem] ml-2 apple-liquid-panel rounded-2xl flex flex-col justify-between p-3.5 shrink-0 relative overflow-hidden transition-all duration-200">
+          <aside style={{ transformOrigin: "top right" }} className="w-[21.5rem] ml-2 apple-liquid-panel rounded-2xl flex flex-col justify-between p-3.5 shrink-0 relative overflow-hidden motion-pop-origin">
             {/* Subtle Ambient Specular Glow */}
             <div className="pointer-events-none absolute -top-20 -right-20 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl" />
 
@@ -4861,12 +4863,13 @@ Rules:
                         "Summarize my active lecture note",
                         "Quiz me on the key concepts",
                         "Break down the main formulas",
-                      ].map((suggestion) => (
+                      ].map((suggestion, idx) => (
                         <button
                           key={suggestion}
                           type="button"
+                          style={{ "--stagger-i": idx } as React.CSSProperties}
                           onClick={() => handleSendChatMessage(suggestion)}
-                          className="w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
+                          className="motion-stagger w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
                         >
                           <span className="truncate">{suggestion}</span>
                           <Sparkles className="w-3 h-3 text-indigo-400/70 group-hover:text-indigo-300 shrink-0 transition" />
@@ -4878,21 +4881,44 @@ Rules:
                   chatMessages.map((msg, i) => (
                     <div
                       key={i}
-                      className={`p-3 rounded-2xl leading-relaxed whitespace-pre-wrap transition-all ${
+                      className={`group/msg p-3 rounded-2xl leading-relaxed whitespace-pre-wrap motion-pop-origin ${
                         msg.role === "user"
                           ? "bg-indigo-500/15 border border-indigo-400/25 text-white ml-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
                           : "apple-liquid-glass text-zinc-100 mr-2"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5 mb-1.5 text-[10px] font-mono text-zinc-400">
-                        {msg.role === "user" ? (
-                          <User className="w-3 h-3 text-indigo-300" />
-                        ) : (
-                          <GeminiIcon className="w-3 h-3" />
+                      <div className="flex items-center justify-between gap-1.5 mb-1.5 text-[10px] font-mono text-zinc-400">
+                        <div className="flex items-center gap-1.5">
+                          {msg.role === "user" ? (
+                            <User className="w-3 h-3 text-indigo-300" />
+                          ) : (
+                            <GeminiIcon className="w-3 h-3" />
+                          )}
+                          <span className="font-semibold tracking-wide uppercase">
+                            {msg.role === "user" ? "You" : "Tutor"}
+                          </span>
+                        </div>
+                        {msg.role !== "user" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(msg.text);
+                              setCopiedAiMsgIdx(i);
+                              window.setTimeout(() => setCopiedAiMsgIdx((prev) => (prev === i ? null : prev)), 1400);
+                            }}
+                            className="opacity-0 group-hover/msg:opacity-100 px-1.5 py-0.5 rounded-md hover:bg-white/10 text-[10px] text-zinc-400 hover:text-white transition cursor-pointer"
+                            title="Copy response"
+                          >
+                            {copiedAiMsgIdx === i ? (
+                              <span className="inline-flex items-center gap-1 text-emerald-300 motion-peak-check">
+                                <Check className="w-3 h-3" />
+                                Copied
+                              </span>
+                            ) : (
+                              "Copy"
+                            )}
+                          </button>
                         )}
-                        <span className="font-semibold tracking-wide uppercase">
-                          {msg.role === "user" ? "You" : "Tutor"}
-                        </span>
                       </div>
                       <div className="text-xs leading-relaxed">{msg.text}</div>
                     </div>
@@ -4910,7 +4936,7 @@ Rules:
 
             {/* Floating Liquid Glass Input Dock */}
             <div className="relative z-10 pt-1">
-              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-white/30 transition">
+              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-indigo-400/45 focus-within:shadow-[0_0_20px_rgba(99,102,241,0.14)] transition-all duration-200">
                 <input
                   type="text"
                   value={aiPrompt}
@@ -4935,7 +4961,7 @@ Rules:
 
         {/* Floating Top-Right Notification Banner */}
         {activeBanner && (
-          <div className="absolute top-20 right-6 z-40 animate-in fade-in slide-in-from-top-3 duration-200">
+          <div style={{ transformOrigin: "top right" }} className="absolute top-20 right-6 z-40 motion-pop-origin">
             <div className="flex items-start gap-3 p-3.5 rounded-2xl apple-liquid-panel border border-amber-400/30 min-w-[310px] max-w-sm relative overflow-hidden">
               <div className="pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full bg-amber-500/15 blur-2xl" />
               <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 shrink-0 mt-0.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">

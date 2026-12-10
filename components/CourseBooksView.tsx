@@ -2122,7 +2122,12 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                             }
                             openBookWithSavedPage(book.id);
                           }}
-                          className="group flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-all duration-200 cursor-pointer space-y-3 hover:scale-[1.015] active:scale-[0.99]"
+                          onMouseMove={(e) => {
+                            const r = e.currentTarget.getBoundingClientRect();
+                            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+                            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+                          }}
+                          className="group lg-tilt-card flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-all duration-200 cursor-pointer space-y-3 hover:scale-[1.015] active:scale-[0.99]"
                         >
                           <div className="flex items-start gap-3">
                             <div
