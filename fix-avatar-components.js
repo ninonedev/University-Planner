@@ -37,19 +37,25 @@ const safeAvatarHelper = `function SafeAvatarImage({ src, alt, className }: { sr
 `;
 
 for (const file of ["components/ProfileCalibrationPanel.tsx", "components/OnboardingProfileModal.tsx"]) {
-  let s = fs.readFileSync(file, "utf8");
-  const before = s;
+  const lines = fs.readFileSync(file, "utf8").split("\n");
+  const start = lines.findIndex((l) => l.includes("<img src={(() => {"));
+  if (start === -1) throw new Error(`Start line not found in ${file}`);
 
-  s = s.replace(
-    /(\{avatarDataUrl\s*\?\s*\()\s*<img[\s\S]*?\/>(\s*\)\s*:\s*\()/,
-    `$1\n            <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />$2`
+  let end = -1;
+  for (let i = start; i < lines.length; i++) {
+    if (lines[i].trim().endsWith("/>")) {
+      end = i;
+      break;
+    }
+  }
+  if (end === -1) throw new Error(`End line not found in ${file}`);
+
+  lines.splice(
+    start,
+    end - start + 1,
+    '            <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />'
   );
 
-  if (s === before) {
-    throw new Error(`Could not replace avatarDataUrl img in ${file}`);
-  }
-
-  s = s.trimEnd() + "\n\n" + safeAvatarHelper;
-  fs.writeFileSync(file, s);
+  fs.writeFileSync(file, lines.join("\n").trimEnd() + "\n\n" + safeAvatarHelper);
 }
-console.log("Avatar components patched cleanly.");
+console.log("Patched both avatar components.");
