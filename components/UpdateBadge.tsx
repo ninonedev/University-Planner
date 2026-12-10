@@ -9,7 +9,7 @@ interface ReleaseInfo {
 }
 
 const CACHE_KEY = "uni_planner_latest_release_cache";
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const CACHE_TTL_MS = 15 * 60 * 1000;
 
 function isNewerVersion(remote: string, current: string): boolean {
   const r = remote.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
@@ -37,10 +37,12 @@ export default function UpdateBadge() {
         const rawCache = localStorage.getItem(CACHE_KEY);
         if (rawCache) {
           const parsed = JSON.parse(rawCache);
-          if (Date.now() - parsed.checkedAt < CACHE_TTL_MS && parsed.release) {
-            if (!cancelled && isNewerVersion(parsed.release.version, currentVersion)) {
-              setUpdate(parsed.release);
-            }
+          if (
+            Date.now() - parsed.checkedAt < CACHE_TTL_MS &&
+            parsed.release &&
+            isNewerVersion(parsed.release.version, currentVersion)
+          ) {
+            if (!cancelled) setUpdate(parsed.release);
             return;
           }
         }
@@ -64,8 +66,15 @@ export default function UpdateBadge() {
       } catch {}
     }
     checkRelease();
+    const onFocus = () => {
+      if (document.visibilityState === "visible") checkRelease();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
   }, [currentVersion]);
 
