@@ -64,36 +64,53 @@ export function htmlToCleanMarkdown(htmlText: string): string {
     "#39": "'",
   };
 
-  let text = htmlText;
-  let prev = "";
-  do {
-    prev = text;
-    text = text
-      .replace(/<(script|style|noscript|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/<(script|style|noscript|iframe|object|embed|link|meta)\b[^>]*>/gi, "");
-  } while (text !== prev);
+  let out = "";
+  let inTag = false;
+  let tagBuf = "";
+  let skipDepth = 0;
 
-  text = text
-    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "\n\n# $1\n\n")
-    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, "\n\n## $1\n\n")
-    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, "\n\n### $1\n\n")
-    .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, "\n\n```\n$1\n```\n\n")
-    .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, "\n\n> $1\n\n")
-    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, "* $1\n")
-    .replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, " **$2** ")
-    .replace(/<(em|i)[^>]*>([\s\S]*?)<\/\1>/gi, " *$2* ")
-    .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, " `$1` ")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/?(p|div|ul|ol|section|article|header|footer|tr)[^>]*>/gi, "\n\n");
+  for (let i = 0; i < htmlText.length; i++) {
+    const ch = htmlText[i];
+    if (ch === "<") {
+      inTag = true;
+      tagBuf = "";
+      continue;
+    }
+    if (ch === ">" && inTag) {
+      inTag = false;
+      const rawTag = tagBuf.trim().toLowerCase();
+      const isClosing = rawTag.startsWith("/");
+      const tagName = (isClosing ? rawTag.slice(1) : rawTag).split(/[\s/]/)[0];
 
-  do {
-    prev = text;
-    text = text.replace(/<[^>]*>/g, "");
-  } while (text !== prev);
+      if (tagName === "script" || tagName === "style" || tagName === "noscript" || tagName === "iframe" || tagName === "object" || tagName === "embed") {
+        if (isClosing) {
+          skipDepth = Math.max(0, skipDepth - 1);
+        } else if (!rawTag.endsWith("/")) {
+          skipDepth++;
+        }
+      } else if (skipDepth === 0) {
+        if (!isClosing && tagName === "h1") out += "\n\n# ";
+        else if (!isClosing && tagName === "h2") out += "\n\n## ";
+        else if (!isClosing && tagName === "h3") out += "\n\n### ";
+        else if (!isClosing && tagName === "li") out += "\n* ";
+        else if (!isClosing && tagName === "blockquote") out += "\n\n> ";
+        else if (tagName === "br") out += "\n";
+        else if (tagName === "p" || tagName === "div" || tagName === "ul" || tagName === "ol" || tagName === "pre" || tagName === "tr" || (isClosing && (tagName === "h1" || tagName === "h2" || tagName === "h3"))) {
+          out += "\n\n";
+        }
+      }
+      continue;
+    }
 
-  text = text.replace(/[<>]/g, "");
-  text = text.replace(/&(nbsp|amp|lt|gt|quot|#39);/gi, (_, key: string) => ENTITY_MAP[key.toLowerCase()] ?? "");
-  return text.replace(/\n{3,}/g, "\n\n").trim();
+    if (inTag) {
+      tagBuf += ch;
+    } else if (skipDepth === 0) {
+      out += ch;
+    }
+  }
+
+  out = out.replace(/&(nbsp|amp|lt|gt|quot|#39);/gi, (_, key: string) => ENTITY_MAP[key.toLowerCase()] ?? "");
+  return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export async function parseFileToNote(file: File): Promise<ImportedNotePayload> {
