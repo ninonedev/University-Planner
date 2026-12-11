@@ -233,15 +233,18 @@ export default function NotesView({
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3 select-none">
       {/* Top Header Card */}
       <header className="p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-zinc-400 tracking-wider">DOCUMENTS</span>
-          <span className="text-xs text-white/20">/</span>
-          <span className="text-xs font-semibold text-white truncate max-w-[200px]">
+        <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
+          <span className="text-[10px] font-mono font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
+          <span className="text-xs text-white/20 shrink-0">/</span>
+          <span
+            title={activePage?.title || "Untitled Page"}
+            className="text-xs font-semibold text-white truncate min-w-0"
+          >
             {activePage?.title || "Untitled Page"}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => handleGenerateFlashcardsFromNote()}
