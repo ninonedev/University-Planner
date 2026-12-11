@@ -355,7 +355,7 @@ export default function PlannerView({
   );
 
   return (
-    <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
+    <div className="pt-1 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
       {/* Morning Today Briefing Strip */}
       <div
         aria-hidden={briefingDismissed}
@@ -365,8 +365,8 @@ export default function PlannerView({
         }}
         className={`grid ${
           briefingDismissed
-            ? "grid-rows-[0fr] opacity-0 -mb-6 pointer-events-none"
-            : "grid-rows-[1fr] opacity-100 mb-0"
+            ? "grid-rows-[0fr] opacity-0 mb-0 pointer-events-none"
+            : "grid-rows-[1fr] opacity-100 mb-6"
         }`}
       >
         <div className="overflow-hidden">
@@ -455,7 +455,7 @@ export default function PlannerView({
       </div>
 
       {/* Top Glass Control Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative z-30">
+      <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative z-30">
         <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
           <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl" />
         </div>
@@ -702,7 +702,7 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
+        className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
