@@ -5,6 +5,8 @@ import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  Check,
   Clock,
   MapPin,
   Play,
@@ -225,6 +227,79 @@ export default function PlannerView({
   };
 
   const [briefingDismissed, setBriefingDismissed] = useState(false);
+  const [openPicker, setOpenPicker] = useState<"monthYear" | "course" | "taskDate" | null>(null);
+  const [taskCalendarMonth, setTaskCalendarMonth] = useState<Date>(() => {
+    const parsed = newTaskDate ? new Date(newTaskDate + "T00:00:00") : new Date();
+    return Number.isNaN(parsed.getTime()) ? new Date() : new Date(parsed.getFullYear(), parsed.getMonth(), 1);
+  });
+
+  const monthYearPickerRef = useRef<HTMLDivElement | null>(null);
+  const coursePickerRef = useRef<HTMLDivElement | null>(null);
+  const taskDatePickerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openPicker) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        openPicker === "monthYear" &&
+        monthYearPickerRef.current &&
+        !monthYearPickerRef.current.contains(target)
+      ) {
+        setOpenPicker(null);
+      } else if (
+        openPicker === "course" &&
+        coursePickerRef.current &&
+        !coursePickerRef.current.contains(target)
+      ) {
+        setOpenPicker(null);
+      } else if (
+        openPicker === "taskDate" &&
+        taskDatePickerRef.current &&
+        !taskDatePickerRef.current.contains(target)
+      ) {
+        setOpenPicker(null);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenPicker(null);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [openPicker]);
+
+  const formattedTaskDateLabel = useMemo(() => {
+    if (!newTaskDate) return "Select date";
+    const parsed = new Date(newTaskDate + "T00:00:00");
+    if (Number.isNaN(parsed.getTime())) return newTaskDate;
+    return parsed.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }, [newTaskDate]);
+
+  const taskPickerDays = useMemo(() => {
+    const yr = taskCalendarMonth.getFullYear();
+    const mo = taskCalendarMonth.getMonth();
+    const firstOfMonth = new Date(yr, mo, 1);
+    const startOffset = (firstOfMonth.getDay() + 6) % 7; // Monday-first
+    const gridStart = new Date(yr, mo, 1 - startOffset);
+    const cells: { date: Date; dateStr: string; inMonth: boolean }[] = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      cells.push({
+        date: d,
+        dateStr: toLocalDateString(d),
+        inMonth: d.getMonth() === mo,
+      });
+    }
+    return cells;
+  }, [taskCalendarMonth, toLocalDateString]);
 
   const todayBriefing = useMemo(() => {
     const now = new Date();
@@ -354,11 +429,13 @@ export default function PlannerView({
       )}
 
       {/* Top Glass Control Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative overflow-hidden">
-        <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative z-30">
+        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+          <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl" />
+        </div>
 
         {/* Month & Year Navigation */}
-        <div className="relative flex items-center gap-3">
+        <div className="relative flex items-center gap-2.5">
           <div className="flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
             <button
               type="button"
@@ -378,57 +455,162 @@ export default function PlannerView({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <select
-              value={selectedDate.getMonth()}
-              onChange={(e) => {
-                const d = new Date(selectedDate);
-                d.setMonth(parseInt(e.target.value));
-                setSelectedDate(d);
-              }}
-              className="bg-black/30 hover:bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none cursor-pointer backdrop-blur-md"
+          <div ref={monthYearPickerRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenPicker((prev) => (prev === "monthYear" ? null : "monthYear"))}
+              className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-semibold transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                openPicker === "monthYear"
+                  ? "bg-white/12 border-emerald-400/45 text-white shadow-[0_0_20px_rgba(16,185,129,0.18)]"
+                  : "bg-black/40 hover:bg-white/[0.08] border-white/10 text-white"
+              }`}
             >
-              {MONTH_NAMES.map((m, idx) => (
-                <option key={m} value={idx} className="bg-zinc-900 text-white">
-                  {m}
-                </option>
-              ))}
-            </select>
+              <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>{MONTH_NAMES[selectedDate.getMonth()]}</span>
+              <span className="font-mono text-zinc-400">{selectedDate.getFullYear()}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${
+                  openPicker === "monthYear" ? "rotate-180 text-emerald-300" : ""
+                }`}
+              />
+            </button>
 
-            <select
-              value={selectedDate.getFullYear()}
-              onChange={(e) => {
-                const d = new Date(selectedDate);
-                d.setFullYear(parseInt(e.target.value));
-                setSelectedDate(d);
-              }}
-              className="bg-black/30 hover:bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-mono font-semibold text-white outline-none cursor-pointer backdrop-blur-md"
-            >
-              {availableYears.map((yr) => (
-                <option key={yr} value={yr} className="bg-zinc-900 text-white">
-                  {yr}
-                </option>
-              ))}
-            </select>
+            {openPicker === "monthYear" && (
+              <div className="absolute left-0 mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl z-50">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                    Jump to Period
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(new Date());
+                      setOpenPicker(null);
+                    }}
+                    className="px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-300 transition cursor-pointer"
+                  >
+                    Today
+                  </button>
+                </div>
+
+                {/* Year Pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-2.5 mb-2.5 border-b border-white/10 no-scrollbar">
+                  {availableYears.map((yr) => {
+                    const active = selectedDate.getFullYear() === yr;
+                    return (
+                      <button
+                        key={yr}
+                        type="button"
+                        onClick={() => {
+                          const d = new Date(selectedDate);
+                          d.setFullYear(yr);
+                          setSelectedDate(d);
+                        }}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-mono font-semibold transition cursor-pointer shrink-0 ${
+                          active
+                            ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/40"
+                            : "bg-white/[0.04] hover:bg-white/10 text-zinc-400 hover:text-white border border-white/5"
+                        }`}
+                      >
+                        {yr}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* 3x4 Month Grid */}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {MONTH_NAMES.map((m, idx) => {
+                    const active = selectedDate.getMonth() === idx;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          const d = new Date(selectedDate);
+                          d.setMonth(idx);
+                          setSelectedDate(d);
+                          setOpenPicker(null);
+                        }}
+                        className={`py-2 px-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                          active
+                            ? "bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-semibold shadow-[0_0_14px_rgba(16,185,129,0.2)]"
+                            : "bg-white/[0.03] hover:bg-white/10 text-zinc-300 hover:text-white border border-transparent"
+                        }`}
+                      >
+                        {m.slice(0, 3)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right Controls: Course Filter & Layout Switcher */}
         <div className="relative flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
-            <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <select
-              value={courseFilter}
-              onChange={(e) => setCourseFilter(e.target.value)}
-              className="bg-transparent text-xs text-zinc-300 font-medium outline-none cursor-pointer"
+          <div ref={coursePickerRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenPicker((prev) => (prev === "course" ? null : "course"))}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-medium transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                openPicker === "course" || courseFilter !== "all"
+                  ? "bg-white/10 border-emerald-400/40 text-white"
+                  : "bg-black/40 hover:bg-white/[0.08] border-white/10 text-zinc-300"
+              }`}
             >
-              <option value="all" className="bg-zinc-900 text-white">All Courses</option>
-              {distinctCourses.map((c) => (
-                <option key={c} value={c} className="bg-zinc-900 text-white">
-                  {c}
-                </option>
-              ))}
-            </select>
+              <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="max-w-[130px] truncate">
+                {courseFilter === "all" ? "All Courses" : courseFilter}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${
+                  openPicker === "course" ? "rotate-180 text-emerald-300" : ""
+                }`}
+              />
+            </button>
+
+            {openPicker === "course" && (
+              <div className="absolute right-0 mt-2.5 w-56 p-2 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl z-50 max-h-64 overflow-y-auto space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCourseFilter("all");
+                    setOpenPicker(null);
+                  }}
+                  className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                    courseFilter === "all"
+                      ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/35"
+                      : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <span>All Courses</span>
+                  {courseFilter === "all" && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                </button>
+                {distinctCourses.map((c) => {
+                  const active = courseFilter === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        setCourseFilter(c);
+                        setOpenPicker(null);
+                      }}
+                      className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-mono transition cursor-pointer ${
+                        active
+                          ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 font-semibold"
+                          : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      <span className="truncate">{c}</span>
+                      {active && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div
@@ -494,7 +676,7 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
+        className="relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
@@ -516,12 +698,137 @@ export default function PlannerView({
             className="md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
           />
 
-          <input
-            type="date"
-            value={newTaskDate}
-            onChange={(e) => setNewTaskDate(e.target.value)}
-            className="md:w-36 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-zinc-300 outline-none focus:border-white/20 font-mono cursor-pointer"
-          />
+          <div ref={taskDatePickerRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                const parsed = newTaskDate ? new Date(newTaskDate + "T00:00:00") : new Date();
+                if (!Number.isNaN(parsed.getTime())) {
+                  setTaskCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                }
+                setOpenPicker((prev) => (prev === "taskDate" ? null : "taskDate"));
+              }}
+              className={`flex items-center justify-between gap-2 w-full md:w-40 px-3.5 py-2 rounded-2xl border text-xs font-mono transition-all duration-150 cursor-pointer ${
+                openPicker === "taskDate"
+                  ? "bg-white/10 border-emerald-400/45 text-white shadow-[0_0_18px_rgba(16,185,129,0.18)]"
+                  : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-zinc-200"
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>{formattedTaskDateLabel}</span>
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                  openPicker === "taskDate" ? "rotate-180 text-emerald-300" : ""
+                }`}
+              />
+            </button>
+
+            {openPicker === "taskDate" && (
+              <div className="absolute left-0 md:right-0 md:left-auto mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl z-50">
+                {/* Calendar Header */}
+                <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTaskCalendarMonth(
+                        (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                      )
+                    }
+                    className="p-1.5 rounded-xl bg-white/[0.04] hover:bg-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="text-xs font-semibold text-white tracking-wide">
+                    {MONTH_NAMES[taskCalendarMonth.getMonth()]}{" "}
+                    <span className="font-mono text-zinc-400">
+                      {taskCalendarMonth.getFullYear()}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTaskCalendarMonth(
+                        (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                      )
+                    }
+                    className="p-1.5 rounded-xl bg-white/[0.04] hover:bg-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Quick Jump Chips */}
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const now = new Date();
+                      setNewTaskDate(toLocalDateString(now));
+                      setOpenPicker(null);
+                    }}
+                    className="flex-1 py-1 rounded-xl bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/35 text-[11px] font-medium text-zinc-300 hover:text-emerald-200 transition cursor-pointer"
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const tmr = new Date();
+                      tmr.setDate(tmr.getDate() + 1);
+                      setNewTaskDate(toLocalDateString(tmr));
+                      setOpenPicker(null);
+                    }}
+                    className="flex-1 py-1 rounded-xl bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/35 text-[11px] font-medium text-zinc-300 hover:text-emerald-200 transition cursor-pointer"
+                  >
+                    Tomorrow
+                  </button>
+                </div>
+
+                {/* Weekday Headers */}
+                <div className="grid grid-cols-7 gap-1 mb-1 text-center">
+                  {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((wd) => (
+                    <span
+                      key={wd}
+                      className="text-[10px] font-mono uppercase text-zinc-500 py-0.5"
+                    >
+                      {wd}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Day Cells */}
+                <div className="grid grid-cols-7 gap-1">
+                  {taskPickerDays.map(({ date, dateStr, inMonth }) => {
+                    const isSelected = newTaskDate === dateStr;
+                    const isToday = toLocalDateString(new Date()) === dateStr;
+                    return (
+                      <button
+                        key={dateStr}
+                        type="button"
+                        onClick={() => {
+                          setNewTaskDate(dateStr);
+                          setOpenPicker(null);
+                        }}
+                        className={`h-8 rounded-xl text-xs font-mono transition cursor-pointer flex items-center justify-center ${
+                          isSelected
+                            ? "bg-emerald-600 text-white font-bold shadow-[0_0_14px_rgba(16,185,129,0.45)]"
+                            : isToday
+                            ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 font-semibold"
+                            : inMonth
+                            ? "text-zinc-200 hover:bg-white/10"
+                            : "text-zinc-600 hover:bg-white/5"
+                        }`}
+                      >
+                        {date.getDate()}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10">
             {(["low", "medium", "high"] as Priority[]).map((p) => (
