@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useGlidingIndicator } from "@/lib/motion";
 import {
   GraduationCap,
   RotateCw,
@@ -89,6 +90,11 @@ export default function GradesView({
   const [scale, setScale] = useState<GradingScale>("eu_ects");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "ready" | "in_progress" | "needs_focus">("all");
+  const {
+    containerRef: gradeFilterDockRef,
+    setItemRef: setGradeFilterItemRef,
+    rect: gradeFilterPillRect,
+  } = useGlidingIndicator<"all" | "ready" | "in_progress" | "needs_focus">(statusFilter, [examReadiness.length]);
 
   useEffect(() => {
     try {
@@ -194,7 +200,7 @@ export default function GradesView({
   }, [examReadiness, searchQuery, statusFilter]);
 
   return (
-    <div className="space-y-5 w-full pb-16 [contain:layout_paint]">
+    <div className="space-y-5 w-full pb-16 [contain:layout_paint] motion-view-enter">
       {/* Top Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl apple-liquid-panel shadow-xl">
         <div className="flex items-center gap-3">
@@ -386,25 +392,43 @@ export default function GradesView({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 self-start sm:self-auto overflow-x-auto">
+        <div
+          ref={gradeFilterDockRef as React.RefObject<HTMLDivElement>}
+          className="relative flex items-center gap-1 p-1 rounded-xl bg-black/35 border border-white/10 self-start sm:self-auto overflow-x-auto"
+        >
+          {gradeFilterPillRect.ready && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${gradeFilterPillRect.left}px, ${gradeFilterPillRect.top}px, 0)`,
+                width: `${gradeFilterPillRect.width}px`,
+                height: `${gradeFilterPillRect.height}px`,
+                transition:
+                  "transform 220ms cubic-bezier(0.22, 1.12, 0.36, 1), width 200ms cubic-bezier(0.22, 1.12, 0.36, 1)",
+              }}
+              className="pointer-events-none absolute top-0 left-0 rounded-lg apple-liquid-glass-active shadow-sm z-0 will-change-transform"
+            />
+          )}
           <button
+            ref={setGradeFilterItemRef("all")}
             onClick={() => setStatusFilter("all")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-              statusFilter === "all" ? "bg-white/10 text-white" : "text-zinc-400 hover:text-white"
+            className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              statusFilter === "all" ? "text-white font-semibold" : "text-zinc-400 hover:text-white"
             }`}
           >
             All ({examReadiness.length})
           </button>
           <button
+            ref={setGradeFilterItemRef("ready")}
             onClick={() => setStatusFilter("ready")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-              statusFilter === "ready" ? "bg-emerald-500/20 text-emerald-300" : "text-zinc-400 hover:text-emerald-300"
+            className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              statusFilter === "ready" ? "text-emerald-300 font-semibold" : "text-zinc-400 hover:text-emerald-300"
             }`}
           >
             Ready
           </button>
           <button
-            onClick={() => setStatusFilter("in_progress")}
+            ref={setGradeFilterItemRef("in_progress")} onClick={() => setStatusFilter("in_progress")}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
               statusFilter === "in_progress" ? "bg-amber-500/20 text-amber-300" : "text-zinc-400 hover:text-amber-300"
             }`}
@@ -412,7 +436,7 @@ export default function GradesView({
             In Progress
           </button>
           <button
-            onClick={() => setStatusFilter("needs_focus")}
+            ref={setGradeFilterItemRef("needs_focus")} onClick={() => setStatusFilter("needs_focus")}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
               statusFilter === "needs_focus" ? "bg-rose-500/20 text-rose-300" : "text-zinc-400 hover:text-rose-300"
             }`}

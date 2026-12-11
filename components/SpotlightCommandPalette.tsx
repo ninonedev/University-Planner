@@ -341,7 +341,8 @@ export default function SpotlightCommandPalette({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl apple-liquid-panel rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex flex-col max-h-[82vh] animate-in zoom-in-95 duration-150"
+        style={{ transformOrigin: "top center" }}
+        className="w-full max-w-2xl apple-liquid-panel rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex flex-col max-h-[82vh] motion-pop-origin"
       >
         {/* Top Input Bar */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-white/[0.02]">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useAnimatedNumber, useGlidingIndicator } from "@/lib/motion";
 import ConsistencyMatrix from "@/components/ConsistencyMatrix";
 import {
   DEFAULT_CALIBRATION,
@@ -218,10 +219,17 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
   }, [studySessions]);
 
   const maxDayMinutes = Math.max(1, ...last7Days.map((d) => d.minutes));
+  const animatedBlocks = useAnimatedNumber(currentStats.totalBlocks, 260);
+  const animatedStreak = useAnimatedNumber(continuity.currentStreak, 260);
+  const {
+    containerRef: rangeDockRef,
+    setItemRef: setRangeItemRef,
+    rect: rangePillRect,
+  } = useGlidingIndicator<"7d" | "30d" | "all">(timeRange, []);
   const totalMinutesNum = currentStats.courseBreakdown.reduce((acc, c) => acc + c.minutes, 0);
 
   return (
-    <div className="space-y-6 w-full max-w-6xl mx-auto pb-12 select-none animate-in fade-in duration-200">
+    <div className="space-y-6 w-full max-w-6xl mx-auto pb-12 select-none motion-view-enter">
       {/* Top Header & Range Filters */}
       <div className="apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
         <div className="absolute -right-16 -top-16 w-56 h-56 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -240,17 +248,34 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Liquid Glass Filter Segmented Pill */}
-        <div className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto shadow-inner">
+        <div
+          ref={rangeDockRef as React.RefObject<HTMLDivElement>}
+          className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto shadow-inner"
+        >
+          {rangePillRect.ready && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${rangePillRect.left}px, ${rangePillRect.top}px, 0)`,
+                width: `${rangePillRect.width}px`,
+                height: `${rangePillRect.height}px`,
+                transition:
+                  "transform 220ms cubic-bezier(0.22, 1.12, 0.36, 1), width 200ms cubic-bezier(0.22, 1.12, 0.36, 1)",
+              }}
+              className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-md z-0 will-change-transform"
+            />
+          )}
           {(["7d", "30d", "all"] as const).map((range) => {
             const isActive = timeRange === range;
             return (
               <button
+                ref={setRangeItemRef(range)}
                 key={range}
                 type="button"
                 onClick={() => setTimeRange(range)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? "apple-liquid-glass-active text-indigo-300 shadow-md"
+                    ? "text-indigo-300"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -289,8 +314,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             <Zap className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold font-mono tracking-tight text-white">
-              {currentStats.totalBlocks}
+            <span className="text-3xl font-bold font-mono tabular-nums tracking-tight text-white">
+              {animatedBlocks}
             </span>
             <span className="text-xs font-semibold text-zinc-400">sprints</span>
           </div>
@@ -305,8 +330,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             <Flame className="w-4 h-4 text-amber-400" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold font-mono tracking-tight text-amber-300">
-              {continuity.currentStreak}
+            <span className="text-3xl font-bold font-mono tabular-nums tracking-tight text-amber-300">
+              {animatedStreak}
             </span>
             <span className="text-xs font-semibold text-zinc-400">days</span>
           </div>
