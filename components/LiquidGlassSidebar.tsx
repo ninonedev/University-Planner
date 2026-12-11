@@ -323,18 +323,18 @@ export default function LiquidGlassSidebar({
                     />
                   </div>
 
-                  {folders.length === 0 ? (
-                    <div className="text-[11px] text-zinc-500 pl-6 py-1">No folders yet.</div>
+                  {folders.length === 0 && pages.filter((p) => !p.folderId).length === 0 ? (
+                    <div className="text-[11px] text-zinc-500 pl-6 py-1">No folders or notes yet.</div>
                   ) : (
                     <div className="relative pl-1">
-                      {/* Vertical continuous trunk line for folders */}
+                      {/* Vertical continuous trunk line for folders & notes */}
                       <div className="absolute left-[17px] top-0 bottom-3 w-[1.5px] bg-white/10" />
 
                       {/* Quick / Unfiled Notes Folder */}
                       {(() => {
                         const unfiled = pages.filter((p) => !p.folderId);
                         if (unfiled.length === 0) return null;
-                        const isExpanded = !!expandedFolders["unfiled_notes"];
+                        const isExpanded = expandedFolders["unfiled_notes"] ?? true;
 
                         return (
                           <div className="relative">
@@ -344,7 +344,7 @@ export default function LiquidGlassSidebar({
                               onClick={() => {
                                 setExpandedFolders((prev) => ({
                                   ...prev,
-                                  unfiled_notes: !prev.unfiled_notes,
+                                  unfiled_notes: !(prev.unfiled_notes ?? true),
                                 }));
                                 if (unfiled.length > 0 && onSelectPage) {
                                   setActiveTab("notes");
@@ -354,6 +354,9 @@ export default function LiquidGlassSidebar({
                             >
                               <div className="relative w-7 h-7 shrink-0 flex items-center">
                                 <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
+                                {folders.length === 0 && !isExpanded && (
+                                  <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[#0d0d11]" />
+                                )}
                               </div>
 
                               <div className="flex-1 flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-white/[0.06] transition group/row min-w-0">
@@ -377,7 +380,7 @@ export default function LiquidGlassSidebar({
                                       e.stopPropagation();
                                       setExpandedFolders((prev) => ({
                                         ...prev,
-                                        unfiled_notes: !prev.unfiled_notes,
+                                        unfiled_notes: !(prev.unfiled_notes ?? true),
                                       }));
                                     }}
                                     className="p-1 rounded-lg text-zinc-400 hover:text-white transition cursor-pointer"
