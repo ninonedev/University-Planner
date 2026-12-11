@@ -2814,14 +2814,43 @@ Return JSON array with properties:
       setSettingsTab("data");
       setIsSettingsModalOpen(true);
     };
+    const handleAutoBackupDone = () => {
+      triggerInAppNotification(
+        "Weekly Auto-Backup Saved",
+        "Workspace archive saved to Documents/UniPlanner/backups.",
+        "info"
+      );
+    };
     window.addEventListener("uni_planner_open_backups", handleOpenBackupsTab);
+    window.addEventListener("uni_planner_auto_backup_done", handleAutoBackupDone);
     window.addEventListener("keydown", handleSettingsShortcut);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("uni_planner_open_backups", handleOpenBackupsTab);
+      window.removeEventListener("uni_planner_auto_backup_done", handleAutoBackupDone);
       window.removeEventListener("keydown", handleSettingsShortcut);
       window.removeEventListener("keydown", handleKeyDown);
     };
+  }, []);
+
+  // Check once per session if backup is >7 days overdue (e.g. web mode or missed auto-backup)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const manualTs = Number(localStorage.getItem("uni_planner_last_backup_at") || "0");
+        const autoTs = Number(localStorage.getItem("uni_planner_last_auto_backup_ts") || "0");
+        const latestTs = Math.max(manualTs, autoTs);
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        if (latestTs > 0 && Date.now() - latestTs > sevenDaysMs) {
+          triggerInAppNotification(
+            "Backup Overdue",
+            "Over 7 days since your last workspace backup. Click the green drive icon to export.",
+            "info"
+          );
+        }
+      } catch {}
+    }, 4500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Global Escape handler: close top-level modals & prevent macOS fullscreen exit
@@ -4106,7 +4135,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 title={
                   saveStatus === "saving"
                     ? "Saving changes... (Click for Data & Backups)"
-                    : "All changes saved to disk · Open Data & Backups"
+                    : "All changes saved · Weekly auto-backups active (Open Data & Backups)"
                 }
                 className="flex items-center justify-center w-7 h-7 rounded-xl apple-liquid-pill hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer"
               >

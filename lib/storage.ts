@@ -809,6 +809,9 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
     });
 
     localStorage.setItem(LAST_AUTO_BACKUP_KEY, String(now));
+    localStorage.setItem("uni_planner_last_backup_at", String(now));
+    window.dispatchEvent(new Event("uni_planner_backup_updated"));
+    window.dispatchEvent(new CustomEvent("uni_planner_auto_backup_done", { detail: { fileName: backupFileName } }));
     console.log("[AutoBackup] Successfully created comprehensive multi-workspace backup:", backupFileName);
 
     // 6. Prune old backups (keep latest 4)
