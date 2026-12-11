@@ -196,11 +196,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   onChangeDocRef.current = onChangeDoc;
   const modeRef = useRef<"edit" | "preview">("edit");
   const [mode, setMode] = useState<"edit" | "preview">(() => {
-  const {
-    containerRef: editorModeDockRef,
-    setItemRef: setEditorModeItemRef,
-    rect: editorModePillRect,
-  } = useGlidingIndicator<"edit" | "preview">(mode, []);
     if (typeof window !== "undefined") {
       // If we are on a lecture page or split view is in URL/DOM, default to edit
       const isLecture = window.location.pathname.includes("/lecture");
@@ -755,6 +750,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       }
     }
   };
+
 
   const {
     containerRef: editorModeDockRef,
