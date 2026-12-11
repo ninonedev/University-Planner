@@ -11,7 +11,12 @@ interface MoodleSyncModalProps {
 }
 
 export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: MoodleSyncModalProps) {
-  const [urlInput, setUrlInput] = useState("");
+  const [urlInput, setUrlInput] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("uni_planner_last_webcal_url") || "";
+    }
+    return "";
+  });
   const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -47,24 +52,59 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
   };
 
   const handleSyncFromUrl = async () => {
-    if (!urlInput.trim()) return;
+    const rawUrl = urlInput.trim();
+    if (!rawUrl) return;
     setLoading(true);
     setErrorMsg(null);
+
     try {
-      const targetUrl = urlInput.trim().replace(/^webcal:\/\//i, "https://");
-      const res = await fetch(targetUrl);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      const targetUrl = rawUrl.replace(/^webcals?:\/\//i, "https://");
+      let text = "";
+
+      const tauriInvoke =
+        typeof window !== "undefined" ? (window as any).__TAURI_INTERNALS__?.invoke : null;
+
+      if (typeof tauriInvoke === "function") {
+        // Native macOS/desktop fetch via Rust (completely bypasses browser CORS)
+        text = await tauriInvoke("fetch_webcal_ics", { url: targetUrl });
+      } else {
+        // Browser / localhost:3000: try direct fetch first, then CORS-safe fallbacks
+        const candidateUrls = [
+          targetUrl,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+          `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+        ];
+        let lastErr: unknown = null;
+        for (const candidate of candidateUrls) {
+          try {
+            const res = await fetch(candidate);
+            if (!res.ok) continue;
+            const body = await res.text();
+            if (body && body.includes("BEGIN:VCALENDAR")) {
+              text = body;
+              break;
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        if (!text) {
+          throw lastErr || new Error("Could not fetch calendar feed");
+        }
       }
-      const text = await res.text();
+
       if (!text.includes("BEGIN:VCALENDAR")) {
         setErrorMsg("Feed URL returned a web page instead of an .ics calendar (login may be required). Download the .ics file and drop it above.");
         return;
       }
+
+      try {
+        localStorage.setItem("uni_planner_last_webcal_url", rawUrl);
+      } catch {}
+
       handleProcessIcsText(text);
-      setUrlInput("");
     } catch {
-      setErrorMsg("Direct URL fetch failed (CORS or authentication required). Download the .ics file from Moodle/Canvas and drop it above.");
+      setErrorMsg("Could not fetch calendar feed. Verify your KUSSS/Moodle link is valid or drop the downloaded .ics file above.");
     } finally {
       setLoading(false);
     }
@@ -150,9 +190,10 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="webcal://moodle.youruni.edu/calendar/export..."
+              placeholder="https://www.kusss.jku.at/kusss/published-calendar.action?token=..."
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") handleSyncFromUrl(); }}
               className="flex-1 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] outline-none focus:border-blue-500 font-mono"
             />
             <button
