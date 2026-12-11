@@ -272,7 +272,7 @@ body {
    Obsidian Liquid Glass Motion System (160ms–220ms, Interruptible Physics)
    ========================================================================== */
 :root {
-  --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-glide: cubic-bezier(0.25, 1, 0.35, 1);
   --duration-fast: 160ms;
@@ -415,7 +415,7 @@ body {
 }
 
 .motion-view-enter {
-  animation: lg-view-enter 175ms var(--ease-out-expo) both;
+  animation: lg-view-enter 250ms var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
