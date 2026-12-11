@@ -147,6 +147,11 @@ export default function PlannerView({
     setItemRef: setLayoutItemRef,
     rect: layoutPillRect,
   } = useGlidingIndicator<"board" | "month" | "list">(plannerLayout, []);
+  const {
+    containerRef: priorityDockRef,
+    setItemRef: setPriorityItemRef,
+    rect: priorityPillRect,
+  } = useGlidingIndicator<Priority>(newPriority, []);
   const [activePickerTaskId, setActivePickerTaskId] = useState<string | null>(null);
   const [pickerTab, setPickerTab] = useState<"notes" | "books">("notes");
   const [searchQuery, setSearchQuery] = useState("");
@@ -830,19 +835,42 @@ export default function PlannerView({
             )}
           </div>
 
-          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10">
+          <div
+            ref={priorityDockRef as React.RefObject<HTMLDivElement>}
+            className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md"
+          >
+            {priorityPillRect.ready && (
+              <div
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${priorityPillRect.left}px, ${priorityPillRect.top}px, 0)`,
+                  width: `${priorityPillRect.width}px`,
+                  height: `${priorityPillRect.height}px`,
+                  transition:
+                    "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease",
+                }}
+                className={`pointer-events-none absolute top-0 left-0 rounded-xl border z-0 will-change-transform ${
+                  newPriority === "high"
+                    ? "bg-rose-500/30 border-rose-500/50 shadow-[0_0_14px_rgba(244,63,94,0.28)]"
+                    : newPriority === "medium"
+                    ? "bg-amber-500/30 border-amber-500/50 shadow-[0_0_14px_rgba(245,158,11,0.25)]"
+                    : "bg-emerald-500/30 border-emerald-500/50 shadow-[0_0_14px_rgba(16,185,129,0.25)]"
+                }`}
+              />
+            )}
             {(["low", "medium", "high"] as Priority[]).map((p) => (
               <button
+                ref={setPriorityItemRef(p)}
                 key={p}
                 type="button"
                 onClick={() => setNewPriority(p)}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                className={`relative z-10 px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider transition-colors duration-200 cursor-pointer ${
                   newPriority === p
                     ? p === "high"
-                      ? "bg-rose-500/30 text-rose-300 border border-rose-500/50"
+                      ? "text-rose-200"
                       : p === "medium"
-                      ? "bg-amber-500/30 text-amber-300 border border-amber-500/50"
-                      : "bg-emerald-500/30 text-emerald-300 border border-emerald-500/50"
+                      ? "text-amber-200"
+                      : "text-emerald-200"
                     : "text-zinc-500 hover:text-zinc-300"
                 }`}
               >
