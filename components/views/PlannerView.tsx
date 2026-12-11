@@ -357,8 +357,27 @@ export default function PlannerView({
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
       {/* Morning Today Briefing Strip */}
-      {!briefingDismissed && (
-        <div className="px-4 py-3 rounded-2xl apple-liquid-panel border border-indigo-400/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
+      <div
+        aria-hidden={briefingDismissed}
+        style={{
+          transition:
+            "grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease, margin-bottom 360ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        className={`grid ${
+          briefingDismissed
+            ? "grid-rows-[0fr] opacity-0 -mb-6 pointer-events-none"
+            : "grid-rows-[1fr] opacity-100 mb-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div
+            style={{
+              transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+            className={`px-4 py-3 rounded-2xl apple-liquid-panel border border-indigo-400/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden ${
+              briefingDismissed ? "-translate-y-2" : "translate-y-0"
+            }`}
+          >
           <div className="pointer-events-none absolute -left-10 -top-10 w-36 h-36 rounded-full bg-indigo-500/15 blur-2xl" />
           <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-semibold">
@@ -424,14 +443,16 @@ export default function PlannerView({
             <button
               type="button"
               onClick={() => setBriefingDismissed(true)}
+              tabIndex={briefingDismissed ? -1 : 0}
               className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
               title="Dismiss briefing"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Top Glass Control Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative z-30">
