@@ -762,7 +762,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   return (
     <div className="w-full flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3 p-2 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl mb-3 shadow-md">
+      <div className="inline-flex items-center w-fit p-1.5 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl mb-3 shadow-md">
         <div
           ref={editorModeDockRef as React.RefObject<HTMLDivElement>}
           className="relative flex items-center shrink-0 p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner"
@@ -785,7 +785,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             type="button"
             onClick={() => handleToggleMode("edit")}
             className={
-              "relative z-10 whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
+              "relative z-10 whitespace-nowrap shrink-0 px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
               (mode === "edit" ? "text-white" : "text-zinc-400 hover:text-white")
             }
           >
@@ -796,14 +796,14 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             type="button"
             onClick={() => handleToggleMode("preview")}
             className={
-              "relative z-10 whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
+              "relative z-10 whitespace-nowrap shrink-0 px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
               (mode === "preview" ? "text-white" : "text-zinc-400 hover:text-white")
             }
           >
             Study Mode
           </button>
         </div>
-        <div className="flex items-center gap-2.5 pr-2 min-w-0">
+        <div className="hidden">
           <input
             ref={photoInputRef}
             type="file"
@@ -830,9 +830,6 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
               }
             }}
           />
-          <span className="hidden sm:inline text-xs font-mono text-zinc-400 select-none truncate">
-            {mode === "preview" ? "Study Mode: Rendered formulas & clean reading" : "Lecture Mode: Fast note-taking & Markdown editing"}
-          </span>
         </div>
       </div>
 
