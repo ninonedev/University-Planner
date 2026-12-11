@@ -3326,6 +3326,12 @@ const nextExamTopic = useMemo(() => {
   const handleProcessPdfSlides = async () => {
     if (!pdfFile) return;
 
+    const geminiKey = getActiveGeminiKey();
+    if (!geminiKey) {
+      triggerInAppNotification("API Key Required", "Add your Gemini API key to structure lecture slides.", "info");
+      return;
+    }
+
     setPdfExtracting(true);
     let extractedText = "";
 
@@ -3341,8 +3347,6 @@ const nextExamTopic = useMemo(() => {
     setPdfProcessingAi(true);
 
     try {
-      const geminiKey = getActiveGeminiKey();
-      if (!geminiKey) return;
       const ai = new GoogleGenAI({
         apiKey: geminiKey,
       });
@@ -7249,6 +7253,76 @@ Rules:
               <input id="pdf-file-picker" type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPdfFile(f); }} />
               {pdfFile ? <span className="text-xs font-semibold text-[var(--text-main)]">{pdfFile.name}</span> : <span className="text-xs text-[var(--text-main)]">Click or drop a PDF slide deck</span>}
             </div>
+            {(() => {
+              const s = loadAISettings();
+              const hasKey = Boolean((s.provider === "gemini" && s.apiKey) || s.savedKeys?.gemini);
+              if (hasKey) return null;
+              return (
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-amber-200">
+                      Gemini API key required to generate structured notes
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsAiSettingsOpen(true)}
+                      className="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 underline underline-offset-2 cursor-pointer shrink-0"
+                    >
+                      Full AI Settings
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="password"
+                      placeholder="Paste Gemini API key (AIza...)"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          const val = (e.currentTarget.value || "").trim();
+                          if (!val) return;
+                          const cur = loadAISettings();
+                          saveAISettings({
+                            ...cur,
+                            provider: "gemini",
+                            apiKey: val,
+                            savedKeys: { ...(cur.savedKeys || {}), gemini: val },
+                          });
+                          setAiApiKey(val);
+                          setSavedApiKeys((prev) => ({ ...prev, gemini: val }));
+                          triggerInAppNotification("API Key Saved", "Gemini API key saved. Generating lecture note...", "info");
+                          if (pdfFile) handleProcessPdfSlides();
+                        }
+                      }}
+                      id="inline-pdf-gemini-key"
+                      className="flex-1 apple-liquid-pill px-3 py-1.5 rounded-xl text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-400/60"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const inputEl = document.getElementById("inline-pdf-gemini-key") as HTMLInputElement | null;
+                        const val = (inputEl?.value || "").trim();
+                        if (!val) {
+                          setIsAiSettingsOpen(true);
+                          return;
+                        }
+                        const cur = loadAISettings();
+                        saveAISettings({
+                          ...cur,
+                          provider: "gemini",
+                          apiKey: val,
+                          savedKeys: { ...(cur.savedKeys || {}), gemini: val },
+                        });
+                        setAiApiKey(val);
+                        setSavedApiKeys((prev) => ({ ...prev, gemini: val }));
+                        triggerInAppNotification("API Key Saved", "Gemini API key saved.", "info");
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+                    >
+                      Save Key
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="px-3.5 py-1.5 rounded-lg bg-[#2B2B2B] text-[var(--text-main)] text-xs cursor-pointer">Cancel</button>
               <button onClick={handleProcessPdfSlides} disabled={!pdfFile || pdfExtracting || pdfProcessingAi} className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
