@@ -1,3 +1,4 @@
+import { useGlidingIndicator } from "@/lib/motion";
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
@@ -139,6 +140,11 @@ export default function PlannerView({
   pages = [],
   handleDeleteTask,
 }: PlannerViewProps) {
+  const {
+    containerRef: layoutDockRef,
+    setItemRef: setLayoutItemRef,
+    rect: layoutPillRect,
+  } = useGlidingIndicator<"board" | "month" | "list">(plannerLayout, []);
   const [activePickerTaskId, setActivePickerTaskId] = useState<string | null>(null);
   const [pickerTab, setPickerTab] = useState<"notes" | "books">("notes");
   const [searchQuery, setSearchQuery] = useState("");
@@ -425,13 +431,30 @@ export default function PlannerView({
             </select>
           </div>
 
-          <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+          <div
+            ref={layoutDockRef as React.RefObject<HTMLDivElement>}
+            className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md"
+          >
+            {layoutPillRect.ready && (
+              <div
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${layoutPillRect.left}px, ${layoutPillRect.top}px, 0)`,
+                  width: `${layoutPillRect.width}px`,
+                  height: `${layoutPillRect.height}px`,
+                  transition:
+                    "transform 220ms cubic-bezier(0.22, 1.12, 0.36, 1), width 200ms cubic-bezier(0.22, 1.12, 0.36, 1)",
+                }}
+                className="pointer-events-none absolute top-0 left-0 rounded-xl bg-emerald-600 shadow-md shadow-emerald-600/30 z-0 will-change-transform"
+              />
+            )}
             <button
+              ref={setLayoutItemRef("month")}
               type="button"
               onClick={() => setPlannerLayout("month")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                 plannerLayout === "month"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  ? "text-white"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -439,11 +462,12 @@ export default function PlannerView({
               <span>Month</span>
             </button>
             <button
+              ref={setLayoutItemRef("board")}
               type="button"
               onClick={() => setPlannerLayout("board")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                 plannerLayout === "board"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  ? "text-white"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -451,11 +475,12 @@ export default function PlannerView({
               <span>Board</span>
             </button>
             <button
+              ref={setLayoutItemRef("list")}
               type="button"
               onClick={() => setPlannerLayout("list")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                 plannerLayout === "list"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                  ? "text-white"
                   : "text-zinc-400 hover:text-white"
               }`}
             >

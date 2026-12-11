@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useAnimatedNumber, useGlidingIndicator } from "@/lib/motion";
 import {
   Plus,
   Calendar,
@@ -70,6 +71,7 @@ export default function TodosView({
 }: TodosViewProps) {
   const [activePickerTodoId, setActivePickerTodoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [burstTodoId, setBurstTodoId] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
 
   const completedCount = quickTodos.filter((t) => t.done).length;
@@ -77,6 +79,16 @@ export default function TodosView({
     quickTodos.length > 0
       ? Math.round((completedCount / quickTodos.length) * 100)
       : 0;
+  const animatedProgress = useAnimatedNumber(progressPercent, 240);
+  const {
+    containerRef: filterDockRef,
+    setItemRef: setFilterItemRef,
+    rect: filterPillRect,
+  } = useGlidingIndicator<"all" | "active" | "completed">(todoFilter, [
+    quickTodos.length,
+    incompleteTodosCount,
+    completedCount,
+  ]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -153,44 +165,63 @@ export default function TodosView({
 
       {/* Controls: Filter Pills & Progress Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl apple-liquid-panel">
-        <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 self-start sm:self-auto shadow-inner">
+        <div
+          ref={filterDockRef as React.RefObject<HTMLDivElement>}
+          className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 self-start sm:self-auto shadow-inner"
+        >
+          {filterPillRect.ready && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${filterPillRect.left}px, ${filterPillRect.top}px, 0)`,
+                width: `${filterPillRect.width}px`,
+                height: `${filterPillRect.height}px`,
+                transition:
+                  "transform 220ms cubic-bezier(0.22, 1.12, 0.36, 1), width 200ms cubic-bezier(0.22, 1.12, 0.36, 1)",
+              }}
+              className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-md z-0 will-change-transform"
+            />
+          )}
           <button
+            ref={setFilterItemRef("all")}
             type="button"
             onClick={() => setTodoFilter("all")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-    todoFilter === "all"
-      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
-  }`}
+            className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 cursor-pointer ${
+              todoFilter === "all"
+                ? "text-white font-semibold"
+                : "font-medium text-zinc-400 hover:text-white"
+            }`}
           >
             All <span className="opacity-70 font-mono text-[11px] ml-1">({quickTodos.length})</span>
           </button>
           <button
+            ref={setFilterItemRef("active")}
             type="button"
             onClick={() => setTodoFilter("active")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-    todoFilter === "active"
-      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
-  }`}
+            className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 cursor-pointer ${
+              todoFilter === "active"
+                ? "text-white font-semibold"
+                : "font-medium text-zinc-400 hover:text-white"
+            }`}
           >
             Active <span className="opacity-70 font-mono text-[11px] ml-1">({incompleteTodosCount})</span>
           </button>
           <button
+            ref={setFilterItemRef("completed")}
             type="button"
             onClick={() => setTodoFilter("completed")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-    todoFilter === "completed"
-      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-      : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
-  }`}
+            className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 cursor-pointer ${
+              todoFilter === "completed"
+                ? "text-white font-semibold"
+                : "font-medium text-zinc-400 hover:text-white"
+            }`}
           >
             Completed <span className="opacity-70 font-mono text-[11px] ml-1">({completedCount})</span>
           </button>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-mono text-zinc-400">
-          <span className="text-zinc-300 font-semibold">{progressPercent}%</span>
+          <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
           <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
               className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-sm"
@@ -236,16 +267,24 @@ export default function TodosView({
                 {/* Main Task Row */}
                 <div className="flex items-start sm:items-center justify-between gap-3">
                   <div
-                    onClick={() => handleToggleQuickTodo(todo.id)}
+                    onClick={() => {
+                      if (!todo.done) {
+                        setBurstTodoId(todo.id);
+                        window.setTimeout(() => setBurstTodoId((prev) => (prev === todo.id ? null : prev)), 360);
+                      }
+                      handleToggleQuickTodo(todo.id);
+                    }}
                     className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0 cursor-pointer select-none"
                   >
                     <button
                       type="button"
                       aria-label={todo.done ? "Mark as incomplete" : "Mark as complete"}
-                      className="mt-0.5 sm:mt-0 shrink-0 transition-transform active:scale-90 cursor-pointer"
+                      className={`mt-0.5 sm:mt-0 shrink-0 rounded-full transition-transform active:scale-90 cursor-pointer ${
+                        burstTodoId === todo.id ? "motion-burst" : ""
+                      }`}
                     >
                       {todo.done ? (
-                        <CheckCircle2 className="w-5 h-5 text-teal-400 transition-colors" />
+                        <CheckCircle2 className="w-5 h-5 text-teal-400 transition-colors motion-peak-check" />
                       ) : (
                         <Circle className="w-5 h-5 text-zinc-500 hover:text-teal-400 transition-colors" />
                       )}
