@@ -1,5 +1,6 @@
 "use client";
 
+import { saveBookToDB, getAllBooksFromDB, type StoredBook } from "@/lib/pdfStorage";
 import { getVaultSnapshots } from "@/lib/storage";
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
@@ -26,6 +27,8 @@ import {
   Check,
   CheckCircle2,
   Trash2,
+  FileText,
+  X,
 } from "lucide-react";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import type { EditorHandle } from "@/components/Editor";
@@ -62,6 +65,7 @@ export interface PageDoc {
   folderId?: string;
   color?: string;
   linkedTaskId?: string;
+  linkedBookIds?: string[];
 }
 
 export interface NoteFolder {
@@ -79,6 +83,8 @@ export interface TaskItem {
 }
 
 interface NotesViewProps {
+  workspaceId?: string;
+  onUpdatePageLinkedBooks?: (pageId: string, bookIds: string[]) => void;
   activePage: PageDoc | undefined;
   showWordCountHUD?: boolean;
   autoPair?: boolean;
@@ -133,6 +139,8 @@ const TEMPLATES = [
 ];
 
 export default function NotesView({
+  workspaceId = "ws_default",
+  onUpdatePageLinkedBooks,
   showWordCountHUD = true,
   autoPair = true,
 
@@ -161,6 +169,67 @@ export default function NotesView({
   const rightPanelOpen = controlledRightPanelOpen !== undefined ? controlledRightPanelOpen : localRightPanelOpen;
   const setRightPanelOpen = setControlledRightPanelOpen || setLocalRightPanelOpen;
   const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
+  const [isResourcePdfDragging, setIsResourcePdfDragging] = useState(false);
+  const [linkedBooks, setLinkedBooks] = useState<StoredBook[]>([]);
+  const resourcePdfInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    const bookIds = activePage?.linkedBookIds || [];
+    if (bookIds.length === 0) {
+      setLinkedBooks([]);
+      return;
+    }
+    getAllBooksFromDB(workspaceId)
+      .then((all) => {
+        if (!cancelled) {
+          setLinkedBooks(all.filter((b) => !b.trashed && bookIds.includes(b.id)));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage?.id, activePage?.linkedBookIds, workspaceId]);
+
+  const handleAttachPdfFiles = async (fileList: FileList | File[]) => {
+    if (!activePage) return;
+    const files = Array.from(fileList).filter(
+      (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
+    );
+    if (files.length === 0) return;
+
+    const existingIds = activePage.linkedBookIds || [];
+    const newlyCreatedIds: string[] = [];
+    const newlyCreatedBooks: StoredBook[] = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const newBook: StoredBook = {
+        workspaceId,
+        id: `book-note-${Date.now()}-${i}`,
+        name: file.name.replace(/\.pdf$/i, ""),
+        folderId: "general",
+        sizeBytes: file.size,
+        uploadedAt: new Date().toLocaleDateString(),
+        blob: file,
+        fileType: "pdf",
+      };
+      await saveBookToDB(newBook);
+      newlyCreatedIds.push(newBook.id);
+      newlyCreatedBooks.push(newBook);
+    }
+
+    const updatedIds = Array.from(new Set([...existingIds, ...newlyCreatedIds]));
+    onUpdatePageLinkedBooks?.(activePage.id, updatedIds);
+    setLinkedBooks((prev) => [...prev, ...newlyCreatedBooks]);
+
+    // Open the first dropped PDF directly in Split View beside this note
+    const firstId = newlyCreatedIds[0];
+    if (firstId) {
+      window.dispatchEvent(new CustomEvent("uni_planner_open_split_book", { detail: { bookId: firstId } }));
+    }
+  };
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
   const [colorMenuOpen, setColorMenuOpen] = useState(false);
@@ -818,8 +887,99 @@ export default function NotesView({
                     </div>
                   )}
 
-                  <div className="p-3 rounded-2xl border border-dashed border-white/10 text-center text-xs text-zinc-400">
-                    <span>Drop PDFs or lecture slides to link to this page</span>
+                  {linkedBooks.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-1 font-bold">
+                        Attached PDFs ({linkedBooks.length})
+                      </span>
+                      {linkedBooks.map((book) => (
+                        <div
+                          key={book.id}
+                          className="p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-indigo-400/40 transition flex items-center justify-between gap-2 group"
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              window.dispatchEvent(
+                                new CustomEvent("uni_planner_open_split_book", { detail: { bookId: book.id } })
+                              )
+                            }
+                            className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                            title="Open in Split View"
+                          >
+                            <FileText className="w-4 h-4 text-rose-400 shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-medium text-white truncate group-hover:text-indigo-200 transition">
+                                {book.name}.pdf
+                              </div>
+                              <div className="text-[10px] text-zinc-400">Click to open in Split View</div>
+                            </div>
+                          </button>
+                          {activePage && onUpdatePageLinkedBooks && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = (activePage.linkedBookIds || []).filter((id) => id !== book.id);
+                                onUpdatePageLinkedBooks(activePage.id, next);
+                                setLinkedBooks((prev) => prev.filter((b) => b.id !== book.id));
+                              }}
+                              className="p-1 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-white/10 transition cursor-pointer shrink-0"
+                              title="Unlink PDF from page"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      e.dataTransfer.dropEffect = "copy";
+                      if (!isResourcePdfDragging) setIsResourcePdfDragging(true);
+                    }}
+                    onDragLeave={(e) => {
+                      e.stopPropagation();
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        setIsResourcePdfDragging(false);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsResourcePdfDragging(false);
+                      if (e.dataTransfer.files?.length) {
+                        handleAttachPdfFiles(e.dataTransfer.files);
+                      }
+                    }}
+                    onClick={() => resourcePdfInputRef.current?.click()}
+                    className={`p-4 rounded-2xl border border-dashed text-center text-xs transition cursor-pointer ${
+                      isResourcePdfDragging
+                        ? "border-indigo-400 bg-indigo-500/20 text-white scale-[1.01] shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                        : "border-white/15 hover:border-indigo-400/50 hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    <input
+                      ref={resourcePdfInputRef}
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files?.length) {
+                          handleAttachPdfFiles(e.target.files);
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                    <span>
+                      {isResourcePdfDragging
+                        ? "Release to link PDF & open Split View"
+                        : "Drop PDFs or lecture slides here (or click) to link to this page"}
+                    </span>
                   </div>
                 </div>
               )}

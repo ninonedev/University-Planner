@@ -248,6 +248,7 @@ interface PageDoc {
   folderId?: string;
   color?: string;
   linkedTaskId?: string;
+  linkedBookIds?: string[];
   workspaceId?: string;
 }
 
@@ -3289,6 +3290,27 @@ const nextExamTopic = useMemo(() => {
     setSelectedDate(next);
   };
 
+  // Prevent browser/WebView from opening dropped PDFs/files over the entire app window
+  useEffect(() => {
+    const preventWindowFileDrop = (e: DragEvent) => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("dragover", preventWindowFileDrop);
+    window.addEventListener("drop", preventWindowFileDrop);
+    return () => {
+      window.removeEventListener("dragover", preventWindowFileDrop);
+      window.removeEventListener("drop", preventWindowFileDrop);
+    };
+  }, []);
+
+  const handleUpdatePageLinkedBooks = (pageId: string, bookIds: string[]) => {
+    setPages((prev) =>
+      prev.map((p) => (p.id === pageId ? { ...p, linkedBookIds: bookIds } : p))
+    );
+  };
+
   const onDragStart = (taskId: string) => setDraggedTaskId(taskId);
   const onDropDay = (targetDateStr: string, explicitTaskId?: string) => {
     const resolvedId = explicitTaskId || draggedTaskId;
@@ -4422,6 +4444,8 @@ handleJumpToPage={handleJumpToPage}
             {activeTab === "notes" && (
               <NotesView
                 key={`${activePage?.id || "note"}-${noteRestoreKey}`}
+                workspaceId={activeWorkspace?.id || "ws_default"}
+                onUpdatePageLinkedBooks={handleUpdatePageLinkedBooks}
                 showWordCountHUD={editorWordCountHUD}
                 autoPair={editorAutoPair}
                 activePage={activePage}

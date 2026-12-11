@@ -84,6 +84,25 @@ export default function LectureWorkspace({ children, noteId }: { children: React
     };
   }, [layoutMode]);
 
+  useEffect(() => {
+    const handleOpenSplitBook = (e: Event) => {
+      const detail = (e as CustomEvent<{ bookId?: string }>).detail;
+      if (detail?.bookId) {
+        try {
+          localStorage.setItem("uni_planner_active_book_id", detail.bookId);
+        } catch {}
+      }
+      setLayoutMode("split");
+      setTimeout(() => {
+        if (detail?.bookId) {
+          window.dispatchEvent(new CustomEvent("uni_planner_open_book", { detail: { bookId: detail.bookId } }));
+        }
+      }, 80);
+    };
+    window.addEventListener("uni_planner_open_split_book", handleOpenSplitBook);
+    return () => window.removeEventListener("uni_planner_open_split_book", handleOpenSplitBook);
+  }, []);
+
   const handleModeChange = (newMode: LayoutMode) => {
     if (notesContainerRef.current && layoutMode !== "book-only") {
       notesScrollTopRef.current = notesContainerRef.current.scrollTop;
