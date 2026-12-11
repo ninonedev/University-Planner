@@ -749,7 +749,7 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<boolean> {
   if (!isTauri() || typeof window === "undefined") return false;
 
-  const lastRun = parseInt(localStorage.getItem(LAST_AUTO_BACKUP_KEY) || "0", 10);
+  let lastRun = parseInt(localStorage.getItem(LAST_AUTO_BACKUP_KEY) || "0", 10);
   const now = Date.now();
 
   if (!force && now - lastRun < SEVEN_DAYS_MS) {
@@ -758,6 +758,38 @@ export async function runAutomatedWeeklyBackup(force: boolean = false): Promise<
 
   try {
     const { writeTextFile, writeFile, readDir, readTextFile, remove, BaseDirectory } = await import("@tauri-apps/plugin-fs");
+
+    // Also verify actual backup files on disk so origin switches (dev vs .app) never trigger duplicate backups
+    if (!force) {
+      try {
+        const existingEntries = await readDir(BACKUPS_DIR, { baseDir: BaseDirectory.Document });
+        let latestDiskTs = 0;
+        for (const entry of existingEntries) {
+          if (!entry.isFile || !entry.name.startsWith("backup_") || !entry.name.endsWith(".zip")) continue;
+          const tsMatch = entry.name.match(/_(\d{13})\.zip$/);
+          if (tsMatch) {
+            latestDiskTs = Math.max(latestDiskTs, Number(tsMatch[1]));
+          } else {
+            const dateMatch = entry.name.match(/^backup_(\d{4}-\d{2}-\d{2})/);
+            if (dateMatch) {
+              const parsed = Date.parse(dateMatch[1] + "T00:00:00");
+              if (!Number.isNaN(parsed)) latestDiskTs = Math.max(latestDiskTs, parsed);
+            }
+          }
+        }
+        if (latestDiskTs > lastRun) {
+          lastRun = latestDiskTs;
+          localStorage.setItem(LAST_AUTO_BACKUP_KEY, String(latestDiskTs));
+          const manualTs = Number(localStorage.getItem("uni_planner_last_backup_at") || "0");
+          if (latestDiskTs > manualTs) {
+            localStorage.setItem("uni_planner_last_backup_at", String(latestDiskTs));
+          }
+        }
+        if (now - lastRun < SEVEN_DAYS_MS) {
+          return false;
+        }
+      } catch {}
+    }
     const JSZip = (await import("jszip")).default;
     const zip = new JSZip();
 
