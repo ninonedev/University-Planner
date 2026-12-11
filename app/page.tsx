@@ -5157,8 +5157,14 @@ Rules:
 
 {/* TRASH MANAGEMENT MODAL */}
       {isTrashOpen && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-          <div className="apple-liquid-panel rounded-3xl max-w-[38.5rem] w-full p-6 space-y-5 shadow-2xl">
+        <div
+          onClick={() => setIsTrashOpen(false)}
+          className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50 select-none animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 rounded-3xl max-w-[38.5rem] w-full p-6 space-y-5 shadow-[0_24px_64px_rgba(0,0,0,0.85)]"
+          >
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
                 <Trash2 className="w-4 h-4 text-[var(--text-muted)]" />
@@ -5188,7 +5194,7 @@ Rules:
 
             <div className="space-y-3.5 max-h-[22rem] overflow-y-auto overflow-x-hidden pr-3.5 custom-scrollbar">
               {totalTrashCount === 0 ? (
-                <div className="text-center py-8 text-xs text-[#555]">Trash is empty.</div>
+                <div className="text-center py-8 text-xs text-zinc-400">Trash is empty.</div>
               ) : (
                 <>
                   {trashedWorkspaces.length > 0 && (
