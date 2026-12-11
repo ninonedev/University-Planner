@@ -79,6 +79,7 @@ interface LiquidGlassSidebarProps {
   onToggleFolderCollapse?: (folderId: string) => void;
   onRenameFolder?: (folder: any, e: React.MouseEvent) => void;
   onDeletePage?: (pageId: string, e: React.MouseEvent) => void;
+  onMovePageToFolder?: (pageId: string, folderId: string | undefined) => void;
 }
 
 const FOLDER_COLOR_MAP: Record<string, { bg: string; glow: string }> = {
@@ -120,6 +121,7 @@ export default function LiquidGlassSidebar({
   onNoteImported,
   onOpenPdfModal,
   onRenameFolder,
+  onMovePageToFolder,
 }: LiquidGlassSidebarProps) {
   const isWindows = useIsWindows();
   const [collapsed, setCollapsed] = useState(false);
@@ -148,6 +150,8 @@ export default function LiquidGlassSidebar({
     return () => window.removeEventListener("toggle-left-sidebar", onToggle);
   }, []);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+  const [draggedNoteId, setDraggedNoteId] = useState<string | null>(null);
+  const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
   const {
     containerRef: navRef,
     setItemRef: setNavItemRef,
@@ -340,7 +344,30 @@ export default function LiquidGlassSidebar({
                           <div className="relative">
                             {/* FOLDER ROW */}
                             <div
-                              className="relative flex items-center group/item cursor-pointer"
+                              onDragOver={(e) => {
+                                if (!onMovePageToFolder) return;
+                                e.preventDefault();
+                                e.dataTransfer.dropEffect = "move";
+                                if (dragOverFolderId !== "unfiled_notes") setDragOverFolderId("unfiled_notes");
+                              }}
+                              onDragLeave={(e) => {
+                                if (!e.currentTarget.contains(e.relatedTarget as Node) && dragOverFolderId === "unfiled_notes") {
+                                  setDragOverFolderId(null);
+                                }
+                              }}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                const noteId = e.dataTransfer.getData("application/x-uni-note") || draggedNoteId;
+                                setDragOverFolderId(null);
+                                setDraggedNoteId(null);
+                                if (noteId && onMovePageToFolder) {
+                                  onMovePageToFolder(noteId, undefined);
+                                  setExpandedFolders((prev) => ({ ...prev, unfiled_notes: true }));
+                                }
+                              }}
+                              className={`relative flex items-center group/item cursor-pointer rounded-xl transition ${
+                                dragOverFolderId === "unfiled_notes" ? "ring-1 ring-indigo-400/70 bg-indigo-500/15" : ""
+                              }`}
                               onClick={() => {
                                 setExpandedFolders((prev) => ({
                                   ...prev,
@@ -408,12 +435,25 @@ export default function LiquidGlassSidebar({
                                   return (
                                     <div
                                       key={page.id}
+                                      draggable={!!onMovePageToFolder}
+                                      onDragStart={(e) => {
+                                        e.stopPropagation();
+                                        e.dataTransfer.effectAllowed = "move";
+                                        e.dataTransfer.setData("application/x-uni-note", page.id);
+                                        setDraggedNoteId(page.id);
+                                      }}
+                                      onDragEnd={() => {
+                                        setDraggedNoteId(null);
+                                        setDragOverFolderId(null);
+                                      }}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         setActiveTab("notes");
                                         if (onSelectPage) onSelectPage(page.id);
                                       }}
-                                      className="relative flex items-center group/page cursor-pointer"
+                                      className={`relative flex items-center group/page cursor-pointer transition ${
+                                        draggedNoteId === page.id ? "opacity-45" : ""
+                                      }`}
                                     >
                                       <div className="relative w-5 h-6 shrink-0 flex items-center">
                                         <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
@@ -458,7 +498,30 @@ export default function LiquidGlassSidebar({
                           <div key={folder.id} className="relative">
                             {/* FOLDER ROW */}
                             <div
-                              className="relative flex items-center group/item cursor-pointer"
+                              onDragOver={(e) => {
+                                if (!onMovePageToFolder) return;
+                                e.preventDefault();
+                                e.dataTransfer.dropEffect = "move";
+                                if (dragOverFolderId !== folder.id) setDragOverFolderId(folder.id);
+                              }}
+                              onDragLeave={(e) => {
+                                if (!e.currentTarget.contains(e.relatedTarget as Node) && dragOverFolderId === folder.id) {
+                                  setDragOverFolderId(null);
+                                }
+                              }}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                const noteId = e.dataTransfer.getData("application/x-uni-note") || draggedNoteId;
+                                setDragOverFolderId(null);
+                                setDraggedNoteId(null);
+                                if (noteId && onMovePageToFolder) {
+                                  onMovePageToFolder(noteId, folder.id);
+                                  setExpandedFolders((prev) => ({ ...prev, [folder.id]: true }));
+                                }
+                              }}
+                              className={`relative flex items-center group/item cursor-pointer rounded-xl transition ${
+                                dragOverFolderId === folder.id ? "ring-1 ring-indigo-400/70 bg-indigo-500/15" : ""
+                              }`}
                               onClick={() => {
                                 setExpandedFolders((prev) => ({
                                   ...prev,

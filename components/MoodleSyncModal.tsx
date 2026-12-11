@@ -93,9 +93,14 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
           <div
             onDragOver={(e) => {
               e.preventDefault();
-              setIsDragging(true);
+              e.dataTransfer.dropEffect = "copy";
+              if (!isDragging) setIsDragging(true);
             }}
-            onDragLeave={() => setIsDragging(false)}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                setIsDragging(false);
+              }
+            }}
             onDrop={(e) => {
               e.preventDefault();
               setIsDragging(false);

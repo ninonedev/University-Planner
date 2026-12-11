@@ -93,7 +93,7 @@ interface PlannerViewProps {
   currentWeekDays?: Date[];
   monthGridDays: Date[];
   toLocalDateString: (d: Date) => string;
-  onDropDay: (dateStr: string) => void;
+  onDropDay: (dateStr: string, taskId?: string) => void;
   toggleTask: (taskId: string) => void;
   handleJumpToPage?: (pageId: string) => void;
   handleOpenBook?: (bookId: string) => void;
@@ -153,6 +153,9 @@ export default function PlannerView({
     rect: priorityPillRect,
   } = useGlidingIndicator<Priority>(newPriority, []);
   const [activePickerTaskId, setActivePickerTaskId] = useState<string | null>(null);
+  const [draggedPlannerTaskId, setDraggedPlannerTaskId] = useState<string | null>(null);
+  const [dragOverDateStr, setDragOverDateStr] = useState<string | null>(null);
+  const [dragOverPriorityCol, setDragOverPriorityCol] = useState<Priority | null>(null);
   const [pickerTab, setPickerTab] = useState<"notes" | "books">("notes");
   const [searchQuery, setSearchQuery] = useState("");
   const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
@@ -929,13 +932,32 @@ export default function PlannerView({
               const isCurrentMonth = d.getMonth() === selectedDate.getMonth();
               const dayTasks = visibleTasks.filter((t) => t.date === dateStr);
 
+              const isDropTarget = dragOverDateStr === dateStr;
+
               return (
                 <div
                   key={dateStr}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => onDropDay(dateStr)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    if (dragOverDateStr !== dateStr) setDragOverDateStr(dateStr);
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node) && dragOverDateStr === dateStr) {
+                      setDragOverDateStr(null);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const droppedId = e.dataTransfer.getData("text/plain") || draggedPlannerTaskId || undefined;
+                    setDragOverDateStr(null);
+                    setDraggedPlannerTaskId(null);
+                    if (droppedId) onDropDay(dateStr, droppedId);
+                  }}
                   className={`min-h-[105px] p-2 rounded-2xl border transition-all flex flex-col justify-between ${
-                    isToday
+                    isDropTarget
+                      ? "bg-emerald-500/20 border-emerald-400 ring-2 ring-emerald-400/50 scale-[1.01] shadow-[0_0_20px_rgba(16,185,129,0.25)]"
+                      : isToday
                       ? "bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
                       : isCurrentMonth
                       ? "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]"
@@ -962,9 +984,20 @@ export default function PlannerView({
                       <div
                         key={t.id}
                         draggable
-                        onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
+                        onDragStart={(e) => {
+                          e.stopPropagation();
+                          e.dataTransfer.effectAllowed = "move";
+                          e.dataTransfer.setData("text/plain", t.id);
+                          setDraggedPlannerTaskId(t.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedPlannerTaskId(null);
+                          setDragOverDateStr(null);
+                        }}
                         onClick={() => toggleTask(t.id)}
-                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-pointer transition-all flex items-center justify-between gap-1 ${
+                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-grab active:cursor-grabbing transition-all flex items-center justify-between gap-1 ${
+                          draggedPlannerTaskId === t.id ? "opacity-40 scale-95 " : ""
+                        }${
                           t.done
                             ? "bg-white/[0.01] border-white/5 line-through text-zinc-500"
                             : `${priorityBadge(t.priority)} hover:scale-[1.02]`
@@ -1001,10 +1034,35 @@ export default function PlannerView({
                 ? "border-amber-500/20 text-amber-400"
                 : "border-emerald-500/20 text-emerald-400";
 
+            const isColDropTarget = dragOverPriorityCol === colPriority;
+
             return (
               <div
                 key={colPriority}
-                className="p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dragOverPriorityCol !== colPriority) setDragOverPriorityCol(colPriority);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node) && dragOverPriorityCol === colPriority) {
+                    setDragOverPriorityCol(null);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const droppedId = e.dataTransfer.getData("text/plain") || draggedPlannerTaskId;
+                  setDragOverPriorityCol(null);
+                  setDraggedPlannerTaskId(null);
+                  if (droppedId) {
+                    setTasks((prev) =>
+                      prev.map((item) => (item.id === droppedId ? { ...item, priority: colPriority } : item))
+                    );
+                  }
+                }}
+                className={`p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col transition-all duration-150 ${
+                  isColDropTarget ? "ring-2 ring-indigo-400/60 bg-indigo-500/[0.06] scale-[1.005]" : ""
+                }`}
               >
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
                   <h3 className={`text-xs font-mono uppercase font-bold tracking-wider ${colColor}`}>
@@ -1033,10 +1091,22 @@ export default function PlannerView({
                       return (
                         <div
                           key={task.id}
-                          className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl ${
-                            task.done
-    ? "bg-black/25 border-white/[0.03] opacity-50"
-    : "apple-liquid-glass"
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", task.id);
+                            setDraggedPlannerTaskId(task.id);
+                          }}
+                          onDragEnd={() => {
+                            setDraggedPlannerTaskId(null);
+                            setDragOverPriorityCol(null);
+                          }}
+                          className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl cursor-grab active:cursor-grabbing ${
+                            draggedPlannerTaskId === task.id
+                              ? "opacity-45 scale-[0.98] border-indigo-400/50"
+                              : task.done
+                              ? "bg-black/25 border-white/[0.03] opacity-50"
+                              : "apple-liquid-glass"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">

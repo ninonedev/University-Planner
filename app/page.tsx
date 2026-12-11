@@ -3290,9 +3290,10 @@ const nextExamTopic = useMemo(() => {
   };
 
   const onDragStart = (taskId: string) => setDraggedTaskId(taskId);
-  const onDropDay = (targetDateStr: string) => {
-    if (!draggedTaskId) return;
-    handleMoveTaskDate(draggedTaskId, targetDateStr);
+  const onDropDay = (targetDateStr: string, explicitTaskId?: string) => {
+    const resolvedId = explicitTaskId || draggedTaskId;
+    if (!resolvedId) return;
+    handleMoveTaskDate(resolvedId, targetDateStr);
     setDraggedTaskId(null);
   };
 
@@ -4069,6 +4070,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`}>
       {/* Floating Liquid Glass Sidebar */}
       <LiquidGlassSidebar
+        onMovePageToFolder={handleMovePageToFolder}
         profileSlot={
           <DailyExecutionRing
             snapshot={dailyExecutionSnapshot}
@@ -7223,13 +7225,23 @@ Rules:
               <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div
-              onDragOver={(e) => { e.preventDefault(); setIsPdfDragging(true); }}
-              onDragLeave={() => setIsPdfDragging(false)}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "copy";
+                if (!isPdfDragging) setIsPdfDragging(true);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setIsPdfDragging(false);
+                }
+              }}
               onDrop={(e) => {
                 e.preventDefault();
                 setIsPdfDragging(false);
                 const file = e.dataTransfer.files?.[0];
-                if (file && file.type === "application/pdf") setPdfFile(file);
+                if (file && (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"))) {
+                  setPdfFile(file);
+                }
               }}
               className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition cursor-pointer ${isPdfDragging ? "border-purple-500 bg-purple-950/20" : "border-[#333] bg-[var(--bg-card)]"}`}
               onClick={() => document.getElementById("pdf-file-picker")?.click()}
