@@ -392,7 +392,58 @@ export default function TimetableView({
     setCurrentMonday(getMonday(new Date()));
   };
 
+  const headerTrackRef = useRef<HTMLDivElement | null>(null);
+  const bodyTrackRef = useRef<HTMLDivElement | null>(null);
+  const prevColumnRectsRef = useRef | null>(null);
+
+  const captureColumnRects = () => {
+    const map = new Map<string, { left: number; width: number }>();
+    [headerTrackRef.current, bodyTrackRef.current].forEach((track, tIdx) => {
+      if (!track) return;
+      Array.from(track.children).forEach((el, cIdx) => {
+        if (cIdx === 0) return; // skip TIME ruler column
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0) {
+          map.set(`${tIdx}-${cIdx}`, { left: rect.left, width: rect.width });
+        }
+      });
+    });
+    prevColumnRectsRef.current = map;
+  };
+
+  useLayoutEffect(() => {
+    const prevMap = prevColumnRectsRef.current;
+    if (!prevMap || prevMap.size === 0) return;
+    prevColumnRectsRef.current = null;
+
+    [headerTrackRef.current, bodyTrackRef.current].forEach((track, tIdx) => {
+      if (!track) return;
+      Array.from(track.children).forEach((el, cIdx) => {
+        if (cIdx === 0) return;
+        const prev = prevMap.get(`${tIdx}-${cIdx}`);
+        if (!prev) return;
+        const next = el.getBoundingClientRect();
+        if (next.width <= 0) return;
+
+        const dx = prev.left - next.left;
+        const sx = prev.width / next.width;
+        if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.005) return;
+
+        const htmlEl = el as HTMLElement;
+        htmlEl.style.transition = "none";
+        htmlEl.style.transformOrigin = "left center";
+        htmlEl.style.transform = `translate3d(${dx}px, 0, 0) scaleX(${sx})`;
+
+        requestAnimationFrame(() => {
+          htmlEl.style.transition = "transform 440ms cubic-bezier(0.22, 1, 0.36, 1)";
+          htmlEl.style.transform = "translate3d(0, 0, 0) scaleX(1)";
+        });
+      });
+    });
+  }, [showWeekends]);
+
   const toggleWeekends = () => {
+    captureColumnRects();
     setShowWeekends((prev) => !prev);
   };
 
@@ -957,6 +1008,7 @@ export default function TimetableView({
         <div className="min-w-[980px] flex flex-col flex-1 min-h-0">
           {/* Pinned Day Headers */}
           <div
+            ref={headerTrackRef}
             className="grid gap-3 border-b border-white/10 pb-3 mb-3 shrink-0 pr-2"
             style={{
               gridTemplateColumns: showWeekends
@@ -975,7 +1027,7 @@ export default function TimetableView({
               return (
                 <div
                   key={dStr}
-                  style={isWeekendCol ? { animationDelay: `${(i - 5) * 45}ms` } : undefined}
+                  style={isWeekendCol ? { animationDelay: `${(i - 5) * 85}ms` } : undefined}
                   className={`text-center py-2.5 rounded-2xl transition-all duration-200 ${
                     isWeekendCol ? "motion-weekend-enter" : ""
                   } ${
@@ -1006,6 +1058,7 @@ export default function TimetableView({
             style={{ height: "calc(100vh - 270px)", maxHeight: "calc(100vh - 270px)" }}
           >
             <div
+              ref={bodyTrackRef}
               className="grid gap-3 relative"
               style={{
                 gridTemplateColumns: showWeekends
@@ -1062,7 +1115,7 @@ export default function TimetableView({
                 return (
                   <div
                     key={dStr}
-                    style={isWeekendCol ? { animationDelay: `${(dayIdx - 5) * 45}ms` } : undefined}
+                    style={isWeekendCol ? { animationDelay: `${(dayIdx - 5) * 85}ms` } : undefined}
                     className={`relative rounded-2xl border transition-all ${
                       isWeekendCol ? "motion-weekend-enter" : ""
                     } ${
