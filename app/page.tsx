@@ -4097,16 +4097,25 @@ Active Content: ${activePage?.markdown || "None"}`;
             className="w-full flex items-center justify-between gap-4 mb-4 pb-2 border-b border-[var(--border-color)]/80 relative z-50 shrink-0"
           >
             <div className="flex items-center gap-2.5">
-              <div
-                title={saveStatus === "saving" ? "Saving changes..." : "All changes saved to disk"}
-                className="flex items-center justify-center w-7 h-7 rounded-xl apple-liquid-pill transition-colors duration-200"
+              <button
+                type="button"
+                onClick={() => {
+                  setSettingsTab("data");
+                  setIsSettingsModalOpen(true);
+                }}
+                title={
+                  saveStatus === "saving"
+                    ? "Saving changes... (Click for Data & Backups)"
+                    : "All changes saved to disk · Open Data & Backups"
+                }
+                className="flex items-center justify-center w-7 h-7 rounded-xl apple-liquid-pill hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 <HardDrive
                   className={`w-3.5 h-3.5 transition-colors duration-300 ${
                     saveStatus === "saving" ? "text-amber-400" : "text-emerald-400"
                   }`}
                 />
-              </div>
+              </button>
 
               {!isOnline && (
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-800 text-[11px] font-mono text-rose-300">
