@@ -23,6 +23,7 @@ import {
   ChevronDown,
   Paperclip,
   Bookmark,
+  Check,
   CheckCircle2,
   Trash2,
 } from "lucide-react";
@@ -163,6 +164,34 @@ export default function NotesView({
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
   const [colorMenuOpen, setColorMenuOpen] = useState(false);
+  const [folderMenuOpen, setFolderMenuOpen] = useState(false);
+  const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const folderDropdownRef = React.useRef<HTMLDivElement>(null);
+  const courseDropdownRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!folderMenuOpen && !courseMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (folderMenuOpen && folderDropdownRef.current && !folderDropdownRef.current.contains(e.target as Node)) {
+        setFolderMenuOpen(false);
+      }
+      if (courseMenuOpen && courseDropdownRef.current && !courseDropdownRef.current.contains(e.target as Node)) {
+        setCourseMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFolderMenuOpen(false);
+        setCourseMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [folderMenuOpen, courseMenuOpen]);
   const [localColor, setLocalColor] = useState<string | undefined>(activePage?.color);
 
   React.useEffect(() => {
@@ -323,20 +352,86 @@ export default function NotesView({
             <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/10 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 {/* Folder Selector Pill */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition">
-                  <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                  <select
-                    value={activePage?.folderId || ""}
-                    onChange={(e) => activePage && handleMovePageToFolder(activePage.id, e.target.value || undefined)}
-                    className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[130px] truncate py-0.5"
+                <div ref={folderDropdownRef} className="relative inline-block">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFolderMenuOpen((prev) => !prev);
+                      setCourseMenuOpen(false);
+                      setColorMenuOpen(false);
+                      setTemplateMenuOpen(false);
+                    }}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-all duration-150 active:scale-95 cursor-pointer ${
+                      folderMenuOpen ? "border-indigo-400/50 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                    }`}
+                    title="Assign Folder"
                   >
-                    <option value="" className="bg-zinc-900 text-white">No Folder</option>
-                    {folders.map((f) => (
-                      <option key={f.id} value={f.id} className="bg-zinc-900 text-white">
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
+                    <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <span className="max-w-[130px] truncate py-0.5">
+                      {folders.find((f) => f.id === activePage?.folderId)?.name || "No Folder"}
+                    </span>
+                    <ChevronDown
+                      className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                        folderMenuOpen ? "rotate-180 text-indigo-300" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {folderMenuOpen && (
+                    <div
+                      style={{ transformOrigin: "top left" }}
+                      className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                        Move to Folder
+                      </div>
+                      <div className="max-h-56 overflow-y-auto custom-scrollbar space-y-0.5 mt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (activePage) handleMovePageToFolder(activePage.id, undefined);
+                            setFolderMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer ${
+                            !activePage?.folderId
+                              ? "apple-liquid-glass-active text-white font-semibold"
+                              : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <span className="w-2 h-2 rounded-full bg-zinc-500 shrink-0" />
+                            <span className="truncate">No Folder</span>
+                          </span>
+                          {!activePage?.folderId && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                        </button>
+
+                        {folders.map((f) => {
+                          const isSelected = activePage?.folderId === f.id;
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              onClick={() => {
+                                if (activePage) handleMovePageToFolder(activePage.id, f.id);
+                                setFolderMenuOpen(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer ${
+                                isSelected
+                                  ? "apple-liquid-glass-active text-white font-semibold"
+                                  : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 truncate">
+                                <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                <span className="truncate">{f.name}</span>
+                              </span>
+                              {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Color Swatch Picker */}
@@ -390,20 +485,94 @@ export default function NotesView({
                 </div>
 
                 {/* Task / Course Link Pill */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition">
-                  <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                  <select
-                    value={activePage?.linkedTaskId || ""}
-                    onChange={(e) => handleAssignActiveNoteToTask(e.target.value)}
-                    className="bg-transparent text-xs text-inherit outline-none cursor-pointer max-w-[130px] truncate py-0.5"
+                <div ref={courseDropdownRef} className="relative inline-block">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCourseMenuOpen((prev) => !prev);
+                      setFolderMenuOpen(false);
+                      setColorMenuOpen(false);
+                      setTemplateMenuOpen(false);
+                    }}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-all duration-150 active:scale-95 cursor-pointer ${
+                      courseMenuOpen ? "border-indigo-400/50 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                    }`}
+                    title="Link Course / Task"
                   >
-                    <option value="" className="bg-zinc-900 text-white">No Course</option>
-                    {tasks.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-zinc-900 text-white">
-                        {t.course ? `[${t.course}] ` : ""}{t.title}
-                      </option>
-                    ))}
-                  </select>
+                    <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <span className="max-w-[150px] truncate py-0.5">
+                      {(() => {
+                        const selectedTask = tasks.find((t) => t.id === activePage?.linkedTaskId);
+                        if (!selectedTask) return "No Course";
+                        return `${selectedTask.course ? `[${selectedTask.course}] ` : ""}${selectedTask.title}`;
+                      })()}
+                    </span>
+                    <ChevronDown
+                      className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                        courseMenuOpen ? "rotate-180 text-indigo-300" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {courseMenuOpen && (
+                    <div
+                      style={{ transformOrigin: "top left" }}
+                      className="absolute left-0 top-full mt-2 w-64 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                        Link to Course / Task
+                      </div>
+                      <div className="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5 mt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleAssignActiveNoteToTask("");
+                            setCourseMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer ${
+                            !activePage?.linkedTaskId
+                              ? "apple-liquid-glass-active text-white font-semibold"
+                              : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <span className="w-2 h-2 rounded-full bg-zinc-500 shrink-0" />
+                            <span className="truncate">No Course</span>
+                          </span>
+                          {!activePage?.linkedTaskId && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                        </button>
+
+                        {tasks.map((t) => {
+                          const isSelected = activePage?.linkedTaskId === t.id;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => {
+                                handleAssignActiveNoteToTask(t.id);
+                                setCourseMenuOpen(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer text-left ${
+                                isSelected
+                                  ? "apple-liquid-glass-active text-white font-semibold"
+                                  : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 truncate min-w-0">
+                                {t.course && (
+                                  <span className="px-1.5 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/30 text-[10px] font-mono text-indigo-300 shrink-0">
+                                    {t.course}
+                                  </span>
+                                )}
+                                <span className="truncate">{t.title}</span>
+                              </span>
+                              {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Templates Dropdown */}
