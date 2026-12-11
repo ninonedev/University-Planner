@@ -11,6 +11,7 @@ import katex from "katex";
 import { useCreateBlockNote } from "@blocknote/react";
 
 export type EditorHandle = {
+  triggerPhotoUpload?: () => void;
   loadMarkdown: (md: string) => Promise<void>;
   getMarkdown: () => Promise<string>;
 };
@@ -510,6 +511,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [editor, initialMarkdown]);
 
   useImperativeHandle(ref, () => ({
+    triggerPhotoUpload: () => photoInputRef.current?.click(),
     async getMarkdown() {
       if (editor) {
         try {
@@ -760,10 +762,10 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   return (
     <div className="w-full flex flex-col gap-2">
-      <div className="flex items-center justify-between p-2 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl mb-3 shadow-md">
+      <div className="flex items-center justify-between gap-3 p-2 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl mb-3 shadow-md">
         <div
           ref={editorModeDockRef as React.RefObject<HTMLDivElement>}
-          className="relative flex items-center p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner"
+          className="relative flex items-center shrink-0 p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner"
         >
           {editorModePillRect.ready && (
             <div
@@ -783,7 +785,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             type="button"
             onClick={() => handleToggleMode("edit")}
             className={
-              "relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
+              "relative z-10 whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
               (mode === "edit" ? "text-white" : "text-zinc-400 hover:text-white")
             }
           >
@@ -794,54 +796,41 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             type="button"
             onClick={() => handleToggleMode("preview")}
             className={
-              "relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
+              "relative z-10 whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
               (mode === "preview" ? "text-white" : "text-zinc-400 hover:text-white")
             }
           >
             Study Mode
           </button>
         </div>
-        <div className="flex items-center gap-2.5 pr-1">
-          {mode === "edit" && (
-            <>
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file || !editor) return;
-                  try {
-                    const dataUrl = await handleUploadImageFile(file);
-                    const currentBlock = editor.getTextCursorPosition()?.block;
-                    const newBlock = {
-                      type: "image" as const,
-                      props: { url: dataUrl, caption: file.name.replace(/\.[^.]+$/, "") },
-                    };
-                    if (currentBlock) {
-                      editor.insertBlocks([newBlock], currentBlock, "after");
-                    } else {
-                      editor.insertBlocks([newBlock], editor.document[editor.document.length - 1], "after");
-                    }
-                  } catch (err) {
-                    console.error("Photo insert failed:", err);
-                  }
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => photoInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs font-semibold transition cursor-pointer active:scale-95"
-                title="Insert Photo from Mac"
-              >
-                <ImagePlus className="w-3.5 h-3.5" />
-                <span>Photo</span>
-              </button>
-            </>
-          )}
-          <span className="hidden sm:inline text-xs font-mono text-zinc-400 select-none">
+        <div className="flex items-center gap-2.5 pr-2 min-w-0">
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file || !editor) return;
+              try {
+                const dataUrl = await handleUploadImageFile(file);
+                const currentBlock = editor.getTextCursorPosition()?.block;
+                const newBlock = {
+                  type: "image" as const,
+                  props: { url: dataUrl, caption: file.name.replace(/\.[^.]+$/, "") },
+                };
+                if (currentBlock) {
+                  editor.insertBlocks([newBlock], currentBlock, "after");
+                } else {
+                  editor.insertBlocks([newBlock], editor.document[editor.document.length - 1], "after");
+                }
+              } catch (err) {
+                console.error("Photo insert failed:", err);
+              }
+            }}
+          />
+          <span className="hidden sm:inline text-xs font-mono text-zinc-400 select-none truncate">
             {mode === "preview" ? "Study Mode: Rendered formulas & clean reading" : "Lecture Mode: Fast note-taking & Markdown editing"}
           </span>
         </div>

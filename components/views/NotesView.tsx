@@ -18,6 +18,7 @@ import {
   FlaskConical,
   GraduationCap,
   Sparkles,
+  ImagePlus,
   ChevronLeft,
   ChevronDown,
   Paperclip,
@@ -531,6 +532,17 @@ export default function NotesView({
                     </>
                   )}
                 </div>
+
+                {/* Insert Photo Pill */}
+                <button
+                  type="button"
+                  onClick={() => editorRef.current?.triggerPhotoUpload?.()}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition cursor-pointer active:scale-95"
+                  title="Insert Photo into Note"
+                >
+                  <ImagePlus className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Photo</span>
+                </button>
               </div>
 
               {/* Word count & Reading stats */}
