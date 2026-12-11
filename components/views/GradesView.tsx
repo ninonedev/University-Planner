@@ -404,7 +404,7 @@ export default function GradesView({
                 width: `${gradeFilterPillRect.width}px`,
                 height: `${gradeFilterPillRect.height}px`,
                 transition:
-                  "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
               className="pointer-events-none absolute top-0 left-0 rounded-lg apple-liquid-glass-active shadow-sm z-0 will-change-transform"
             />

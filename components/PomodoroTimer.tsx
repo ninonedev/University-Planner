@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useGlidingIndicator } from "@/lib/motion";
 import { Play, Pause, RotateCw, Settings, BookOpen, ChevronDown, X } from "lucide-react";
 
 export interface PomodoroTimerProps {
@@ -33,6 +34,11 @@ export default function PomodoroTimer({
   onDurationsChange,
 }: PomodoroTimerProps) {
   const [showSettings, setShowSettings] = useState(false);
+  const {
+    containerRef: modeDockRef,
+    setItemRef: setModeItemRef,
+    rect: modePillRect,
+  } = useGlidingIndicator<"focus" | "break">(timerMode, [focusMins, breakMins]);
 
   const mins = Math.floor(timerSeconds / 60);
   const secs = timerSeconds % 60;
@@ -42,24 +48,42 @@ export default function PomodoroTimer({
     <div className="w-full flex flex-col items-center select-none py-2 space-y-6">
       {/* Top Segmented Mode Selector & Settings Toggle */}
       <div className="flex items-center gap-2">
-        <div className="inline-flex p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner">
+        <div
+          ref={modeDockRef as React.RefObject<HTMLDivElement>}
+          className="relative inline-flex p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner"
+        >
+          {modePillRect.ready && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${modePillRect.left}px, ${modePillRect.top}px, 0)`,
+                width: `${modePillRect.width}px`,
+                height: `${modePillRect.height}px`,
+                transition:
+                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-md z-0 will-change-transform"
+            />
+          )}
           <button
+            ref={setModeItemRef("focus")}
             type="button"
             onClick={() => onModeChange("focus")}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-xl transition-all duration-200 cursor-pointer ${
+            className={`relative z-10 px-4 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
               timerMode === "focus"
-                ? "apple-liquid-glass-active text-indigo-300 shadow-md"
+                ? "text-indigo-300"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
             Focus ({focusMins}m)
           </button>
           <button
+            ref={setModeItemRef("break")}
             type="button"
             onClick={() => onModeChange("break")}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-xl transition-all duration-200 cursor-pointer ${
+            className={`relative z-10 px-4 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
               timerMode === "break"
-                ? "apple-liquid-glass-active text-emerald-300 shadow-md"
+                ? "text-emerald-300"
                 : "text-zinc-400 hover:text-white"
             }`}
           >

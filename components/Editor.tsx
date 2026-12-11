@@ -1,3 +1,4 @@
+import { useGlidingIndicator } from "@/lib/motion";
 "use client";
 
 import { ImagePlus } from "lucide-react";
@@ -195,6 +196,11 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   onChangeDocRef.current = onChangeDoc;
   const modeRef = useRef<"edit" | "preview">("edit");
   const [mode, setMode] = useState<"edit" | "preview">(() => {
+  const {
+    containerRef: editorModeDockRef,
+    setItemRef: setEditorModeItemRef,
+    rect: editorModePillRect,
+  } = useGlidingIndicator<"edit" | "preview">(mode, []);
     if (typeof window !== "undefined") {
       // If we are on a lecture page or split view is in URL/DOM, default to edit
       const isLecture = window.location.pathname.includes("/lecture");
@@ -750,26 +756,50 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     }
   };
 
+  const {
+    containerRef: editorModeDockRef,
+    setItemRef: setEditorModeItemRef,
+    rect: editorModePillRect,
+  } = useGlidingIndicator<"edit" | "preview">(mode, []);
+
   return (
     <div className="w-full flex flex-col gap-2">
       <div className="flex items-center justify-between p-2 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl mb-3 shadow-md">
-        <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner">
+        <div
+          ref={editorModeDockRef as React.RefObject<HTMLDivElement>}
+          className="relative flex items-center p-1 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner"
+        >
+          {editorModePillRect.ready && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${editorModePillRect.left}px, ${editorModePillRect.top}px, 0)`,
+                width: `${editorModePillRect.width}px`,
+                height: `${editorModePillRect.height}px`,
+                transition:
+                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
+            />
+          )}
           <button
+            ref={setEditorModeItemRef("edit")}
             type="button"
             onClick={() => handleToggleMode("edit")}
             className={
-              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer " +
-              (mode === "edit" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition")
+              "relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
+              (mode === "edit" ? "text-white" : "text-zinc-400 hover:text-white")
             }
           >
             Lecture Mode
           </button>
           <button
+            ref={setEditorModeItemRef("preview")}
             type="button"
             onClick={() => handleToggleMode("preview")}
             className={
-              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer " +
-              (mode === "preview" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition")
+              "relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer " +
+              (mode === "preview" ? "text-white" : "text-zinc-400 hover:text-white")
             }
           >
             Study Mode

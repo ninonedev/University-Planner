@@ -280,7 +280,7 @@ export default function LiquidGlassSidebar({
               transform: `translate3d(0, ${activePillRect.top}px, 0)`,
               height: `${activePillRect.height}px`,
               transition:
-                "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
             className="pointer-events-none absolute top-0 left-0 right-0.5 rounded-2xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
           />

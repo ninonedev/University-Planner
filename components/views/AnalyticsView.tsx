@@ -260,7 +260,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                 width: `${rangePillRect.width}px`,
                 height: `${rangePillRect.height}px`,
                 transition:
-                  "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
               className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-md z-0 will-change-transform"
             />

@@ -443,7 +443,7 @@ export default function PlannerView({
                   width: `${layoutPillRect.width}px`,
                   height: `${layoutPillRect.height}px`,
                   transition:
-                    "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
                 className="pointer-events-none absolute top-0 left-0 rounded-xl bg-emerald-600 shadow-md shadow-emerald-600/30 z-0 will-change-transform"
               />

@@ -1,3 +1,4 @@
+import { useGlidingIndicator } from "@/lib/motion";
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
@@ -8,6 +9,11 @@ type LayoutMode = "notes-only" | "split" | "book-only";
 
 export default function LectureWorkspace({ children, noteId }: { children: ReactNode; noteId?: string }) {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("notes-only");
+  const {
+    containerRef: layoutModeDockRef,
+    setItemRef: setLayoutModeItemRef,
+    rect: layoutModePillRect,
+  } = useGlidingIndicator<"notes-only" | "split" | "book-only">(layoutMode, []);
   const [leftWidthPercent, setLeftWidthPercent] = useState<number>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("lecture_split_width");
@@ -140,12 +146,29 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           </span>
         </div>
 
-        <div className="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl shadow-inner">
+        <div
+          ref={layoutModeDockRef as React.RefObject<HTMLDivElement>}
+          className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl shadow-inner"
+        >
+          {layoutModePillRect.ready && (
+            <div
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${layoutModePillRect.left}px, ${layoutModePillRect.top}px, 0)`,
+                width: `${layoutModePillRect.width}px`,
+                height: `${layoutModePillRect.height}px`,
+                transition:
+                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
+            />
+          )}
           <button
+            ref={setLayoutModeItemRef("notes-only")}
             type="button"
             onClick={() => handleModeChange("notes-only")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
-              layoutMode === "notes-only" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition"
+            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
+              layoutMode === "notes-only" ? "text-white" : "text-zinc-400 hover:text-white"
             }`}
             title="Focus on Notes"
           >
@@ -154,10 +177,11 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           </button>
 
           <button
+            ref={setLayoutModeItemRef("split")}
             type="button"
             onClick={() => handleModeChange("split")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
-              layoutMode === "split" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition"
+            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
+              layoutMode === "split" ? "text-white" : "text-zinc-400 hover:text-white"
             }`}
             title="Split Notes and Textbook"
           >
@@ -166,10 +190,11 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           </button>
 
           <button
+            ref={setLayoutModeItemRef("book-only")}
             type="button"
             onClick={() => handleModeChange("book-only")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition cursor-pointer ${
-              layoutMode === "book-only" ? "apple-liquid-glass-active text-white font-semibold shadow-lg" : "text-zinc-400 hover:text-white hover:bg-white/10 transition"
+            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
+              layoutMode === "book-only" ? "text-white" : "text-zinc-400 hover:text-white"
             }`}
             title="Focus on Textbook Slides"
           >
