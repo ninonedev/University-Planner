@@ -1,6 +1,6 @@
 "use client";
 
-import { saveBookToDB, getAllBooksFromDB, type StoredBook } from "@/lib/pdfStorage";
+import { saveBookToDB, getAllBooksFromDB, getCustomFolders, saveCustomFolders, type StoredBook, type CustomBookFolder } from "@/lib/pdfStorage";
 import { getVaultSnapshots } from "@/lib/storage";
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
@@ -29,6 +29,8 @@ import {
   Trash2,
   FileText,
   X,
+  Search,
+  Plus,
 } from "lucide-react";
 import LectureWorkspace from "@/components/LectureWorkspace";
 import type { EditorHandle } from "@/components/Editor";
@@ -171,26 +173,179 @@ export default function NotesView({
   const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
   const [isResourcePdfDragging, setIsResourcePdfDragging] = useState(false);
   const [linkedBooks, setLinkedBooks] = useState<StoredBook[]>([]);
+  const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
+  const [librarySearchQuery, setLibrarySearchQuery] = useState("");
+  const [libraryScope, setLibraryScope] = useState<"subject" | "all">("subject");
   const resourcePdfInputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
+  const normalizeSubjectKey = React.useCallback((val?: string) => {
+    return (val || "")
+      .toLowerCase()
+      .replace(/^course-/, "")
+      .replace(/[^a-z0-9äöüß]+/gi, " ")
+      .trim();
+  }, []);
+
+  const toCourseSlug = React.useCallback((val: string) => {
+    return val.trim().toLowerCase().replace(/\s+/g, "-");
+  }, []);
+
+  const readTimetableSubjects = React.useCallback((): string[] => {
+    if (typeof window === "undefined") return [];
+    try {
+      const key =
+        !workspaceId || workspaceId === "ws_default"
+          ? "uni_planner_classes"
+          : `uni_planner_classes_${workspaceId}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return Array.from(
+        new Set(
+          parsed
+            .map((c: any) => (c?.title || c?.course || "").trim())
+            .filter(Boolean)
+        )
+      );
+    } catch {
+      return [];
+    }
+  }, [workspaceId]);
+
+  const activeNoteSubjectName = useMemo(() => {
+    if (!activePage) return null;
+    if (activePage.folderId) {
+      const folder = folders.find((f) => f.id === activePage.folderId);
+      if (folder?.name?.trim()) return folder.name.trim();
+    }
+    if (activePage.linkedTaskId) {
+      const t = tasks.find((task) => task.id === activePage.linkedTaskId);
+      if (t?.course?.trim()) return t.course.trim();
+    }
+    return null;
+  }, [activePage, folders, tasks]);
+
+  const resolveLibraryFolderTarget = React.useCallback(
+    (createIfMissing: boolean): { folderId: string; folderName: string } => {
+      if (!activeNoteSubjectName) {
+        return { folderId: "general", folderName: "General" };
+      }
+
+      const targetNorm = normalizeSubjectKey(activeNoteSubjectName);
+      const targetSlug = toCourseSlug(activeNoteSubjectName);
+
+      // 1. Check Timetable Subjects (CourseBooksView uses "course-" + slug)
+      const timetableCourses = readTimetableSubjects();
+      const matchedCourse = timetableCourses.find(
+        (c) =>
+          normalizeSubjectKey(c) === targetNorm ||
+          toCourseSlug(c) === targetSlug
+      );
+      if (matchedCourse) {
+        return {
+          folderId: `course-${toCourseSlug(matchedCourse)}`,
+          folderName: matchedCourse,
+        };
+      }
+
+      // 2. Check existing Custom Library Folders
+      const existingCustom = getCustomFolders(workspaceId);
+      const matchedCustom = existingCustom.find(
+        (cf) =>
+          !cf.trashed &&
+          (normalizeSubjectKey(cf.name) === targetNorm ||
+            normalizeSubjectKey(cf.id) === targetNorm)
+      );
+      if (matchedCustom) {
+        return {
+          folderId: matchedCustom.id,
+          folderName: matchedCustom.name,
+        };
+      }
+
+      // 3. Create matching Library Custom Folder if requested
+      if (createIfMissing) {
+        const noteFolder = activePage?.folderId
+          ? folders.find((f) => f.id === activePage.folderId)
+          : undefined;
+        const rawColor = (noteFolder?.color || "Indigo").trim();
+        const titleColor = rawColor
+          ? rawColor.charAt(0).toUpperCase() + rawColor.slice(1).toLowerCase()
+          : "Indigo";
+
+        const createdFolder: CustomBookFolder = {
+          workspaceId,
+          id: `folder-${targetSlug || Date.now()}`,
+          name: activeNoteSubjectName,
+          color: titleColor,
+          icon: "folder",
+        };
+        saveCustomFolders([...existingCustom, createdFolder], workspaceId);
+        return {
+          folderId: createdFolder.id,
+          folderName: createdFolder.name,
+        };
+      }
+
+      return {
+        folderId: `course-${targetSlug}`,
+        folderName: activeNoteSubjectName,
+      };
+    },
+    [
+      activeNoteSubjectName,
+      activePage?.folderId,
+      folders,
+      normalizeSubjectKey,
+      readTimetableSubjects,
+      toCourseSlug,
+      workspaceId,
+    ]
+  );
+
+  const refreshLibraryBooks = React.useCallback(() => {
     let cancelled = false;
     const bookIds = activePage?.linkedBookIds || [];
-    if (bookIds.length === 0) {
-      setLinkedBooks([]);
-      return;
-    }
     getAllBooksFromDB(workspaceId)
       .then((all) => {
-        if (!cancelled) {
-          setLinkedBooks(all.filter((b) => !b.trashed && bookIds.includes(b.id)));
+        if (cancelled) return;
+        const activeAll = all.filter((b) => !b.trashed);
+        setLibraryBooks(activeAll);
+        if (bookIds.length === 0) {
+          setLinkedBooks([]);
+        } else {
+          setLinkedBooks(activeAll.filter((b) => bookIds.includes(b.id)));
         }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [activePage?.id, activePage?.linkedBookIds, workspaceId]);
+  }, [activePage?.linkedBookIds, workspaceId]);
+
+  React.useEffect(() => {
+    const cleanup = refreshLibraryBooks();
+    const onBooksUpdated = () => refreshLibraryBooks();
+    window.addEventListener("uni_planner_books_updated", onBooksUpdated);
+    return () => {
+      cleanup?.();
+      window.removeEventListener("uni_planner_books_updated", onBooksUpdated);
+    };
+  }, [refreshLibraryBooks]);
+
+  React.useEffect(() => {
+    setLibraryScope(activeNoteSubjectName ? "subject" : "all");
+  }, [activePage?.id, activeNoteSubjectName]);
+
+  const handleLinkExistingLibraryBook = (book: StoredBook) => {
+    if (!activePage) return;
+    const existingIds = activePage.linkedBookIds || [];
+    const updatedIds = Array.from(new Set([...existingIds, book.id]));
+    onUpdatePageLinkedBooks?.(activePage.id, updatedIds);
+    setLinkedBooks((prev) => (prev.some((b) => b.id === book.id) ? prev : [...prev, book]));
+    window.dispatchEvent(new CustomEvent("uni_planner_open_split_book", { detail: { bookId: book.id } }));
+  };
 
   const handleAttachPdfFiles = async (fileList: FileList | File[]) => {
     if (!activePage) return;
@@ -199,6 +354,7 @@ export default function NotesView({
     );
     if (files.length === 0) return;
 
+    const targetFolder = resolveLibraryFolderTarget(true);
     const existingIds = activePage.linkedBookIds || [];
     const newlyCreatedIds: string[] = [];
     const newlyCreatedBooks: StoredBook[] = [];
@@ -209,7 +365,7 @@ export default function NotesView({
         workspaceId,
         id: `book-note-${Date.now()}-${i}`,
         name: file.name.replace(/\.pdf$/i, ""),
-        folderId: "general",
+        folderId: targetFolder.folderId,
         sizeBytes: file.size,
         uploadedAt: new Date().toLocaleDateString(),
         blob: file,
@@ -223,6 +379,8 @@ export default function NotesView({
     const updatedIds = Array.from(new Set([...existingIds, ...newlyCreatedIds]));
     onUpdatePageLinkedBooks?.(activePage.id, updatedIds);
     setLinkedBooks((prev) => [...prev, ...newlyCreatedBooks]);
+    setLibraryBooks((prev) => [...newlyCreatedBooks, ...prev]);
+    window.dispatchEvent(new Event("uni_planner_books_updated"));
 
     // Open the first dropped PDF directly in Split View beside this note
     const firstId = newlyCreatedIds[0];
@@ -978,9 +1136,167 @@ export default function NotesView({
                     <span>
                       {isResourcePdfDragging
                         ? "Release to link PDF & open Split View"
+                        : activeNoteSubjectName
+                        ? `Drop PDFs here to save into "${activeNoteSubjectName}" & open Split View`
                         : "Drop PDFs or lecture slides here (or click) to link to this page"}
                     </span>
                   </div>
+
+                  {/* Quick Pick from Course Library */}
+                  {(() => {
+                    const linkedSet = new Set(activePage?.linkedBookIds || []);
+                    const customFolderMap = new Map(
+                      getCustomFolders(workspaceId).map((cf) => [cf.id, cf.name])
+                    );
+                    const timetableMap = new Map(
+                      readTimetableSubjects().map((c) => [`course-${toCourseSlug(c)}`, c])
+                    );
+
+                    const getBookFolderLabel = (folderId?: string) => {
+                      if (!folderId || folderId === "general") return "General";
+                      if (customFolderMap.has(folderId)) return customFolderMap.get(folderId)!;
+                      if (timetableMap.has(folderId)) return timetableMap.get(folderId)!;
+                      return folderId.replace(/^course-/, "").replace(/-/g, " ");
+                    };
+
+                    const subjectNorm = normalizeSubjectKey(activeNoteSubjectName || "");
+                    const targetFolderInfo = resolveLibraryFolderTarget(false);
+
+                    const matchesCurrentSubject = (b: StoredBook) => {
+                      if (!subjectNorm) return false;
+                      const bFolderNorm = normalizeSubjectKey(b.folderId);
+                      const bLabelNorm = normalizeSubjectKey(getBookFolderLabel(b.folderId));
+                      return (
+                        b.folderId === targetFolderInfo.folderId ||
+                        bFolderNorm === subjectNorm ||
+                        bLabelNorm === subjectNorm
+                      );
+                    };
+
+                    const unlinkedAll = libraryBooks.filter((b) => !linkedSet.has(b.id));
+                    const subjectCandidates = subjectNorm
+                      ? unlinkedAll.filter(matchesCurrentSubject)
+                      : [];
+                    const effectiveScope =
+                      libraryScope === "subject" && subjectNorm ? "subject" : "all";
+
+                    const scopedList =
+                      effectiveScope === "subject"
+                        ? subjectCandidates
+                        : [...unlinkedAll].sort((a, b) => {
+                            const aMatch = matchesCurrentSubject(a) ? 0 : 1;
+                            const bMatch = matchesCurrentSubject(b) ? 0 : 1;
+                            return aMatch - bMatch;
+                          });
+
+                    const q = librarySearchQuery.trim().toLowerCase();
+                    const visibleCandidates = q
+                      ? scopedList.filter(
+                          (b) =>
+                            b.name.toLowerCase().includes(q) ||
+                            getBookFolderLabel(b.folderId).toLowerCase().includes(q)
+                        )
+                      : scopedList;
+
+                    return (
+                      <div className="pt-2 border-t border-white/10 space-y-2">
+                        <div className="flex items-center justify-between gap-1 px-1">
+                          <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase font-bold">
+                            Course Library
+                          </span>
+                          {activeNoteSubjectName && (
+                            <div className="flex items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-white/10">
+                              <button
+                                type="button"
+                                onClick={() => setLibraryScope("subject")}
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${
+                                  effectiveScope === "subject"
+                                    ? "bg-indigo-500/30 text-indigo-200"
+                                    : "text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                Subject ({subjectCandidates.length})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setLibraryScope("all")}
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${
+                                  effectiveScope === "all"
+                                    ? "bg-indigo-500/30 text-indigo-200"
+                                    : "text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                All ({unlinkedAll.length})
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {unlinkedAll.length > 0 && (
+                          <div className="relative">
+                            <Search className="w-3 h-3 absolute left-2.5 top-2 text-zinc-500" />
+                            <input
+                              type="text"
+                              value={librarySearchQuery}
+                              onChange={(e) => setLibrarySearchQuery(e.target.value)}
+                              placeholder="Filter Library PDFs..."
+                              className="w-full apple-liquid-pill rounded-xl pl-7 pr-2.5 py-1.5 text-[11px] text-white placeholder-zinc-500 outline-none"
+                            />
+                          </div>
+                        )}
+
+                        {visibleCandidates.length === 0 ? (
+                          <div className="px-2.5 py-3 rounded-xl border border-white/5 bg-white/[0.02] text-[11px] text-zinc-500 text-center">
+                            {unlinkedAll.length === 0
+                              ? "No additional Library PDFs available."
+                              : effectiveScope === "subject" && activeNoteSubjectName
+                              ? `No unlinked PDFs in "${activeNoteSubjectName}" yet.`
+                              : "No matching Library PDFs."}
+                            {effectiveScope === "subject" && unlinkedAll.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setLibraryScope("all")}
+                                className="block mx-auto mt-1.5 text-[10px] text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
+                              >
+                                Browse all {unlinkedAll.length} Library PDFs
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5 max-h-52 overflow-y-auto pr-0.5 custom-scrollbar">
+                            {visibleCandidates.map((book) => {
+                              const folderLabel = getBookFolderLabel(book.folderId);
+                              return (
+                                <button
+                                  key={book.id}
+                                  type="button"
+                                  onClick={() => handleLinkExistingLibraryBook(book)}
+                                  className="w-full p-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-indigo-500/15 hover:border-indigo-400/40 transition flex items-center justify-between gap-2 text-left group cursor-pointer"
+                                  title="Attach to note & open in Split View"
+                                >
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[11px] font-medium text-zinc-200 group-hover:text-white truncate">
+                                        {book.name}.pdf
+                                      </div>
+                                      <div className="text-[10px] text-zinc-500 truncate capitalize">
+                                        {folderLabel}
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/5 group-hover:bg-indigo-500/30 text-[10px] text-zinc-400 group-hover:text-indigo-200 shrink-0 transition">
+                                    <Plus className="w-2.5 h-2.5" />
+                                    Link
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>
