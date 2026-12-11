@@ -971,10 +971,14 @@ export default function TimetableView({
               const dStr = formatDateStr(dayDate);
               const isToday = dStr === todayStr;
 
+              const isWeekendCol = i >= 5;
               return (
                 <div
                   key={dStr}
+                  style={isWeekendCol ? { animationDelay: `${(i - 5) * 45}ms` } : undefined}
                   className={`text-center py-2.5 rounded-2xl transition-all duration-200 ${
+                    isWeekendCol ? "motion-weekend-enter" : ""
+                  } ${
                     isToday
                       ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
                       : "apple-liquid-glass text-zinc-300"
@@ -1037,7 +1041,7 @@ export default function TimetableView({
               </div>
 
               {/* Day Columns */}
-              {weekDays.map((dayDate) => {
+              {weekDays.map((dayDate, dayIdx) => {
                 const dStr = formatDateStr(dayDate);
                 const rawDayClasses = classes.filter((c) => c.dateStr === dStr);
                 const dayClasses = rawDayClasses.filter(
@@ -1054,10 +1058,14 @@ export default function TimetableView({
                 );
                 const isToday = dStr === todayStr;
 
+                const isWeekendCol = dayIdx >= 5;
                 return (
                   <div
                     key={dStr}
+                    style={isWeekendCol ? { animationDelay: `${(dayIdx - 5) * 45}ms` } : undefined}
                     className={`relative rounded-2xl border transition-all ${
+                      isWeekendCol ? "motion-weekend-enter" : ""
+                    } ${
                       isToday
                         ? "border-indigo-500/20 bg-indigo-950/10 shadow-inner"
                         : "border-white/5 bg-white/[0.015]"
