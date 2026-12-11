@@ -402,3 +402,24 @@ body {
     transition: none !important;
   }
 }
+
+@keyframes lg-view-enter {
+  0% {
+    opacity: 0.72;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-view-enter {
+  animation: lg-view-enter 175ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-view-enter {
+    animation: none !important;
+  }
+}

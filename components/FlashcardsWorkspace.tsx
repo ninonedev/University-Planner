@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { FlashcardDeck, Flashcard } from "@/lib/storage";
+import { useAnimatedNumber } from "@/lib/motion";
 
 interface FlashcardsWorkspaceProps {
   decks: FlashcardDeck[];
@@ -37,6 +38,7 @@ export default function FlashcardsWorkspace({
   const [newDeckTitle, setNewDeckTitle] = useState("");
   const [selectedCourse, setSelectedCourse] = useState(courses[0] || "General");
   const [isAddingDeck, setIsAddingDeck] = useState(false);
+  const [deckFormShake, setDeckFormShake] = useState(false);
 
   useEffect(() => {
     if (courses.length > 0 && (!selectedCourse || selectedCourse === "General" || !courses.includes(selectedCourse))) {
@@ -71,7 +73,11 @@ export default function FlashcardsWorkspace({
 
   const handleCreateDeck = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newDeckTitle.trim()) return;
+    if (!newDeckTitle.trim()) {
+      setDeckFormShake(true);
+      window.setTimeout(() => setDeckFormShake(false), 300);
+      return;
+    }
     onCreateDeck(newDeckTitle.trim(), selectedCourse);
     setNewDeckTitle("");
     setIsAddingDeck(false);
@@ -86,6 +92,8 @@ export default function FlashcardsWorkspace({
   };
 
   const totalCards = decks.reduce((acc, d) => acc + (d.cards?.length || 0), 0);
+  const animatedDecksCount = useAnimatedNumber(decks.length, 240);
+  const animatedTotalCards = useAnimatedNumber(totalCards, 280);
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto py-2 select-none animate-in fade-in duration-150">
@@ -123,20 +131,34 @@ export default function FlashcardsWorkspace({
 
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="p-4 rounded-2xl apple-liquid-glass">
+        <div
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+          }}
+          className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
+        >
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
             Decks
           </span>
-          <span className="text-2xl font-bold text-white mt-1.5 block tracking-tight">
-            {decks.length}
+          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5 block tracking-tight">
+            {animatedDecksCount}
           </span>
         </div>
-        <div className="p-4 rounded-2xl apple-liquid-glass">
+        <div
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+          }}
+          className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
+        >
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
             Total Flashcards
           </span>
-          <span className="text-2xl font-bold text-white mt-1.5 block tracking-tight">
-            {totalCards}
+          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5 block tracking-tight">
+            {animatedTotalCards}
           </span>
         </div>
         <div className="p-4 rounded-2xl apple-liquid-glass">
@@ -153,7 +175,8 @@ export default function FlashcardsWorkspace({
       {isAddingDeck && (
         <form
           onSubmit={handleCreateDeck}
-          className="p-5 rounded-2xl apple-liquid-panel space-y-3.5 animate-in fade-in zoom-in-95 duration-100 shadow-xl"
+          style={{ transformOrigin: "top right" }}
+          className={`p-5 rounded-2xl apple-liquid-panel space-y-3.5 motion-pop-origin shadow-xl ${deckFormShake ? "motion-shake border-rose-400/40" : ""}`}
         >
           <h3 className="text-xs font-semibold text-white">Create New Deck</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
