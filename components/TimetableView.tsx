@@ -3,10 +3,7 @@
 import {
   downloadICSFile,
   generateICSContent } from "@/lib/icsExporter";
-import { useState,
-  useMemo,
-  useEffect,
-  useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpen,
@@ -394,17 +391,17 @@ export default function TimetableView({
 
   const headerTrackRef = useRef<HTMLDivElement | null>(null);
   const bodyTrackRef = useRef<HTMLDivElement | null>(null);
-  const prevColumnRectsRef = useRef | null>(null);
+  const prevColumnRectsRef = useRef<Record<string, { left: number; width: number }> | null>(null);
 
   const captureColumnRects = () => {
-    const map = new Map<string, { left: number; width: number }>();
+    const map: Record<string, { left: number; width: number }> = {};
     [headerTrackRef.current, bodyTrackRef.current].forEach((track, tIdx) => {
       if (!track) return;
       Array.from(track.children).forEach((el, cIdx) => {
-        if (cIdx === 0) return; // skip TIME ruler column
+        if (cIdx === 0) return;
         const rect = el.getBoundingClientRect();
         if (rect.width > 0) {
-          map.set(`${tIdx}-${cIdx}`, { left: rect.left, width: rect.width });
+          map[tIdx + "-" + cIdx] = { left: rect.left, width: rect.width };
         }
       });
     });
@@ -413,14 +410,14 @@ export default function TimetableView({
 
   useLayoutEffect(() => {
     const prevMap = prevColumnRectsRef.current;
-    if (!prevMap || prevMap.size === 0) return;
+    if (!prevMap || Object.keys(prevMap).length === 0) return;
     prevColumnRectsRef.current = null;
 
     [headerTrackRef.current, bodyTrackRef.current].forEach((track, tIdx) => {
       if (!track) return;
       Array.from(track.children).forEach((el, cIdx) => {
         if (cIdx === 0) return;
-        const prev = prevMap.get(`${tIdx}-${cIdx}`);
+        const prev = prevMap[tIdx + "-" + cIdx];
         if (!prev) return;
         const next = el.getBoundingClientRect();
         if (next.width <= 0) return;
@@ -432,7 +429,7 @@ export default function TimetableView({
         const htmlEl = el as HTMLElement;
         htmlEl.style.transition = "none";
         htmlEl.style.transformOrigin = "left center";
-        htmlEl.style.transform = `translate3d(${dx}px, 0, 0) scaleX(${sx})`;
+        htmlEl.style.transform = "translate3d(" + dx + "px, 0, 0) scaleX(" + sx + ")";
 
         requestAnimationFrame(() => {
           htmlEl.style.transition = "transform 440ms cubic-bezier(0.22, 1, 0.36, 1)";
