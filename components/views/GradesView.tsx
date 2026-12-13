@@ -203,7 +203,7 @@ export default function GradesView({
       {/* Top Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl apple-liquid-panel shadow-xl">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+          <div className="apple-liquid-glass p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
             <GraduationCap className="w-6 h-6" />
           </div>
           <div>
@@ -448,7 +448,7 @@ export default function GradesView({
       {/* Exam Cards Grid/List */}
       <div className="space-y-4">
         {filteredExams.length === 0 ? (
-          <div className="text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5">
+          <div className="apple-liquid-glass text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <div className="text-sm font-medium text-zinc-400">No exams match your current view</div>
             <p className="text-xs text-zinc-600 mt-1">Click "Add Target" or sync from your schedule</p>

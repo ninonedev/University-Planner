@@ -250,7 +250,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         {/* Liquid Glass Filter Segmented Pill */}
         <div
           ref={rangeDockRef as React.RefObject<HTMLDivElement>}
-          className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md self-start sm:self-auto shadow-inner"
+          className="apple-liquid-glass relative flex items-center p-1 rounded-2xl border border-white/10 backdrop-blur-md self-start sm:self-auto shadow-inner"
         >
           {rangePillRect.ready && (
             <div

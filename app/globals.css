@@ -116,6 +116,35 @@ body {
   transition: transform 170ms var(--ease-spring), border-color 170ms ease, background 170ms ease, box-shadow 170ms ease;
 }
 
+.apple-liquid-glass {
+  overflow: hidden;
+}
+
+.apple-liquid-glass::before,
+.lg-tilt-card::before,
+.liquid-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(129, 140, 248, 0.04) 38%,
+    transparent 70%
+  );
+  transition: opacity 180ms ease;
+  z-index: 1;
+}
+
+.apple-liquid-glass:hover::before,
+.lg-tilt-card:hover::before,
+.liquid-glass-card:hover::before {
+  opacity: 1;
+}
+
 .apple-liquid-glass:hover {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(13, 15, 22, 0.90) 100%);

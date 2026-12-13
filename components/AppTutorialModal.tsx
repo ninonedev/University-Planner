@@ -298,7 +298,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
         {/* Top Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 rounded-2xl bg-white/[0.06] border border-white/15 shrink-0">
+            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.06] border border-white/15 shrink-0">
               {step.icon}
             </div>
             <div className="min-w-0">

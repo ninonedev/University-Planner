@@ -168,7 +168,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
 
         <div
           ref={layoutModeDockRef as React.RefObject<HTMLDivElement>}
-          className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl shadow-inner"
+          className="apple-liquid-glass relative flex items-center p-1 rounded-2xl border border-white/10 backdrop-blur-xl shadow-inner"
         >
           {layoutModePillRect.ready && (
             <div

@@ -50,7 +50,7 @@ export default function PomodoroTimer({
       <div className="flex items-center gap-2">
         <div
           ref={modeDockRef as React.RefObject<HTMLDivElement>}
-          className="relative inline-flex p-1 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md shadow-inner"
+          className="apple-liquid-glass relative inline-flex p-1 rounded-2xl border border-white/10 backdrop-blur-md shadow-inner"
         >
           {modePillRect.ready && (
             <div

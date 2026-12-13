@@ -128,7 +128,7 @@ export default function UpdateBadge() {
             </div>
 
             {update.notes && (
-              <div className="rounded-2xl bg-white/5 border border-white/10 p-3 text-xs text-zinc-300 max-h-36 overflow-y-auto whitespace-pre-wrap">
+              <div className="apple-liquid-glass rounded-2xl bg-white/5 border border-white/10 p-3 text-xs text-zinc-300 max-h-36 overflow-y-auto whitespace-pre-wrap">
                 {update.notes}
               </div>
             )}

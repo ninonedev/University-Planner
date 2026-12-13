@@ -211,7 +211,7 @@ function PdfPageCanvas({
         width: `${estimatedWidth}px`,
         height: `${estimatedHeight}px`,
       }}
-      className="pdf-page-container flex justify-center mb-5 shadow-xl rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10"
+      className="apple-liquid-glass pdf-page-container flex justify-center mb-5 shadow-xl rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10"
     >
       {isVisible ? (
         <canvas ref={canvasRef} className="block" />
@@ -1522,7 +1522,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
               </div>
 
               {allFolders.filter((f) => !f.isTimetableSubject && !f.trashed).length === 0 ? (
-                <div className="px-3 py-3 text-center border border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
+                <div className="apple-liquid-glass px-3 py-3 text-center border border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
                   <p className="text-[11px] text-zinc-500">
                     Create your own custom folders (e.g. Past Exams, Cheatsheets)
                   </p>
@@ -2062,7 +2062,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         {trashedFolders.map((folder) => (
                           <div
                             key={folder.id}
-                            className="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-rose-500/20 text-white shadow-lg"
+                            className="apple-liquid-glass flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.02] border border-rose-500/20 text-white shadow-lg"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <FolderIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -2131,7 +2131,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         >
                           <div className="flex items-start gap-3">
                             <div
-                              className="p-2.5 rounded-xl shrink-0 bg-white/[0.04] border border-white/10 text-indigo-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
+                              className="p-2.5 rounded-xl shrink-0 apple-liquid-glass text-indigo-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
                             >
                               {book.fileType === "pptx" ? (
                                 <Presentation className="w-5 h-5" />

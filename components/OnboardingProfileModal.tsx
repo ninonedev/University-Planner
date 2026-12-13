@@ -320,7 +320,7 @@ export default function OnboardingProfileModal({
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
+            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
               {step === 0 ? <User className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
             </div>
             <div className="min-w-0">
@@ -377,7 +377,7 @@ export default function OnboardingProfileModal({
             {step === 0 && (
               <div className="space-y-5">
                 <div className="flex items-center gap-4 apple-liquid-glass p-4 rounded-2xl border border-white/10">
-                  <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
+                  <div className="apple-liquid-glass relative w-16 h-16 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
                     {avatarDataUrl ? (
             <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
                     ) : (

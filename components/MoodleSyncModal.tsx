@@ -112,7 +112,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-100">
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-lg w-full p-6 text-[var(--text-main)] space-y-5 shadow-2xl">
+      <div className="apple-liquid-glass bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-lg w-full p-6 text-[var(--text-main)] space-y-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#2C2C30] pb-3">
           <div className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-blue-400" />

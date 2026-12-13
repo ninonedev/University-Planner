@@ -4279,7 +4279,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     <div className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar relative z-10">
                       {notifications.length === 0 ? (
                         <div className="py-8 px-4 rounded-2xl apple-liquid-glass flex flex-col items-center justify-center text-center space-y-2">
-                          <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-zinc-400">
+                          <div className="w-9 h-9 rounded-xl apple-liquid-glass flex items-center justify-center text-zinc-400">
                             <Bell className="w-4 h-4 text-amber-400/70" />
                           </div>
                           <div className="text-xs font-medium text-zinc-300">All caught up</div>
@@ -5760,7 +5760,7 @@ Rules:
                 <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
                   Source Type
                 </label>
-                <div className="grid grid-cols-2 p-1 rounded-2xl bg-black/40 border border-white/10 shadow-inner">
+                <div className="apple-liquid-glass grid grid-cols-2 p-1 rounded-2xl border border-white/10 shadow-inner">
                   <button
                     type="button"
                     onClick={() => {
@@ -6409,7 +6409,7 @@ Rules:
                           <div className="text-xs font-semibold text-white">Auto-Save Frequency</div>
                           <div className="text-[11px] text-zinc-400">Controls how quickly changes persist to your local IndexedDB vault.</div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
                           {(["instant", "5s", "30s"] as const).map((mode) => (
                             <button
                               key={mode}
@@ -6525,7 +6525,7 @@ Rules:
                           <div className="text-xs font-semibold text-white">Default Schedule Span</div>
                           <div className="text-[11px] text-zinc-400">Choose between academic weekdays only or the complete seven-day week.</div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
                           <button
                             onClick={() => {
                               setTimetableWorkWeekOnly(true);
@@ -6561,7 +6561,7 @@ Rules:
                           <div className="text-xs font-semibold text-white">Time Display Format</div>
                           <div className="text-[11px] text-zinc-400">24-hour European standard or 12-hour AM/PM format.</div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
                           <button
                             onClick={() => {
                               setTimetableTimeFormat("24h");
@@ -6688,7 +6688,7 @@ Rules:
                           <div className="text-xs font-semibold text-white">Upcoming Class Alert Lead</div>
                           <div className="text-[11px] text-zinc-400">Minutes before a lecture or laboratory session starts to trigger an on-screen heads-up.</div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
                           {[5, 10, 15, 30].map((mins) => (
                             <button
                               key={mins}
@@ -7282,7 +7282,7 @@ Rules:
               const hasKey = Boolean((s.provider === "gemini" && s.apiKey) || s.savedKeys?.gemini);
               if (hasKey) return null;
               return (
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-2.5">
+                <div className="apple-liquid-glass p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-medium text-amber-200">
                       Gemini API key required to generate structured notes

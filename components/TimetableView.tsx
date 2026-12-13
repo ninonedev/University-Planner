@@ -609,7 +609,7 @@ export default function TimetableView({
       {/* Top Header Card — Identical layout to Course Library */}
       <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.15)]">
+          <div className="apple-liquid-glass p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.15)]">
             <Clock className="w-5 h-5" />
           </div>
           <div>
@@ -625,7 +625,7 @@ export default function TimetableView({
         {/* Action Controls Dock */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* Week Pager Dock */}
-          <div className="flex items-center p-1 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
+          <div className="flex items-center p-1 rounded-2xl apple-liquid-glass backdrop-blur-md">
             <button
               type="button"
               onClick={() => navigateWeek(-1)}
@@ -932,7 +932,7 @@ export default function TimetableView({
       {liveStatus && (
         <div className="p-3.5 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg relative z-10">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="p-2 rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+            <div className="apple-liquid-glass p-2 rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
               {liveStatus.type === "active" ? (
                 <Radio className="w-4 h-4 animate-pulse text-indigo-400" />
               ) : (
@@ -1399,7 +1399,7 @@ export default function TimetableView({
                           onDeleteSession(selectedClass);
                           setSelectedClass(null);
                         }}
-                        className="w-full flex items-center justify-center gap-2 py-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition cursor-pointer active:scale-95"
+                        className="apple-liquid-glass w-full flex items-center justify-center gap-2 py-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition cursor-pointer active:scale-95"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete Session</span>

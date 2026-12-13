@@ -154,7 +154,7 @@ export function WelcomeOverlay({
 
       {/* Center Hero */}
       <div className="relative flex flex-col items-center text-center space-y-4 max-w-lg z-10 px-4">
-        <div className="w-14 h-14 rounded-2xl bg-[var(--bg-card,#18181B)] border border-[var(--border-color,#27272A)] flex items-center justify-center shadow-lg shadow-blue-500/5">
+        <div className="apple-liquid-glass w-14 h-14 rounded-2xl bg-[var(--bg-card,#18181B)] border border-[var(--border-color,#27272A)] flex items-center justify-center shadow-lg shadow-blue-500/5">
           <GraduationCap className="w-7 h-7 text-blue-400 stroke-[1.75]" />
         </div>
 

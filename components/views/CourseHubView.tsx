@@ -296,7 +296,7 @@ export default function CourseHubView({
 
         <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
+            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
               <Compass className="w-5 h-5" />
             </div>
             <div>

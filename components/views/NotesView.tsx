@@ -961,7 +961,7 @@ export default function NotesView({
             </div>
 
             {/* Document Editor Canvas */}
-            <div className="w-full rounded-2xl bg-zinc-950/40 border border-white/5 p-2 sm:p-4 shadow-inner min-h-[650px] flex flex-col flex-1">
+            <div className="apple-liquid-glass w-full rounded-2xl border border-white/5 p-2 sm:p-4 shadow-inner min-h-[650px] flex flex-col flex-1">
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
                   <div className="w-full h-full p-2 sm:p-4">
@@ -987,7 +987,7 @@ export default function NotesView({
             <div className="pb-3 border-b border-white/10">
               <div
                 ref={rightTabDockRef as React.RefObject<HTMLDivElement>}
-                className="relative flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10"
+                className="apple-liquid-glass relative flex items-center gap-1 p-1 rounded-2xl border border-white/10"
               >
                 {rightTabPillRect.ready && (
                   <div
@@ -1053,7 +1053,7 @@ export default function NotesView({
                   <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-1 font-bold">Linked Academic Material</span>
 
                   {linkedTask ? (
-                    <div className="p-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 space-y-1">
+                    <div className="apple-liquid-glass p-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-300">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{linkedTask.course || "Linked Task"}</span>
@@ -1075,7 +1075,7 @@ export default function NotesView({
                       {linkedBooks.map((book) => (
                         <div
                           key={book.id}
-                          className="p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-indigo-400/40 transition flex items-center justify-between gap-2 group"
+                          className="apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-indigo-400/40 transition flex items-center justify-between gap-2 group"
                         >
                           <button
                             type="button"

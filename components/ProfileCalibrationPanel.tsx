@@ -94,7 +94,7 @@ export default function ProfileCalibrationPanel({
 
       {/* Local Identity Card */}
       <div className="apple-liquid-glass p-4 rounded-2xl border border-white/10 flex flex-wrap items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
+        <div className="apple-liquid-glass w-14 h-14 rounded-2xl overflow-hidden bg-indigo-500/15 border border-white/15 flex items-center justify-center shrink-0">
           {avatarDataUrl ? (
             <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
           ) : (
@@ -142,7 +142,7 @@ export default function ProfileCalibrationPanel({
           {uploadError && <p className="text-[11px] text-rose-400">{uploadError}</p>}
         </div>
 
-        <div className="px-3.5 py-2.5 rounded-2xl bg-black/30 border border-white/10 text-right shrink-0">
+        <div className="apple-liquid-glass px-3.5 py-2.5 rounded-2xl border border-white/10 text-right shrink-0">
           <div className="text-[10px] uppercase tracking-wider font-mono text-zinc-400">
             Weekly Target
           </div>

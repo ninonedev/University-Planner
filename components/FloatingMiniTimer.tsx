@@ -81,7 +81,7 @@ export default function FloatingMiniTimer({
   return createPortal(
     <aside
       aria-label="Floating Focus Timer"
-      className="fixed bottom-6 right-6 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
+      className="apple-liquid-glass fixed bottom-6 right-6 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl backdrop-blur-2xl border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
     >
       {/* Play / Pause Toggle Button */}
       <button

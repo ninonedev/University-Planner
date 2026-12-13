@@ -114,7 +114,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
         </div>
 
         {/* Provider Tabs */}
-        <div className="grid grid-cols-5 gap-1 p-1 bg-black/40 rounded-2xl border border-white/10 shadow-inner">
+        <div className="apple-liquid-glass grid grid-cols-5 gap-1 p-1 rounded-2xl border border-white/10 shadow-inner">
           {PROVIDER_OPTIONS.map(({ id, label }) => (
             <button
               key={id}

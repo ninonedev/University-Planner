@@ -167,7 +167,7 @@ export default function TodosView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl apple-liquid-panel">
         <div
           ref={filterDockRef as React.RefObject<HTMLDivElement>}
-          className="relative flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 self-start sm:self-auto shadow-inner"
+          className="apple-liquid-glass relative flex items-center p-1 rounded-2xl border border-white/10 self-start sm:self-auto shadow-inner"
         >
           {filterPillRect.ready && (
             <div
@@ -345,7 +345,7 @@ export default function TodosView({
                           </div>
 
                           {/* Quick Search */}
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs">
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl apple-liquid-glass text-xs">
                             <Search className="w-3 h-3 text-zinc-400 shrink-0" />
                             <input
                               type="text"
