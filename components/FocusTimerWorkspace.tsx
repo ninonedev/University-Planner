@@ -52,8 +52,7 @@ export default function FocusTimerWorkspace({
   return (
     <div className="max-w-4xl w-full mx-auto py-4 space-y-6 select-none animate-in fade-in duration-200">
       {/* Workspace Header */}
-      <div className="apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl relative overflow-hidden shadow-2xl">
-        <div className="absolute -right-12 -top-12 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="lg-tilt-card apple-liquid-glass flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl relative overflow-hidden shadow-2xl">
         <div className="space-y-1 relative">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 shadow-[0_0_12px_rgba(99,102,241,0.25)]">
@@ -77,8 +76,7 @@ export default function FocusTimerWorkspace({
       {/* Main Grid: Centered Timer + Companion Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Pomodoro Core Engine */}
-        <div className="apple-liquid-panel lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl relative overflow-hidden shadow-2xl">
-          <div className="absolute -left-12 -top-12 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="lg-tilt-card apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl relative overflow-hidden shadow-2xl">
           <div className="w-full relative">
             <PomodoroTimer
               courses={courses}
@@ -118,7 +116,7 @@ export default function FocusTimerWorkspace({
             </div>
           </div>
 
-          <div className="apple-liquid-panel p-5 rounded-3xl space-y-3.5 shadow-xl">
+          <div className="lg-tilt-card apple-liquid-glass p-5 rounded-3xl space-y-3.5 shadow-xl">
             <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
               <span className="text-xs font-bold text-white flex items-center gap-2">
                 <History className="w-3.5 h-3.5 text-indigo-400" /> Recent Sessions
