@@ -289,7 +289,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
       {/* Hero Stat Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Time */}
-        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Study Time</span>
@@ -307,7 +307,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Blocks Completed */}
-        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Pomodoro Blocks</span>
@@ -323,7 +323,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Active Days / Streak */}
-        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Study Streak</span>
@@ -345,7 +345,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Focus Efficiency */}
-        <div className="apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all duration-300 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Average Session</span>
@@ -437,7 +437,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
 
           <div className="mt-5 space-y-4">
             {currentStats.courseBreakdown.length === 0 ? (
-              <div className="text-center py-10 px-4 rounded-2xl apple-liquid-glass">
+              <div className="lg-tilt-card text-center py-10 px-4 rounded-2xl apple-liquid-glass">
                 <Sparkles className="w-6 h-6 text-indigo-400/60 mx-auto mb-2" />
                 <p className="text-xs text-zinc-400">No focus sprints recorded for this duration.</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -499,7 +499,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
           </div>
 
           {examReadinessIndex.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center text-center py-6 px-3 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
+            <div className="lg-tilt-card flex-1 flex items-center justify-center text-center py-6 px-3 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
               No upcoming exams scheduled. Add exams in Exams &amp; Grades to track live readiness.
             </div>
           ) : (
@@ -514,7 +514,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                 return (
                   <div
                     key={item.id}
-                    className="apple-liquid-glass p-3.5 rounded-2xl space-y-2 border border-white/10"
+                    className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl space-y-2 border border-white/10"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-white truncate" title={item.title}>
@@ -555,7 +555,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {studySessions.length === 0 ? (
-          <div className="text-center py-6 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
+          <div className="lg-tilt-card text-center py-6 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
             Sessions completed in Focus Timer automatically record here with timestamp, course, and duration.
           </div>
         ) : (
@@ -563,7 +563,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             {studySessions.slice(0, 8).map((session, i) => (
               <div
                 key={session.id || i}
-                className="apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all duration-200"
+                className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all duration-200"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono text-zinc-400">{session.date}</span>

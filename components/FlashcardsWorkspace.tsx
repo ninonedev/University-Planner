@@ -161,7 +161,7 @@ export default function FlashcardsWorkspace({
             {animatedTotalCards}
           </span>
         </div>
-        <div className="p-4 rounded-2xl apple-liquid-glass">
+        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
             Spaced Recall Engine
           </span>
@@ -242,7 +242,7 @@ export default function FlashcardsWorkspace({
             return (
               <div
                 key={deck.id}
-                className="p-5 rounded-2xl apple-liquid-glass hover:scale-[1.012] transition-all duration-200 flex flex-col justify-between space-y-4 cursor-default"
+                className="lg-tilt-card p-5 rounded-2xl apple-liquid-glass hover:scale-[1.012] transition-all duration-200 flex flex-col justify-between space-y-4 cursor-default"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -339,7 +339,7 @@ export default function FlashcardsWorkspace({
               {/* Add Card Form */}
               <form
                 onSubmit={handleAddCard}
-                className="p-3.5 rounded-2xl apple-liquid-glass space-y-3"
+                className="lg-tilt-card p-3.5 rounded-2xl apple-liquid-glass space-y-3"
               >
                 <span className="text-xs font-semibold text-white block">
                   Add New Card
@@ -388,7 +388,7 @@ export default function FlashcardsWorkspace({
                     {activeDeck.cards.map((card, idx) => (
                       <div
                         key={card.id || idx}
-                        className="p-3.5 rounded-2xl apple-liquid-glass flex items-start justify-between gap-3 text-xs"
+                        className="lg-tilt-card p-3.5 rounded-2xl apple-liquid-glass flex items-start justify-between gap-3 text-xs"
                       >
                         <div className="space-y-1 flex-1 min-w-0">
                           <p className="font-medium text-white leading-snug">

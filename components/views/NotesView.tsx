@@ -494,7 +494,7 @@ export default function NotesView({
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3 select-none">
       {/* Top Header Card */}
-      <header className="p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
+      <header className="lg-tilt-card p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
           <span className="text-[10px] font-mono font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
           <span className="text-xs text-white/20 shrink-0">/</span>
@@ -961,7 +961,7 @@ export default function NotesView({
             </div>
 
             {/* Document Editor Canvas */}
-            <div className="apple-liquid-glass w-full rounded-2xl border border-white/5 p-2 sm:p-4 shadow-inner min-h-[650px] flex flex-col flex-1">
+            <div className="lg-tilt-card apple-liquid-glass w-full rounded-2xl border border-white/5 p-2 sm:p-4 shadow-inner min-h-[650px] flex flex-col flex-1">
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
                   <div className="w-full h-full p-2 sm:p-4">
@@ -1053,7 +1053,7 @@ export default function NotesView({
                   <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-1 font-bold">Linked Academic Material</span>
 
                   {linkedTask ? (
-                    <div className="apple-liquid-glass p-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 space-y-1">
+                    <div className="lg-tilt-card apple-liquid-glass p-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-300">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{linkedTask.course || "Linked Task"}</span>
@@ -1075,7 +1075,7 @@ export default function NotesView({
                       {linkedBooks.map((book) => (
                         <div
                           key={book.id}
-                          className="apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-indigo-400/40 transition flex items-center justify-between gap-2 group"
+                          className="lg-tilt-card apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-indigo-400/40 transition flex items-center justify-between gap-2 group"
                         >
                           <button
                             type="button"
@@ -1353,7 +1353,7 @@ export default function NotesView({
                 vaultSnapshots.slice().reverse().map((snap, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-3 rounded-2xl border border-white/5 apple-liquid-glass transition"
+                    className="lg-tilt-card flex items-center justify-between p-3 rounded-2xl border border-white/5 apple-liquid-glass transition"
                   >
                     <div>
                       <div className="text-xs font-semibold text-white">

@@ -708,7 +708,7 @@ export default function PlannerView({
         className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
+          <div className="lg-tilt-card apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
             <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
             <input
               type="text"
@@ -724,7 +724,7 @@ export default function PlannerView({
             placeholder="Course tag (e.g. CHEM101)"
             value={newCourse}
             onChange={(e) => setNewCourse(e.target.value)}
-            className="apple-liquid-glass md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
+            className="lg-tilt-card apple-liquid-glass md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
           />
 
           <div ref={taskDatePickerRef} className="relative">
@@ -1075,7 +1075,7 @@ export default function PlannerView({
 
                 <div className="space-y-3 flex-1 overflow-y-auto">
                   {colTasks.length === 0 ? (
-                    <div className="apple-liquid-glass text-center py-12 text-xs text-zinc-500 border border-dashed border-white/5 rounded-2xl">
+                    <div className="lg-tilt-card apple-liquid-glass text-center py-12 text-xs text-zinc-500 border border-dashed border-white/5 rounded-2xl">
                       No {colPriority} tasks scheduled
                     </div>
                   ) : (

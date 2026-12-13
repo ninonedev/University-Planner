@@ -203,7 +203,7 @@ export default function GradesView({
       {/* Top Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl apple-liquid-panel shadow-xl">
         <div className="flex items-center gap-3">
-          <div className="apple-liquid-glass p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+          <div className="lg-tilt-card apple-liquid-glass p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
             <GraduationCap className="w-6 h-6" />
           </div>
           <div>
@@ -294,7 +294,7 @@ export default function GradesView({
           return (
             <>
               {/* Card 1: Targets */}
-              <div className="p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Targets</span>
                   <Flame className="w-4 h-4 text-amber-400/70 group-hover:text-amber-400 transition" />
@@ -306,7 +306,7 @@ export default function GradesView({
               </div>
 
               {/* Card 2: Mastery */}
-              <div className="p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-emerald-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-emerald-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Mastery</span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-400/70 group-hover:text-emerald-400 transition" />
@@ -319,7 +319,7 @@ export default function GradesView({
               </div>
 
               {/* Card 3: Confidence */}
-              <div className="p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-indigo-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-indigo-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Readiness</span>
                   <TrendingUp className="w-4 h-4 text-indigo-400/70 group-hover:text-indigo-400 transition" />
@@ -331,7 +331,7 @@ export default function GradesView({
               </div>
 
               {/* Card 4: Academic Performance */}
-              <div className="p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">
                     {scale === "eu_ects"
@@ -448,7 +448,7 @@ export default function GradesView({
       {/* Exam Cards Grid/List */}
       <div className="space-y-4">
         {filteredExams.length === 0 ? (
-          <div className="apple-liquid-glass text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5">
+          <div className="lg-tilt-card apple-liquid-glass text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <div className="text-sm font-medium text-zinc-400">No exams match your current view</div>
             <p className="text-xs text-zinc-600 mt-1">Click "Add Target" or sync from your schedule</p>
@@ -486,7 +486,7 @@ export default function GradesView({
             return (
               <div
                 key={exam.id}
-                className="rounded-3xl apple-liquid-glass p-5 space-y-4 shadow-xl transition hover:border-white/20"
+                className="lg-tilt-card rounded-3xl apple-liquid-glass p-5 space-y-4 shadow-xl transition hover:border-white/20"
               >
                 {/* Header Row */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">

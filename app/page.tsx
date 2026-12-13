@@ -4278,7 +4278,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     {/* Alert List */}
                     <div className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar relative z-10">
                       {notifications.length === 0 ? (
-                        <div className="py-8 px-4 rounded-2xl apple-liquid-glass flex flex-col items-center justify-center text-center space-y-2">
+                        <div className="lg-tilt-card py-8 px-4 rounded-2xl apple-liquid-glass flex flex-col items-center justify-center text-center space-y-2">
                           <div className="w-9 h-9 rounded-xl apple-liquid-glass flex items-center justify-center text-zinc-400">
                             <Bell className="w-4 h-4 text-amber-400/70" />
                           </div>
@@ -4884,7 +4884,7 @@ Rules:
                   </span>
                 </div>
                 {chatSessions.length === 0 ? (
-                  <div className="p-6 text-center apple-liquid-glass rounded-2xl text-zinc-400 text-xs">
+                  <div className="lg-tilt-card p-6 text-center apple-liquid-glass rounded-2xl text-zinc-400 text-xs">
                     No saved chats yet.
                   </div>
                 ) : (
@@ -4938,7 +4938,7 @@ Rules:
                           type="button"
                           style={{ "--stagger-i": idx } as React.CSSProperties}
                           onClick={() => handleSendChatMessage(suggestion)}
-                          className="motion-stagger w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
+                          className="lg-tilt-card motion-stagger w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
                         >
                           <span className="truncate">{suggestion}</span>
                           <Sparkles className="w-3 h-3 text-indigo-400/70 group-hover:text-indigo-300 shrink-0 transition" />
@@ -4994,7 +4994,7 @@ Rules:
                   ))
                 )}
                 {loadingAi && (
-                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl apple-liquid-glass text-indigo-300 text-xs">
+                  <div className="lg-tilt-card inline-flex items-center gap-2 px-3 py-2 rounded-2xl apple-liquid-glass text-indigo-300 text-xs">
                     <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
                     <span>Thinking...</span>
                   </div>
@@ -5242,7 +5242,7 @@ Rules:
                         {trashedWorkspaces.map((ws) => (
                           <div
                             key={ws.id}
-                            className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
+                            className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                           >
                             <div className="flex items-center gap-2.5 truncate pr-2">
                               <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 shrink-0">
@@ -5294,7 +5294,7 @@ Rules:
                         {trashedDecks.map((deck) => (
                           <div
                             key={deck.id}
-                            className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
+                            className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                           >
                             <div className="flex items-center gap-2.5 truncate">
                               <Layers className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -5348,7 +5348,7 @@ Rules:
                           const swatch = getSwatch(folder.color);
 
                           return (
-                            <div key={folder.id} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
+                            <div key={folder.id} className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate">
                                 <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
                                 <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -5394,7 +5394,7 @@ Rules:
                         {trashedSessions.map((session, sIdx) => {
                           const sTitle = session.title || session.course || "Untitled Session";
                           return (
-                            <div key={session.id || sIdx} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
+                            <div key={session.id || sIdx} className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate pr-2">
                                 <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
                                   <Calendar className="w-3.5 h-3.5" />
@@ -5443,7 +5443,7 @@ Rules:
                         {trashedPages
                           .filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId))
                           .map((page, idx) => (
-                            <div key={`${page.id}-${idx}`} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
+                            <div key={`${page.id}-${idx}`} className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate pr-2">
                                 <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0">
                                   <FileText className="w-3.5 h-3.5" />
@@ -5479,7 +5479,7 @@ Rules:
                     {trashedBooks.map((b) => (
                       <div
                         key={b.id}
-                        className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
+                        className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <BookOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
@@ -5523,7 +5523,7 @@ Rules:
                     <div className="space-y-1.5 pt-1">
                       <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Exam Targets</span>
                       {trashedExams.map((exam) => (
-                        <div key={exam.id} className="flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
+                        <div key={exam.id} className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                           <div className="flex items-center gap-2 truncate">
                             <GraduationCap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                             <span className="font-semibold text-amber-400">{exam.courseCode}:</span>
@@ -5912,7 +5912,7 @@ Rules:
 
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className="min-h-[290px] md:min-h-[320px] p-8 md:p-10 rounded-2xl apple-liquid-glass hover:border-indigo-400/40 flex flex-col justify-between gap-6 cursor-pointer transition select-none text-center"
+              className="lg-tilt-card min-h-[290px] md:min-h-[320px] p-8 md:p-10 rounded-2xl apple-liquid-glass hover:border-indigo-400/40 flex flex-col justify-between gap-6 cursor-pointer transition select-none text-center"
             >
               <div className="text-[11px] font-mono tracking-wider text-zinc-400 uppercase">
                 {isFlipped ? "Answer" : "Question (Click to flip)"}
@@ -6254,7 +6254,7 @@ Rules:
                 {settingsTab === "overview" && (
                   <div className="space-y-6 animate-in fade-in duration-150">
                     {/* Welcome Banner Card */}
-                    <div className="p-6 rounded-2xl apple-liquid-glass border border-white/10 relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
+                    <div className="lg-tilt-card p-6 rounded-2xl apple-liquid-glass border border-white/10 relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
                       <div className="space-y-3 z-10 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5">
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
@@ -6294,19 +6294,19 @@ Rules:
                     <div className="space-y-2">
                       <div className="text-xs font-semibold text-zinc-300 px-1">Study Metrics</div>
                       <div className="grid grid-cols-3 gap-3">
-                        <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
+                        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
                           <div className="text-[10px] uppercase font-mono text-zinc-400">Total Notes</div>
                           <div className="text-xl font-bold text-white font-mono">{pages.length}</div>
                           <div className="text-[10px] text-zinc-500">Lecture notes in vault</div>
                         </div>
 
-                        <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
+                        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
                           <div className="text-[10px] uppercase font-mono text-zinc-400">Scheduled Classes</div>
                           <div className="text-xl font-bold text-indigo-300 font-mono">{scheduleClasses.length}</div>
                           <div className="text-[10px] text-zinc-500">Synced timetable sessions</div>
                         </div>
 
-                        <div className="p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
+                        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
                           <div className="text-[10px] uppercase font-mono text-zinc-400">Privacy & Storage</div>
                           <div className="text-xl font-bold text-emerald-400">100% Local</div>
                           <div className="text-[10px] text-zinc-500">Zero cloud telemetry</div>
@@ -6315,7 +6315,7 @@ Rules:
                     </div>
 
                     {/* Typography Style Preference */}
-                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
+                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
                       <div>
                         <div className="font-semibold text-sm text-white">Reading & Typography Mode</div>
                         <p className="text-xs text-zinc-400">Select the typography font pairing used for reading and editing notes.</p>
@@ -6402,7 +6402,7 @@ Rules:
                       <p className="text-xs text-zinc-400">Configure auto-pairing behaviors and productivity HUDs in lecture notes.</p>
                     </div>
 
-                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
                       {/* Auto-save Cadence */}
                       <div className="flex items-center justify-between pb-3 border-b border-white/5">
                         <div className="space-y-0.5">
@@ -6483,7 +6483,7 @@ Rules:
                    <p className="text-xs text-zinc-400">Configure presentation bookmarking and slide viewer behavior.</p>
                  </div>
 
-                 <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10">
+                 <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10">
                    <div className="flex items-center justify-between py-1">
                      <div className="space-y-0.5 pr-4">
                        <div className="text-xs font-semibold text-white">Remember Last Presentation Page</div>
@@ -6518,7 +6518,7 @@ Rules:
                       <p className="text-xs text-zinc-400">Configure timetable visibility, daytime intervals, and viewport centering.</p>
                     </div>
 
-                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
                       {/* Week Span */}
                       <div className="flex items-center justify-between pb-3 border-b border-white/5">
                         <div className="space-y-0.5">
@@ -6641,7 +6641,7 @@ Rules:
                       <p className="text-xs text-zinc-400">Control sensory feedback, in-app alert toasts, and class reminder lead times.</p>
                     </div>
 
-                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
                       {/* Audio Feedback Toggle */}
                       <div className="flex items-center justify-between pb-3 border-b border-white/5">
                         <div className="space-y-0.5">
@@ -6713,7 +6713,7 @@ Rules:
 
                 {settingsTab === "ai" && (
                   <div className="space-y-4">
-                    <div className="p-4 apple-liquid-glass rounded-2xl space-y-4 shadow-sm">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl space-y-4 shadow-sm">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">AI Model Provider</div>
                         <p className="text-[var(--text-muted)]">Choose which engine powers your AI Tutor & study tools.</p>
@@ -6905,7 +6905,7 @@ Rules:
                   <div className="space-y-3">
                     <StorageInsights onTriggerBackup={handleExportWorkspaceBackup} />
                     <BackupRestoreManager />
-                    <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Import PDF Slide Deck</div>
                         <p className="text-[var(--text-muted)]">Upload course slides and automatically parse chapters or milestones.</p>
@@ -6919,7 +6919,7 @@ Rules:
                       </button>
                     </div>
 
-                    <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Full Workspace Backup (.zip)</div>
                         <p className="text-[var(--text-muted)]">Download a complete snapshot of your local profile, calibration, notes, tasks, grades, and analytics.</p>
@@ -6933,7 +6933,7 @@ Rules:
                       </button>
                     </div>
 
-                    <div className="p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="font-semibold text-[var(--text-main)]">Restore Backup (.zip)</div>
                         <p className="text-[var(--text-muted)]">Import a saved .zip archive on a new PC to restore your local profile, calibration, and all workspace data.</p>
@@ -6960,7 +6960,7 @@ Rules:
                   <div className="space-y-4 animate-in fade-in duration-150">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       {/* 1. Workspace Navigation */}
-                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
                           <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-indigo-300">
                             Workspace Navigation
@@ -6982,7 +6982,7 @@ Rules:
                       </div>
 
                       {/* 2. Global & AI Tools */}
-                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
                           <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-emerald-300">
                             Global &amp; AI Tools
@@ -7000,7 +7000,7 @@ Rules:
                       </div>
 
                       {/* 3. Course Library & PDF Reader */}
-                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
                           <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
                             Course Library &amp; PDF Reader
@@ -7017,7 +7017,7 @@ Rules:
                       </div>
 
                       {/* 4. Modals & macOS Window Safety */}
-                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
                           <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-sky-300">
                             Modals &amp; macOS Window
@@ -7036,7 +7036,7 @@ Rules:
                 {settingsTab === "about" && (
                   <div className="space-y-5 animate-in fade-in duration-150">
                     {/* App Identity & Architecture Header */}
-                    <div className="p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                    <div className="lg-tilt-card p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="font-bold text-white text-sm">Uni Planner — Open-Source Academic Workspace</div>
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
@@ -7054,7 +7054,7 @@ Rules:
                     </div>
 
                     {/* 1. Disclosure / Impressum (§ 25 MedienG / § 5 ECG) */}
-                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-indigo-300">
                           1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
@@ -7101,7 +7101,7 @@ Rules:
                     </div>
 
                     {/* 2. Privacy Policy & GDPR (DSGVO Art. 13) */}
-                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                       <div className="font-semibold text-xs uppercase tracking-wider font-mono text-emerald-300">
                         2. Local-First Privacy Notice (GDPR / DSGVO Art. 13)
                       </div>
@@ -7122,7 +7122,7 @@ Rules:
                     </div>
 
                     {/* 3. Disclaimer of Warranty & Limitation of Liability */}
-                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <div className="font-semibold text-xs uppercase tracking-wider font-mono text-amber-300">
                           3. Disclaimer of Warranty &amp; Limitation of Liability
@@ -7149,7 +7149,7 @@ Rules:
                     </div>
 
                     {/* 4. Third-Party Open-Source Software Notices */}
-                    <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="font-semibold text-xs uppercase tracking-wider font-mono text-sky-300">
                           4. Third-Party Open-Source Licenses &amp; Attributions
@@ -7282,7 +7282,7 @@ Rules:
               const hasKey = Boolean((s.provider === "gemini" && s.apiKey) || s.savedKeys?.gemini);
               if (hasKey) return null;
               return (
-                <div className="apple-liquid-glass p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-2.5">
+                <div className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-medium text-amber-200">
                       Gemini API key required to generate structured notes

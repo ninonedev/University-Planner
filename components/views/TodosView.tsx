@@ -234,7 +234,7 @@ export default function TodosView({
       {/* Task List Items */}
       <div className="space-y-2.5">
         {filteredQuickTodos.length === 0 ? (
-          <div className="text-center py-16 px-4 rounded-3xl apple-liquid-glass">
+          <div className="lg-tilt-card text-center py-16 px-4 rounded-3xl apple-liquid-glass">
             <Sparkles className="w-6 h-6 text-teal-400/60 mx-auto mb-2" />
             <p className="text-sm font-medium text-zinc-300">
               {todoFilter === "completed"
