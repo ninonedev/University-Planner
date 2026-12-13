@@ -1,5 +1,6 @@
-import { useGlidingIndicator } from "@/lib/motion";
 "use client";
+
+import { useGlidingIndicator } from "@/lib/motion";
 
 import React, { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { BookOpen, Columns, FileText } from "lucide-react";
@@ -177,16 +178,16 @@ export default function LectureWorkspace({ children, noteId }: { children: React
                 width: `${layoutModePillRect.width}px`,
                 height: `${layoutModePillRect.height}px`,
                 transition:
-                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  "transform 210ms cubic-bezier(0.22, 1, 0.36, 1), width 200ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="pointer-events-none absolute top-0 left-0 rounded-xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
+              className="pointer-events-none absolute top-0 left-0 rounded-[11px] apple-liquid-glass-active shadow-lg z-0 will-change-transform"
             />
           )}
           <button
             ref={setLayoutModeItemRef("notes-only")}
             type="button"
             onClick={() => handleModeChange("notes-only")}
-            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
+            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[11px] transition-colors duration-150 cursor-pointer active:scale-[0.98] ${
               layoutMode === "notes-only" ? "text-white" : "text-zinc-400 hover:text-white"
             }`}
             title="Focus on Notes"
@@ -199,7 +200,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
             ref={setLayoutModeItemRef("split")}
             type="button"
             onClick={() => handleModeChange("split")}
-            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
+            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[11px] transition-colors duration-150 cursor-pointer active:scale-[0.98] ${
               layoutMode === "split" ? "text-white" : "text-zinc-400 hover:text-white"
             }`}
             title="Split Notes and Textbook"
@@ -212,7 +213,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
             ref={setLayoutModeItemRef("book-only")}
             type="button"
             onClick={() => handleModeChange("book-only")}
-            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
+            className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[11px] transition-colors duration-150 cursor-pointer active:scale-[0.98] ${
               layoutMode === "book-only" ? "text-white" : "text-zinc-400 hover:text-white"
             }`}
             title="Focus on Textbook Slides"

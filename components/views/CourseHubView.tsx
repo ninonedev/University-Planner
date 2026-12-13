@@ -260,7 +260,7 @@ export default function CourseHubView({
     return (
       <div className="w-full max-w-4xl mx-auto py-12 animate-in fade-in duration-150 select-none">
         <div className="apple-liquid-panel rounded-3xl p-10 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl apple-liquid-glass mx-auto flex items-center justify-center text-indigo-400">
+          <div className="w-14 h-14 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-indigo-400">
             <Compass className="w-7 h-7" />
           </div>
           <h2 className="text-lg font-bold text-white tracking-tight">No Courses Detected Yet</h2>
@@ -375,7 +375,7 @@ export default function CourseHubView({
 
       {/* Hero KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl apple-liquid-glass flex flex-col justify-between">
+        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
             Slides & Books
           </span>
@@ -385,7 +385,7 @@ export default function CourseHubView({
           <span className="text-[11px] text-zinc-400">PDFs in subject shelf</span>
         </div>
 
-        <div className="p-4 rounded-2xl apple-liquid-glass flex flex-col justify-between">
+        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
             Lecture Notes
           </span>
@@ -395,7 +395,7 @@ export default function CourseHubView({
           <span className="text-[11px] text-zinc-400">Linked notebook pages</span>
         </div>
 
-        <div className="p-4 rounded-2xl apple-liquid-glass flex flex-col justify-between">
+        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
             Focused Study
           </span>
@@ -407,7 +407,7 @@ export default function CourseHubView({
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl apple-liquid-glass flex flex-col justify-between">
+        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
             Exam Readiness
           </span>
@@ -443,7 +443,7 @@ export default function CourseHubView({
             </div>
 
             {courseData.nextSession ? (
-              <div className="p-4 rounded-2xl apple-liquid-glass space-y-2.5">
+              <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] font-mono font-semibold text-sky-300">
                     {courseData.nextSession.courseType || "SESSION"}
@@ -488,7 +488,7 @@ export default function CourseHubView({
                 </div>
               </div>
             ) : (
-              <div className="p-6 rounded-2xl apple-liquid-glass text-center text-xs text-zinc-400">
+              <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center text-xs text-zinc-400">
                 No timetable sessions matched for this course.
               </div>
             )}
@@ -520,7 +520,7 @@ export default function CourseHubView({
 
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {courseData.courseBooks.length === 0 ? (
-              <div className="p-6 rounded-2xl apple-liquid-glass text-center text-xs text-zinc-400">
+              <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center text-xs text-zinc-400">
                 No PDFs or slide decks uploaded to this course shelf yet.
               </div>
             ) : (
@@ -531,7 +531,7 @@ export default function CourseHubView({
                     key={book.id}
                     type="button"
                     onClick={() => onOpenBook(book.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass flex items-center justify-between gap-3 text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-400/25 text-purple-300 shrink-0">
@@ -576,7 +576,7 @@ export default function CourseHubView({
 
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {courseData.coursePages.length === 0 ? (
-              <div className="p-6 rounded-2xl apple-liquid-glass text-center space-y-2">
+              <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center space-y-2">
                 <p className="text-xs text-zinc-400">No notes in this course folder yet.</p>
                 <button
                   type="button"
@@ -594,7 +594,7 @@ export default function CourseHubView({
                     key={pg.id}
                     type="button"
                     onClick={() => onJumpToPage(pg.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass flex items-center justify-between gap-3 text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-white truncate group-hover:text-indigo-300 transition">
@@ -647,7 +647,7 @@ export default function CourseHubView({
 
           <div className="space-y-3 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {examProgress && (
-              <div className="p-3 rounded-2xl apple-liquid-glass space-y-1.5">
+              <div className="p-3 rounded-2xl apple-liquid-glass lg-tilt-card space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-white flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5 text-amber-400" />
@@ -673,7 +673,7 @@ export default function CourseHubView({
                   <div
                     key={task.id}
                     onClick={() => onToggleTask(task.id)}
-                    className="p-2.5 rounded-2xl apple-liquid-glass flex items-center justify-between gap-2 text-xs cursor-pointer"
+                    className="p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-2 text-xs cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {task.done ? (
@@ -698,7 +698,7 @@ export default function CourseHubView({
             )}
 
             {courseData.courseDecks.length > 0 && (
-              <div className="flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass text-xs">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card text-xs">
                 <span className="flex items-center gap-2 text-indigo-300 font-medium">
                   <Layers className="w-3.5 h-3.5" />
                   {courseData.courseDecks.length} Active Recall Deck(s)
@@ -716,7 +716,7 @@ export default function CourseHubView({
             {!examProgress &&
               courseData.courseTasks.length === 0 &&
               courseData.courseDecks.length === 0 && (
-                <div className="p-6 rounded-2xl apple-liquid-glass text-center text-xs text-zinc-400">
+                <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center text-xs text-zinc-400">
                   <Sparkles className="w-4 h-4 text-amber-400/70 mx-auto mb-1.5" />
                   No exams, tasks, or flashcard decks linked to this course yet.
                 </div>

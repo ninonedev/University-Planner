@@ -33,6 +33,7 @@ import {
   Plus,
 } from "lucide-react";
 import LectureWorkspace from "@/components/LectureWorkspace";
+import { useGlidingIndicator } from "@/lib/motion";
 import type { EditorHandle } from "@/components/Editor";
 
 const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
@@ -171,6 +172,11 @@ export default function NotesView({
   const rightPanelOpen = controlledRightPanelOpen !== undefined ? controlledRightPanelOpen : localRightPanelOpen;
   const setRightPanelOpen = setControlledRightPanelOpen || setLocalRightPanelOpen;
   const [activeTab, setActiveTab] = useState<"outline" | "attachments">("outline");
+  const {
+    containerRef: rightTabDockRef,
+    setItemRef: setRightTabItemRef,
+    rect: rightTabPillRect,
+  } = useGlidingIndicator<"outline" | "attachments">(activeTab, [rightPanelOpen]);
   const [isResourcePdfDragging, setIsResourcePdfDragging] = useState(false);
   const [linkedBooks, setLinkedBooks] = useState<StoredBook[]>([]);
   const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
@@ -680,7 +686,7 @@ export default function NotesView({
                   {colorMenuOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setColorMenuOpen(false)} />
-                      <div className="absolute left-0 mt-2 w-56 rounded-2xl apple-liquid-panel shadow-2xl p-2.5 z-50 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100 border border-white/10">
+                      <div className="absolute left-0 mt-2 w-56 rounded-2xl apple-liquid-panel shadow-2xl p-2.5 z-50 backdrop-blur-2xl motion-pop-origin border border-white/10">
                         <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold px-1.5 mb-2">
                           Accent Color
                         </div>
@@ -817,7 +823,7 @@ export default function NotesView({
                   {templateMenuOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setTemplateMenuOpen(false)} />
-                      <div className="absolute left-0 mt-2 w-72 rounded-2xl apple-liquid-panel shadow-2xl p-2 z-50 space-y-1 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100">
+                      <div className="absolute left-0 mt-2 w-72 rounded-2xl apple-liquid-panel shadow-2xl p-2 z-50 space-y-1 backdrop-blur-2xl motion-pop-origin">
                         {TEMPLATES.map((tmpl) => {
                           const Icon = tmpl.icon;
                           return (
@@ -864,7 +870,7 @@ export default function NotesView({
                   {aiMenuOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setAiMenuOpen(false)} />
-                      <div className="absolute left-0 mt-2 w-72 rounded-2xl apple-liquid-panel shadow-2xl p-2 z-50 space-y-1 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100">
+                      <div className="absolute left-0 mt-2 w-72 rounded-2xl apple-liquid-panel shadow-2xl p-2 z-50 space-y-1 backdrop-blur-2xl motion-pop-origin">
                         <button
                           type="button"
                           onClick={() => {
@@ -976,31 +982,47 @@ export default function NotesView({
 
         {/* Collapsible Utility Sidebar (Outline & Attachments) */}
         {rightPanelOpen && (
-          <aside className="w-72 shrink-0 flex flex-col border border-white/10 rounded-2xl apple-liquid-panel p-3 overflow-hidden shadow-xl animate-in slide-in-from-right duration-200">
+          <aside className="w-72 shrink-0 flex flex-col border border-white/10 rounded-2xl apple-liquid-panel p-3 overflow-hidden shadow-xl motion-pop-origin">
             {/* Tabs */}
-            <div className="flex items-center gap-1 pb-3 border-b border-white/10">
-              <button
-                type="button"
-                onClick={() => setActiveTab("outline")}
-                className={`flex-1 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                  activeTab === "outline"
-                    ? "apple-liquid-glass-active text-white shadow-md"
-                    : "text-zinc-400 hover:text-white"
-                }`}
+            <div className="pb-3 border-b border-white/10">
+              <div
+                ref={rightTabDockRef as React.RefObject<HTMLDivElement>}
+                className="relative flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10"
               >
-                Outline
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("attachments")}
-                className={`flex-1 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                  activeTab === "attachments"
-                    ? "apple-liquid-glass-active text-white shadow-md"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                Resources
-              </button>
+                {rightTabPillRect.ready && (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      transform: `translate3d(${rightTabPillRect.left}px, ${rightTabPillRect.top}px, 0)`,
+                      width: `${rightTabPillRect.width}px`,
+                      height: `${rightTabPillRect.height}px`,
+                      transition:
+                        "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), width 190ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                    className="pointer-events-none absolute top-0 left-0 rounded-[11px] apple-liquid-glass-active shadow-md z-0 will-change-transform"
+                  />
+                )}
+                <button
+                  ref={setRightTabItemRef("outline")}
+                  type="button"
+                  onClick={() => setActiveTab("outline")}
+                  className={`relative z-10 flex-1 py-1.5 rounded-[11px] text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                    activeTab === "outline" ? "text-white" : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  Outline
+                </button>
+                <button
+                  ref={setRightTabItemRef("attachments")}
+                  type="button"
+                  onClick={() => setActiveTab("attachments")}
+                  className={`relative z-10 flex-1 py-1.5 rounded-[11px] text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                    activeTab === "attachments" ? "text-white" : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  Resources
+                </button>
+              </div>
             </div>
 
             {/* Tab Contents */}
