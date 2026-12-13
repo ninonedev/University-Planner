@@ -95,6 +95,8 @@ export function useGlidingIndicator<T extends string>(
     });
   }, [activeKey]);
 
+  const depsKey = deps.map((d) => String(d ?? "")).join("|");
+
   useLayoutEffect(() => {
     measure();
     const container = containerRef.current;
@@ -102,8 +104,7 @@ export function useGlidingIndicator<T extends string>(
     const ro = new ResizeObserver(() => measure());
     ro.observe(container);
     return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [measure, ...deps]);
+  }, [measure, depsKey]);
 
   const setItemRef = useCallback(
     (key: T) => (el: HTMLElement | null) => {
