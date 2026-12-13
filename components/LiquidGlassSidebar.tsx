@@ -130,7 +130,7 @@ export default function LiquidGlassSidebar({
   const handleSetCollapsed = React.useCallback((next: boolean | ((prev: boolean) => boolean)) => {
     setIsTogglingCollapse(true);
     setCollapsed(next);
-    window.setTimeout(() => setIsTogglingCollapse(false), 210);
+    window.setTimeout(() => setIsTogglingCollapse(false), 165);
   }, []);
   const [isMacDesktop, setIsMacDesktop] = useState(false);
 
@@ -157,10 +157,10 @@ export default function LiquidGlassSidebar({
     setItemRef: setNavItemRef,
     rect: activePillRect,
     measure: measureActivePill,
-  } = useGlidingIndicator<NavTab>(activeTab, [collapsed, isNotesDropdownOpen, folders.length, pages.length, Object.keys(expandedFolders).join(",")]);
+  } = useGlidingIndicator<NavTab>(activeTab, [isNotesDropdownOpen, folders.length, pages.length, Object.keys(expandedFolders).join(",")]);
 
   React.useEffect(() => {
-    const t = window.setTimeout(() => measureActivePill(), 220);
+    const t = window.setTimeout(() => measureActivePill(), 170);
     return () => window.clearTimeout(t);
   }, [collapsed, measureActivePill]);
 
@@ -187,7 +187,8 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
+      style={{ contain: "layout style" }}
+      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -279,7 +280,7 @@ export default function LiquidGlassSidebar({
                 ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
                 className={`group relative z-10 flex items-center h-10 gap-2.5 px-3 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
-                  collapsed ? "justify-center px-1.5" : ""
+                  collapsed ? "justify-center" : ""
                 } ${
                   isActive
                     ? "text-white font-semibold"
@@ -327,7 +328,7 @@ export default function LiquidGlassSidebar({
               </div>
 
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
-              {!collapsed && isNotes && isNotesDropdownOpen && (
+              {!collapsed && !isTogglingCollapse && isNotes && isNotesDropdownOpen && (
                 <div className="pt-1 pb-2 pl-1 animate-in fade-in duration-200">
                   <div className="mb-2">
                     <NotesHeaderActions
