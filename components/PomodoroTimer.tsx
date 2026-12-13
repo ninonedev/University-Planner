@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useGlidingIndicator } from "@/lib/motion";
-import { Play, Pause, RotateCw, Settings, BookOpen, ChevronDown, X } from "lucide-react";
+import { Play, Pause, RotateCw, Settings, BookOpen, ChevronDown, Check, X } from "lucide-react";
 
 export interface PomodoroTimerProps {
   courses: string[];
@@ -34,15 +34,41 @@ export default function PomodoroTimer({
   onDurationsChange,
 }: PomodoroTimerProps) {
   const [showSettings, setShowSettings] = useState(false);
+  const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const courseMenuRef = useRef<HTMLDivElement | null>(null);
+
   const {
     containerRef: modeDockRef,
     setItemRef: setModeItemRef,
     rect: modePillRect,
   } = useGlidingIndicator<"focus" | "break">(timerMode, [focusMins, breakMins]);
 
+  useEffect(() => {
+    if (!courseMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (courseMenuRef.current && !courseMenuRef.current.contains(e.target as Node)) {
+        setCourseMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCourseMenuOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [courseMenuOpen]);
+
   const mins = Math.floor(timerSeconds / 60);
   const secs = timerSeconds % 60;
   const timeFormatted = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+
+  const courseOptions = [
+    "General Study",
+    ...courses.filter((c) => c.trim().toLowerCase() !== "general study"),
+  ];
 
   return (
     <div className="w-full flex flex-col items-center select-none py-2 space-y-6">
@@ -107,7 +133,7 @@ export default function PomodoroTimer({
 
       {/* Settings Drawer */}
       {showSettings && (
-        <div className="w-full max-w-sm p-4 rounded-3xl apple-liquid-panel animate-in fade-in slide-in-from-top-1 duration-200 space-y-3.5 shadow-2xl">
+        <div className="w-full max-w-sm p-4 rounded-3xl apple-liquid-panel motion-pop-origin space-y-3.5 shadow-2xl">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
             <span className="text-xs font-bold text-white tracking-tight">
               Timer Intervals
@@ -215,29 +241,62 @@ export default function PomodoroTimer({
         </button>
       </div>
 
-      {/* Course Tag Selector Pill */}
-      <div className="relative flex items-center gap-2 px-3.5 py-1.5 rounded-2xl apple-liquid-glass text-xs max-w-sm">
-        <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-        <select
-          value={timerCourse}
-          onChange={(e) => onCourseChange(e.target.value)}
-          className="bg-transparent text-zinc-300 hover:text-white outline-none cursor-pointer text-xs truncate pr-5 font-medium appearance-none"
+      {/* Integrated Liquid Glass Course Tag Selector */}
+      <div ref={courseMenuRef} className="relative w-full max-w-xs">
+        <button
+          type="button"
+          onClick={() => setCourseMenuOpen((prev) => !prev)}
+          aria-expanded={courseMenuOpen}
+          aria-haspopup="listbox"
+          className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl text-xs font-medium transition-all duration-150 cursor-pointer active:scale-[0.99] ${
+            courseMenuOpen
+              ? "apple-liquid-glass-active text-white border-indigo-400/40"
+              : "apple-liquid-glass text-zinc-200 hover:text-white"
+          }`}
           title="Tag study session to a course"
         >
-          <option value="General Study" className="bg-[#121218] text-white">
-            General Study
-          </option>
-          {courses.filter((c) => c.trim().toLowerCase() !== "general study").map((courseName) => (
-            <option
-              key={courseName}
-              value={courseName}
-              className="bg-[#121218] text-white"
-            >
-              {courseName}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="w-3 h-3 text-zinc-400 absolute right-3 pointer-events-none" />
+          <span className="flex items-center gap-2 min-w-0">
+            <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <span className="truncate">{timerCourse}</span>
+          </span>
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+              courseMenuOpen ? "rotate-180 text-indigo-300" : ""
+            }`}
+          />
+        </button>
+
+        {courseMenuOpen && (
+          <div
+            role="listbox"
+            style={{ transformOrigin: "top center" }}
+            className="apple-liquid-panel motion-pop-origin absolute left-0 right-0 top-full mt-2 p-1.5 rounded-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 max-h-56 overflow-y-auto custom-scrollbar space-y-1"
+          >
+            {courseOptions.map((courseName) => {
+              const isSelected = courseName === timerCourse;
+              return (
+                <button
+                  key={courseName}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onCourseChange(courseName);
+                    setCourseMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-[11px] text-xs text-left transition-all duration-150 cursor-pointer ${
+                    isSelected
+                      ? "apple-liquid-glass-active text-white font-semibold"
+                      : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <span className="truncate">{courseName}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-indigo-300 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

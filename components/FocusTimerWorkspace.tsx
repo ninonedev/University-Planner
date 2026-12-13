@@ -76,7 +76,7 @@ export default function FocusTimerWorkspace({
       {/* Main Grid: Centered Timer + Companion Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Pomodoro Core Engine */}
-        <div className="lg-tilt-card apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl relative overflow-hidden shadow-2xl">
+        <div className="lg-tilt-card apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl relative z-20 shadow-2xl">
           <div className="w-full relative">
             <PomodoroTimer
               courses={courses}
