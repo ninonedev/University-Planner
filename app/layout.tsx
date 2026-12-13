@@ -41,7 +41,7 @@ export default function RootLayout({
         <script
           data-lg-specular="1"
           dangerouslySetInnerHTML={{
-            __html: `(function(){if(window.__lgSpecular)return;window.__lgSpecular=1;var last=null;window.addEventListener('pointermove',function(e){var el=e.target&&e.target.closest?e.target.closest('.apple-liquid-glass, .apple-liquid-pill, .apple-liquid-glass-active, .liquid-glass-active, .lg-tilt-card, .liquid-glass-card'):null;if(!el){last=null;return;}var r=el.getBoundingClientRect();el.style.setProperty('--lg-x',(e.clientX-r.left)+'px');el.style.setProperty('--lg-y',(e.clientY-r.top)+'px');last=el;},{passive:true});})();`,
+            __html: `(function(){if(window.__lgSpecular)return;window.__lgSpecular=1;var raf=0,ev=null;window.addEventListener('pointermove',function(e){ev=e;if(raf)return;raf=requestAnimationFrame(function(){raf=0;if(!ev)return;var el=ev.target&&ev.target.closest?ev.target.closest('.lg-tilt-card'):null;if(!el)return;var r=el.getBoundingClientRect();el.style.setProperty('--spot-x',(ev.clientX-r.left).toFixed(1)+'px');el.style.setProperty('--spot-y',(ev.clientY-r.top).toFixed(1)+'px');});},{passive:true});})();`,
           }}
         />
       </body>

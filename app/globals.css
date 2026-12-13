@@ -102,6 +102,19 @@ body {
     0 24px 48px -12px rgba(0, 0, 0, 0.88);
 }
 
+.apple-liquid-glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 32%, rgba(10, 11, 16, 0.86) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 2px 8px 0 rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(148, 163, 255, 0.04),
+    0 10px 24px -6px rgba(0, 0, 0, 0.72);
+  transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
 .apple-liquid-glass:hover {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(13, 15, 22, 0.90) 100%);
@@ -375,6 +388,7 @@ body {
 .lg-tilt-card {
   position: relative;
   transform-style: preserve-3d;
+  will-change: transform;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 32%, rgba(10, 11, 16, 0.86) 100%);
   border: 1px solid rgba(255, 255, 255, 0.11);
@@ -384,9 +398,10 @@ body {
     inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
     inset 0 0 0 1px rgba(148, 163, 255, 0.04),
     0 10px 24px -6px rgba(0, 0, 0, 0.72);
-  transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  transition: transform 240ms var(--ease-out-expo), border-color 180ms ease, box-shadow 180ms ease;
 }
 .lg-tilt-card:hover {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
   border-color: rgba(255, 255, 255, 0.20);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
@@ -402,10 +417,11 @@ body {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 180ms ease;
+  transition: opacity 160ms ease;
   background: radial-gradient(
     260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(129, 140, 248, 0.04) 40%,
     transparent 70%
   );
 }
@@ -508,17 +524,4 @@ body {
 
 .modal-surface-enter {
   animation: lg-modal-surface 200ms var(--ease-spring) both;
-}
-
-/* Safe Liquid Glass Hover Specular Highlight (no position/overflow overrides) */
-.apple-liquid-glass:hover {
-  background-image:
-    radial-gradient(260px circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 255, 255, 0.10) 0%, rgba(129, 140, 248, 0.04) 42%, transparent 72%),
-    linear-gradient(180deg, rgba(28, 30, 42, 0.92) 0%, rgba(13, 15, 22, 0.96) 100%);
-}
-
-.apple-liquid-pill:hover {
-  background-image:
-    radial-gradient(200px circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 255, 255, 0.12) 0%, transparent 70%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 42%, rgba(14, 16, 24, 0.92) 100%);
 }
