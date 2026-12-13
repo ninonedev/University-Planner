@@ -128,9 +128,7 @@ export default function LiquidGlassSidebar({
   const [isTogglingCollapse, setIsTogglingCollapse] = useState(false);
 
   const handleSetCollapsed = React.useCallback((next: boolean | ((prev: boolean) => boolean)) => {
-    setIsTogglingCollapse(true);
     setCollapsed(next);
-    window.setTimeout(() => setIsTogglingCollapse(false), 165);
   }, []);
   const [isMacDesktop, setIsMacDesktop] = useState(false);
 
@@ -160,8 +158,8 @@ export default function LiquidGlassSidebar({
   } = useGlidingIndicator<NavTab>(activeTab, [isNotesDropdownOpen, folders.length, pages.length, Object.keys(expandedFolders).join(",")]);
 
   React.useEffect(() => {
-    const t = window.setTimeout(() => measureActivePill(), 170);
-    return () => window.clearTimeout(t);
+    const raf = requestAnimationFrame(() => measureActivePill());
+    return () => cancelAnimationFrame(raf);
   }, [collapsed, measureActivePill]);
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
@@ -187,8 +185,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      style={{ contain: "layout style" }}
-      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -295,9 +292,7 @@ export default function LiquidGlassSidebar({
 
                 {!collapsed && (
                   <span
-                    className={`flex-1 truncate tracking-tight text-left transition-opacity duration-150 ${
-                      isTogglingCollapse ? "opacity-0" : "opacity-100"
-                    }`}
+                    className="flex-1 truncate tracking-tight text-left"
                   >
                     {item.label}
                   </span>
@@ -328,7 +323,7 @@ export default function LiquidGlassSidebar({
               </div>
 
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
-              {!collapsed && !isTogglingCollapse && isNotes && isNotesDropdownOpen && (
+              {!collapsed && isNotes && isNotesDropdownOpen && (
                 <div className="pt-1 pb-2 pl-1 animate-in fade-in duration-200">
                   <div className="mb-2">
                     <NotesHeaderActions
