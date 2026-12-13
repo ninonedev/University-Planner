@@ -47,7 +47,7 @@ export default function FloatingMiniTimer({
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-indigo-400/50 hover:bg-[#13151e] transition-all duration-200 cursor-pointer group active:scale-95"
+        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-indigo-400/50 hover:bg-[#13151e] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95"
         title="Click to expand Focus Timer"
       >
         <span className="relative flex h-2 w-2 shrink-0">
@@ -87,7 +87,7 @@ export default function FloatingMiniTimer({
       <button
         type="button"
         onClick={onToggleRunning}
-        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer shadow-md active:scale-95 ${
+        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-md active:scale-95 ${
           timerRunning
             ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 shadow-amber-500/20"
             : "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white shadow-indigo-600/30 hover:scale-105"

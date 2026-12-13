@@ -294,7 +294,7 @@ function VirtualThumbnailItem({
       ref={itemRef}
       type="button"
       onClick={() => onSelect(pageNum)}
-      className={`w-full p-1.5 rounded-2xl transition-all duration-150 flex flex-col items-center gap-1 cursor-pointer border ${
+      className={`w-full p-1.5 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col items-center gap-1 cursor-pointer border ${
         isActive
           ? "apple-liquid-glass-active border-indigo-400/50 shadow-lg"
           : isMatch
@@ -2127,7 +2127,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
                             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
                           }}
-                          className="group lg-tilt-card flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-all duration-200 cursor-pointer space-y-3 hover:scale-[1.015] active:scale-[0.99]"
+                          className="group lg-tilt-card flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer space-y-3 active:scale-[0.99]"
                         >
                           <div className="flex items-start gap-3">
                             <div
@@ -2256,7 +2256,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         key={p.name}
                         type="button"
                         onClick={() => setFolderColorInput(p.name)}
-                        className={`w-6 h-6 rounded-full ${p.bg} transition-all cursor-pointer ${
+                        className={`w-6 h-6 rounded-full ${p.bg} transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
                           folderColorInput === p.name
                             ? "ring-2 ring-white scale-110 opacity-100 shadow-md"
                             : "opacity-60 hover:opacity-100 hover:scale-105"

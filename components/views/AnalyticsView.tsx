@@ -243,7 +243,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             </h1>
           </div>
           <p className="text-xs text-zinc-400 pl-10">
-            Real-time analytics synthesized from your Pomodoro focus intervals and active study blocks.
+            Focus hours, session consistency, and exam readiness.
           </p>
         </div>
 
@@ -289,8 +289,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
       {/* Hero Stat Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Time */}
-        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all duration-300 pointer-events-none" />
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Study Time</span>
             <Clock className="w-4 h-4 text-indigo-400" />
@@ -307,8 +307,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Blocks Completed */}
-        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all duration-300 pointer-events-none" />
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Pomodoro Blocks</span>
             <Zap className="w-4 h-4 text-emerald-400" />
@@ -323,8 +323,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Active Days / Streak */}
-        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all duration-300 pointer-events-none" />
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Study Streak</span>
             <Flame className="w-4 h-4 text-amber-400" />
@@ -345,8 +345,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Focus Efficiency */}
-        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-all duration-300 group overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all duration-300 pointer-events-none" />
+        <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider font-mono text-[10px]">Average Session</span>
             <Target className="w-4 h-4 text-purple-400" />
@@ -395,7 +395,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                   </span>
                   <div className="apple-liquid-glass w-full rounded-xl h-full flex items-end p-1 border border-white/5 overflow-hidden shadow-inner">
                     <div
-                      className={`w-full rounded-lg transition-all duration-500 ${
+                      className={`w-full rounded-lg transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500 ${
                         day.minutes > 0
                           ? day.isToday
                             ? "bg-gradient-to-t from-indigo-600 to-cyan-400 shadow-[0_0_12px_rgba(99,102,241,0.5)]"
@@ -470,7 +470,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
 
                     <div className="w-full bg-black/40 h-2.5 rounded-full overflow-hidden border border-white/5 p-0.5 shadow-inner">
                       <div
-                        className={`bg-gradient-to-r ${palette.bar} h-full rounded-full transition-all duration-500 shadow-sm`}
+                        className={`bg-gradient-to-r ${palette.bar} h-full rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500 shadow-sm`}
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </div>
@@ -526,7 +526,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-black/40 overflow-hidden border border-white/5">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500"
                         style={{ width: `${Math.max(4, item.readinessPct)}%` }}
                       />
                     </div>
@@ -563,7 +563,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             {studySessions.slice(0, 8).map((session, i) => (
               <div
                 key={session.id || i}
-                className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all duration-200"
+                className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono text-zinc-400">{session.date}</span>

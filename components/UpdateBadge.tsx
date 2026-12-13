@@ -96,7 +96,7 @@ export default function UpdateBadge() {
         type="button"
         onClick={() => setModalOpen(true)}
         title={"Uni Planner v" + update.version + " is available (current: v" + currentVersion + ")"}
-        className="apple-liquid-glass px-3 py-1.5 rounded-2xl text-xs font-medium text-emerald-300 border border-emerald-400/30 hover:border-emerald-300/60 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 shadow-lg"
+        className="apple-liquid-glass px-3 py-1.5 rounded-2xl text-xs font-medium text-emerald-300 border border-emerald-400/30 hover:border-emerald-300/60 hover:scale-[1.02] active:scale-[0.98] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex items-center gap-2 shadow-lg"
       >
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
         <span className="font-mono tabular-nums">Update v{update.version}</span>

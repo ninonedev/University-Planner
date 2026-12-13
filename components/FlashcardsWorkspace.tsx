@@ -163,10 +163,10 @@ export default function FlashcardsWorkspace({
         </div>
         <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
-            Spaced Recall Engine
+            Due Today
           </span>
-          <span className="text-xs font-semibold text-emerald-400 mt-2.5 flex items-center gap-1.5">
-            <CheckCircle className="w-3.5 h-3.5" /> Active & Optimized
+          <span className="text-2xl font-bold font-mono tabular-nums text-amber-300 mt-1.5 block tracking-tight">
+            {decks.reduce((acc, d) => acc + (d.cards || []).filter((c) => !c.nextReviewDate || new Date(c.nextReviewDate).getTime() <= Date.now()).length, 0)}
           </span>
         </div>
       </div>
@@ -242,7 +242,7 @@ export default function FlashcardsWorkspace({
             return (
               <div
                 key={deck.id}
-                className="lg-tilt-card p-5 rounded-2xl apple-liquid-glass hover:scale-[1.012] transition-all duration-200 flex flex-col justify-between space-y-4 cursor-default"
+                className="lg-tilt-card p-5 rounded-2xl apple-liquid-glass transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between space-y-4 cursor-default"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">

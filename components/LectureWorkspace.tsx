@@ -244,7 +244,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
             title="Drag to resize, double click to reset 50/50"
             className="group relative flex items-center justify-center w-3 cursor-col-resize z-10 mx-0.5 hover:bg-white/[0.08] active:bg-white/[0.12] rounded-xl transition"
           >
-            <div className="w-1 h-10 rounded-full bg-white/20 group-hover:bg-indigo-400 group-hover:h-16 group-active:bg-indigo-300 shadow-[0_0_8px_rgba(99,102,241,0.5)] transition-all duration-150" />
+            <div className="w-1 h-10 rounded-full bg-white/20 group-hover:bg-indigo-400 group-hover:h-16 group-active:bg-indigo-300 shadow-[0_0_8px_rgba(99,102,241,0.5)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150" />
           </div>
         )}
 

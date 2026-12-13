@@ -1946,7 +1946,6 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       console.error(e);
     }
 
-    console.log("[Trash] Executing purge...");
 
     try {
       // Purge physical note files from disk
@@ -4146,7 +4145,7 @@ Active Content: ${activePage?.markdown || "None"}`;
 
       {/* Main Content Area */}
       <main className="flex-1 flex overflow-hidden relative p-2 pl-1">
-        <section className="flex-1 flex flex-col liquid-glass-panel rounded-2xl overflow-hidden p-4 pb-2 relative transition-all duration-300">
+        <section className="flex-1 flex flex-col liquid-glass-panel rounded-2xl overflow-hidden p-4 pb-2 relative transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
           
           {/* Top Bar Header - Always stable & fixed on top across all tabs */}
           <div
@@ -4165,7 +4164,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     ? "Saving changes... (Click for Data & Backups)"
                     : "All changes saved · Weekly auto-backups active (Open Data & Backups)"
                 }
-                className="flex items-center justify-center w-7 h-7 rounded-xl apple-liquid-pill hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer"
+                className="flex items-center justify-center w-7 h-7 rounded-xl apple-liquid-pill hover:bg-white/10 active:scale-95 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer"
               >
                 <HardDrive
                   className={`w-3.5 h-3.5 transition-colors duration-300 ${
@@ -4194,7 +4193,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               {nearestExam && (
                 <button
                   onClick={() => setIsCountdownDrawerOpen(true)}
-                  className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] group ${
+                  className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.98] group ${
                     nearestExam.daysRemaining <= 1
                       ? "bg-rose-500/15 border-rose-400/35 text-rose-200 shadow-[0_0_14px_rgba(244,63,94,0.2)]"
                       : nearestExam.daysRemaining <= 5
@@ -4216,7 +4215,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     e.stopPropagation();
                     setIsNotificationCenterOpen((prev) => !prev);
                   }}
-                  className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer relative active:scale-95 ${
+                  className={`p-2 rounded-xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer relative active:scale-95 ${
                     isNotificationCenterOpen
                       ? "apple-liquid-glass-active text-amber-300 border-amber-400/35 shadow-[0_0_16px_rgba(251,191,36,0.18)]"
                       : "apple-liquid-pill text-amber-400 hover:border-white/25 hover:bg-white/[0.08]"
@@ -4238,7 +4237,6 @@ Active Content: ${activePage?.markdown || "None"}`;
                     className="absolute right-0 top-11 w-[21.5rem] apple-liquid-panel rounded-2xl p-3.5 z-50 motion-pop-origin overflow-hidden"
                   >
                     {/* Subtle Specular Ambient Glow */}
-                    <div className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-amber-500/10 blur-3xl" />
 
                     {/* Header */}
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10 relative z-10">
@@ -4306,7 +4304,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                   prev.map((n) => (n.id === notif.id ? { ...n, read: !n.read } : n))
                                 );
                               }}
-                              className={`group relative p-3 rounded-2xl transition-all duration-200 cursor-pointer select-none hover:scale-[1.01] active:scale-[0.99] ${
+                              className={`group relative p-3 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer select-none active:scale-[0.99] ${
                                 notif.read
                                   ? "bg-white/[0.02] border border-white/[0.05] opacity-55 hover:opacity-85"
                                   : "apple-liquid-glass text-white"
@@ -4352,7 +4350,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <button
                   type="button"
                   onClick={() => setIsRightSidebarOpen(true)}
-                  className="p-2 rounded-xl apple-liquid-pill hover:border-white/25 hover:bg-white/[0.08] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center group"
+                  className="p-2 rounded-xl apple-liquid-pill hover:border-white/25 hover:bg-white/[0.08] hover:scale-105 active:scale-95 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer flex items-center justify-center group"
                   title={formatShortcut("Open AI Tutor (⌘J)", isWindows)}
                 >
                   <GeminiIcon className="w-4 h-4 drop-shadow-[0_0_8px_rgba(142,113,255,0.45)] group-hover:scale-110 transition-transform" />
@@ -4797,7 +4795,6 @@ Rules:
         {isRightSidebarOpen && (
           <aside style={{ transformOrigin: "top right" }} className="w-[21.5rem] ml-2 apple-liquid-panel rounded-2xl flex flex-col justify-between p-3.5 shrink-0 relative overflow-hidden motion-pop-origin">
             {/* Subtle Ambient Specular Glow */}
-            <div className="pointer-events-none absolute -top-20 -right-20 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl" />
 
             {/* Top Glass Header */}
             <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-2 relative z-10">
@@ -4892,7 +4889,7 @@ Rules:
                     <div
                       key={session.id}
                       onClick={() => handleSelectChatSession(session)}
-                      className={`group flex items-center justify-between p-2.5 rounded-2xl transition-all duration-200 cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
+                      className={`group flex items-center justify-between p-2.5 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.99] ${
                         activeChatSessionId === session.id
                           ? "apple-liquid-glass-active text-white font-semibold"
                           : "apple-liquid-glass text-zinc-300 hover:text-white"
@@ -4938,7 +4935,7 @@ Rules:
                           type="button"
                           style={{ "--stagger-i": idx } as React.CSSProperties}
                           onClick={() => handleSendChatMessage(suggestion)}
-                          className="lg-tilt-card motion-stagger w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
+                          className="lg-tilt-card motion-stagger w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
                         >
                           <span className="truncate">{suggestion}</span>
                           <Sparkles className="w-3 h-3 text-indigo-400/70 group-hover:text-indigo-300 shrink-0 transition" />
@@ -5005,7 +5002,7 @@ Rules:
 
             {/* Floating Liquid Glass Input Dock */}
             <div className="relative z-10 pt-1">
-              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-indigo-400/45 focus-within:shadow-[0_0_20px_rgba(99,102,241,0.14)] transition-all duration-200">
+              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-indigo-400/45 focus-within:shadow-[0_0_20px_rgba(99,102,241,0.14)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
                 <input
                   type="text"
                   value={aiPrompt}
@@ -5032,7 +5029,6 @@ Rules:
         {activeBanner && (
           <div style={{ transformOrigin: "top right" }} className="absolute top-20 right-6 z-40 motion-pop-origin">
             <div className="flex items-start gap-3 p-3.5 rounded-2xl apple-liquid-panel border border-amber-400/30 min-w-[310px] max-w-sm relative overflow-hidden">
-              <div className="pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full bg-amber-500/15 blur-2xl" />
               <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 shrink-0 mt-0.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
                 <Bell className="w-4 h-4" />
               </div>
@@ -5207,7 +5203,6 @@ Rules:
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      console.log("[Trash] Empty button clicked!");
                       handleEmptyAllTrash();
                     }}
                     className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition cursor-pointer"
@@ -6834,7 +6829,7 @@ Rules:
                             style={{
                               background: `linear-gradient(to right, rgb(99, 102, 241) 0%, rgb(99, 102, 241) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, var(--border-color) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, var(--border-color) 100%)`
                             }}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-indigo-400 focus:outline-none transition-all"
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-indigo-400 focus:outline-none transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
                           />
 
                           {/* Quick Preset Buttons with Descriptions */}
@@ -7582,7 +7577,7 @@ Rules:
                   return (
                     <div 
                       key={i} 
-                      className="flex items-center justify-between p-3 rounded-xl border apple-liquid-glass transition-all"
+                      className="flex items-center justify-between p-3 rounded-xl border apple-liquid-glass transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
                     >
                       <div>
                         <div className="text-xs font-semibold text-white">

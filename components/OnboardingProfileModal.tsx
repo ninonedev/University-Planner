@@ -360,7 +360,7 @@ export default function OnboardingProfileModal({
         <div className="px-6 pt-3">
           <div className="w-full h-1 rounded-full bg-white/[0.06] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300 ease-out"
+              className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -509,7 +509,7 @@ export default function OnboardingProfileModal({
                             step < maxStep
                           )
                         }
-                        className={`option-stagger group relative px-3.5 py-3 rounded-2xl text-xs font-medium transition-all duration-150 cursor-pointer border active:scale-[0.97] ${
+                        className={`option-stagger group relative px-3.5 py-3 rounded-2xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer border active:scale-[0.97] ${
                           opt.sub ? "text-left" : "text-center font-mono tabular-nums"
                         } ${
                           isSelected

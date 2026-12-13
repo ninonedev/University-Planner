@@ -381,7 +381,6 @@ export default function PlannerView({
               briefingDismissed ? "-translate-y-2" : "translate-y-0"
             }`}
           >
-          <div className="pointer-events-none absolute -left-10 -top-10 w-36 h-36 rounded-full bg-indigo-500/15 blur-2xl" />
           <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
@@ -488,7 +487,7 @@ export default function PlannerView({
             <button
               type="button"
               onClick={() => setOpenPicker((prev) => (prev === "monthYear" ? null : "monthYear"))}
-              className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-semibold transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+              className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-semibold transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.98] ${
                 openPicker === "monthYear"
                   ? "bg-white/12 border-emerald-400/45 text-white shadow-[0_0_20px_rgba(16,185,129,0.18)]"
                   : "bg-black/40 hover:bg-white/[0.08] border-white/10 text-white"
@@ -583,7 +582,7 @@ export default function PlannerView({
             <button
               type="button"
               onClick={() => setOpenPicker((prev) => (prev === "course" ? null : "course"))}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-medium transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.98] ${
                 openPicker === "course" || courseFilter !== "all"
                   ? "bg-white/10 border-emerald-400/40 text-white"
                   : "bg-black/40 hover:bg-white/[0.08] border-white/10 text-zinc-300"
@@ -705,10 +704,10 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-all duration-300"
+        className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="lg-tilt-card apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-all">
+          <div className="lg-tilt-card apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
             <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
             <input
               type="text"
@@ -737,7 +736,7 @@ export default function PlannerView({
                 }
                 setOpenPicker((prev) => (prev === "taskDate" ? null : "taskDate"));
               }}
-              className={`flex items-center justify-between gap-2 w-full md:w-40 px-3.5 py-2 rounded-2xl border text-xs font-mono transition-all duration-150 cursor-pointer ${
+              className={`flex items-center justify-between gap-2 w-full md:w-40 px-3.5 py-2 rounded-2xl border text-xs font-mono transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
                 openPicker === "taskDate"
                   ? "bg-white/10 border-emerald-400/45 text-white shadow-[0_0_18px_rgba(16,185,129,0.18)]"
                   : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-zinc-200"
@@ -906,7 +905,7 @@ export default function PlannerView({
           <button
             type="submit"
             disabled={!newTitle.trim()}
-            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <span>Add Event</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -954,7 +953,7 @@ export default function PlannerView({
                     setDraggedPlannerTaskId(null);
                     if (droppedId) onDropDay(dateStr, droppedId);
                   }}
-                  className={`min-h-[105px] p-2 rounded-2xl border transition-all flex flex-col justify-between ${
+                  className={`min-h-[105px] p-2 rounded-2xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between ${
                     isDropTarget
                       ? "bg-emerald-500/20 border-emerald-400 ring-2 ring-emerald-400/50 scale-[1.01] shadow-[0_0_20px_rgba(16,185,129,0.25)]"
                       : isToday
@@ -995,7 +994,7 @@ export default function PlannerView({
                           setDragOverDateStr(null);
                         }}
                         onClick={() => toggleTask(t.id)}
-                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-grab active:cursor-grabbing transition-all flex items-center justify-between gap-1 ${
+                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-grab active:cursor-grabbing transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex items-center justify-between gap-1 ${
                           draggedPlannerTaskId === t.id ? "opacity-40 scale-95 " : ""
                         }${
                           t.done
@@ -1060,7 +1059,7 @@ export default function PlannerView({
                     );
                   }
                 }}
-                className={`p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col transition-all duration-150 ${
+                className={`p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                   isColDropTarget ? "ring-2 ring-indigo-400/60 bg-indigo-500/[0.06] scale-[1.005]" : ""
                 }`}
               >

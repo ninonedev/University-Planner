@@ -749,7 +749,7 @@ export default function GradesView({
                       </div>
                       <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden border border-white/5 p-[1px]">
                         <div
-                          className="bg-gradient-to-r from-amber-500 via-emerald-400 to-indigo-500 h-full rounded-full transition-all duration-300"
+                          className="bg-gradient-to-r from-amber-500 via-emerald-400 to-indigo-500 h-full rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

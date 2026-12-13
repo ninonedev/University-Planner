@@ -92,7 +92,7 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
 
         <div className="w-full h-1.5 rounded-full bg-zinc-800/80 overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
+            className={`h-full rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500 ${
               (storage?.percentage || 0) > 85 ? "bg-amber-500" : "bg-indigo-500"
             }`}
             style={{ width: `${Math.max(storage?.percentage || 0, 1.5)}%` }}

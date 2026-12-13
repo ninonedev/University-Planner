@@ -337,7 +337,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
                 type="button"
                 onClick={() => setStepIndex(idx)}
                 title={s.title}
-                className={`h-1.5 flex-1 rounded-full transition-all duration-300 cursor-pointer ${
+                className={`h-1.5 flex-1 rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
                   idx === stepIndex
                     ? `bg-gradient-to-r ${step.accent} scale-y-125 shadow-sm`
                     : idx < stepIndex

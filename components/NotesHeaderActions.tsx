@@ -170,7 +170,7 @@ export default function NotesHeaderActions({
         type="button"
         onClick={toggleActions}
         disabled={isProcessing}
-        className={`w-6 h-6 rounded-md transition-all duration-200 cursor-pointer flex items-center justify-center border active:scale-90 disabled:opacity-50 ${
+        className={`w-6 h-6 rounded-md transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer flex items-center justify-center border active:scale-90 disabled:opacity-50 ${
           actionsOpen
             ? "bg-[var(--bg-surface-hover)] border-[var(--border-color)] text-[var(--text-main)] shadow-inner"
             : "border-transparent text-[#888] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]"

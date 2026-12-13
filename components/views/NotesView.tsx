@@ -511,7 +511,7 @@ export default function NotesView({
             type="button"
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 disabled:opacity-50 text-xs font-semibold text-indigo-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 disabled:opacity-50 text-xs font-semibold text-indigo-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer shadow-sm"
           >
             {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-indigo-400" />}
             <span>Flashcards</span>
@@ -520,7 +520,7 @@ export default function NotesView({
           <button
             type="button"
             onClick={handleExportMarkdown}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">Export</span>
@@ -529,7 +529,7 @@ export default function NotesView({
           <button
             type="button"
             onClick={openHistory}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-all duration-150 active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
           >
             <History className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden sm:inline">History</span>
@@ -539,7 +539,7 @@ export default function NotesView({
             <button
               type="button"
               onClick={() => onDeleteActiveNote(activePage.id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-medium text-rose-400 hover:text-rose-300 transition-all duration-150 active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-medium text-rose-400 hover:text-rose-300 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
               title="Delete Note"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -550,7 +550,7 @@ export default function NotesView({
           <button
             type="button"
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer text-xs ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer text-xs ${
               rightPanelOpen
                 ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
                 : "apple-liquid-pill text-zinc-300 hover:text-white"
@@ -594,7 +594,7 @@ export default function NotesView({
                       setColorMenuOpen(false);
                       setTemplateMenuOpen(false);
                     }}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-all duration-150 active:scale-95 cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
                       folderMenuOpen ? "border-indigo-400/50 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Assign Folder"
@@ -727,7 +727,7 @@ export default function NotesView({
                       setColorMenuOpen(false);
                       setTemplateMenuOpen(false);
                     }}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-all duration-150 active:scale-95 cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
                       courseMenuOpen ? "border-indigo-400/50 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Link Course / Task"

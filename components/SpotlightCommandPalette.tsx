@@ -431,7 +431,7 @@ export default function SpotlightCommandPalette({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`group flex items-center justify-between p-3 rounded-2xl cursor-pointer transition-all duration-150 ${
+                  className={`group flex items-center justify-between p-3 rounded-2xl cursor-pointer transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                     isSelected
                       ? "apple-liquid-glass-active text-white shadow-lg ring-1 ring-white/20"
                       : "apple-liquid-glass text-zinc-300 hover:text-white"

@@ -64,7 +64,7 @@ export default function DailyExecutionRing({
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
-              className="transition-all duration-500"
+              className="transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500"
             />
           </svg>
         </button>
@@ -131,7 +131,7 @@ export default function DailyExecutionRing({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            className="transition-all duration-500"
+            className="transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500"
           />
         </svg>
         <span className="text-[11px] font-mono font-semibold tabular-nums">

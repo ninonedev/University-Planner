@@ -133,7 +133,7 @@ export default function FocusTimerWorkspace({
                 studySessions.slice(0, 10).map((session) => (
                   <div
                     key={session.id}
-                    className="lg-tilt-card flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass text-xs hover:border-white/20 transition-all duration-150"
+                    className="lg-tilt-card flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass text-xs hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
                   >
                     <span className="font-semibold truncate max-w-[170px] text-zinc-200" title={session.course}>
                       {session.course}

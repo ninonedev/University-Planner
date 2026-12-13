@@ -1025,7 +1025,7 @@ export default function TimetableView({
                 <div
                   key={dStr}
                   style={isWeekendCol ? { animationDelay: `${(i - 5) * 85}ms` } : undefined}
-                  className={`text-center py-2.5 rounded-2xl transition-all duration-200 ${
+                  className={`text-center py-2.5 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                     isWeekendCol ? "motion-weekend-enter" : ""
                   } ${
                     isToday
@@ -1113,7 +1113,7 @@ export default function TimetableView({
                   <div
                     key={dStr}
                     style={isWeekendCol ? { animationDelay: `${(dayIdx - 5) * 85}ms` } : undefined}
-                    className={`relative rounded-2xl border transition-all ${
+                    className={`relative rounded-2xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                       isWeekendCol ? "motion-weekend-enter" : ""
                     } ${
                       isToday
@@ -1183,7 +1183,7 @@ export default function TimetableView({
                         <div
                           key={cls.id}
                           onClick={() => setSelectedClass(cls)}
-                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-[transform,border-color,background-color] duration-150 cursor-pointer z-10 hover:z-20 select-none overflow-hidden hover:scale-[1.012] active:scale-[0.99] shadow-lg ${theme.bg} ${theme.border} ${dimClass}`}
+                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-[transform,border-color,background-color] duration-150 cursor-pointer z-10 hover:z-20 select-none overflow-hidden active:scale-[0.99] shadow-lg ${theme.bg} ${theme.border} ${dimClass}`}
                           style={{
                             top: `${topPixels}px`,
                             height: `${heightPixels}px`,
@@ -1268,7 +1268,7 @@ export default function TimetableView({
                                 key={key}
                                 type="button"
                                 onClick={() => handleSetCourseColor(rawCourseName, key, [selectedClass?.course || "", selectedClass?.courseCodeId || ""])}
-                                className={`w-4 h-4 rounded-full shrink-0 transition-all cursor-pointer relative ${
+                                className={`w-4 h-4 rounded-full shrink-0 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer relative ${
                                   isSelected
                                     ? "ring-2 ring-white scale-110 shadow-sm opacity-100"
                                     : "opacity-60 hover:opacity-100 hover:scale-105"

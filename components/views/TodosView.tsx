@@ -129,7 +129,7 @@ export default function TodosView({
         {completedCount > 0 && (
           <button
             onClick={handleClearCompletedTodos}
-            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white hover:border-white/25 transition-all cursor-pointer active:scale-95"
+            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white hover:border-white/25 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
           >
             Clear Completed ({completedCount})
           </button>
@@ -139,7 +139,7 @@ export default function TodosView({
       {/* Floating Glass Input Dock */}
       <form
         onSubmit={handleAddQuickTodo}
-        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-teal-400/40 focus-within:border-teal-400/50 transition-all duration-300 shadow-xl"
+        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-teal-400/40 focus-within:border-teal-400/50 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shadow-xl"
       >
         <div className="flex items-center gap-2">
           <div className="pl-3 text-zinc-500 group-focus-within:text-teal-400 transition-colors">
@@ -155,7 +155,7 @@ export default function TodosView({
           <button
             type="submit"
             disabled={!newTodoInput.trim()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg shadow-teal-500/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg shadow-teal-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <span>Add Task</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -224,7 +224,7 @@ export default function TodosView({
           <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
           <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
-              className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-sm"
+              className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500 shadow-sm"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -291,7 +291,7 @@ export default function TodosView({
                     </button>
 
                     <span
-                      className={`text-sm break-words transition-all ${
+                      className={`text-sm break-words transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                         todo.done
                           ? "line-through text-zinc-500"
                           : "text-zinc-200 hover:text-white"

@@ -199,7 +199,7 @@ export default function LiquidGlassSidebar({
       {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
       <div className="pb-2.5 border-b border-white/10 shrink-0 relative h-10 flex items-center">
         <div
-          className={`w-[256px] pr-2 transition-all duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-[256px] pr-2 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
           }`}
         >
@@ -208,7 +208,7 @@ export default function LiquidGlassSidebar({
         <button
           type="button"
           onClick={() => handleSetCollapsed((prev) => !prev)}
-          className={`absolute top-0.5 p-1.5 rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${
+          className={`absolute top-0.5 p-1.5 rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${
             collapsed ? "left-1" : "right-0"
           }`}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -227,7 +227,7 @@ export default function LiquidGlassSidebar({
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
-              className={`flex items-center justify-between w-[244px] shrink-0 transition-all duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between w-[244px] shrink-0 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed
                   ? "opacity-0 -translate-x-1.5 pointer-events-none"
                   : "opacity-100 translate-x-0"
@@ -282,7 +282,7 @@ export default function LiquidGlassSidebar({
                 />
 
                 <span
-                  className={`w-[210px] shrink-0 truncate tracking-tight text-left transition-all duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`w-[210px] shrink-0 truncate tracking-tight text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
                   }`}
                 >
@@ -650,7 +650,7 @@ export default function LiquidGlassSidebar({
         {openSettings && (
           <button
             onClick={openSettings}
-            className={`flex items-center w-full gap-2.5 rounded-[11px] transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
+            className={`flex items-center w-full gap-2.5 rounded-[11px] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
               collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
@@ -663,7 +663,7 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openTrash}
             title={collapsed ? `Trash (${hasMounted ? trashCount : 0})` : undefined}
-            className={`relative flex items-center w-full gap-2.5 rounded-[11px] transition-all duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
+            className={`relative flex items-center w-full gap-2.5 rounded-[11px] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
               collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >

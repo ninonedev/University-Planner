@@ -120,7 +120,7 @@ export default function PomodoroTimer({
         <button
           type="button"
           onClick={() => setShowSettings(!showSettings)}
-          className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer ${
+          className={`p-2 rounded-xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
             showSettings
               ? "apple-liquid-glass-active text-white border-white/20 shadow-md"
               : "apple-liquid-glass text-zinc-400 hover:text-white"
@@ -217,7 +217,7 @@ export default function PomodoroTimer({
         <button
           type="button"
           onClick={onToggleRunning}
-          className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer shadow-lg active:scale-95 ${
+          className={`w-14 h-14 rounded-full flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-lg active:scale-95 ${
             timerRunning
               ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 shadow-amber-500/20"
               : "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white shadow-indigo-600/30 hover:scale-105"
@@ -248,7 +248,7 @@ export default function PomodoroTimer({
           onClick={() => setCourseMenuOpen((prev) => !prev)}
           aria-expanded={courseMenuOpen}
           aria-haspopup="listbox"
-          className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl text-xs font-medium transition-all duration-150 cursor-pointer active:scale-[0.99] ${
+          className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.99] ${
             courseMenuOpen
               ? "apple-liquid-glass-active text-white border-indigo-400/40"
               : "apple-liquid-glass text-zinc-200 hover:text-white"
@@ -284,7 +284,7 @@ export default function PomodoroTimer({
                     onCourseChange(courseName);
                     setCourseMenuOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-[11px] text-xs text-left transition-all duration-150 cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-[11px] text-xs text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
                     isSelected
                       ? "apple-liquid-glass-active text-white font-semibold"
                       : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"

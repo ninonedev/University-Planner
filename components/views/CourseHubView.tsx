@@ -292,7 +292,6 @@ export default function CourseHubView({
     <div className="w-full max-w-6xl mx-auto space-y-4 pb-16 animate-in fade-in duration-150 select-none">
       {/* Top Workspace Header & Course Selector Strip */}
       <div className="p-5 rounded-3xl apple-liquid-panel space-y-4 relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-indigo-500/10 blur-3xl" />
 
         <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
@@ -356,7 +355,7 @@ export default function CourseHubView({
                 key={courseName}
                 type="button"
                 onClick={() => setSelectedCourse(courseName)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs transition-all duration-200 shrink-0 cursor-pointer active:scale-[0.98] ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shrink-0 cursor-pointer active:scale-[0.98] ${
                   isSelected
                     ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
                     : "apple-liquid-pill text-zinc-300 hover:text-white hover:border-white/25"
@@ -531,7 +530,7 @@ export default function CourseHubView({
                     key={book.id}
                     type="button"
                     onClick={() => onOpenBook(book.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-400/25 text-purple-300 shrink-0">
@@ -594,7 +593,7 @@ export default function CourseHubView({
                     key={pg.id}
                     type="button"
                     onClick={() => onJumpToPage(pg.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-white truncate group-hover:text-indigo-300 transition">
@@ -657,7 +656,7 @@ export default function CourseHubView({
                 </div>
                 <div className="w-full h-2 rounded-full bg-black/40 border border-white/5 overflow-hidden p-[1px]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
                     style={{ width: `${examProgress.pct}%` }}
                   />
                 </div>
