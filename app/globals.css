@@ -95,67 +95,67 @@ body {
 
 .liquid-glass-panel,
 .apple-liquid-panel {
-  background: linear-gradient(180deg, rgba(22, 23, 31, 0.94) 0%, rgba(13, 14, 19, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(13, 14, 19, 0.96) 0%, rgba(9, 10, 14, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
-    0 16px 32px -12px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px -12px rgba(0, 0, 0, 0.75);
 }
 
 .apple-liquid-glass {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.065) 0%,
-    rgba(255, 255, 255, 0.02) 42%,
-    rgba(14, 15, 21, 0.78) 100%
+    rgba(255, 255, 255, 0.028) 0%,
+    rgba(255, 255, 255, 0.008) 45%,
+    rgba(10, 11, 16, 0.88) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.065);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
-    0 6px 16px -4px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.45),
+    0 6px 16px -4px rgba(0, 0, 0, 0.45);
   transition: transform 170ms var(--ease-spring), border-color 170ms ease, background 170ms ease, box-shadow 170ms ease;
 }
 
 .apple-liquid-glass:hover {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.10) 0%,
-    rgba(255, 255, 255, 0.035) 45%,
-    rgba(18, 19, 28, 0.84) 100%
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.015) 45%,
+    rgba(13, 14, 20, 0.92) 100%
   );
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
-    0 8px 20px -4px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 8px 20px -4px rgba(0, 0, 0, 0.52);
 }
 
 .apple-liquid-glass-active,
 .liquid-glass-active {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(129, 140, 248, 0.08) 55%,
-    rgba(24, 26, 38, 0.90) 100%
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(129, 140, 248, 0.06) 55%,
+    rgba(16, 18, 26, 0.94) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-    inset 0 0 12px rgba(129, 140, 248, 0.10),
-    0 6px 18px -2px rgba(0, 0, 0, 0.38);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 10px rgba(129, 140, 248, 0.07),
+    0 6px 16px -2px rgba(0, 0, 0, 0.48);
 }
 
 .apple-liquid-pill {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.025) 100%
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.01) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.22);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.32);
   transition: border-color 160ms ease, background 160ms ease, transform 160ms var(--ease-spring);
 }
 
