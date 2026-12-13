@@ -1397,7 +1397,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
               setFolderEmojiInput("folder");
               setIsFolderModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[11px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer active:scale-[0.98] shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[11px] apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer active:scale-[0.98] shadow-sm"
           >
             <FolderPlus className="w-3.5 h-3.5 text-indigo-400" />
             <span>New Folder</span>
@@ -2018,7 +2018,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
                   {selectedFolderId === "trash" ? (
                     <>
-                      <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 text-white mb-3 shadow-lg">
+                      <div className="p-4 rounded-2xl apple-liquid-glass text-white mb-3 shadow-lg">
                         <Trash2 className="w-8 h-8 text-zinc-500" />
                       </div>
                       <h3 className="text-sm font-semibold text-white">
@@ -2030,7 +2030,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     </>
                   ) : (
                     <>
-                      <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 text-white mb-3 shadow-lg">
+                      <div className="p-4 rounded-2xl apple-liquid-glass text-white mb-3 shadow-lg">
                         <BookOpen className="w-8 h-8 text-zinc-500" />
                       </div>
                       <h3 className="text-sm font-semibold text-white">
@@ -2224,7 +2224,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     placeholder="e.g. Past Midterms, Lab Work, Formula Sheets"
                     value={folderNameInput}
                     onChange={(e) => setFolderNameInput(e.target.value)}
-                    className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-white outline-none focus:border-indigo-400 transition"
+                    className="w-full apple-liquid-pill rounded-[11px] px-3 py-2 text-white outline-none focus:border-indigo-400 transition"
                   />
                 </div>
 

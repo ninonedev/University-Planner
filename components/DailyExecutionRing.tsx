@@ -50,7 +50,7 @@ export default function DailyExecutionRing({
           type="button"
           onClick={onOpenAnalytics}
           title={`Daily Target: ${clamped}%`}
-          className="p-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer"
+          className="p-1.5 rounded-xl apple-liquid-pill transition cursor-pointer"
         >
           <svg className="w-[18px] h-[18px] -rotate-90" viewBox="0 0 18 18">
             <circle cx="9" cy="9" r={radius} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2.2" />
@@ -79,7 +79,7 @@ export default function DailyExecutionRing({
           type="button"
           onClick={onOpenProfile}
           title="Profile & Calibration Settings"
-          className="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer active:scale-[0.98]"
+          className="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-xl apple-liquid-pill transition cursor-pointer active:scale-[0.98]"
         >
           <div className="w-6 h-6 rounded-lg overflow-hidden bg-indigo-500/20 border border-white/15 flex items-center justify-center shrink-0">
             {profile.avatarDataUrl ? (

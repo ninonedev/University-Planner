@@ -131,7 +131,7 @@ export default function PomodoroTimer({
                 <select
                   value={focusMins}
                   onChange={(e) => onDurationsChange(parseInt(e.target.value, 10), breakMins)}
-                  className="w-full appearance-none apple-liquid-pill rounded-xl px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-indigo-400/50"
+                  className="w-full appearance-none apple-liquid-pill rounded-[11px] px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-indigo-400/50"
                 >
                   <option value={20} className="bg-[#14141a] text-white">20 minutes</option>
                   <option value={25} className="bg-[#14141a] text-white">25 minutes</option>
@@ -153,7 +153,7 @@ export default function PomodoroTimer({
                 <select
                   value={breakMins}
                   onChange={(e) => onDurationsChange(focusMins, parseInt(e.target.value, 10))}
-                  className="w-full appearance-none apple-liquid-pill rounded-xl px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-emerald-400/50"
+                  className="w-full appearance-none apple-liquid-pill rounded-[11px] px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-emerald-400/50"
                 >
                   <option value={3} className="bg-[#14141a] text-white">3 minutes</option>
                   <option value={5} className="bg-[#14141a] text-white">5 minutes</option>

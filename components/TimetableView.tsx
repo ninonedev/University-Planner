@@ -662,7 +662,7 @@ export default function TimetableView({
           <button
             type="button"
             onClick={jumpToToday}
-            className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+            className="px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
           >
             Today
           </button>
@@ -673,7 +673,7 @@ export default function TimetableView({
             className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm ${
               showWeekends
                 ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-                : "bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-zinc-300 hover:text-white"
+                : "apple-liquid-pill text-zinc-300 hover:text-white"
             }`}
             title="Toggle Saturday & Sunday"
           >
@@ -810,7 +810,7 @@ export default function TimetableView({
                                 {items.map((gap) => (
                                   <div
                                     key={gap.id}
-                                    className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition"
+                                    className="flex items-center justify-between gap-2 p-2 rounded-xl apple-liquid-pill transition"
                                   >
                                     <div className="min-w-0">
                                       <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
@@ -879,7 +879,7 @@ export default function TimetableView({
             <button
               type="button"
               onClick={() => setIsCalendarMenuOpen(!isCalendarMenuOpen)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
               title="Calendar sync & export options"
             >
               <CalendarIcon className="w-3.5 h-3.5 text-indigo-400" />
@@ -990,7 +990,7 @@ export default function TimetableView({
                   const palette = getThemeForCourse(courseName);
                   onOpenLectureNote(liveStatus.session, palette.name);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Open Notes</span>
@@ -1621,7 +1621,7 @@ export default function TimetableView({
                 <button
                   type="button"
                   onClick={() => setIsExportModalOpen(false)}
-                  className="px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white apple-liquid-pill rounded-xl transition cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white apple-liquid-pill rounded-[11px] transition cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -403,7 +403,7 @@ export default function TodosView({
                     <button
                       type="button"
                       onClick={() => handlePromoteTodoToPlanner(todo)}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-teal-500/30 text-teal-300 text-xs transition cursor-pointer backdrop-blur-md active:scale-95"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-xl apple-liquid-pill hover:border-teal-500/30 text-teal-300 text-xs transition cursor-pointer backdrop-blur-md active:scale-95"
                       title="Schedule on Academic Planner"
                     >
                       <Calendar className="w-3.5 h-3.5" />

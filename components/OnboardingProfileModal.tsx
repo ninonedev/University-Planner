@@ -546,7 +546,7 @@ export default function OnboardingProfileModal({
               <button
                 type="button"
                 onClick={() => goToStep(step - 1)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-300 transition cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 transition cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 <span>Back</span>

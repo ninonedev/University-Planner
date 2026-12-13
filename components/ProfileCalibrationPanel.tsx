@@ -85,7 +85,7 @@ export default function ProfileCalibrationPanel({
         <button
           type="button"
           onClick={onOpenWizard}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-zinc-200 transition cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-200 transition cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5 text-indigo-400" />
           <span>Re-run 12-Question Wizard</span>
@@ -110,7 +110,7 @@ export default function ProfileCalibrationPanel({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Display Name"
-            className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-400/50"
+            className="w-full apple-liquid-pill rounded-[11px] px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-400/50"
           />
           <div className="flex items-center gap-2">
             <input

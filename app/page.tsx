@@ -4809,7 +4809,7 @@ Rules:
                   <select
                     value={currentAiProvider}
                     onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
-                    className="appearance-none apple-liquid-pill rounded-xl pl-2.5 pr-6 py-1 text-xs font-semibold text-white hover:border-white/25 focus:outline-none focus:border-indigo-400/50 transition cursor-pointer"
+                    className="appearance-none apple-liquid-pill rounded-[11px] pl-2.5 pr-6 py-1 text-xs font-semibold text-white hover:border-white/25 focus:outline-none focus:border-indigo-400/50 transition cursor-pointer"
                     title="Switch AI Engine"
                   >
                     <option value="gemini" className="bg-[#131318] text-white">Gemini Flash</option>
@@ -7317,7 +7317,7 @@ Rules:
                         }
                       }}
                       id="inline-pdf-gemini-key"
-                      className="flex-1 apple-liquid-pill px-3 py-1.5 rounded-xl text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-400/60"
+                      className="flex-1 apple-liquid-pill px-3 py-1.5 rounded-[11px] text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-400/60"
                     />
                     <button
                       type="button"

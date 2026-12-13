@@ -401,7 +401,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
               <button
                 type="button"
                 onClick={() => finishTutorial(step.targetTab)}
-                className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-zinc-300 transition cursor-pointer"
+                className="px-3.5 py-2 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 transition cursor-pointer"
               >
                 {step.ctaLabel || "Jump There"}
               </button>

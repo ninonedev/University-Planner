@@ -404,7 +404,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
           <button
             type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold apple-liquid-glass-active text-white rounded-xl transition shadow-md max-w-[200px]"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold apple-liquid-glass-active text-white rounded-[11px] transition shadow-md max-w-[200px]"
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{tabState.bookName || "Select Document"}</span>

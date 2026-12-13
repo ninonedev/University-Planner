@@ -1262,7 +1262,7 @@ export default function NotesView({
                               value={librarySearchQuery}
                               onChange={(e) => setLibrarySearchQuery(e.target.value)}
                               placeholder="Filter Library PDFs..."
-                              className="w-full apple-liquid-pill rounded-xl pl-7 pr-2.5 py-1.5 text-[11px] text-white placeholder-zinc-500 outline-none"
+                              className="w-full apple-liquid-pill rounded-[11px] pl-7 pr-2.5 py-1.5 text-[11px] text-white placeholder-zinc-500 outline-none"
                             />
                           </div>
                         )}
