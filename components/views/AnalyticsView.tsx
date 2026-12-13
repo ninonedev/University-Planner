@@ -393,7 +393,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                   <span className="text-[10px] font-mono font-medium text-zinc-400 group-hover:text-indigo-300 transition-colors">
                     {day.minutes > 0 ? `${day.minutes}m` : "-"}
                   </span>
-                  <div className="w-full bg-black/40 rounded-xl h-full flex items-end p-1 border border-white/5 overflow-hidden shadow-inner">
+                  <div className="apple-liquid-glass w-full rounded-xl h-full flex items-end p-1 border border-white/5 overflow-hidden shadow-inner">
                     <div
                       className={`w-full rounded-lg transition-all duration-500 ${
                         day.minutes > 0

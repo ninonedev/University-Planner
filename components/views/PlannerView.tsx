@@ -1326,7 +1326,7 @@ export default function PlannerView({
                             </div>
 
                             {/* Dual Segmented Tabs */}
-                            <div className="flex items-center p-1 rounded-xl bg-black/40 border border-white/10">
+                            <div className="apple-liquid-glass flex items-center p-1 rounded-xl border border-white/10">
                               <button
                                 type="button"
                                 onClick={() => setPickerTab("notes")}

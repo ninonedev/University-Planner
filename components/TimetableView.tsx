@@ -741,7 +741,7 @@ export default function TimetableView({
                         <select
                           value={selectedGapCourse}
                           onChange={(e) => setSelectedGapCourse(e.target.value)}
-                          className="w-full rounded-xl bg-black/50 border border-white/10 px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-400/50"
+                          className="apple-liquid-pill w-full rounded-xl border border-white/10 px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-400/50"
                         >
                           <option value="">Auto-Prioritize Nearest Exam / Course</option>
                           {availableGapCourses.map((c) => (
@@ -752,7 +752,7 @@ export default function TimetableView({
                         </select>
                       )}
 
-                      <div className="grid grid-cols-4 gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+                      <div className="apple-liquid-glass grid grid-cols-4 gap-1 p-1 rounded-xl border border-white/10">
                         {(
                           [
                             { id: "all", label: "All" },

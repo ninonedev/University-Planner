@@ -102,49 +102,6 @@ body {
     0 24px 48px -12px rgba(0, 0, 0, 0.88);
 }
 
-.apple-liquid-glass {
-  position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 32%, rgba(10, 11, 16, 0.86) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
-    inset 0 2px 8px 0 rgba(255, 255, 255, 0.04),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(148, 163, 255, 0.04),
-    0 10px 24px -6px rgba(0, 0, 0, 0.72);
-  transition: transform 170ms var(--ease-spring), border-color 170ms ease, background 170ms ease, box-shadow 170ms ease;
-}
-
-.apple-liquid-glass {
-  overflow: hidden;
-}
-
-.apple-liquid-glass::before,
-.lg-tilt-card::before,
-.liquid-glass-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    320px circle at var(--lg-x, 50%) var(--lg-y, 0%),
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(129, 140, 248, 0.04) 38%,
-    transparent 70%
-  );
-  transition: opacity 180ms ease;
-  z-index: 1;
-}
-
-.apple-liquid-glass:hover::before,
-.lg-tilt-card:hover::before,
-.liquid-glass-card:hover::before {
-  opacity: 1;
-}
-
 .apple-liquid-glass:hover {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(13, 15, 22, 0.90) 100%);
@@ -533,4 +490,47 @@ body {
 
 .modal-surface-enter {
   animation: lg-modal-surface 200ms var(--ease-spring) both;
+}
+
+
+/* Universal Liquid Glass Specular Reflection & Smoked Bevel */
+.apple-liquid-glass,
+.apple-liquid-pill,
+.apple-liquid-glass-active,
+.liquid-glass-active,
+.lg-tilt-card,
+.liquid-glass-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.apple-liquid-glass::before,
+.apple-liquid-pill::before,
+.apple-liquid-glass-active::before,
+.liquid-glass-active::before,
+.lg-tilt-card::before,
+.liquid-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(129, 140, 248, 0.05) 38%,
+    transparent 70%
+  );
+  transition: opacity 160ms ease;
+  z-index: 1;
+}
+
+.apple-liquid-glass:hover::before,
+.apple-liquid-pill:hover::before,
+.apple-liquid-glass-active:hover::before,
+.liquid-glass-active:hover::before,
+.lg-tilt-card:hover::before,
+.liquid-glass-card:hover::before {
+  opacity: 1;
 }

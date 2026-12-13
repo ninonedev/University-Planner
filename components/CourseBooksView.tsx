@@ -1649,7 +1649,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         }
                       }}
                       onBlur={() => handleSaveBookRename(renameTitleValue)}
-                      className="bg-black/60 border border-indigo-500/60 rounded-xl px-2.5 py-1 text-xs font-bold text-white outline-none ring-1 ring-indigo-500/50 min-w-[200px] max-w-[360px]"
+                      className="apple-liquid-pill border border-indigo-500/60 rounded-xl px-2.5 py-1 text-xs font-bold text-white outline-none ring-1 ring-indigo-500/50 min-w-[200px] max-w-[360px]"
                     />
                   ) : (
                     <button
@@ -1668,7 +1668,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       value={activeBook.folderId}
                       onChange={(e) => handleMoveBook(activeBook.id, e.target.value)}
                       title="Move to another subject"
-                      className="appearance-none bg-black/40 hover:bg-white/[0.08] text-zinc-300 border border-white/10 hover:border-indigo-500/50 rounded-xl pl-2.5 pr-6 py-1 text-[10px] font-mono cursor-pointer transition outline-none"
+                      className="apple-liquid-glass appearance-none hover:bg-white/[0.08] text-zinc-300 border border-white/10 hover:border-indigo-500/50 rounded-xl pl-2.5 pr-6 py-1 text-[10px] font-mono cursor-pointer transition outline-none"
                     >
                       {allFolders.map((folder) => (
                         <option key={folder.id} value={folder.id} className="bg-zinc-900 text-white">
@@ -1748,7 +1748,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       }}
                       className="flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     >
-                      <div className="px-2.5 py-0.5 rounded-xl bg-black/50 hover:bg-black/70 border border-white/10 flex items-center justify-center transition">
+                      <div className="apple-liquid-glass px-2.5 py-0.5 rounded-xl hover: border border-white/10 flex items-center justify-center transition">
                         <input
                           ref={pageInputRef}
                           type="text"
@@ -1789,7 +1789,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-xl border border-white/10 text-white mr-2">
+                  <div className="apple-liquid-glass flex items-center gap-1 px-2 py-1 rounded-xl border border-white/10 text-white mr-2">
                     <button
                       type="button"
                       onClick={() => setPdfZoom((prev) => Math.max(80, prev - 15))}
@@ -1821,7 +1821,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       type="button"
                       disabled={isExtractingSlide}
                       onClick={handleSlideAction}
-                      className="flex items-center gap-1.5 bg-black/40 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl border border-white/10 hover:border-emerald-400/40 text-[11px] font-medium text-emerald-200 hover:text-white disabled:opacity-50 transition cursor-pointer mr-1"
+                      className="apple-liquid-pill flex items-center gap-1.5 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl border border-white/10 hover:border-emerald-400/40 text-[11px] font-medium text-emerald-200 hover:text-white disabled:opacity-50 transition cursor-pointer mr-1"
                       title="Generate an AI active-recall flashcard from the current slide"
                     >
                       {isExtractingSlide ? (

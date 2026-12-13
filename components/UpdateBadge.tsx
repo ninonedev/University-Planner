@@ -139,7 +139,7 @@ export default function UpdateBadge() {
                   Update via Homebrew
                 </div>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs font-mono text-emerald-300 truncate">
+                  <code className="apple-liquid-pill flex-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-mono text-emerald-300 truncate">
                     brew upgrade --cask uni-planner
                   </code>
                   <button
@@ -157,7 +157,7 @@ export default function UpdateBadge() {
                   Or One-Line Terminal Installer
                 </div>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs font-mono text-zinc-200 truncate">
+                  <code className="apple-liquid-pill flex-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-mono text-zinc-200 truncate">
                     curl -fsSL https://raw.githubusercontent.com/ninonedev/University-Planner/main/install.sh | bash
                   </code>
                   <button

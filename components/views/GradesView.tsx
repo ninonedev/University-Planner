@@ -223,7 +223,7 @@ export default function GradesView({
             <select
               value={scale}
               onChange={(e) => changeScale(e.target.value as GradingScale)}
-              className="appearance-none bg-black/40 hover:bg-white/[0.05] text-zinc-300 hover:text-white border border-white/10 text-xs font-medium rounded-xl pl-3 pr-8 py-2 outline-none cursor-pointer backdrop-blur-md transition shadow-sm"
+              className="apple-liquid-glass appearance-none hover:bg-white/[0.05] text-zinc-300 hover:text-white border border-white/10 text-xs font-medium rounded-xl pl-3 pr-8 py-2 outline-none cursor-pointer backdrop-blur-md transition shadow-sm"
             >
               <option value="eu_ects" className="bg-zinc-950 text-white">🇪🇺 EU ECTS (A–F)</option>
               <option value="austrian" className="bg-zinc-950 text-white">🇦🇹 AT Noten (1–5)</option>
@@ -558,7 +558,7 @@ export default function GradesView({
                   {/* Right Header Controls: ECTS, Grade, Stars, Trash */}
                   <div className="flex items-center gap-2 self-end md:self-center flex-wrap">
                     {/* ECTS Input */}
-                    <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
+                    <div className="apple-liquid-pill flex items-center gap-1.5 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
                       <span className="text-[10px] text-zinc-500 font-mono">ECTS</span>
                       <input
                         type="number"
@@ -578,7 +578,7 @@ export default function GradesView({
                     </div>
 
                     {/* Grade Selector */}
-                    <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
+                    <div className="apple-liquid-pill flex items-center gap-1.5 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
                       <span className="text-[10px] text-zinc-500 font-mono">GRADE</span>
                       {scale === "eu_ects" ? (
                         <select
@@ -652,7 +652,7 @@ export default function GradesView({
                     </div>
 
                     {/* Star Confidence Rating */}
-                    <div className="flex items-center gap-0.5 bg-black/40 border border-white/10 rounded-xl px-2 py-1 backdrop-blur-md">
+                    <div className="apple-liquid-glass flex items-center gap-0.5 border border-white/10 rounded-xl px-2 py-1 backdrop-blur-md">
                       {[1, 2, 3, 4, 5].map((starVal) => (
                         <button
                           key={starVal}
@@ -828,7 +828,7 @@ export default function GradesView({
                           handleAddTopics(exam.id);
                         }
                       }}
-                      className="flex-1 bg-black/40 border border-white/10 focus:border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-zinc-600 outline-none backdrop-blur-md transition"
+                      className="apple-liquid-pill flex-1 border border-white/10 focus:border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-zinc-600 outline-none backdrop-blur-md transition"
                     />
                     <button
                       onClick={() => handleAddTopics(exam.id)}
