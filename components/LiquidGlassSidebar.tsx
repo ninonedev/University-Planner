@@ -185,7 +185,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl will-change-[width] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -196,33 +196,26 @@ export default function LiquidGlassSidebar({
         />
       )}
 
-      {/* Header: Workspace Switcher */}
-      {collapsed ? (
-        <div className="pb-2.5 border-b border-white/10 shrink-0 flex justify-center">
-          <button
-            type="button"
-            onClick={() => handleSetCollapsed(false)}
-            className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
-            title="Expand sidebar"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+      {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
+      <div className="pb-2.5 border-b border-white/10 shrink-0 relative h-10 flex items-center">
+        <div
+          className={`w-[256px] pr-2 transition-all duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
+          }`}
+        >
+          <WorkspaceSwitcher />
         </div>
-      ) : (
-        <div className="pb-2.5 border-b border-white/10 shrink-0 flex items-center justify-between gap-1 min-w-0">
-          <div className="flex-1 min-w-0">
-            <WorkspaceSwitcher />
-          </div>
-          <button
-            type="button"
-            onClick={() => handleSetCollapsed(true)}
-            className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
-            title="Collapse sidebar"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+        <button
+          type="button"
+          onClick={() => handleSetCollapsed((prev) => !prev)}
+          className={`absolute top-0.5 p-1.5 rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${
+            collapsed ? "left-1" : "right-0"
+          }`}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </button>
+      </div>
 
       {/* Search Trigger */}
       {openSearch && (
@@ -230,14 +223,14 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className="flex items-center w-full h-9 gap-2.5 pl-[11px] pr-2.5 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition cursor-pointer hover:border-white/25 active:scale-[0.98]"
+            className="flex items-center w-full h-9 gap-2.5 pl-[11px] pr-2.5 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98]"
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
-              className={`flex items-center justify-between flex-1 min-w-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between w-[244px] shrink-0 transition-all duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed
-                  ? "opacity-0 -translate-x-1 pointer-events-none"
-                  : "opacity-100 translate-x-0 delay-75"
+                  ? "opacity-0 -translate-x-1.5 pointer-events-none"
+                  : "opacity-100 translate-x-0"
               }`}
             >
               <span className="font-medium">Quick Search</span>
@@ -277,8 +270,6 @@ export default function LiquidGlassSidebar({
                 ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
                 className={`group relative z-10 flex items-center h-10 gap-2.5 px-3 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
-                  collapsed ? "justify-center" : ""
-                } ${
                   isActive
                     ? "text-white font-semibold"
                     : "text-zinc-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
@@ -290,13 +281,13 @@ export default function LiquidGlassSidebar({
                   }`}
                 />
 
-                {!collapsed && (
-                  <span
-                    className="flex-1 truncate tracking-tight text-left"
-                  >
-                    {item.label}
-                  </span>
-                )}
+                <span
+                  className={`w-[210px] shrink-0 truncate tracking-tight text-left transition-all duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
+                  }`}
+                >
+                  {item.label}
+                </span>
 
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
                   <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 shadow-[0_0_8px_rgba(99,102,241,0.2)]">
