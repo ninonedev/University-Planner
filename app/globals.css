@@ -95,56 +95,76 @@ body {
 
 .liquid-glass-panel,
 .apple-liquid-panel {
-  background: rgba(18, 18, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(
+    180deg,
+    rgba(24, 25, 34, 0.90) 0%,
+    rgba(15, 16, 22, 0.92) 55%,
+    rgba(12, 13, 18, 0.95) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 20px 40px -10px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(129, 140, 248, 0.04),
+    0 22px 44px -12px rgba(0, 0, 0, 0.65);
 }
 
 .apple-liquid-glass {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    rgba(255, 255, 255, 0.015) 35%,
-    rgba(15, 15, 20, 0.72) 100%
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.02) 42%,
+    rgba(14, 15, 21, 0.78) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
-    0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 6px 16px -4px rgba(0, 0, 0, 0.35);
+  transition: transform 170ms var(--ease-spring), border-color 170ms ease, background 170ms ease, box-shadow 170ms ease;
 }
 
 .apple-liquid-glass:hover {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.03) 40%,
-    rgba(20, 20, 28, 0.78) 100%
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.035) 45%,
+    rgba(18, 19, 28, 0.84) 100%
   );
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    0 8px 20px -4px rgba(0, 0, 0, 0.42);
 }
 
 .apple-liquid-glass-active,
 .liquid-glass-active {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.04) 100%
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(129, 140, 248, 0.08) 55%,
+    rgba(24, 26, 38, 0.90) 100%
   );
-  background-color: rgba(30, 30, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
-    0 4px 16px rgba(0, 0, 0, 0.3);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+    inset 0 0 12px rgba(129, 140, 248, 0.10),
+    0 6px 18px -2px rgba(0, 0, 0, 0.38);
 }
 
 .apple-liquid-pill {
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms var(--ease-spring);
 }
 
 .bn-container,
@@ -437,4 +457,51 @@ body {
 
 .motion-weekend-enter {
   animation: weekendColReveal 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+
+/* Optical Micro-Interaction Primitives */
+@keyframes lg-icon-blur-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes lg-modal-backdrop {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes lg-modal-surface {
+  0% {
+    opacity: 0;
+    transform: scale(0.965) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.icon-blur-swap {
+  animation: lg-icon-blur-in 180ms var(--ease-spring) both;
+}
+
+.modal-backdrop-enter {
+  animation: lg-modal-backdrop 160ms var(--ease-out-expo) both;
+}
+
+.modal-surface-enter {
+  animation: lg-modal-surface 200ms var(--ease-spring) both;
 }

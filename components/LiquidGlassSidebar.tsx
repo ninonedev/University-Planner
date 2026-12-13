@@ -226,7 +226,7 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className="flex items-center w-full h-9 gap-2.5 pl-[11px] pr-2.5 rounded-2xl text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition cursor-pointer hover:border-white/25 active:scale-[0.98]"
+            className="flex items-center w-full h-9 gap-2.5 pl-[11px] pr-2.5 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition cursor-pointer hover:border-white/25 active:scale-[0.98]"
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
@@ -257,9 +257,9 @@ export default function LiquidGlassSidebar({
               transform: `translate3d(0, ${activePillRect.top}px, 0)`,
               height: `${activePillRect.height}px`,
               transition:
-                "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+                "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className="pointer-events-none absolute top-0 left-0 right-0.5 rounded-2xl apple-liquid-glass-active shadow-lg z-0 will-change-transform"
+            className="pointer-events-none absolute top-0 left-0 right-0.5 rounded-[11px] apple-liquid-glass-active shadow-lg z-0 will-change-transform"
           />
         )}
         {navItems.map((item) => {
@@ -272,7 +272,7 @@ export default function LiquidGlassSidebar({
               <div
                 ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative z-10 flex items-center h-10 gap-2.5 px-3 rounded-2xl text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
+                className={`group relative z-10 flex items-center h-10 gap-2.5 px-3 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
                   collapsed ? "justify-center px-1.5" : ""
                 } ${
                   isActive
@@ -651,7 +651,7 @@ export default function LiquidGlassSidebar({
         {openSettings && (
           <button
             onClick={openSettings}
-            className={`flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
+            className={`flex items-center w-full gap-2.5 rounded-[11px] transition-all duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
               collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
@@ -664,7 +664,7 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openTrash}
             title={collapsed ? `Trash (${hasMounted ? trashCount : 0})` : undefined}
-            className={`relative flex items-center w-full gap-2.5 rounded-2xl transition-all duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
+            className={`relative flex items-center w-full gap-2.5 rounded-[11px] transition-all duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
               collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
             }`}
           >
