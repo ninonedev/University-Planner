@@ -258,7 +258,7 @@ export default function TodosView({
             return (
               <div
                 key={todo.id}
-                className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
+                className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-colors duration-150 gap-2.5 ${
                   todo.done
                     ? "bg-white/[0.015] border-white/5 opacity-55 hover:opacity-85"
                     : "apple-liquid-glass hover:border-teal-400/35"

@@ -704,7 +704,7 @@ export default function TimetableView({
                     className="fixed inset-0 z-[90]"
                     onClick={() => setIsGapFinderOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel p-3.5 z-[100] shadow-2xl backdrop-blur-2xl border border-white/15 animate-in fade-in zoom-in-95 duration-100">
+                  <div className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel p-3.5 z-[100] shadow-2xl backdrop-blur-2xl border border-white/15 motion-pop-origin">
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
                       <div>
                         <div className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -897,7 +897,7 @@ export default function TimetableView({
                   className="fixed inset-0 z-[90]"
                   onClick={() => setIsCalendarMenuOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl apple-liquid-panel p-1.5 z-[100] flex flex-col gap-1 shadow-2xl backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl apple-liquid-panel p-1.5 z-[100] flex flex-col gap-1 shadow-2xl backdrop-blur-2xl motion-pop-origin">
                   <button
                     type="button"
                     onClick={() => {
@@ -1183,7 +1183,7 @@ export default function TimetableView({
                         <div
                           key={cls.id}
                           onClick={() => setSelectedClass(cls)}
-                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-all duration-200 cursor-pointer z-10 hover:z-20 select-none overflow-hidden hover:scale-[1.015] active:scale-[0.99] backdrop-blur-xl shadow-lg ${theme.bg} ${theme.border} ${dimClass}`}
+                          className={`group absolute rounded-2xl p-3 border flex flex-col justify-between transition-[transform,border-color,background-color] duration-150 cursor-pointer z-10 hover:z-20 select-none overflow-hidden hover:scale-[1.012] active:scale-[0.99] shadow-lg ${theme.bg} ${theme.border} ${dimClass}`}
                           style={{
                             top: `${topPixels}px`,
                             height: `${heightPixels}px`,

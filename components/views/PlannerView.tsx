@@ -1101,7 +1101,7 @@ export default function PlannerView({
                             setDraggedPlannerTaskId(null);
                             setDragOverPriorityCol(null);
                           }}
-                          className={`p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl cursor-grab active:cursor-grabbing ${
+                          className={`p-4 rounded-2xl border transition-colors duration-150 cursor-grab active:cursor-grabbing ${
                             draggedPlannerTaskId === task.id
                               ? "opacity-45 scale-[0.98] border-indigo-400/50"
                               : task.done
@@ -1235,7 +1235,7 @@ export default function PlannerView({
               return (
                 <div
                   key={task.id}
-                  className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 backdrop-blur-xl gap-2.5 ${
+                  className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-colors duration-150 gap-2.5 ${
                     task.done
     ? "bg-black/25 border-white/[0.03] opacity-50"
     : "apple-liquid-glass hover:border-emerald-500/30"
@@ -1309,7 +1309,7 @@ export default function PlannerView({
                         {isPickerOpen && (
                           <div
                             ref={pickerRef}
-                            className="absolute right-0 bottom-full mb-2 w-80 p-3 rounded-2xl bg-zinc-950/95 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 animate-in fade-in zoom-in-95 duration-150"
+                            className="absolute right-0 bottom-full mb-2 w-80 p-3 rounded-2xl bg-zinc-950/95 border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 motion-pop-origin"
                           >
                             <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                               <span className="text-xs font-semibold text-white flex items-center gap-1.5">

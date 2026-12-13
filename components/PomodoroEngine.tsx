@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, FileText, Sparkles, X } from "lucide-react";
+import { CheckCircle2, FileText, X } from "lucide-react";
 import FocusTimerWorkspace from "@/components/FocusTimerWorkspace";
 import FloatingMiniTimer from "@/components/FloatingMiniTimer";
 import type { StudySessionLog } from "@/lib/storage";

@@ -613,7 +613,7 @@ export default function NotesView({
                   {folderMenuOpen && (
                     <div
                       style={{ transformOrigin: "top left" }}
-                      className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 animate-in fade-in zoom-in-95 duration-150"
+                      className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
                     >
                       <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
                         Move to Folder
@@ -750,7 +750,7 @@ export default function NotesView({
                   {courseMenuOpen && (
                     <div
                       style={{ transformOrigin: "top left" }}
-                      className="absolute left-0 top-full mt-2 w-64 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 animate-in fade-in zoom-in-95 duration-150"
+                      className="absolute left-0 top-full mt-2 w-64 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
                     >
                       <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
                         Link to Course / Task

@@ -6254,7 +6254,7 @@ Rules:
                 {settingsTab === "overview" && (
                   <div className="space-y-6 animate-in fade-in duration-150">
                     {/* Welcome Banner Card */}
-                    <div className="p-6 rounded-2xl apple-liquid-glass border border-white/10 backdrop-blur-xl relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
+                    <div className="p-6 rounded-2xl apple-liquid-glass border border-white/10 relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
                       <div className="space-y-3 z-10 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5">
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">

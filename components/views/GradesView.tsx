@@ -12,7 +12,6 @@ import {
   Folder,
   Award,
   ChevronDown,
-  Sparkles,
   Search,
   Filter,
   CheckCircle2,
@@ -449,7 +448,7 @@ export default function GradesView({
       {/* Exam Cards Grid/List */}
       <div className="space-y-4">
         {filteredExams.length === 0 ? (
-          <div className="text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5 backdrop-blur-xl">
+          <div className="text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <div className="text-sm font-medium text-zinc-400">No exams match your current view</div>
             <p className="text-xs text-zinc-600 mt-1">Click "Add Target" or sync from your schedule</p>

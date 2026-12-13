@@ -105,7 +105,7 @@ export default function PomodoroTimer({
         </button>
       </div>
 
-      {/* Seamless Frosted Settings Drawer */}
+      {/* Settings Drawer */}
       {showSettings && (
         <div className="w-full max-w-sm p-4 rounded-3xl apple-liquid-panel animate-in fade-in slide-in-from-top-1 duration-200 space-y-3.5 shadow-2xl">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/10">

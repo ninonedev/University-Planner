@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Plus, Check, Trash2, Edit3, Sparkles , GraduationCap } from "lucide-react";
+import { ChevronDown, Plus, Check, Trash2, Edit3, GraduationCap } from "lucide-react";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 export default function WorkspaceSwitcher() {
