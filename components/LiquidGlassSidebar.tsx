@@ -130,7 +130,7 @@ export default function LiquidGlassSidebar({
   const handleSetCollapsed = React.useCallback((next: boolean | ((prev: boolean) => boolean)) => {
     setIsTogglingCollapse(true);
     setCollapsed(next);
-    window.setTimeout(() => setIsTogglingCollapse(false), 310);
+    window.setTimeout(() => setIsTogglingCollapse(false), 210);
   }, []);
   const [isMacDesktop, setIsMacDesktop] = useState(false);
 
@@ -156,7 +156,13 @@ export default function LiquidGlassSidebar({
     containerRef: navRef,
     setItemRef: setNavItemRef,
     rect: activePillRect,
+    measure: measureActivePill,
   } = useGlidingIndicator<NavTab>(activeTab, [collapsed, isNotesDropdownOpen, folders.length, pages.length, Object.keys(expandedFolders).join(",")]);
+
+  React.useEffect(() => {
+    const t = window.setTimeout(() => measureActivePill(), 220);
+    return () => window.clearTimeout(t);
+  }, [collapsed, measureActivePill]);
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -181,7 +187,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-all duration-300 ease-in-out apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -250,7 +256,7 @@ export default function LiquidGlassSidebar({
         ref={navRef as React.RefObject<HTMLElement>}
         className="relative flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar pr-0.5"
       >
-        {activePillRect.ready && !isTogglingCollapse && (
+        {activePillRect.ready && (
           <div
             aria-hidden="true"
             style={{
@@ -287,7 +293,13 @@ export default function LiquidGlassSidebar({
                 />
 
                 {!collapsed && (
-                  <span className="flex-1 truncate tracking-tight text-left">{item.label}</span>
+                  <span
+                    className={`flex-1 truncate tracking-tight text-left transition-opacity duration-150 ${
+                      isTogglingCollapse ? "opacity-0" : "opacity-100"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
                 )}
 
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
