@@ -1200,14 +1200,18 @@ export default function PlannerView({
                           setDragOverDateStr(null);
                         }}
                         onClick={() => toggleTask(t.id)}
-                        className={`px-2 py-1 rounded-lg border text-[11px] truncate cursor-grab active:cursor-grabbing transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex items-center justify-between gap-1 ${
-                          draggedPlannerTaskId === t.id ? "opacity-40 scale-95 " : ""
+                        className={`px-2 py-1 rounded-lg border text-[11px] font-medium truncate cursor-grab active:cursor-grabbing transition-colors duration-150 flex items-center gap-1.5 ${
+                          draggedPlannerTaskId === t.id ? "opacity-40 " : ""
                         }${
                           t.done
-                            ? "bg-white/[0.01] border-white/5 line-through text-zinc-500"
-                            : `${priorityBadge(t.priority)} hover:scale-[1.02]`
+                            ? "bg-white/[0.02] border-white/[0.06] line-through text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-400"
+                            : t.priority === "high"
+                            ? "bg-rose-500/[0.12] border-rose-400/30 text-rose-200 hover:bg-rose-500/[0.22] hover:border-rose-400/50 hover:text-white"
+                            : t.priority === "medium"
+                            ? "bg-sky-500/[0.12] border-sky-400/30 text-sky-200 hover:bg-sky-500/[0.22] hover:border-sky-400/50 hover:text-white"
+                            : "bg-emerald-500/[0.12] border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/[0.22] hover:border-emerald-400/50 hover:text-white"
                         }`}
-                        title={`${t.course ? `[${t.course}] ` : ""}${t.title}`}
+                        title={t.course ? `${t.title} · ${t.course}` : t.title}
                       >
                         <span className="truncate">{t.title}</span>
                       </div>
