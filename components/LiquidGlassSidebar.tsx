@@ -197,7 +197,7 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
-      <div className="pb-2.5 border-b border-white/10 shrink-0 relative h-10 flex items-center">
+      <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-40 h-10 flex items-center">
         <div
           className={`w-[256px] pr-2 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"

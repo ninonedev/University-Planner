@@ -62,7 +62,7 @@ export default function WorkspaceSwitcher() {
       {/* Switcher Pill Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--bg-app)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] transition group"
+        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer group ${isOpen ? "apple-liquid-glass-active text-white border-indigo-400/40" : "apple-liquid-glass text-zinc-200 hover:text-white"}`}
       >
         <div className="flex items-center gap-2 truncate">
           <div className="w-5 h-5 rounded-md bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center shrink-0 text-indigo-400"><GraduationCap className="w-3 h-3" /></div>
@@ -73,7 +73,7 @@ export default function WorkspaceSwitcher() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-100">
+        <div style={{ transformOrigin: "top center" }} className="absolute left-0 right-0 top-full mt-2 z-50 apple-liquid-panel motion-pop-origin border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.92)] p-1.5 space-y-1">
           <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
             Semesters & Workspaces
           </div>
@@ -82,10 +82,10 @@ export default function WorkspaceSwitcher() {
             {workspaces.map((ws) => (
               <div
                 key={ws.id}
-                className={`group/item flex items-center justify-between px-2 py-1.5 rounded-md text-xs cursor-pointer transition ${
+                className={`group/item flex items-center justify-between px-2 py-1.5 rounded-[11px] text-xs cursor-pointer transition-colors duration-150 ${
                   ws.id === activeWorkspace.id
-                    ? "bg-[var(--bg-surface-hover)] text-amber-500 font-semibold"
-                    : "text-[var(--text-main)] hover:bg-[var(--bg-app)]"
+                    ? "apple-liquid-glass-active text-amber-300 font-semibold"
+                    : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                 }`}
                 onClick={() => {
                   if (editingId !== ws.id) {
