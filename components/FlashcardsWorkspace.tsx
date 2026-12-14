@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Layers,
   Plus,
@@ -10,6 +10,8 @@ import {
   CheckCircle,
   X,
   Trash2,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 import { FlashcardDeck, Flashcard } from "@/lib/storage";
 import { useAnimatedNumber } from "@/lib/motion";
@@ -39,6 +41,8 @@ export default function FlashcardsWorkspace({
   const [selectedCourse, setSelectedCourse] = useState(courses[0] || "General");
   const [isAddingDeck, setIsAddingDeck] = useState(false);
   const [deckFormShake, setDeckFormShake] = useState(false);
+  const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const courseMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (courses.length > 0 && (!selectedCourse || selectedCourse === "General" || !courses.includes(selectedCourse))) {
@@ -52,11 +56,26 @@ export default function FlashcardsWorkspace({
   const [cardAnswer, setCardAnswer] = useState("");
 
   useEffect(() => {
+    if (!courseMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (courseMenuRef.current && !courseMenuRef.current.contains(e.target as Node)) {
+        setCourseMenuOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, [courseMenuOpen]);
+
+  useEffect(() => {
     if (!managingDeckId && !isAddingDeck) return;
     const handleFlashcardsEscape = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
+      if (courseMenuOpen) {
+        setCourseMenuOpen(false);
+        return;
+      }
       if (managingDeckId) {
         setManagingDeckId(null);
         return;
@@ -67,7 +86,7 @@ export default function FlashcardsWorkspace({
     };
     window.addEventListener("keydown", handleFlashcardsEscape, true);
     return () => window.removeEventListener("keydown", handleFlashcardsEscape, true);
-  }, [managingDeckId, isAddingDeck]);
+  }, [managingDeckId, isAddingDeck, courseMenuOpen]);
 
   const activeDeck = decks.find((d) => d.id === managingDeckId);
 
@@ -176,7 +195,7 @@ export default function FlashcardsWorkspace({
         <form
           onSubmit={handleCreateDeck}
           style={{ transformOrigin: "top right" }}
-          className={`p-5 rounded-2xl apple-liquid-panel space-y-3.5 motion-pop-origin shadow-xl ${deckFormShake ? "motion-shake border-rose-400/40" : ""}`}
+          className={`relative z-20 p-5 rounded-2xl apple-liquid-panel space-y-3.5 motion-pop-origin shadow-xl ${deckFormShake ? "motion-shake border-rose-400/40" : ""}`}
         >
           <h3 className="text-xs font-semibold text-white">Create New Deck</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -188,17 +207,61 @@ export default function FlashcardsWorkspace({
               className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50"
               autoFocus
             />
-            <select
-              value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white bg-[#121217] focus:outline-none focus:border-indigo-400/50"
-            >
-              {courses.map((c) => (
-                <option key={c} value={c} className="bg-[#121217] text-white">
-                  {c}
-                </option>
-              ))}
-            </select>
+            <div ref={courseMenuRef} className="relative w-full">
+              <button
+                type="button"
+                onClick={() => setCourseMenuOpen((prev) => !prev)}
+                aria-expanded={courseMenuOpen}
+                aria-haspopup="listbox"
+                className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer active:scale-[0.99] ${
+                  courseMenuOpen
+                    ? "apple-liquid-glass-active text-white border-indigo-400/40"
+                    : "apple-liquid-glass text-zinc-200 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                  <span className="truncate">{selectedCourse || "General"}</span>
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                    courseMenuOpen ? "rotate-180 text-indigo-300" : ""
+                  }`}
+                />
+              </button>
+
+              {courseMenuOpen && (
+                <div
+                  role="listbox"
+                  style={{ transformOrigin: "top center" }}
+                  className="apple-liquid-panel motion-pop-origin absolute left-0 right-0 top-full mt-2 p-1.5 rounded-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 max-h-56 overflow-y-auto custom-scrollbar space-y-1"
+                >
+                  {(courses.length > 0 ? courses : ["General"]).map((courseName) => {
+                    const isSelected = courseName === selectedCourse;
+                    return (
+                      <button
+                        key={courseName}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          setSelectedCourse(courseName);
+                          setCourseMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-[11px] text-xs text-left transition-colors duration-150 cursor-pointer ${
+                          isSelected
+                            ? "apple-liquid-glass-active text-white font-semibold"
+                            : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+                        }`}
+                      >
+                        <span className="truncate">{courseName}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-indigo-300 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
           <div className="flex justify-end gap-2 pt-1">
             <button
