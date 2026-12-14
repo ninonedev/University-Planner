@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Compass,
   Calendar,
@@ -95,6 +95,7 @@ export default function CourseHubView({
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
+  const appliedInitialCourseRef = useRef<string | null>(null);
 
   useEffect(() => {
     getAllBooksFromDB(workspaceId)
@@ -123,14 +124,21 @@ export default function CourseHubView({
     examReadiness.forEach((e) => addCourse(e.title || e.courseCode));
 
     return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
-  }, [scheduleClasses, folders, examReadiness, tasks]);
+  }, [scheduleClasses, folders, examReadiness]);
 
   useEffect(() => {
-    if (initialCourse && courseList.length > 0) {
+    if (!initialCourse) {
+      appliedInitialCourseRef.current = null;
+      return;
+    }
+    if (courseList.length > 0 && appliedInitialCourseRef.current !== initialCourse) {
       const exact = courseList.find(
         (c) => normalizeMatch(c) === normalizeMatch(initialCourse) || matchesCourse(c, initialCourse)
       );
-      if (exact) setSelectedCourse(exact);
+      if (exact) {
+        appliedInitialCourseRef.current = initialCourse;
+        setSelectedCourse(exact);
+      }
     }
   }, [initialCourse, courseList]);
 
