@@ -208,8 +208,8 @@ export default function LiquidGlassSidebar({
         <button
           type="button"
           onClick={() => handleSetCollapsed((prev) => !prev)}
-          className={`absolute top-0.5 p-1.5 rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${
-            collapsed ? "left-1" : "right-0"
+          className={`absolute top-0.5 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${collapsed ? "inset-x-0 h-8" : "right-0 p-1.5"} ${
+            ""
           }`}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
@@ -223,11 +223,11 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className="flex items-center w-full h-9 gap-2.5 pl-[11px] pr-2.5 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98]"
+            className={`flex items-center w-full h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98] ${collapsed ? "justify-center px-0 gap-0" : "pl-[11px] pr-2.5 gap-2.5"}`}
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
-              className={`flex items-center justify-between w-[244px] shrink-0 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between overflow-hidden transition-[width,opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${collapsed ? "w-0 opacity-0 pointer-events-none" : "w-[244px] shrink-0 opacity-100"} ${
                 collapsed
                   ? "opacity-0 -translate-x-1.5 pointer-events-none"
                   : "opacity-100 translate-x-0"
@@ -245,7 +245,7 @@ export default function LiquidGlassSidebar({
       {/* Nav items list */}
       <nav
         ref={navRef as React.RefObject<HTMLElement>}
-        className="relative flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar pr-0.5"
+        className="relative flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 pt-1 pb-14 custom-scrollbar"
       >
         {activePillRect.ready && (
           <div
@@ -256,7 +256,7 @@ export default function LiquidGlassSidebar({
               transition:
                 "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className="pointer-events-none absolute top-0 left-0 right-0.5 rounded-[11px] apple-liquid-glass-active shadow-lg z-0 will-change-transform"
+            className="pointer-events-none absolute top-0 left-0 right-0 rounded-[11px] apple-liquid-glass-active shadow-lg z-0 will-change-transform"
           />
         )}
         {navItems.map((item) => {
@@ -269,7 +269,7 @@ export default function LiquidGlassSidebar({
               <div
                 ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative z-10 flex items-center h-10 gap-2.5 px-3 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
+                className={`group relative z-10 flex items-center h-10 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${collapsed ? "justify-center px-0 gap-0" : "px-3 gap-2.5"} ${
                   isActive
                     ? "text-white font-semibold"
                     : "text-zinc-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
@@ -282,7 +282,7 @@ export default function LiquidGlassSidebar({
                 />
 
                 <span
-                  className={`w-[210px] shrink-0 truncate tracking-tight text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`truncate tracking-tight text-left overflow-hidden transition-[width,opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${collapsed ? "w-0 opacity-0 pointer-events-none" : "w-[210px] shrink-0 opacity-100"} ${
                     collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
                   }`}
                 >
