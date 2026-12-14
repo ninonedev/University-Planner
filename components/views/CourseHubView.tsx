@@ -260,7 +260,7 @@ export default function CourseHubView({
     return (
       <div className="w-full max-w-4xl mx-auto py-12 animate-in fade-in duration-150 select-none">
         <div className="apple-liquid-panel rounded-3xl p-10 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-indigo-400">
+          <div className="w-14 h-14 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-zinc-300">
             <Compass className="w-7 h-7" />
           </div>
           <h2 className="text-lg font-bold text-white tracking-tight">No Courses Detected Yet</h2>
@@ -271,7 +271,7 @@ export default function CourseHubView({
             <button
               type="button"
               onClick={() => onNavigateTab("timetable")}
-              className="px-4 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
+              className="px-4 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
             >
               Open Timetable
             </button>
@@ -295,7 +295,7 @@ export default function CourseHubView({
 
         <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
+            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-amber-300 border border-white/20 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
               <Compass className="w-5 h-5" />
             </div>
             <div>
@@ -337,7 +337,7 @@ export default function CourseHubView({
             <button
               type="button"
               onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Course Note</span>
@@ -388,7 +388,7 @@ export default function CourseHubView({
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
             Lecture Notes
           </span>
-          <div className="text-2xl font-extrabold font-mono text-indigo-300 my-1">
+          <div className="text-2xl font-extrabold font-mono text-amber-300 my-1">
             {courseData.coursePages.length}
           </div>
           <span className="text-[11px] text-zinc-400">Linked notebook pages</span>
@@ -468,7 +468,7 @@ export default function CourseHubView({
                   {courseData.nextSession.instructor &&
                     courseData.nextSession.instructor !== "Not specified" && (
                       <span className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-indigo-400" />
+                        <User className="w-3 h-3 text-zinc-300" />
                         {courseData.nextSession.instructor}
                       </span>
                     )}
@@ -504,7 +504,7 @@ export default function CourseHubView({
         <div className="p-5 rounded-3xl apple-liquid-panel space-y-3 flex flex-col">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-purple-400" />
+              <BookOpen className="w-4 h-4 text-zinc-200" />
               <h2 className="text-sm font-bold text-white">Course Books & Slides</h2>
             </div>
             <button
@@ -533,11 +533,11 @@ export default function CourseHubView({
                     className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-400/25 text-purple-300 shrink-0">
+                      <div className="p-2 rounded-xl bg-white/[0.08] border border-white/15 text-zinc-200 shrink-0">
                         <FileText className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white truncate group-hover:text-indigo-300 transition">
+                        <div className="text-xs font-semibold text-white truncate group-hover:text-amber-300 transition">
                           {book.name}
                         </div>
                         <div className="text-[10px] font-mono text-zinc-400">
@@ -546,7 +546,7 @@ export default function CourseHubView({
                       </div>
                     </div>
 
-                    <span className="px-2.5 py-1 rounded-xl apple-liquid-pill text-[10px] font-mono text-indigo-300 shrink-0">
+                    <span className="px-2.5 py-1 rounded-xl apple-liquid-pill text-[10px] font-mono text-amber-300 shrink-0">
                       Page {savedPage}
                     </span>
                   </button>
@@ -560,7 +560,7 @@ export default function CourseHubView({
         <div className="p-5 rounded-3xl apple-liquid-panel space-y-3 flex flex-col">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
-              <FolderOpen className="w-4 h-4 text-indigo-400" />
+              <FolderOpen className="w-4 h-4 text-zinc-300" />
               <h2 className="text-sm font-bold text-white">Lecture Notes</h2>
             </div>
             <button
@@ -580,7 +580,7 @@ export default function CourseHubView({
                 <button
                   type="button"
                   onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}
-                  className="px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-semibold text-indigo-300 hover:text-white transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-semibold text-amber-300 hover:text-white transition cursor-pointer"
                 >
                   + Create First Note
                 </button>
@@ -596,7 +596,7 @@ export default function CourseHubView({
                     className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-white truncate group-hover:text-indigo-300 transition">
+                      <div className="text-xs font-semibold text-white truncate group-hover:text-amber-300 transition">
                         {pg.title || "Untitled Page"}
                       </div>
                       <p className="text-[11px] text-zinc-400 truncate mt-0.5">
@@ -698,14 +698,14 @@ export default function CourseHubView({
 
             {courseData.courseDecks.length > 0 && (
               <div className="flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card text-xs">
-                <span className="flex items-center gap-2 text-indigo-300 font-medium">
+                <span className="flex items-center gap-2 text-amber-300 font-medium">
                   <Layers className="w-3.5 h-3.5" />
                   {courseData.courseDecks.length} Active Recall Deck(s)
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateTab("flashcards")}
-                  className="text-[11px] font-semibold text-white hover:text-indigo-300 transition cursor-pointer"
+                  className="text-[11px] font-semibold text-white hover:text-amber-300 transition cursor-pointer"
                 >
                   Practice →
                 </button>

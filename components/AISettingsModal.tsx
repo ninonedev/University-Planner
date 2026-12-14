@@ -97,7 +97,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
       >
         <div className="flex items-center justify-between border-b border-[var(--border-color)]/60 pb-3">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+            <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300">
               <Bot className="w-4 h-4" />
             </div>
             <div>
@@ -136,7 +136,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
           {config.provider === "custom" && (
             <div>
               <label className="flex items-center gap-1.5 font-medium text-[var(--text-muted)] mb-1">
-                <Server className="w-3.5 h-3.5 text-indigo-400" />
+                <Server className="w-3.5 h-3.5 text-zinc-300" />
                 Base URL (Ollama, Groq, DeepSeek, OpenRouter)
               </label>
               <input
@@ -151,7 +151,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
 
           <div>
             <label className="flex items-center gap-1.5 font-medium text-[var(--text-muted)] mb-1">
-              <Key className="w-3.5 h-3.5 text-indigo-400" />
+              <Key className="w-3.5 h-3.5 text-zinc-300" />
               API Key {config.provider === "custom" ? "(Optional for Local Ollama)" : ""}
             </label>
             <input
@@ -165,7 +165,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
 
           <div>
             <label className="flex items-center gap-1.5 font-medium text-[var(--text-muted)] mb-1">
-              <Cpu className="w-3.5 h-3.5 text-indigo-400" />
+              <Cpu className="w-3.5 h-3.5 text-zinc-300" />
               Model Name
             </label>
             <input
@@ -190,7 +190,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-md transition cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-1.5 bg-white hover:bg-zinc-100 text-zinc-950 font-semibold text-xs font-semibold rounded-xl shadow-md transition cursor-pointer"
           >
             {saved ? (
               <>

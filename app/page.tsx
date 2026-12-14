@@ -188,8 +188,8 @@ function GeminiIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 
   const COLOR_SWATCHES = [
-  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-indigo-400", border: "border-indigo-500/50" },
-  { name: "violet", label: "Violet", bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500/50" },
+  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-zinc-300", border: "border-white/20" },
+  { name: "violet", label: "Violet", bg: "bg-white/[0.08]", text: "text-zinc-200", border: "border-white/15" },
   { name: "rose", label: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/50" },
   { name: "amber", label: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/50" },
   { name: "emerald", label: "Emerald", bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500/50" },
@@ -3996,16 +3996,16 @@ Active Content: ${activePage?.markdown || "None"}`;
 
   const activeTabMeta = useMemo(() => {
     switch (activeTab) {
-      case "coursehub": return { label: "Course Hub", icon: Compass, color: "text-indigo-400" };
+      case "coursehub": return { label: "Course Hub", icon: Compass, color: "text-zinc-300" };
       case "planner": return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
-      case "notes": return { label: "Notes", icon: FileText, color: "text-indigo-400" };
+      case "notes": return { label: "Notes", icon: FileText, color: "text-zinc-300" };
       case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-amber-400" };
       case "analytics": return { label: "Analytics", icon: BarChart2, color: "text-cyan-400" };
       case "todos": return { label: "Tasks", icon: ListTodo, color: "text-teal-400" };
       case "timetable": return { label: "Timetable", icon: Calendar, color: "text-sky-400" };
-      case "coursebooks": return { label: "Library", icon: FileText, color: "text-purple-400" };
+      case "coursebooks": return { label: "Library", icon: FileText, color: "text-zinc-200" };
       case "pomodoro": return { label: "Focus Timer", icon: Clock, color: "text-rose-400" };
-      case "flashcards": return { label: "Flashcards", icon: Layers, color: "text-indigo-400" };
+      case "flashcards": return { label: "Flashcards", icon: Layers, color: "text-zinc-300" };
       default: return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
     }
   }, [activeTab]);
@@ -4289,7 +4289,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         notifications.map((notif) => {
                           const badgeTone =
                             notif.type === "timer"
-                              ? "bg-indigo-500/15 border-indigo-400/30 text-indigo-300"
+                              ? "bg-white/[0.08] border-white/20 text-amber-300"
                               : notif.type === "exam"
                               ? "bg-rose-500/15 border-rose-400/30 text-rose-300"
                               : notif.type === "task"
@@ -4707,14 +4707,14 @@ Rules:
           continuityStreak.needsEveningNudge &&
           remainingFocusMinutesToday > 0 && (
             <div style={{ transformOrigin: "bottom right" }}
-            className="fixed bottom-24 right-6 z-[140] max-w-sm apple-liquid-panel rounded-2xl border border-indigo-400/30 p-3.5 shadow-2xl flex items-center gap-3 motion-pop-origin">
+            className="fixed bottom-24 right-6 z-[140] max-w-sm apple-liquid-panel rounded-2xl border border-white/20 p-3.5 shadow-2xl flex items-center gap-3 motion-pop-origin">
               <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-white">
                   Evening Continuity Cutoff ({studyProfile?.calibration?.cutoffHour}:00)
                 </div>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Log <span className="text-indigo-300 font-mono">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
+                  Log <span className="text-amber-300 font-mono">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
                 </p>
               </div>
               <button
@@ -4723,7 +4723,7 @@ Rules:
                   setActiveTab("pomodoro");
                   setDismissEveningNudge(true);
                 }}
-                className="px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[11px] font-semibold text-indigo-200 transition cursor-pointer shrink-0"
+                className="px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] border border-white/20 text-[11px] font-semibold text-zinc-100 transition cursor-pointer shrink-0"
               >
                 Focus
               </button>
@@ -4799,14 +4799,14 @@ Rules:
             {/* Top Glass Header */}
             <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-2 relative z-10">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                <div className="w-7 h-7 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
                   <GeminiIcon className="w-3.5 h-3.5 drop-shadow-[0_0_8px_rgba(142,113,255,0.5)]" />
                 </div>
                 <div className="relative min-w-0">
                   <select
                     value={currentAiProvider}
                     onChange={(e) => handleQuickProviderChange(e.target.value as AIProvider)}
-                    className="appearance-none apple-liquid-pill rounded-[11px] pl-2.5 pr-6 py-1 text-xs font-semibold text-white hover:border-white/25 focus:outline-none focus:border-indigo-400/50 transition cursor-pointer"
+                    className="appearance-none apple-liquid-pill rounded-[11px] pl-2.5 pr-6 py-1 text-xs font-semibold text-white hover:border-white/25 focus:outline-none focus:border-white/20 transition cursor-pointer"
                     title="Switch AI Engine"
                   >
                     <option value="gemini" className="bg-[#131318] text-white">Gemini Flash</option>
@@ -4827,7 +4827,7 @@ Rules:
                   className={`p-1.5 rounded-xl border border-transparent transition cursor-pointer active:scale-95 ${
                     chatMessages.length === 0
                       ? "opacity-30 cursor-not-allowed text-zinc-500"
-                      : "text-zinc-400 hover:text-indigo-300 hover:bg-white/[0.08] hover:border-white/10"
+                      : "text-zinc-400 hover:text-amber-300 hover:bg-white/[0.08] hover:border-white/10"
                   }`}
                   title="Save conversation as notebook note"
                 >
@@ -4854,7 +4854,7 @@ Rules:
                   }}
                   className={`p-1.5 rounded-xl border transition cursor-pointer active:scale-95 ${
                     isHistoryViewOpen
-                      ? "apple-liquid-glass-active text-indigo-300 border-indigo-400/30"
+                      ? "apple-liquid-glass-active text-amber-300 border-white/20"
                       : "border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.08] hover:border-white/10"
                   }`}
                   title="Conversation history"
@@ -4912,7 +4912,7 @@ Rules:
               <div className="flex-1 overflow-y-auto my-3 space-y-3 pr-1 custom-scrollbar text-xs leading-relaxed relative z-10">
                 {chatMessages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center px-3 py-6 space-y-4">
-                    <div className="w-12 h-12 rounded-2xl apple-liquid-glass flex items-center justify-center shadow-[0_8px_24px_rgba(99,102,241,0.18)]">
+                    <div className="w-12 h-12 rounded-2xl apple-liquid-glass flex items-center justify-center">
                       <GeminiIcon className="w-6 h-6 drop-shadow-[0_0_10px_rgba(142,113,255,0.5)]" />
                     </div>
                     <div className="space-y-1">
@@ -4938,7 +4938,7 @@ Rules:
                           className="lg-tilt-card motion-stagger w-full text-left px-3 py-2 rounded-2xl apple-liquid-glass text-[11px] text-zinc-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer group"
                         >
                           <span className="truncate">{suggestion}</span>
-                          <Sparkles className="w-3 h-3 text-indigo-400/70 group-hover:text-indigo-300 shrink-0 transition" />
+                          <Sparkles className="w-3 h-3 text-zinc-300/70 group-hover:text-amber-300 shrink-0 transition" />
                         </button>
                       ))}
                     </div>
@@ -4949,14 +4949,14 @@ Rules:
                       key={i}
                       className={`group/msg p-3 rounded-2xl leading-relaxed whitespace-pre-wrap motion-pop-origin ${
                         msg.role === "user"
-                          ? "bg-indigo-500/15 border border-indigo-400/25 text-white ml-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+                          ? "bg-white/[0.06] border border-white/12 text-white ml-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
                           : "apple-liquid-glass text-zinc-100 mr-2"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5 mb-1.5 text-[10px] font-mono text-zinc-400">
                         <div className="flex items-center gap-1.5">
                           {msg.role === "user" ? (
-                            <User className="w-3 h-3 text-indigo-300" />
+                            <User className="w-3 h-3 text-amber-300" />
                           ) : (
                             <GeminiIcon className="w-3 h-3" />
                           )}
@@ -4991,7 +4991,7 @@ Rules:
                   ))
                 )}
                 {loadingAi && (
-                  <div className="lg-tilt-card inline-flex items-center gap-2 px-3 py-2 rounded-2xl apple-liquid-glass text-indigo-300 text-xs">
+                  <div className="lg-tilt-card inline-flex items-center gap-2 px-3 py-2 rounded-2xl apple-liquid-glass text-amber-300 text-xs">
                     <GeminiIcon className="w-3.5 h-3.5 animate-spin" />
                     <span>Thinking...</span>
                   </div>
@@ -5002,7 +5002,7 @@ Rules:
 
             {/* Floating Liquid Glass Input Dock */}
             <div className="relative z-10 pt-1">
-              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-indigo-400/45 focus-within:shadow-[0_0_20px_rgba(99,102,241,0.14)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
+              <div className="flex items-center gap-1.5 apple-liquid-pill rounded-2xl p-1.5 pl-3 focus-within:border-indigo-400/45 focus-within: transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
                 <input
                   type="text"
                   value={aiPrompt}
@@ -5015,7 +5015,7 @@ Rules:
                   type="button"
                   onClick={() => handleSendChatMessage()}
                   disabled={!aiPrompt.trim() || loadingAi}
-                  className="p-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 disabled:opacity-35 text-indigo-200 border border-indigo-400/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95 shrink-0"
+                  className="p-1.5 rounded-xl bg-white/[0.08] hover:bg-indigo-500/35 disabled:opacity-35 text-zinc-100 border border-white/20 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95 shrink-0"
                   title="Send message"
                 >
                   <Send className="w-3.5 h-3.5" />
@@ -5061,7 +5061,7 @@ Rules:
           >
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
-                <FolderPlus className="w-4 h-4 text-indigo-400" />
+                <FolderPlus className="w-4 h-4 text-zinc-300" />
                 <h3 className="font-semibold text-sm text-[var(--text-main)]">
                   {folderModalMode === "create" ? "Create New Folder" : "Edit Folder"}
                 </h3>
@@ -5277,11 +5277,11 @@ Rules:
                   {trashedDecks.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between px-1">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
                           <Layers className="w-3.5 h-3.5" />
                           <span>Flashcard Decks</span>
                         </div>
-                        <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-white/[0.08] text-zinc-300 border border-white/20 px-1.5 py-0.5 rounded-full font-mono">
                           {trashedDecks.length}
                         </span>
                       </div>
@@ -5292,13 +5292,13 @@ Rules:
                             className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                           >
                             <div className="flex items-center gap-2.5 truncate">
-                              <Layers className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                              <Layers className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                               <span className="truncate text-white font-medium">{deck.title}</span>
                               <span className="text-[10px] text-[#71717A] font-mono">
                                 ({deck.cards?.length || 0} {(deck.cards?.length || 0) === 1 ? "card" : "cards"})
                               </span>
                               {deck.course && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 truncate max-w-[120px]">
+                                <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-white/[0.08] text-amber-300 border border-white/20 truncate max-w-[120px]">
                                   {deck.course}
                                 </span>
                               )}
@@ -5377,11 +5377,11 @@ Rules:
                   {trashedSessions.length > 0 && (
                     <div className="space-y-2 pt-2 border-t border-[#27272A]/70">
                       <div className="flex items-center justify-between px-1">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
                           <Calendar className="w-3.5 h-3.5" />
                           <span>Timetable Sessions</span>
                         </div>
-                        <span className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-white/[0.08] text-zinc-300 border border-white/20 px-1.5 py-0.5 rounded-full font-mono">
                           {trashedSessions.length}
                         </span>
                       </div>
@@ -5391,7 +5391,7 @@ Rules:
                           return (
                             <div key={session.id || sIdx} className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                               <div className="flex items-center gap-2.5 truncate pr-2">
-                                <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
+                                <div className="p-1.5 rounded-lg bg-white/[0.08] text-zinc-300 shrink-0">
                                   <Calendar className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="flex flex-col truncate">
@@ -5477,7 +5477,7 @@ Rules:
                         className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition"
                       >
                         <div className="flex items-center gap-2 truncate">
-                          <BookOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                          <BookOpen className="w-3.5 h-3.5 text-zinc-200 shrink-0" />
                           <span className="truncate text-[var(--text-main)] font-medium">{b.name}</span>
                           <span className="text-[10px] text-[var(--text-muted)]">({(b.sizeBytes / (1024 * 1024)).toFixed(1)} MB)</span>
                         </div>
@@ -5573,7 +5573,7 @@ Rules:
           <div className="apple-liquid-panel rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl flex flex-col">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2">
-                <Folder className="w-4 h-4 text-indigo-400" />
+                <Folder className="w-4 h-4 text-zinc-300" />
                 <h3 className="font-semibold text-sm text-[var(--text-main)]">Connect Course Folder</h3>
               </div>
               <button onClick={() => setLinkingExam(null)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
@@ -5599,7 +5599,7 @@ Rules:
                 setActiveTab("notes");
                 triggerInAppNotification("Folder Created", `Created folder "${folderName}" and linked to exam.`, "info");
               }}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 rounded-lg text-xs font-semibold transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-amber-300 border border-white/20 rounded-lg text-xs font-semibold transition cursor-pointer"
             >
               <FolderPlus className="w-4 h-4" />
               <span>+ Create Folder for {linkingExam.courseCode}</span>
@@ -5625,17 +5625,17 @@ Rules:
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-lg border text-xs transition cursor-pointer text-left ${
                         isSelected
-                          ? "bg-[#1F2937] border-indigo-500/50 text-[var(--text-main)]"
+                          ? "bg-[#1F2937] border-white/20 text-[var(--text-main)]"
                           : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--border-color)]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 truncate">
                         <span className={`w-2.5 h-2.5 rounded-full ${swatch.bg} shrink-0`} />
-                        <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                        <Folder className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                         <span className="truncate font-medium">{f.name}</span>
                         <span className="text-[10px] text-[#666] font-mono">({noteCount} notes)</span>
                       </div>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
                     </button>
                   );
                 })
@@ -5691,8 +5691,8 @@ Rules:
                     onClick={() => handleToggleNoteLinkToTask(linkingTask.id, p.id)}
                     className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition ${
                       isLinked
-                        ? "bg-indigo-500/10 border-indigo-500/80 text-[var(--text-main)] font-medium"
-                        : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-indigo-400/50"
+                        ? "bg-white/[0.08] border-indigo-500/80 text-[var(--text-main)] font-medium"
+                        : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-white/20"
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
@@ -5896,7 +5896,7 @@ Rules:
           <div className="apple-liquid-panel rounded-3xl max-w-2xl w-full p-7 md:p-8 space-y-6 shadow-2xl flex flex-col">
             <div className="flex justify-between items-center gap-3 border-b border-[var(--border-color)] pb-4">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Layers className="w-4 h-4 text-indigo-400 shrink-0" />
+                <Layers className="w-4 h-4 text-zinc-300 shrink-0" />
                 <h3 className="font-semibold text-base text-[var(--text-main)] truncate">{activeReviewDeck.title}</h3>
                 <span className="text-xs font-mono tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] shrink-0">
                   {reviewCardIndex + 1} / {activeReviewDeck.cards.length}
@@ -5907,7 +5907,7 @@ Rules:
 
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className="lg-tilt-card min-h-[290px] md:min-h-[320px] p-8 md:p-10 rounded-2xl apple-liquid-glass hover:border-indigo-400/40 flex flex-col justify-between gap-6 cursor-pointer transition select-none text-center"
+              className="lg-tilt-card min-h-[290px] md:min-h-[320px] p-8 md:p-10 rounded-2xl apple-liquid-glass hover:border-white/20 flex flex-col justify-between gap-6 cursor-pointer transition select-none text-center"
             >
               <div className="text-[11px] font-mono tracking-wider text-zinc-400 uppercase">
                 {isFlipped ? "Answer" : "Question (Click to flip)"}
@@ -5944,7 +5944,7 @@ Rules:
                 </button>
                 <button
                   onClick={() => handleGradeCard("easy")}
-                  className="py-2.5 rounded-xl bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-800 text-indigo-300 text-xs font-semibold transition cursor-pointer"
+                  className="py-2.5 rounded-xl bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-800 text-amber-300 text-xs font-semibold transition cursor-pointer"
                 >
                   Easy
                 </button>
@@ -5975,7 +5975,7 @@ Rules:
 
             {generatingQuiz ? (
               <div className="py-16 text-center space-y-3">
-                <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto" />
+                <Loader2 className="w-8 h-8 text-zinc-300 animate-spin mx-auto" />
                 <p className="text-xs text-[var(--text-main)] font-medium">AI is synthesizing a 5-question test strictly grounded on your linked lecture notes...</p>
               </div>
             ) : quizSubmitted ? (
@@ -6252,7 +6252,7 @@ Rules:
                     <div className="lg-tilt-card p-6 rounded-2xl apple-liquid-glass border border-white/10 relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
                       <div className="space-y-3 z-10 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-white/[0.08] text-amber-300 border border-white/20">
                             Workspace Ready
                           </span>
                           <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-mono">
@@ -6273,14 +6273,14 @@ Rules:
                               setIsSettingsModalOpen(false);
                               setIsTutorialOpen(true);
                             }}
-                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs font-semibold text-indigo-200 transition cursor-pointer"
+                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] border border-white/20 text-xs font-semibold text-zinc-100 transition cursor-pointer"
                           >
-                            <Compass className="w-3.5 h-3.5 text-indigo-300" />
+                            <Compass className="w-3.5 h-3.5 text-amber-300" />
                             <span>Launch App Walkthrough</span>
                           </button>
                         </div>
                       </div>
-                      <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-indigo-400 shadow-inner shrink-0">
+                      <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-zinc-300 shadow-inner shrink-0">
                         <Compass className="w-6 h-6" />
                       </div>
                     </div>
@@ -6297,7 +6297,7 @@ Rules:
 
                         <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
                           <div className="text-[10px] uppercase font-mono text-zinc-400">Scheduled Classes</div>
-                          <div className="text-xl font-bold text-indigo-300 font-mono">{scheduleClasses.length}</div>
+                          <div className="text-xl font-bold text-amber-300 font-mono">{scheduleClasses.length}</div>
                           <div className="text-[10px] text-zinc-500">Synced timetable sessions</div>
                         </div>
 
@@ -6321,7 +6321,7 @@ Rules:
                           onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
                           className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
                             fontMode === "sans"
-                              ? "apple-liquid-glass-active border-indigo-500/50 text-white font-semibold shadow-md"
+                              ? "apple-liquid-glass-active border-white/20 text-white font-semibold shadow-md"
                               : "apple-liquid-glass border-white/5 text-zinc-400 hover:text-white"
                           }`}
                         >
@@ -6333,7 +6333,7 @@ Rules:
                           onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
                           className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
                             fontMode === "serif"
-                              ? "apple-liquid-glass-active border-indigo-500/50 text-white font-semibold shadow-md"
+                              ? "apple-liquid-glass-active border-white/20 text-white font-semibold shadow-md"
                               : "apple-liquid-glass border-white/5 text-zinc-400 hover:text-white"
                           }`}
                         >
@@ -6353,7 +6353,7 @@ Rules:
                         >
                           <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
                             <span className="text-xs font-semibold">AI Assistant</span>
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                            <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
                           </div>
                           <p className="text-[10px] text-zinc-400">
                             Configure Claude, OpenAI, and Gemini API keys.
@@ -6366,7 +6366,7 @@ Rules:
                         >
                           <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
                             <span className="text-xs font-semibold">Data Backups</span>
-                            <HardDrive className="w-3.5 h-3.5 text-indigo-400" />
+                            <HardDrive className="w-3.5 h-3.5 text-zinc-300" />
                           </div>
                           <p className="text-[10px] text-zinc-400">
                             Export your workspace as a zip archive snapshot.
@@ -6379,7 +6379,7 @@ Rules:
                         >
                           <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
                             <span className="text-xs font-semibold">Shortcuts</span>
-                            <Keyboard className="w-3.5 h-3.5 text-indigo-400" />
+                            <Keyboard className="w-3.5 h-3.5 text-zinc-300" />
                           </div>
                           <p className="text-[10px] text-zinc-400">
                             View keyboard navigation and quick commands.
@@ -6738,7 +6738,7 @@ Rules:
                             }}
                             className={`py-2 px-3 rounded-lg border text-center capitalize transition cursor-pointer font-medium ${
                               aiProvider === prov
-                                ? "border-indigo-500 bg-indigo-500/15 text-indigo-400 font-semibold"
+                                ? "border-indigo-500 bg-white/[0.08] text-zinc-300 font-semibold"
                                 : "border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                             }`}
                           >
@@ -6753,7 +6753,7 @@ Rules:
                           <button
                             type="button"
                             onClick={() => setShowApiKey(!showApiKey)}
-                            className="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium cursor-pointer transition"
+                            className="text-[11px] text-zinc-300 hover:text-amber-300 font-medium cursor-pointer transition"
                           >
                             {showApiKey ? "Hide Key" : "Show Key"}
                           </button>
@@ -6810,7 +6810,7 @@ Rules:
                         <div className="flex justify-between items-center">
                           <label className="font-medium text-[var(--text-main)] block">Creativity (Temperature)</label>
                           <div className="flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-card)]">
-                            <span className="text-indigo-400 font-semibold">{aiTemperature.toFixed(1)}</span>
+                            <span className="text-zinc-300 font-semibold">{aiTemperature.toFixed(1)}</span>
                             <span className="text-[10px] text-[var(--text-muted)] border-l border-[var(--border-color)] pl-1.5 uppercase">
                               {aiTemperature <= 0.3 ? "Precise" : aiTemperature <= 0.8 ? "Balanced" : "Creative"}
                             </span>
@@ -6847,8 +6847,8 @@ Rules:
                                   onClick={() => setAiTemperature(preset.val)}
                                   className={`py-2 px-2.5 rounded-lg border text-left transition cursor-pointer ${
                                     active
-                                      ? "border-indigo-500 bg-indigo-500/15 text-indigo-400 font-semibold shadow-sm"
-                                      : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-indigo-500/40"
+                                      ? "border-indigo-500 bg-white/[0.08] text-zinc-300 font-semibold shadow-sm"
+                                      : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-white/20"
                                   }`}
                                 >
                                   <div className="text-xs font-medium leading-tight">{preset.label}</div>
@@ -6909,7 +6909,7 @@ Rules:
                         onClick={() => { setIsSettingsModalOpen(false); setIsPdfModalOpen(true); }}
                         className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm"
                       >
-                        <UploadCloud className="w-3.5 h-3.5 text-purple-400" />
+                        <UploadCloud className="w-3.5 h-3.5 text-zinc-200" />
                         <span>Import PDF</span>
                       </button>
                     </div>
@@ -6957,7 +6957,7 @@ Rules:
                       {/* 1. Workspace Navigation */}
                       <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-indigo-300">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
                             Workspace Navigation
                           </span>
                           <span className="text-[10px] text-zinc-500 font-mono">10 Views</span>
@@ -7051,7 +7051,7 @@ Rules:
                     {/* 1. Disclosure / Impressum (§ 25 MedienG / § 5 ECG) */}
                     <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-indigo-300">
+                        <div className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
                           1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
                         </div>
                         <span className="text-[10px] text-zinc-500 font-mono">EU / Austria</span>
@@ -7084,7 +7084,7 @@ Rules:
                             href="https://github.com/ninonedev/University-Planner"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-indigo-300 hover:text-indigo-200 underline decoration-indigo-400/40 underline-offset-2 truncate transition"
+                            className="block w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-amber-300 hover:text-zinc-100 underline decoration-indigo-400/40 underline-offset-2 truncate transition"
                           >
                             https://github.com/ninonedev/University-Planner
                           </a>
@@ -7102,7 +7102,7 @@ Rules:
                       </div>
                       <ul className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
                         <li>
-                          <strong className="text-white">100% On-Device Storage:</strong> All lecture notes, attachments, PDF slide decks, .ics timetables, tasks, flashcards, and study logs are stored strictly locally on your device inside browser/WebView <code className="text-indigo-300">localStorage</code> and <code className="text-indigo-300">IndexedDB</code>.
+                          <strong className="text-white">100% On-Device Storage:</strong> All lecture notes, attachments, PDF slide decks, .ics timetables, tasks, flashcards, and study logs are stored strictly locally on your device inside browser/WebView <code className="text-amber-300">localStorage</code> and <code className="text-amber-300">IndexedDB</code>.
                         </li>
                         <li>
                           <strong className="text-white">Zero Telemetry or Developer Servers:</strong> Uni Planner operates without developer-hosted cloud databases, tracking pixels, advertising identifiers, or behavioral analytics. Your academic data is never transmitted to the author.
@@ -7111,7 +7111,7 @@ Rules:
                           <strong className="text-white">Optional Bring-Your-Own-Key (BYOK) AI Features:</strong> If you voluntarily configure an API key (Google Gemini, OpenAI, or Anthropic), prompts and selected study snippets are sent directly from your device to that chosen provider under their respective privacy policy and terms.
                         </li>
                         <li>
-                          <strong className="text-white">Right to Export &amp; Erasure:</strong> Because all data resides locally on your hardware, you maintain full control and may export a complete <code className="text-indigo-300">.zip</code> archive or permanently wipe all records at any time in <strong>Data &amp; Backups</strong>.
+                          <strong className="text-white">Right to Export &amp; Erasure:</strong> Because all data resides locally on your hardware, you maintain full control and may export a complete <code className="text-amber-300">.zip</code> archive or permanently wipe all records at any time in <strong>Data &amp; Backups</strong>.
                         </li>
                       </ul>
                     </div>
@@ -7125,7 +7125,7 @@ Rules:
                         <button
                           type="button"
                           onClick={() => setSettingsTab("data")}
-                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-semibold text-indigo-300 transition cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-semibold text-amber-300 transition cursor-pointer"
                         >
                           Open Backups →
                         </button>
@@ -7138,7 +7138,7 @@ Rules:
                           <strong className="text-white">Academic &amp; Schedule Notice:</strong> Calendar imports (.ics), room assignments, exam countdowns, grade averages, and AI-generated study summaries are organizational aids only. Always verify official university examination dates, rooms, and grades through your institution&apos;s official portal.
                         </p>
                         <p>
-                          <strong className="text-white">Local Data Responsibility:</strong> Clearing OS/WebView site data or uninstalling the application may remove local storage. Users are strongly advised to export periodic <code className="text-indigo-300">.zip</code> workspace backups.
+                          <strong className="text-white">Local Data Responsibility:</strong> Clearing OS/WebView site data or uninstalling the application may remove local storage. Users are strongly advised to export periodic <code className="text-amber-300">.zip</code> workspace backups.
                         </p>
                       </div>
                     </div>
@@ -7244,7 +7244,7 @@ Rules:
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <div className="apple-liquid-panel rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
-              <div className="flex items-center gap-2"><UploadCloud className="w-4 h-4 text-purple-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import PDF Slide Deck</h3></div>
+              <div className="flex items-center gap-2"><UploadCloud className="w-4 h-4 text-zinc-200"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import PDF Slide Deck</h3></div>
               <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div
@@ -7266,7 +7266,7 @@ Rules:
                   setPdfFile(file);
                 }
               }}
-              className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition cursor-pointer ${isPdfDragging ? "border-purple-500 bg-purple-950/20" : "border-[#333] bg-[var(--bg-card)]"}`}
+              className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition cursor-pointer ${isPdfDragging ? "border-white/15 bg-purple-950/20" : "border-[#333] bg-[var(--bg-card)]"}`}
               onClick={() => document.getElementById("pdf-file-picker")?.click()}
             >
               <input id="pdf-file-picker" type="file" accept="application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPdfFile(f); }} />
@@ -7285,7 +7285,7 @@ Rules:
                     <button
                       type="button"
                       onClick={() => setIsAiSettingsOpen(true)}
-                      className="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 underline underline-offset-2 cursor-pointer shrink-0"
+                      className="text-[11px] font-semibold text-amber-300 hover:text-zinc-100 underline underline-offset-2 cursor-pointer shrink-0"
                     >
                       Full AI Settings
                     </button>
@@ -7312,7 +7312,7 @@ Rules:
                         }
                       }}
                       id="inline-pdf-gemini-key"
-                      className="flex-1 apple-liquid-pill px-3 py-1.5 rounded-[11px] text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-400/60"
+                      className="flex-1 apple-liquid-pill px-3 py-1.5 rounded-[11px] text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20"
                     />
                     <button
                       type="button"
@@ -7334,7 +7334,7 @@ Rules:
                         setSavedApiKeys((prev) => ({ ...prev, gemini: val }));
                         triggerInAppNotification("API Key Saved", "Gemini API key saved.", "info");
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-950 font-semibold text-xs font-semibold transition cursor-pointer shrink-0"
                     >
                       Save Key
                     </button>
@@ -7344,7 +7344,7 @@ Rules:
             })()}
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => { setIsPdfModalOpen(false); setPdfFile(null); }} className="px-3.5 py-1.5 rounded-lg bg-[#2B2B2B] text-[var(--text-main)] text-xs cursor-pointer">Cancel</button>
-              <button onClick={handleProcessPdfSlides} disabled={!pdfFile || pdfExtracting || pdfProcessingAi} className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+              <button onClick={handleProcessPdfSlides} disabled={!pdfFile || pdfExtracting || pdfProcessingAi} className="px-4 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
                 {pdfProcessingAi ? "Structuring Note..." : "Generate Lecture Note"}
               </button>
             </div>
@@ -7376,7 +7376,7 @@ Rules:
               <div className="space-y-4 overflow-y-auto flex-1 pr-1">
                 <div className="flex items-center justify-between bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)]">
                   <div>
-                    <span className="text-[10px] font-mono uppercase bg-[#2A2333] text-purple-300 px-1.5 py-0.5 rounded font-bold mr-2">
+                    <span className="text-[10px] font-mono uppercase bg-[#2A2333] text-zinc-200 px-1.5 py-0.5 rounded font-bold mr-2">
                       {activeExamPlan.course}
                     </span>
                     <span className="text-xs font-semibold text-[var(--text-main)]">{activeExamPlan.title}</span>
@@ -7423,7 +7423,7 @@ Rules:
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#2A2333] text-purple-300 font-bold">
+                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#2A2333] text-zinc-200 font-bold">
                                 {item.course}
                               </span>
                               <span className="font-semibold text-[var(--text-main)]">{item.title}</span>
@@ -7432,7 +7432,7 @@ Rules:
                               <Clock className="w-3 h-3" />
                               <span>Date: {item.date}</span>
                               {linkedCount > 0 ? (
-                                <span className="text-indigo-400 font-mono">• {linkedCount} note{linkedCount > 1 ? "s" : ""} linked</span>
+                                <span className="text-zinc-300 font-mono">• {linkedCount} note{linkedCount > 1 ? "s" : ""} linked</span>
                               ) : (
                                 <span className="text-[#666] font-mono">• (Course scope fallback)</span>
                               )}
@@ -7498,7 +7498,7 @@ Rules:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
           <div className="apple-liquid-panel rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
-              <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import Syllabus</h3></div>
+              <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-zinc-300"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import Syllabus</h3></div>
               <button onClick={() => setIsSyllabusOpen(false)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[var(--bg-card)] border border-[#333] rounded-lg p-3 text-xs text-[var(--text-main)] outline-none font-mono" />
@@ -7517,7 +7517,7 @@ Rules:
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
           <div className="apple-liquid-panel rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
-              <div className="flex items-center gap-2"><Keyboard className="w-4 h-4 text-indigo-400"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Keyboard Shortcuts</h3></div>
+              <div className="flex items-center gap-2"><Keyboard className="w-4 h-4 text-zinc-300"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Keyboard Shortcuts</h3></div>
               <button onClick={() => setIsShortcutsOpen(false)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -7589,7 +7589,7 @@ Rules:
                       </div>
                       <button
                         onClick={() => handleRestoreSnapshot(snap)}
-                        className="px-3 py-1 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/35 rounded-xl text-xs font-semibold transition cursor-pointer active:scale-95"
+                        className="px-3 py-1 bg-white/[0.08] hover:bg-white/[0.08] text-zinc-100 border border-white/20 rounded-xl text-xs font-semibold transition cursor-pointer active:scale-95"
                       >
                         Restore
                       </button>

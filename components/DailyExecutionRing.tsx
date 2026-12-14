@@ -35,12 +35,12 @@ export default function DailyExecutionRing({
             type="button"
             onClick={onOpenProfile}
             title={`${profile.name} · Profile & Calibration`}
-            className="w-8 h-8 rounded-xl overflow-hidden bg-indigo-500/20 border border-white/15 flex items-center justify-center hover:border-white/30 transition cursor-pointer"
+            className="w-8 h-8 rounded-xl overflow-hidden bg-white/[0.08] border border-white/15 flex items-center justify-center hover:border-white/30 transition cursor-pointer"
           >
             {profile.avatarDataUrl ? (
               <img src={profile.avatarDataUrl} alt={profile.name} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-[10px] font-mono font-bold text-indigo-200">
+              <span className="text-[10px] font-mono font-bold text-zinc-100">
                 {getInitials(profile.name)}
               </span>
             )}
@@ -81,7 +81,7 @@ export default function DailyExecutionRing({
           title="Profile & Calibration Settings"
           className="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-xl apple-liquid-pill transition cursor-pointer active:scale-[0.98]"
         >
-          <div className="w-6 h-6 rounded-lg overflow-hidden bg-indigo-500/20 border border-white/15 flex items-center justify-center shrink-0">
+          <div className="w-6 h-6 rounded-lg overflow-hidden bg-white/[0.08] border border-white/15 flex items-center justify-center shrink-0">
             {profile.avatarDataUrl ? (
               <img
                 src={profile.avatarDataUrl}
@@ -89,7 +89,7 @@ export default function DailyExecutionRing({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-[10px] font-mono font-bold text-indigo-200">
+              <span className="text-[10px] font-mono font-bold text-zinc-100">
                 {getInitials(profile.name)}
               </span>
             )}

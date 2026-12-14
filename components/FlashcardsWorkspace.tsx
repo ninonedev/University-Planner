@@ -116,31 +116,26 @@ export default function FlashcardsWorkspace({
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto py-2 select-none animate-in fade-in duration-150">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative overflow-hidden">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1 pb-1">
         <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 shadow-[0_0_12px_rgba(99,102,241,0.25)]">
-              <Layers className="w-5 h-5" />
-            </div>
-            <h2 className="text-xl font-bold tracking-tight text-white">Flashcards & Active Recall</h2>
-          </div>
-          <p className="text-xs text-zinc-400 pl-10">
-            Review spaced repetition decks, create cards manually, or generate decks from lecture notes.
+          <h2 className="text-xl font-bold tracking-tight text-white">Flashcards</h2>
+          <p className="text-xs text-zinc-400">
+            Spaced repetition decks and active recall cards linked to your courses.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             onClick={onOpenDeckConfig}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-indigo-200 border-indigo-400/30 text-xs font-semibold hover:border-indigo-400/50 hover:text-white transition cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-zinc-200 text-xs font-semibold hover:border-white/25 hover:text-white transition-colors duration-150 cursor-pointer active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>Generate with AI</span>
           </button>
           <button
             onClick={() => setIsAddingDeck((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-100 text-xs font-semibold shadow-[0_6px_20px_rgba(255,255,255,0.14)] transition-colors duration-150 cursor-pointer active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Deck</span>
@@ -204,7 +199,7 @@ export default function FlashcardsWorkspace({
               placeholder="e.g. Inorganic Chemistry Reactions"
               value={newDeckTitle}
               onChange={(e) => setNewDeckTitle(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50"
+              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20"
               autoFocus
             />
             <div ref={courseMenuRef} className="relative w-full">
@@ -215,17 +210,17 @@ export default function FlashcardsWorkspace({
                 aria-haspopup="listbox"
                 className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer active:scale-[0.99] ${
                   courseMenuOpen
-                    ? "apple-liquid-glass-active text-white border-indigo-400/40"
+                    ? "apple-liquid-glass-active text-white border-white/20"
                     : "apple-liquid-glass text-zinc-200 hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                  <BookOpen className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                   <span className="truncate">{selectedCourse || "General"}</span>
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                    courseMenuOpen ? "rotate-180 text-indigo-300" : ""
+                    courseMenuOpen ? "rotate-180 text-amber-300" : ""
                   }`}
                 />
               </button>
@@ -255,7 +250,7 @@ export default function FlashcardsWorkspace({
                         }`}
                       >
                         <span className="truncate">{courseName}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-indigo-300 shrink-0" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
                       </button>
                     );
                   })}
@@ -274,7 +269,7 @@ export default function FlashcardsWorkspace({
             <button
               type="submit"
               disabled={!newDeckTitle.trim()}
-              className="px-4 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 text-xs font-semibold transition cursor-pointer disabled:opacity-40"
+              className="px-4 py-1.5 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold transition cursor-pointer disabled:opacity-40"
             >
               Save Deck
             </button>
@@ -310,7 +305,7 @@ export default function FlashcardsWorkspace({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     {deck.course ? (
-                      <span className="text-[10px] font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-400/30 px-2.5 py-0.5 rounded-full truncate shadow-[0_0_8px_rgba(99,102,241,0.2)]">
+                      <span className="text-[10px] font-semibold text-amber-300 bg-white/[0.06] border border-white/12 px-2.5 py-0.5 rounded-full truncate">
                         {deck.course}
                       </span>
                     ) : (
@@ -356,7 +351,7 @@ export default function FlashcardsWorkspace({
                       disabled={cardCount === 0}
                       className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl apple-liquid-glass-active text-white text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shadow-md"
                     >
-                      <Play className="w-3 h-3 fill-current text-indigo-300" />
+                      <Play className="w-3 h-3 fill-current text-amber-300" />
                       <span>Review</span>
                     </button>
 
@@ -413,7 +408,7 @@ export default function FlashcardsWorkspace({
                     placeholder="Question, prompt, or term..."
                     value={cardQuestion}
                     onChange={(e) => setCardQuestion(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50 resize-none"
+                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20 resize-none"
                     autoFocus
                   />
                   <textarea
@@ -421,14 +416,14 @@ export default function FlashcardsWorkspace({
                     placeholder="Answer, definition, or explanation..."
                     value={cardAnswer}
                     onChange={(e) => setCardAnswer(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/50 resize-none"
+                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20 resize-none"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
                     disabled={!cardQuestion.trim() || !cardAnswer.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 disabled:opacity-40 text-xs font-semibold transition cursor-pointer active:scale-95"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 disabled:opacity-40 text-xs font-semibold transition cursor-pointer active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add to Deck</span>
@@ -455,7 +450,7 @@ export default function FlashcardsWorkspace({
                       >
                         <div className="space-y-1 flex-1 min-w-0">
                           <p className="font-medium text-white leading-snug">
-                            <span className="text-[10px] font-mono text-indigo-300 mr-1.5">Q:</span>
+                            <span className="text-[10px] font-mono text-amber-300 mr-1.5">Q:</span>
                             {card.question}
                           </p>
                           <p className="text-zinc-400 text-[11px] leading-snug">

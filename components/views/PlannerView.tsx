@@ -377,12 +377,12 @@ export default function PlannerView({
             style={{
               transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className={`px-4 py-3 rounded-2xl apple-liquid-panel border border-indigo-400/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden ${
+            className={`px-4 py-3 rounded-2xl apple-liquid-panel border border-white/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden ${
               briefingDismissed ? "-translate-y-2" : "translate-y-0"
             }`}
           >
           <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/12 text-amber-300 font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               Today Briefing
             </span>
@@ -397,7 +397,7 @@ export default function PlannerView({
                         todayBriefing.nextClass.title || todayBriefing.nextClass.course
                       )
                     }
-                    className="font-bold text-white hover:text-indigo-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
+                    className="font-bold text-white hover:text-amber-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
                   >
                     {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
                   </button>
@@ -437,7 +437,7 @@ export default function PlannerView({
               <button
                 type="button"
                 onClick={() => onOpenLectureNote(todayBriefing.nextClass, "indigo")}
-                className="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/35 text-xs font-semibold transition cursor-pointer active:scale-95"
+                className="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] text-zinc-100 border border-white/20 text-xs font-semibold transition cursor-pointer active:scale-95"
               >
                 Open Lecture Note
               </button>
@@ -1102,7 +1102,7 @@ export default function PlannerView({
                           }}
                           className={`p-4 rounded-2xl border transition-colors duration-150 cursor-grab active:cursor-grabbing ${
                             draggedPlannerTaskId === task.id
-                              ? "opacity-45 scale-[0.98] border-indigo-400/50"
+                              ? "opacity-45 scale-[0.98] border-white/20"
                               : task.done
                               ? "bg-black/25 border-white/[0.03] opacity-50"
                               : "apple-liquid-glass"
@@ -1136,7 +1136,7 @@ export default function PlannerView({
                                       e.stopPropagation();
                                       onOpenCourseHub?.(task.course);
                                     }}
-                                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 transition cursor-pointer"
+                                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.08] hover:bg-white/[0.08] text-amber-300 border border-white/20 transition cursor-pointer"
                                     title="Open in Course Hub"
                                   >
                                     {task.course}
@@ -1156,9 +1156,9 @@ export default function PlannerView({
                                         e.stopPropagation();
                                         handleJumpToPage?.(note.id);
                                       }}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-white/[0.06] border border-white/12 text-amber-300 hover:underline cursor-pointer"
                                     >
-                                      <FileText className="w-3 h-3 text-indigo-400" />
+                                      <FileText className="w-3 h-3 text-zinc-300" />
                                       <span className="truncate max-w-[110px]">
                                         {note.title || "Untitled"}
                                       </span>
@@ -1171,9 +1171,9 @@ export default function PlannerView({
                                         e.stopPropagation();
                                         openBookInViewer(book.id);
                                       }}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-white/[0.06] border border-white/12 text-amber-300 hover:underline cursor-pointer"
                                     >
-                                      <BookOpen className="w-3 h-3 text-indigo-400" />
+                                      <BookOpen className="w-3 h-3 text-zinc-300" />
                                       <span className="truncate max-w-[110px]">{book.name}</span>
                                     </span>
                                   ))}
@@ -1263,7 +1263,7 @@ export default function PlannerView({
                         </span>
                         <div className="flex items-center gap-2 mt-1">
                           {task.course && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.08] text-amber-300 border border-white/20">
                               {task.course}
                             </span>
                           )}
@@ -1293,7 +1293,7 @@ export default function PlannerView({
                           }}
                           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 border ${
                             isPickerOpen || totalPinned > 0
-                              ? "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"
+                              ? "bg-white/[0.08] border-white/20 text-amber-300"
                               : "bg-white/[0.02] hover:bg-white/[0.06] border-white/5 text-zinc-400 hover:text-white"
                           }`}
                           title="Pin notes or whole books from your library"
@@ -1312,7 +1312,7 @@ export default function PlannerView({
                           >
                             <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                               <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                                <Pin className="w-3.5 h-3.5 text-indigo-400" />
+                                <Pin className="w-3.5 h-3.5 text-zinc-300" />
                                 Pin Existing Material
                               </span>
                               <button
@@ -1343,11 +1343,11 @@ export default function PlannerView({
                                 onClick={() => setPickerTab("books")}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                                   pickerTab === "books"
-                                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
+                                    ? "bg-indigo-600 text-white shadow-sm"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
-                                <BookOpen className="w-3 h-3 text-indigo-400" />
+                                <BookOpen className="w-3 h-3 text-zinc-300" />
                                 <span>Books ({libraryBooks.length})</span>
                               </button>
                             </div>
@@ -1388,12 +1388,12 @@ export default function PlannerView({
                                         onClick={() => togglePinNote(task.id, page.id)}
                                         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                           isPinned
-                                            ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                            ? "bg-white/[0.08] border-white/20 text-zinc-100"
                                             : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                         }`}
                                       >
                                         <div className="flex items-center gap-2 truncate">
-                                          <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                          <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                                           <span className="truncate">
                                             {page.title || "Untitled Note"}
                                           </span>
@@ -1401,7 +1401,7 @@ export default function PlannerView({
                                         <span
                                           className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                                             isPinned
-                                              ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                              ? "bg-white/[0.08] text-zinc-100 font-bold"
                                               : "text-zinc-500"
                                           }`}
                                         >
@@ -1427,12 +1427,12 @@ export default function PlannerView({
                                       onClick={() => togglePinBook(task.id, book.id)}
                                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                         isPinned
-                                          ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                          ? "bg-white/[0.08] border-white/20 text-zinc-100"
                                           : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                       }`}
                                     >
                                       <div className="flex items-center gap-2 truncate">
-                                        <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                        <BookOpen className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                                         <div className="truncate min-w-0">
                                           <div className="truncate">{book.name}</div>
                                           {book.folderId && (
@@ -1445,7 +1445,7 @@ export default function PlannerView({
                                       <span
                                         className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
                                           isPinned
-                                            ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                            ? "bg-white/[0.08] text-zinc-100 font-bold"
                                             : "text-zinc-500"
                                         }`}
                                       >
@@ -1475,7 +1475,7 @@ export default function PlannerView({
                   {(linkedNotes.length > 0 || linkedBooks.length > 0) && (
                     <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
-                        <Pin className="w-3 h-3 text-indigo-400" />
+                        <Pin className="w-3 h-3 text-zinc-300" />
                         Pinned:
                       </span>
 
@@ -1483,9 +1483,9 @@ export default function PlannerView({
                       {linkedNotes.map((note) => (
                         <div
                           key={note.id}
-                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 border border-indigo-500/20 hover:border-indigo-500/40 text-indigo-300 transition"
+                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-white/[0.06] border border-white/12 hover:border-white/20 text-amber-300 transition"
                         >
-                          <FileText className="w-3 h-3 text-indigo-400" />
+                          <FileText className="w-3 h-3 text-zinc-300" />
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1515,9 +1515,9 @@ export default function PlannerView({
                       {linkedBooks.map((book) => (
                         <div
                           key={book.id}
-                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 border border-indigo-500/25 hover:border-indigo-500/45 text-indigo-300 transition"
+                          className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-white/[0.06] border border-white/12 hover:border-indigo-500/45 text-amber-300 transition"
                         >
-                          <BookOpen className="w-3 h-3 text-indigo-400" />
+                          <BookOpen className="w-3 h-3 text-zinc-300" />
                           <button
                             type="button"
                             onClick={(e) => {

@@ -52,23 +52,18 @@ export default function FocusTimerWorkspace({
   return (
     <div className="max-w-4xl w-full mx-auto py-4 space-y-6 select-none animate-in fade-in duration-200">
       {/* Workspace Header */}
-      <div className="lg-tilt-card apple-liquid-glass flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl relative overflow-hidden shadow-2xl">
-        <div className="space-y-1 relative">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 shadow-[0_0_12px_rgba(99,102,241,0.25)]">
-              <Clock className="w-5 h-5" />
-            </div>
-            <h2 className="text-lg font-bold text-white tracking-tight">Focus Timer & Deep Work</h2>
-          </div>
-          <p className="text-xs text-zinc-400 pl-10">
-            Structure deliberate study blocks, tag by lecture, and automatically log focus analytics.
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1 pb-1">
+        <div className="space-y-1">
+          <h2 className="text-xl font-bold text-white tracking-tight">Focus Timer</h2>
+          <p className="text-xs text-zinc-400">
+            Deliberate study intervals tagged by lecture and logged to your analytics.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 relative self-start sm:self-auto">
-          <div className="lg-tilt-card flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-glass text-indigo-300 text-xs font-semibold shadow-sm">
-            <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-            <span>{todayFocusMinutes}m Focused Today</span>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <div className="lg-tilt-card flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-glass text-zinc-200 text-xs font-semibold tabular-nums">
+            <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-300/20" />
+            <span>{todayFocusMinutes}m focused today</span>
           </div>
         </div>
       </div>
@@ -119,7 +114,7 @@ export default function FocusTimerWorkspace({
           <div className="lg-tilt-card apple-liquid-glass p-5 rounded-3xl space-y-3.5 shadow-xl">
             <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
               <span className="text-xs font-bold text-white flex items-center gap-2">
-                <History className="w-3.5 h-3.5 text-indigo-400" /> Recent Sessions
+                <History className="w-3.5 h-3.5 text-zinc-300" /> Recent Sessions
               </span>
               <span className="text-[10px] text-zinc-400 font-mono">{studySessions.length} logged</span>
             </div>
@@ -138,7 +133,7 @@ export default function FocusTimerWorkspace({
                     <span className="font-semibold truncate max-w-[170px] text-zinc-200" title={session.course}>
                       {session.course}
                     </span>
-                    <span className="font-mono text-indigo-300 font-bold text-[11px] px-2 py-0.5 rounded-lg bg-indigo-500/10 border border-indigo-400/20">
+                    <span className="font-mono text-amber-300 font-bold text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/12">
                       +{session.durationMinutes}m
                     </span>
                   </div>

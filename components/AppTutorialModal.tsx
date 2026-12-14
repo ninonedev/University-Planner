@@ -59,7 +59,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     ],
     shortcut: "⌘K",
     accent: "from-indigo-500 to-blue-400",
-    icon: <Compass className="w-5 h-5 text-indigo-300" />,
+    icon: <Compass className="w-5 h-5 text-amber-300" />,
   },
   {
     id: "timetable",
@@ -111,7 +111,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     targetTab: "notes",
     ctaLabel: "Open Notes",
     accent: "from-violet-500 to-purple-400",
-    icon: <FileText className="w-5 h-5 text-violet-300" />,
+    icon: <FileText className="w-5 h-5 text-zinc-200" />,
   },
   {
     id: "course-library",
@@ -303,7 +303,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-300">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
                   {step.badge}
                 </span>
                 {step.shortcut && (
@@ -352,7 +352,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
         {/* Content Body */}
         <div key={step.id} className="p-6 space-y-4 animate-in fade-in duration-200">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-indigo-300">{step.subtitle}</p>
+            <p className="text-xs font-semibold text-amber-300">{step.subtitle}</p>
             <p className="text-sm text-zinc-300 leading-relaxed">{step.description}</p>
           </div>
 
@@ -411,7 +411,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
               <button
                 type="button"
                 onClick={() => setStepIndex((prev) => Math.min(TUTORIAL_STEPS.length - 1, prev + 1))}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-xs font-semibold text-indigo-100 transition cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-indigo-500/35 border border-white/20 text-xs font-semibold text-indigo-100 transition cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="w-3.5 h-3.5" />

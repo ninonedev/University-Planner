@@ -87,9 +87,9 @@ const FOLDER_COLOR_MAP: Record<string, { bg: string; glow: string }> = {
   green: { bg: "bg-emerald-400", glow: "shadow-[0_0_8px_rgba(52,211,153,0.6)]" },
   teal: { bg: "bg-teal-400", glow: "shadow-[0_0_8px_rgba(45,212,191,0.6)]" },
   blue: { bg: "bg-sky-400", glow: "shadow-[0_0_8px_rgba(56,189,248,0.6)]" },
-  indigo: { bg: "bg-indigo-400", glow: "shadow-[0_0_8px_rgba(129,140,248,0.6)]" },
-  purple: { bg: "bg-purple-400", glow: "shadow-[0_0_8px_rgba(192,132,252,0.6)]" },
-  violet: { bg: "bg-violet-400", glow: "shadow-[0_0_8px_rgba(167,139,250,0.6)]" },
+  indigo: { bg: "bg-indigo-400", glow: "" },
+  purple: { bg: "bg-white/[0.08]", glow: "shadow-[0_0_8px_rgba(192,132,252,0.6)]" },
+  violet: { bg: "bg-white/[0.08]", glow: "shadow-[0_0_8px_rgba(167,139,250,0.6)]" },
   pink: { bg: "bg-pink-400", glow: "shadow-[0_0_8px_rgba(244,114,182,0.6)]" },
   rose: { bg: "bg-rose-400", glow: "shadow-[0_0_8px_rgba(251,113,133,0.6)]" },
   orange: { bg: "bg-orange-400", glow: "shadow-[0_0_8px_rgba(251,146,60,0.6)]" },
@@ -277,7 +277,7 @@ export default function LiquidGlassSidebar({
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? "text-indigo-300 drop-shadow-[0_0_8px_rgba(129,140,248,0.5)]" : "text-zinc-400 group-hover:text-white"
+                    isActive ? "text-amber-300 drop-" : "text-zinc-400 group-hover:text-white"
                   }`}
                 />
 
@@ -290,7 +290,7 @@ export default function LiquidGlassSidebar({
                 </span>
 
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 shadow-[0_0_8px_rgba(99,102,241,0.2)]">
+                  <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-white/[0.08] text-zinc-100 border border-white/20">
                     {item.badge}
                   </span>
                 )}
@@ -365,7 +365,7 @@ export default function LiquidGlassSidebar({
                                 }
                               }}
                               className={`relative flex items-center group/item cursor-pointer rounded-xl transition ${
-                                dragOverFolderId === "unfiled_notes" ? "ring-1 ring-indigo-400/70 bg-indigo-500/15" : ""
+                                dragOverFolderId === "unfiled_notes" ? "ring-1 ring-indigo-400/70 bg-white/[0.08]" : ""
                               }`}
                               onClick={() => {
                                 setExpandedFolders((prev) => ({
@@ -463,7 +463,7 @@ export default function LiquidGlassSidebar({
                                       <div
                                         className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2.5 rounded-xl text-[11px] min-w-0 transition ${
                                           isSelectedPage
-                                            ? "apple-liquid-glass-active text-indigo-200 font-medium"
+                                            ? "apple-liquid-glass-active text-zinc-100 font-medium"
                                             : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
                                         }`}
                                       >
@@ -490,7 +490,7 @@ export default function LiquidGlassSidebar({
                         const colorConf =
                           FOLDER_COLOR_MAP[folder.color?.toLowerCase() || ""] || {
                             bg: "bg-indigo-400",
-                            glow: "shadow-[0_0_8px_rgba(129,140,248,0.5)]",
+                            glow: "",
                           };
 
                         return (
@@ -519,7 +519,7 @@ export default function LiquidGlassSidebar({
                                 }
                               }}
                               className={`relative flex items-center group/item cursor-pointer rounded-xl transition ${
-                                dragOverFolderId === folder.id ? "ring-1 ring-indigo-400/70 bg-indigo-500/15" : ""
+                                dragOverFolderId === folder.id ? "ring-1 ring-indigo-400/70 bg-white/[0.08]" : ""
                               }`}
                               onClick={() => {
                                 setExpandedFolders((prev) => ({
@@ -616,7 +616,7 @@ export default function LiquidGlassSidebar({
                                       <div
                                         className={`flex-1 flex items-center justify-between gap-1.5 py-1 px-2.5 rounded-xl text-[11px] min-w-0 transition ${
                                           isSelectedPage
-                                            ? "apple-liquid-glass-active text-indigo-200 font-medium"
+                                            ? "apple-liquid-glass-active text-zinc-100 font-medium"
                                             : "text-zinc-400 hover:text-white hover:bg-white/[0.05]"
                                         }`}
                                       >

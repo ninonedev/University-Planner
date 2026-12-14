@@ -16,8 +16,8 @@ interface ConsistencyMatrixProps {
 
 const TIER_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: "bg-white/[0.03] border-white/[0.06]",
-  1: "bg-indigo-500/20 border-indigo-400/25",
-  2: "bg-indigo-500/45 border-indigo-400/40",
+  1: "bg-white/[0.08] border-white/20",
+  2: "bg-indigo-500/45 border-white/20",
   3: "bg-emerald-500/45 border-emerald-400/40",
   4: "bg-emerald-400/75 border-emerald-300/60 shadow-[0_0_8px_rgba(52,211,153,0.3)]",
 };

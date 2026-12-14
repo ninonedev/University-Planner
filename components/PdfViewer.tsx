@@ -767,7 +767,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
                   isPrimary
                     ? "apple-liquid-glass-active text-white font-semibold shadow-md border-white/20"
                     : isSecondary
-                    ? "bg-indigo-500/20 border-indigo-400/40 text-indigo-300 font-medium shadow-sm"
+                    ? "bg-white/[0.08] border-white/20 text-amber-300 font-medium shadow-sm"
                     : "bg-white/[0.03] hover:bg-white/[0.08] border-white/5 text-zinc-400 hover:text-white"
                 }`}
                 title={tab.bookName || "Untitled"}

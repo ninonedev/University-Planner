@@ -609,7 +609,7 @@ export default function TimetableView({
       {/* Top Header Card — Identical layout to Course Library */}
       <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-3">
-          <div className="apple-liquid-glass p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.15)]">
+          <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-zinc-300 border border-white/20">
             <Clock className="w-5 h-5" />
           </div>
           <div>
@@ -636,7 +636,7 @@ export default function TimetableView({
             </button>
 
             <div className="px-3 py-0.5 flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-indigo-300 bg-indigo-500/15 px-2.5 py-0.5 rounded-lg border border-indigo-400/30">
+              <span className="font-mono text-xs font-bold text-amber-300 bg-white/[0.08] px-2.5 py-0.5 rounded-lg border border-white/20">
                 KW {calendarWeek}
               </span>
               <span className="text-xs font-medium text-zinc-300 hidden sm:inline">
@@ -867,7 +867,7 @@ export default function TimetableView({
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+            className="flex items-center gap-2 px-3.5 py-1.5 apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
             title="Add custom class or study block"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -882,7 +882,7 @@ export default function TimetableView({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
               title="Calendar sync & export options"
             >
-              <CalendarIcon className="w-3.5 h-3.5 text-indigo-400" />
+              <CalendarIcon className="w-3.5 h-3.5 text-zinc-300" />
               <span>Calendar</span>
               <ChevronDown
                 className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${
@@ -906,7 +906,7 @@ export default function TimetableView({
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 text-left transition cursor-pointer"
                   >
-                    <Globe className="w-3.5 h-3.5 text-indigo-400" />
+                    <Globe className="w-3.5 h-3.5 text-zinc-300" />
                     <span>Sync via URL / Moodle</span>
                   </button>
 
@@ -932,9 +932,9 @@ export default function TimetableView({
       {liveStatus && (
         <div className="p-3.5 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg relative z-10">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="apple-liquid-glass p-2 rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+            <div className="apple-liquid-glass p-2 rounded-2xl border border-white/12 bg-white/[0.06] text-zinc-300 flex items-center justify-center shrink-0">
               {liveStatus.type === "active" ? (
-                <Radio className="w-4 h-4 animate-pulse text-indigo-400" />
+                <Radio className="w-4 h-4 animate-pulse text-zinc-300" />
               ) : (
                 <Clock className="w-4 h-4" />
               )}
@@ -945,7 +945,7 @@ export default function TimetableView({
                 <span
                   className={`text-[9.5px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-lg border ${
                     liveStatus.type === "active"
-                      ? "border-indigo-400/40 bg-indigo-500/20 text-indigo-300"
+                      ? "border-white/20 bg-white/[0.08] text-amber-300"
                       : "border-amber-400/40 bg-amber-500/20 text-amber-300"
                   }`}
                 >
@@ -992,7 +992,7 @@ export default function TimetableView({
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
               >
-                <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                <FileText className="w-3.5 h-3.5 text-zinc-300" />
                 <span>Open Notes</span>
               </button>
             )}
@@ -1036,7 +1036,7 @@ export default function TimetableView({
                   <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
                   <div
                     className={`text-[10px] font-mono mt-0.5 ${
-                      isToday ? "text-indigo-300 font-semibold" : "text-zinc-400"
+                      isToday ? "text-amber-300 font-semibold" : "text-zinc-400"
                     }`}
                   >
                     {String(dayDate.getDate()).padStart(2, "0")}/
@@ -1117,7 +1117,7 @@ export default function TimetableView({
                       isWeekendCol ? "motion-weekend-enter" : ""
                     } ${
                       isToday
-                        ? "border-indigo-500/20 bg-indigo-950/10 shadow-inner"
+                        ? "border-white/20 bg-indigo-950/10 shadow-inner"
                         : "border-white/5 bg-white/[0.015]"
                     }`}
                   >
@@ -1298,7 +1298,7 @@ export default function TimetableView({
                               setSelectedClass(null);
                               onOpenCourseHub(target);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-xs font-semibold text-indigo-300 hover:text-white transition cursor-pointer active:scale-95"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-xs font-semibold text-amber-300 hover:text-white transition cursor-pointer active:scale-95"
                           >
                             <Compass className="w-3 h-3" />
                             <span>Course Hub</span>
@@ -1323,7 +1323,7 @@ export default function TimetableView({
                         href={selectedClass.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-1 text-xs font-bold text-indigo-400 hover:text-indigo-300 transition"
+                        className="flex items-center gap-1 text-xs font-bold text-zinc-300 hover:text-amber-300 transition"
                       >
                         <span>GO TO COURSE</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1373,7 +1373,7 @@ export default function TimetableView({
                       }}
                       className="w-full py-2.5 apple-liquid-glass text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 active:scale-95 shadow-sm"
                     >
-                      <BookOpen className="w-4 h-4 text-indigo-400" />
+                      <BookOpen className="w-4 h-4 text-zinc-300" />
                       <span>Open Course Books & PDFs</span>
                     </button>
 
@@ -1387,7 +1387,7 @@ export default function TimetableView({
                       }}
                       className="w-full py-2.5 apple-liquid-glass text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 active:scale-95 shadow-sm"
                     >
-                      <FileText className="w-4 h-4 text-indigo-400" />
+                      <FileText className="w-4 h-4 text-zinc-300" />
                       <span>Open / Take Lecture Notes for this Class</span>
                     </button>
 
@@ -1550,7 +1550,7 @@ export default function TimetableView({
                   </button>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 px-3.5 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+                    className="flex items-center gap-2 px-3.5 py-1.5 apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
                   >
                     Save Session
                   </button>

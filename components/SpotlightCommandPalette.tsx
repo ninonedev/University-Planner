@@ -346,7 +346,7 @@ export default function SpotlightCommandPalette({
       >
         {/* Top Input Bar */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-white/[0.02]">
-          <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-[0_0_12px_rgba(99,102,241,0.2)] shrink-0">
+          <div className="p-2 rounded-xl bg-white/[0.08] text-zinc-300 border border-white/20 shrink-0">
             <Search className="w-4 h-4" />
           </div>
 
@@ -462,11 +462,11 @@ export default function SpotlightCommandPalette({
                     <span
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
                         item.type === "command"
-                          ? "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"
+                          ? "bg-white/[0.08] border-white/20 text-amber-300"
                           : item.type === "page"
                           ? "bg-sky-500/15 border-sky-500/30 text-sky-300"
                           : item.type === "deck"
-                          ? "bg-purple-500/15 border-purple-500/30 text-purple-300"
+                          ? "bg-white/[0.08] border-white/15 text-zinc-200"
                           : item.type === "task"
                           ? "bg-teal-500/15 border-teal-500/30 text-teal-300"
                           : "bg-amber-500/15 border-amber-500/30 text-amber-300"
@@ -477,7 +477,7 @@ export default function SpotlightCommandPalette({
 
                     {isSelected && (
                       <span className="flex items-center gap-1 text-[10px] font-mono text-zinc-300 pl-1">
-                        <CornerDownLeft className="w-3 h-3 text-indigo-400" />
+                        <CornerDownLeft className="w-3 h-3 text-zinc-300" />
                       </span>
                     )}
                   </div>
@@ -505,7 +505,7 @@ export default function SpotlightCommandPalette({
           </div>
 
           <div className="flex items-center gap-1.5 text-zinc-400">
-            <Sparkles className="w-3 h-3 text-indigo-400" />
+            <Sparkles className="w-3 h-3 text-zinc-300" />
             <span>Spotlight Command Hub</span>
           </div>
         </div>

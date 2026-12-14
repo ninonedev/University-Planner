@@ -46,8 +46,8 @@ const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
 });
 
 export const COLOR_SWATCHES = [
-  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-indigo-400", border: "border-indigo-500/50" },
-  { name: "violet", label: "Violet", bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500/50" },
+  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-zinc-300", border: "border-white/20" },
+  { name: "violet", label: "Violet", bg: "bg-white/[0.08]", text: "text-zinc-200", border: "border-white/15" },
   { name: "rose", label: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/50" },
   { name: "amber", label: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/50" },
   { name: "emerald", label: "Emerald", bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500/50" },
@@ -511,9 +511,9 @@ export default function NotesView({
             type="button"
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 disabled:opacity-50 text-xs font-semibold text-indigo-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] border border-white/20 disabled:opacity-50 text-xs font-semibold text-amber-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer shadow-sm"
           >
-            {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-indigo-400" />}
+            {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-zinc-300" />}
             <span>Flashcards</span>
           </button>
 
@@ -522,7 +522,7 @@ export default function NotesView({
             onClick={handleExportMarkdown}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-indigo-400" />
+            <Download className="w-3.5 h-3.5 text-zinc-300" />
             <span className="hidden sm:inline">Export</span>
           </button>
 
@@ -531,7 +531,7 @@ export default function NotesView({
             onClick={openHistory}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
           >
-            <History className="w-3.5 h-3.5 text-indigo-400" />
+            <History className="w-3.5 h-3.5 text-zinc-300" />
             <span className="hidden sm:inline">History</span>
           </button>
 
@@ -557,7 +557,7 @@ export default function NotesView({
             }`}
             title="Toggle Utilities Sidebar"
           >
-            <Bookmark className="w-3.5 h-3.5 text-indigo-400" />
+            <Bookmark className="w-3.5 h-3.5 text-zinc-300" />
             <span className="hidden sm:inline">Outline</span>
             <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
           </button>
@@ -595,17 +595,17 @@ export default function NotesView({
                       setTemplateMenuOpen(false);
                     }}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      folderMenuOpen ? "border-indigo-400/50 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      folderMenuOpen ? "border-white/20 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Assign Folder"
                   >
-                    <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <Folder className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                     <span className="max-w-[130px] truncate py-0.5">
                       {folders.find((f) => f.id === activePage?.folderId)?.name || "No Folder"}
                     </span>
                     <ChevronDown
                       className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                        folderMenuOpen ? "rotate-180 text-indigo-300" : ""
+                        folderMenuOpen ? "rotate-180 text-amber-300" : ""
                       }`}
                     />
                   </button>
@@ -635,7 +635,7 @@ export default function NotesView({
                             <span className="w-2 h-2 rounded-full bg-zinc-500 shrink-0" />
                             <span className="truncate">No Folder</span>
                           </span>
-                          {!activePage?.folderId && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                          {!activePage?.folderId && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
                         </button>
 
                         {folders.map((f) => {
@@ -655,10 +655,10 @@ export default function NotesView({
                               }`}
                             >
                               <span className="flex items-center gap-2 truncate">
-                                <Folder className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                <Folder className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                                 <span className="truncate">{f.name}</span>
                               </span>
-                              {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                              {isSelected && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
                             </button>
                           );
                         })}
@@ -678,7 +678,7 @@ export default function NotesView({
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs text-zinc-300 hover:text-white transition cursor-pointer"
                     title="Change Note Color"
                   >
-                    <Palette className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <Palette className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                     <span className="capitalize">{currentColor || "Indigo"}</span>
                     <span className={`w-2.5 h-2.5 rounded-full ${getSwatch(currentColor).bg} ring-2 ring-white/10 transition-colors duration-150`} />
                   </button>
@@ -728,11 +728,11 @@ export default function NotesView({
                       setTemplateMenuOpen(false);
                     }}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      courseMenuOpen ? "border-indigo-400/50 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      courseMenuOpen ? "border-white/20 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Link Course / Task"
                   >
-                    <Link2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <Link2 className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                     <span className="max-w-[150px] truncate py-0.5">
                       {(() => {
                         const selectedTask = tasks.find((t) => t.id === activePage?.linkedTaskId);
@@ -742,7 +742,7 @@ export default function NotesView({
                     </span>
                     <ChevronDown
                       className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                        courseMenuOpen ? "rotate-180 text-indigo-300" : ""
+                        courseMenuOpen ? "rotate-180 text-amber-300" : ""
                       }`}
                     />
                   </button>
@@ -772,7 +772,7 @@ export default function NotesView({
                             <span className="w-2 h-2 rounded-full bg-zinc-500 shrink-0" />
                             <span className="truncate">No Course</span>
                           </span>
-                          {!activePage?.linkedTaskId && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                          {!activePage?.linkedTaskId && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
                         </button>
 
                         {tasks.map((t) => {
@@ -793,13 +793,13 @@ export default function NotesView({
                             >
                               <span className="flex items-center gap-2 truncate min-w-0">
                                 {t.course && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/30 text-[10px] font-mono text-indigo-300 shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/12 text-[10px] font-mono text-amber-300 shrink-0">
                                     {t.course}
                                   </span>
                                 )}
                                 <span className="truncate">{t.title}</span>
                               </span>
-                              {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                              {isSelected && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
                             </button>
                           );
                         })}
@@ -836,11 +836,11 @@ export default function NotesView({
                               }}
                               className="w-full text-left p-2 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-2.5 group"
                             >
-                              <div className="p-1.5 rounded-lg bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 shrink-0 mt-0.5">
+                              <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
                                 <Icon className="w-3.5 h-3.5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs font-semibold text-white group-hover:text-indigo-400 transition">
+                                <div className="text-xs font-semibold text-white group-hover:text-zinc-300 transition">
                                   {tmpl.title}
                                 </div>
                                 <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
@@ -862,7 +862,7 @@ export default function NotesView({
                     onClick={() => setAiMenuOpen(!aiMenuOpen)}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
                     <span>AI Study Tools</span>
                     <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${aiMenuOpen ? "rotate-180" : ""}`} />
                   </button>
@@ -921,11 +921,11 @@ export default function NotesView({
                           }}
                           className="w-full text-left p-2 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-2.5 group"
                         >
-                          <div className="p-1.5 rounded-lg bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 shrink-0 mt-0.5">
+                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
                             <Lightbulb className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-white group-hover:text-indigo-400 transition">
+                            <div className="text-xs font-semibold text-white group-hover:text-zinc-300 transition">
                               Explain Like I&apos;m 5
                             </div>
                             <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
@@ -945,7 +945,7 @@ export default function NotesView({
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition cursor-pointer active:scale-95"
                   title="Insert Photo into Note"
                 >
-                  <ImagePlus className="w-3.5 h-3.5 text-indigo-400" />
+                  <ImagePlus className="w-3.5 h-3.5 text-zinc-300" />
                   <span>Photo</span>
                 </button>
               </div>
@@ -1030,8 +1030,8 @@ export default function NotesView({
               {activeTab === "outline" ? (
                 outline.length === 0 ? (
                   <div className="text-center py-10 px-4 text-xs text-zinc-400">
-                    <Bookmark className="w-6 h-6 mx-auto mb-2 opacity-30 text-indigo-400" />
-                    No headers found. Add headings (<code className="text-indigo-400 font-mono">#</code>, <code className="text-indigo-400 font-mono">##</code>) to populate your outline automatically.
+                    <Bookmark className="w-6 h-6 mx-auto mb-2 opacity-30 text-zinc-300" />
+                    No headers found. Add headings (<code className="text-zinc-300 font-mono">#</code>, <code className="text-zinc-300 font-mono">##</code>) to populate your outline automatically.
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -1042,7 +1042,7 @@ export default function NotesView({
                         style={{ paddingLeft: `${(heading.level - 1) * 12 + 8}px` }}
                         className="py-1.5 pr-2 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/10 transition cursor-default truncate"
                       >
-                        <span className="text-indigo-400 mr-1.5 font-bold">•</span>
+                        <span className="text-zinc-300 mr-1.5 font-bold">•</span>
                         {heading.text}
                       </div>
                     ))}
@@ -1053,8 +1053,8 @@ export default function NotesView({
                   <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-1 font-bold">Linked Academic Material</span>
 
                   {linkedTask ? (
-                    <div className="lg-tilt-card apple-liquid-glass p-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 space-y-1">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-300">
+                    <div className="lg-tilt-card apple-liquid-glass p-3 rounded-2xl border border-white/12 bg-white/[0.06] space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{linkedTask.course || "Linked Task"}</span>
                       </div>
@@ -1062,7 +1062,7 @@ export default function NotesView({
                     </div>
                   ) : (
                     <div className="text-center py-6 px-2 text-xs text-zinc-400">
-                      <Paperclip className="w-6 h-6 mx-auto mb-2 opacity-30 text-indigo-400" />
+                      <Paperclip className="w-6 h-6 mx-auto mb-2 opacity-30 text-zinc-300" />
                       No linked assignment. Connect this document to a task using the selector above.
                     </div>
                   )}
@@ -1075,7 +1075,7 @@ export default function NotesView({
                       {linkedBooks.map((book) => (
                         <div
                           key={book.id}
-                          className="lg-tilt-card apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-indigo-400/40 transition flex items-center justify-between gap-2 group"
+                          className="lg-tilt-card apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-white/20 transition flex items-center justify-between gap-2 group"
                         >
                           <button
                             type="button"
@@ -1089,7 +1089,7 @@ export default function NotesView({
                           >
                             <FileText className="w-4 h-4 text-rose-400 shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-medium text-white truncate group-hover:text-indigo-200 transition">
+                              <div className="text-xs font-medium text-white truncate group-hover:text-zinc-100 transition">
                                 {book.name}.pdf
                               </div>
                               <div className="text-[10px] text-zinc-400">Click to open in Split View</div>
@@ -1138,8 +1138,8 @@ export default function NotesView({
                     onClick={() => resourcePdfInputRef.current?.click()}
                     className={`p-4 rounded-2xl border border-dashed text-center text-xs transition cursor-pointer ${
                       isResourcePdfDragging
-                        ? "border-indigo-400 bg-indigo-500/20 text-white scale-[1.01] shadow-[0_0_20px_rgba(99,102,241,0.25)]"
-                        : "border-white/15 hover:border-indigo-400/50 hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                        ? "border-indigo-400 bg-white/[0.08] text-white scale-[1.01]"
+                        : "border-white/15 hover:border-white/20 hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
                     <input
@@ -1233,7 +1233,7 @@ export default function NotesView({
                                 onClick={() => setLibraryScope("subject")}
                                 className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${
                                   effectiveScope === "subject"
-                                    ? "bg-indigo-500/30 text-indigo-200"
+                                    ? "bg-white/[0.08] text-zinc-100"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
@@ -1244,7 +1244,7 @@ export default function NotesView({
                                 onClick={() => setLibraryScope("all")}
                                 className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${
                                   effectiveScope === "all"
-                                    ? "bg-indigo-500/30 text-indigo-200"
+                                    ? "bg-white/[0.08] text-zinc-100"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
@@ -1278,7 +1278,7 @@ export default function NotesView({
                               <button
                                 type="button"
                                 onClick={() => setLibraryScope("all")}
-                                className="block mx-auto mt-1.5 text-[10px] text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
+                                className="block mx-auto mt-1.5 text-[10px] text-zinc-300 hover:text-amber-300 underline cursor-pointer"
                               >
                                 Browse all {unlinkedAll.length} Library PDFs
                               </button>
@@ -1293,11 +1293,11 @@ export default function NotesView({
                                   key={book.id}
                                   type="button"
                                   onClick={() => handleLinkExistingLibraryBook(book)}
-                                  className="w-full p-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-indigo-500/15 hover:border-indigo-400/40 transition flex items-center justify-between gap-2 text-left group cursor-pointer"
+                                  className="w-full p-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/20 transition flex items-center justify-between gap-2 text-left group cursor-pointer"
                                   title="Attach to note & open in Split View"
                                 >
                                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                    <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                                     <div className="min-w-0 flex-1">
                                       <div className="text-[11px] font-medium text-zinc-200 group-hover:text-white truncate">
                                         {book.name}.pdf
@@ -1307,7 +1307,7 @@ export default function NotesView({
                                       </div>
                                     </div>
                                   </div>
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/5 group-hover:bg-indigo-500/30 text-[10px] text-zinc-400 group-hover:text-indigo-200 shrink-0 transition">
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/5 group-hover:bg-white/[0.08] text-[10px] text-zinc-400 group-hover:text-zinc-100 shrink-0 transition">
                                     <Plus className="w-2.5 h-2.5" />
                                     Link
                                   </span>
@@ -1332,7 +1332,7 @@ export default function NotesView({
           <div className="apple-liquid-panel rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh]">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-indigo-400" />
+                <History className="w-4 h-4 text-zinc-300" />
                 <h3 className="text-sm font-bold text-white">Version History</h3>
               </div>
               <button
@@ -1373,7 +1373,7 @@ export default function NotesView({
                     <button
                       type="button"
                       onClick={() => restoreSnapshot(snap)}
-                      className="px-3 py-1 text-xs font-semibold rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 transition cursor-pointer active:scale-95 shadow-sm"
+                      className="px-3 py-1 text-xs font-semibold rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 transition cursor-pointer active:scale-95 shadow-sm"
                     >
                       Restore
                     </button>

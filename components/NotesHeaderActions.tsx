@@ -211,8 +211,8 @@ export default function NotesHeaderActions({
               }}
               className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[var(--text-main)] hover:bg-white/10 transition cursor-pointer text-left font-medium"
             >
-              <div className="w-5 h-5 rounded-md bg-indigo-500/10 flex items-center justify-center shrink-0">
-                <FileText className="w-3 h-3 text-indigo-400" />
+              <div className="w-5 h-5 rounded-md bg-white/[0.08] flex items-center justify-center shrink-0">
+                <FileText className="w-3 h-3 text-zinc-300" />
               </div>
               <span>New Note</span>
             </button>
@@ -271,7 +271,7 @@ export default function NotesHeaderActions({
                 onClick={() => triggerPicker(".md,.txt")}
                 className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[var(--text-main)] hover:bg-white/10 transition text-left cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                 <span className="truncate">Markdown / Text</span>
               </button>
 

@@ -68,7 +68,7 @@ export default function BackupRestoreManager() {
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-indigo-400" />
+            <History className="w-4 h-4 text-zinc-300" />
             <span className="font-semibold text-[var(--text-main)]">Automated Backup Snapshots</span>
           </div>
           <p className="text-[var(--text-muted)] text-[11px]">
@@ -119,7 +119,7 @@ export default function BackupRestoreManager() {
               <button
                 onClick={() => handleRestore(b.filename)}
                 disabled={restoringFile !== null}
-                className="px-2.5 py-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 text-[11px] font-medium transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                className="px-2.5 py-1 rounded-md border border-white/12 bg-white/[0.06] hover:bg-white/[0.08] text-zinc-300 text-[11px] font-medium transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
               >
                 {restoringFile === b.filename ? (
                   <>

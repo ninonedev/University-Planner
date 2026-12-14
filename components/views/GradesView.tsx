@@ -319,12 +319,12 @@ export default function GradesView({
               </div>
 
               {/* Card 3: Confidence */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-indigo-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Readiness</span>
-                  <TrendingUp className="w-4 h-4 text-indigo-400/70 group-hover:text-indigo-400 transition" />
+                  <TrendingUp className="w-4 h-4 text-zinc-300/70 group-hover:text-zinc-300 transition" />
                 </div>
-                <div className="text-3xl font-extrabold text-indigo-400 font-mono tracking-tight my-1">
+                <div className="text-3xl font-extrabold text-zinc-300 font-mono tracking-tight my-1">
                   {avgConf} <span className="text-xs text-zinc-500 font-sans font-normal">/ 5.0</span>
                 </div>
                 <span className="text-[11px] text-zinc-400">Self-assessed confidence avg</span>
@@ -692,7 +692,7 @@ export default function GradesView({
                       <button
                         type="button"
                         onClick={() => onOpenCourseHub(exam.title || exam.courseCode)}
-                        className="px-2.5 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-[11px] font-semibold text-indigo-300 hover:text-white flex items-center gap-1 transition cursor-pointer active:scale-95"
+                        className="px-2.5 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-[11px] font-semibold text-amber-300 hover:text-white flex items-center gap-1 transition cursor-pointer active:scale-95"
                         title="Open Unified Course Hub"
                       >
                         <Compass className="w-3.5 h-3.5" />
@@ -738,7 +738,7 @@ export default function GradesView({
                             <button
                               type="button"
                               onClick={() => setActiveTab("flashcards")}
-                              className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 hover:bg-indigo-500/25 transition cursor-pointer"
+                              className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-amber-300 border border-white/20 hover:bg-white/[0.08] transition cursor-pointer"
                               title="Open linked flashcard decks"
                             >
                               Flashcard Mastery: {flashcardMastery}% ({masteredLinked}/{totalLinked})

@@ -85,7 +85,7 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
               title="Recalculate storage usage"
               className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/50 transition disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isPending ? "animate-spin text-indigo-400" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isPending ? "animate-spin text-zinc-300" : ""}`} />
             </button>
           </div>
         </div>

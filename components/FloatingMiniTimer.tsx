@@ -38,7 +38,7 @@ export default function FloatingMiniTimer({
 
   const modeBadgeStyle =
     timerMode === "focus"
-      ? "text-indigo-300 bg-indigo-500/20 border-indigo-400/35"
+      ? "text-amber-300 bg-white/[0.08] border-white/20"
       : "text-emerald-300 bg-emerald-500/20 border-emerald-400/35";
 
   // Collapsed Pill View: High-contrast Obsidian Liquid Glass Pill (readable over bright white PDF slides)
@@ -47,7 +47,7 @@ export default function FloatingMiniTimer({
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-indigo-400/50 hover:bg-[#13151e] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95"
+        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-white/20 hover:bg-[#13151e] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95"
         title="Click to expand Focus Timer"
       >
         <span className="relative flex h-2 w-2 shrink-0">
@@ -68,7 +68,7 @@ export default function FloatingMiniTimer({
             }`}
           />
         </span>
-        <Timer className="w-3.5 h-3.5 text-indigo-400 shrink-0 group-hover:scale-110 transition-transform" />
+        <Timer className="w-3.5 h-3.5 text-zinc-300 shrink-0 group-hover:scale-110 transition-transform" />
         <span className="font-mono text-xs font-bold tabular-nums tracking-tight text-white">
           {timeFormatted}
         </span>
@@ -90,7 +90,7 @@ export default function FloatingMiniTimer({
         className={`w-9 h-9 rounded-xl flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-md active:scale-95 ${
           timerRunning
             ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 shadow-amber-500/20"
-            : "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white shadow-indigo-600/30 hover:scale-105"
+            : "bg-white hover:bg-zinc-100 text-zinc-950 font-semibold shadow-[0_8px_24px_rgba(255,255,255,0.16)] hover:scale-105"
         }`}
         title={timerRunning ? "Pause" : "Resume"}
       >

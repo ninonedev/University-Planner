@@ -313,7 +313,7 @@ export default function TodosView({
                         }}
                         className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 border ${
                           isPickerOpen || linkedNotes.length > 0
-                            ? "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"
+                            ? "bg-white/[0.08] border-white/20 text-amber-300"
                             : "bg-white/[0.02] hover:bg-white/[0.06] border-white/5 text-zinc-400 hover:text-zinc-200"
                         }`}
                         title="Pin existing notes to this task"
@@ -332,7 +332,7 @@ export default function TodosView({
                         >
                           <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                             <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                              <Pin className="w-3.5 h-3.5 text-indigo-400" />
+                              <Pin className="w-3.5 h-3.5 text-zinc-300" />
                               Pin Existing Notes
                             </span>
                             <button
@@ -373,18 +373,18 @@ export default function TodosView({
                                     onClick={() => onTogglePinNote?.(todo.id, page.id)}
                                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                       isPinned
-                                        ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-200"
+                                        ? "bg-white/[0.08] border-white/20 text-zinc-100"
                                         : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                     }`}
                                   >
                                     <div className="flex items-center gap-2 truncate">
-                                      <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                      <FileText className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                                       <span className="truncate">{page.title || "Untitled Note"}</span>
                                     </div>
                                     <span
                                       className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                                         isPinned
-                                          ? "bg-indigo-500/30 text-indigo-200 font-bold"
+                                          ? "bg-white/[0.08] text-zinc-100 font-bold"
                                           : "text-zinc-500"
                                       }`}
                                     >
@@ -426,15 +426,15 @@ export default function TodosView({
                 {linkedNotes.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
-                      <Pin className="w-3 h-3 text-indigo-400" />
+                      <Pin className="w-3 h-3 text-zinc-300" />
                       Pinned Notes:
                     </span>
                     {linkedNotes.map((note) => (
                       <div
                         key={note.id}
-                        className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 border border-indigo-500/20 hover:border-indigo-500/40 text-indigo-300 transition"
+                        className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-white/[0.06] border border-white/12 hover:border-white/20 text-amber-300 transition"
                       >
-                        <FileText className="w-3 h-3 text-indigo-400" />
+                        <FileText className="w-3 h-3 text-zinc-300" />
                         <button
                           type="button"
                           onClick={() => handleJumpToPage?.(note.id)}

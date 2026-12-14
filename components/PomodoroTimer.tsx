@@ -97,7 +97,7 @@ export default function PomodoroTimer({
             onClick={() => onModeChange("focus")}
             className={`relative z-10 px-4 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
               timerMode === "focus"
-                ? "text-indigo-300"
+                ? "text-amber-300"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -157,7 +157,7 @@ export default function PomodoroTimer({
                 <select
                   value={focusMins}
                   onChange={(e) => onDurationsChange(parseInt(e.target.value, 10), breakMins)}
-                  className="w-full appearance-none apple-liquid-pill rounded-[11px] px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-indigo-400/50"
+                  className="w-full appearance-none apple-liquid-pill rounded-[11px] px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-white/20"
                 >
                   <option value={20} className="bg-[#14141a] text-white">20 minutes</option>
                   <option value={25} className="bg-[#14141a] text-white">25 minutes</option>
@@ -203,7 +203,7 @@ export default function PomodoroTimer({
             className={`w-2 h-2 rounded-full ${
               timerRunning
                 ? timerMode === "focus"
-                  ? "bg-indigo-400 animate-pulse shadow-[0_0_8px_rgba(129,140,248,0.8)]"
+                  ? "bg-indigo-400 animate-pulse"
                   : "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"
                 : "bg-zinc-600"
             }`}
@@ -220,7 +220,7 @@ export default function PomodoroTimer({
           className={`w-14 h-14 rounded-full flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-lg active:scale-95 ${
             timerRunning
               ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 shadow-amber-500/20"
-              : "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white shadow-indigo-600/30 hover:scale-105"
+              : "bg-white hover:bg-zinc-100 text-zinc-950 font-semibold shadow-[0_8px_24px_rgba(255,255,255,0.16)] hover:scale-105"
           }`}
           title={timerRunning ? "Pause" : "Start"}
         >
@@ -250,18 +250,18 @@ export default function PomodoroTimer({
           aria-haspopup="listbox"
           className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.99] ${
             courseMenuOpen
-              ? "apple-liquid-glass-active text-white border-indigo-400/40"
+              ? "apple-liquid-glass-active text-white border-white/20"
               : "apple-liquid-glass text-zinc-200 hover:text-white"
           }`}
           title="Tag study session to a course"
         >
           <span className="flex items-center gap-2 min-w-0">
-            <BookOpen className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <BookOpen className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
             <span className="truncate">{timerCourse}</span>
           </span>
           <ChevronDown
             className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-              courseMenuOpen ? "rotate-180 text-indigo-300" : ""
+              courseMenuOpen ? "rotate-180 text-amber-300" : ""
             }`}
           />
         </button>
@@ -291,7 +291,7 @@ export default function PomodoroTimer({
                   }`}
                 >
                   <span className="truncate">{courseName}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-indigo-300 shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
                 </button>
               );
             })}
