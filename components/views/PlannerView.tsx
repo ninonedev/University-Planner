@@ -109,6 +109,7 @@ interface PlannerViewProps {
 export default function PlannerView({
   workspaceId,
   scheduleClasses = [],
+  folders = [],
   onOpenCourseHub,
   onOpenLectureNote,
   selectedDate,
@@ -160,6 +161,37 @@ export default function PlannerView({
   const [searchQuery, setSearchQuery] = useState("");
   const [libraryBooks, setLibraryBooks] = useState<StoredBook[]>([]);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const newCoursePickerRef = useRef<HTMLDivElement>(null);
+  const [newCourseDropdownOpen, setNewCourseDropdownOpen] = useState(false);
+
+  const existingCourses = useMemo(() => {
+    const map = new Map<string, string>();
+    const add = (raw?: string) => {
+      const clean = (raw || "").trim();
+      if (!clean || clean.toUpperCase() === "GENERAL" || clean.toUpperCase() === "ALL") return;
+      const key = clean.toLowerCase();
+      if (!map.has(key)) map.set(key, clean);
+    };
+    scheduleClasses.forEach((c: any) => add(c.title || c.course));
+    folders.forEach((f) => {
+      if (f.name.toLowerCase() !== "ai tutor sessions") add(f.name);
+    });
+    if (map.size === 0) {
+      distinctCourses.forEach((c) => add(c));
+    }
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+  }, [scheduleClasses, folders, distinctCourses]);
+
+  useEffect(() => {
+    if (!newCourseDropdownOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (newCoursePickerRef.current && !newCoursePickerRef.current.contains(e.target as Node)) {
+        setNewCourseDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [newCourseDropdownOpen]);
 
   useEffect(() => {
     let mounted = true;
@@ -715,13 +747,78 @@ export default function PlannerView({
             />
           </div>
 
-          <input
-            type="text"
-            placeholder="Course tag (e.g. CHEM101)"
-            value={newCourse}
-            onChange={(e) => setNewCourse(e.target.value)}
-            className="lg-tilt-card apple-liquid-glass md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 tabular-nums"
-          />
+          <div ref={newCoursePickerRef} className="relative md:w-48 shrink-0">
+            <button
+              type="button"
+              onClick={() => setNewCourseDropdownOpen((prev) => !prev)}
+              className={`flex items-center justify-between gap-2 w-full px-3.5 py-2 rounded-2xl border text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
+                newCourseDropdownOpen || newCourse
+                  ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                  : "apple-liquid-glass hover:bg-white/[0.07] border-white/10 text-zinc-400"
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <BookOpen className={`w-3.5 h-3.5 shrink-0 ${newCourse ? "text-sky-400" : "text-zinc-500"}`} />
+                <span className="truncate">{newCourse || "Select Course"}</span>
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                  newCourseDropdownOpen ? "rotate-180 text-sky-300" : ""
+                }`}
+              />
+            </button>
+
+            {newCourseDropdownOpen && (
+              <div
+                style={{ transformOrigin: "top left" }}
+                className="absolute left-0 mt-2.5 w-64 p-2 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 max-h-64 overflow-y-auto space-y-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewCourse("");
+                    setNewCourseDropdownOpen(false);
+                  }}
+                  className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                    !newCourse
+                      ? "bg-sky-500/20 text-sky-200 border border-sky-400/35"
+                      : "text-zinc-400 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <span>No Course</span>
+                  {!newCourse && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+                </button>
+
+                {existingCourses.length === 0 ? (
+                  <div className="px-3 py-2 text-[11px] text-zinc-500">
+                    No courses found in Timetable or Notes yet.
+                  </div>
+                ) : (
+                  existingCourses.map((courseName) => {
+                    const active = newCourse === courseName;
+                    return (
+                      <button
+                        key={courseName}
+                        type="button"
+                        onClick={() => {
+                          setNewCourse(courseName);
+                          setNewCourseDropdownOpen(false);
+                        }}
+                        className={`flex items-center justify-between gap-2 w-full px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
+                          active
+                            ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
+                            : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <span className="truncate">{courseName}</span>
+                        {active && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
 
           <div ref={taskDatePickerRef} className="relative">
             <button
@@ -1131,7 +1228,10 @@ export default function PlannerView({
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      onOpenCourseHub?.(task.course);
+                                      const matched = existingCourses.find(
+                                        (c) => c.toLowerCase() === task.course.trim().toLowerCase()
+                                      );
+                                      if (matched) onOpenCourseHub?.(matched);
                                     }}
                                     className="px-2 py-0.5 rounded-md text-[10px] tabular-nums apple-liquid-pill hover:bg-white/[0.1] text-sky-300 transition cursor-pointer"
                                     title="Open in Course Hub"

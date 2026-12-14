@@ -121,7 +121,6 @@ export default function CourseHubView({
       if (f.name.toLowerCase() !== "ai tutor sessions") addCourse(f.name);
     });
     examReadiness.forEach((e) => addCourse(e.title || e.courseCode));
-    tasks.forEach((t) => addCourse(t.course));
 
     return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
   }, [scheduleClasses, folders, examReadiness, tasks]);
