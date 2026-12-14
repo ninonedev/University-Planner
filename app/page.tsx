@@ -3997,16 +3997,16 @@ Active Content: ${activePage?.markdown || "None"}`;
   const activeTabMeta = useMemo(() => {
     switch (activeTab) {
       case "coursehub": return { label: "Course Hub", icon: Compass, color: "text-zinc-300" };
-      case "planner": return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
+      case "planner": return { label: "Planner", icon: Calendar, color: "text-zinc-300" };
       case "notes": return { label: "Notes", icon: FileText, color: "text-zinc-300" };
-      case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-amber-400" };
-      case "analytics": return { label: "Analytics", icon: BarChart2, color: "text-cyan-400" };
-      case "todos": return { label: "Tasks", icon: ListTodo, color: "text-teal-400" };
-      case "timetable": return { label: "Timetable", icon: Calendar, color: "text-sky-400" };
+      case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-zinc-300" };
+      case "analytics": return { label: "Analytics", icon: BarChart2, color: "text-zinc-300" };
+      case "todos": return { label: "Tasks", icon: ListTodo, color: "text-zinc-300" };
+      case "timetable": return { label: "Timetable", icon: Calendar, color: "text-zinc-300" };
       case "coursebooks": return { label: "Library", icon: FileText, color: "text-zinc-200" };
-      case "pomodoro": return { label: "Focus Timer", icon: Clock, color: "text-rose-400" };
+      case "pomodoro": return { label: "Focus Timer", icon: Clock, color: "text-zinc-300" };
       case "flashcards": return { label: "Flashcards", icon: Layers, color: "text-zinc-300" };
-      default: return { label: "Planner", icon: Calendar, color: "text-emerald-400" };
+      default: return { label: "Planner", icon: Calendar, color: "text-zinc-300" };
     }
   }, [activeTab]);
 
@@ -4168,7 +4168,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               >
                 <HardDrive
                   className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                    saveStatus === "saving" ? "text-amber-400" : "text-emerald-400"
+                    saveStatus === "saving" ? "text-white animate-pulse" : "text-zinc-400"
                   }`}
                 />
               </button>
@@ -4217,8 +4217,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                   }}
                   className={`p-2 rounded-xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer relative active:scale-95 ${
                     isNotificationCenterOpen
-                      ? "apple-liquid-glass-active text-amber-300 border-amber-400/35 shadow-[0_0_16px_rgba(251,191,36,0.18)]"
-                      : "apple-liquid-pill text-amber-400 hover:border-white/25 hover:bg-white/[0.08]"
+                      ? "apple-liquid-glass-active text-white border-white/25"
+                      : "apple-liquid-pill text-zinc-300 hover:text-white hover:border-white/25 hover:bg-white/[0.08]"
                   }`}
                   title="Notification Center"
                 >
@@ -4241,8 +4241,8 @@ Active Content: ${activePage?.markdown || "None"}`;
                     {/* Header */}
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10 relative z-10">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
-                          <Bell className="w-3.5 h-3.5 text-amber-400" />
+                        <div className="w-6 h-6 rounded-lg bg-white/[0.06] border border-white/12 flex items-center justify-center">
+                          <Bell className="w-3.5 h-3.5 text-zinc-300" />
                         </div>
                         <span className="text-xs font-semibold text-white tracking-tight">Notifications</span>
                         {notifications.length > 0 && (

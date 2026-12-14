@@ -130,7 +130,7 @@ export default function FlashcardsWorkspace({
             onClick={onOpenDeckConfig}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-zinc-200 text-xs font-semibold hover:border-white/25 hover:text-white transition-colors duration-150 cursor-pointer active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+            <Sparkles className="w-3.5 h-3.5 text-white" />
             <span>Generate with AI</span>
           </button>
           <button
@@ -179,7 +179,7 @@ export default function FlashcardsWorkspace({
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
             Due Today
           </span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-amber-300 mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5 block tracking-tight">
             {decks.reduce((acc, d) => acc + (d.cards || []).filter((c) => !c.nextReviewDate || new Date(c.nextReviewDate).getTime() <= Date.now()).length, 0)}
           </span>
         </div>
@@ -220,7 +220,7 @@ export default function FlashcardsWorkspace({
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                    courseMenuOpen ? "rotate-180 text-amber-300" : ""
+                    courseMenuOpen ? "rotate-180 text-white" : ""
                   }`}
                 />
               </button>
@@ -250,7 +250,7 @@ export default function FlashcardsWorkspace({
                         }`}
                       >
                         <span className="truncate">{courseName}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
                       </button>
                     );
                   })}
@@ -305,7 +305,7 @@ export default function FlashcardsWorkspace({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     {deck.course ? (
-                      <span className="text-[10px] font-semibold text-amber-300 bg-white/[0.06] border border-white/12 px-2.5 py-0.5 rounded-full truncate">
+                      <span className="text-[10px] font-semibold text-white bg-white/[0.06] border border-white/12 px-2.5 py-0.5 rounded-full truncate">
                         {deck.course}
                       </span>
                     ) : (
@@ -332,7 +332,7 @@ export default function FlashcardsWorkspace({
                     </span>
                     {cardCount > 0 && (
                       dueCount > 0 ? (
-                        <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                        <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-white border border-amber-400/30">
                           {dueCount} due today
                         </span>
                       ) : (
@@ -351,7 +351,7 @@ export default function FlashcardsWorkspace({
                       disabled={cardCount === 0}
                       className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl apple-liquid-glass-active text-white text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shadow-md"
                     >
-                      <Play className="w-3 h-3 fill-current text-amber-300" />
+                      <Play className="w-3 h-3 fill-current text-white" />
                       <span>Review</span>
                     </button>
 
@@ -450,7 +450,7 @@ export default function FlashcardsWorkspace({
                       >
                         <div className="space-y-1 flex-1 min-w-0">
                           <p className="font-medium text-white leading-snug">
-                            <span className="text-[10px] font-mono text-amber-300 mr-1.5">Q:</span>
+                            <span className="text-[10px] font-mono text-white mr-1.5">Q:</span>
                             {card.question}
                           </p>
                           <p className="text-zinc-400 text-[11px] leading-snug">

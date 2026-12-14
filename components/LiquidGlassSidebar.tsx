@@ -277,7 +277,7 @@ export default function LiquidGlassSidebar({
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? "text-amber-300 drop-" : "text-zinc-400 group-hover:text-white"
+                    isActive ? "text-white drop-" : "text-zinc-400 group-hover:text-white"
                   }`}
                 />
 

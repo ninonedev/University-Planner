@@ -84,7 +84,7 @@ export default function WorkspaceSwitcher() {
                 key={ws.id}
                 className={`group/item flex items-center justify-between px-2 py-1.5 rounded-[11px] text-xs cursor-pointer transition-colors duration-150 ${
                   ws.id === activeWorkspace.id
-                    ? "apple-liquid-glass-active text-amber-300 font-semibold"
+                    ? "apple-liquid-glass-active text-white font-semibold"
                     : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                 }`}
                 onClick={() => {

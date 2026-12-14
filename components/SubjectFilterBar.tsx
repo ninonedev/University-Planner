@@ -57,7 +57,7 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
         }}
         className={`p-1.5 rounded-xl transition cursor-pointer flex items-center justify-center backdrop-blur-md active:scale-95 ${
           isFiltered
-            ? "apple-liquid-glass-active text-amber-300 border-amber-400/40 shadow-[0_0_12px_rgba(251,191,36,0.25)]"
+            ? "apple-liquid-glass-active text-white border-white/25 "
             : "apple-liquid-pill text-zinc-400 hover:text-white hover:border-white/20"
         }`}
         title={isFiltered ? `Filtering: ${activeSubjectFocus} (click to change/clear)` : "Filter notes by course"}
@@ -79,7 +79,7 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
                   setSubjectFocus("all");
                   setIsOpen(false);
                 }}
-                className="text-amber-400 hover:text-amber-300 cursor-pointer lowercase font-sans text-[11px] transition"
+                className="text-zinc-300 hover:text-white cursor-pointer lowercase font-sans text-[11px] transition"
               >
                 Clear
               </button>
@@ -95,12 +95,12 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
               }}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition cursor-pointer ${
                 !isFiltered
-                  ? "apple-liquid-glass-active text-amber-300 font-semibold"
+                  ? "apple-liquid-glass-active text-white font-semibold"
                   : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
               }`}
             >
               <span>All Courses</span>
-              {!isFiltered && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+              {!isFiltered && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
             </button>
 
             {availableSubjects.map((subject) => {
@@ -115,12 +115,12 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition cursor-pointer truncate ${
                     selected
-                      ? "apple-liquid-glass-active text-amber-300 font-semibold"
+                      ? "apple-liquid-glass-active text-white font-semibold"
                       : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <span className="truncate">{subject}</span>
-                  {selected && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0 ml-1.5" />}
+                  {selected && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0 ml-1.5" />}
                 </button>
               );
             })}

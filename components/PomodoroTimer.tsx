@@ -97,7 +97,7 @@ export default function PomodoroTimer({
             onClick={() => onModeChange("focus")}
             className={`relative z-10 px-4 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
               timerMode === "focus"
-                ? "text-amber-300"
+                ? "text-white"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -219,7 +219,7 @@ export default function PomodoroTimer({
           onClick={onToggleRunning}
           className={`w-14 h-14 rounded-full flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-lg active:scale-95 ${
             timerRunning
-              ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 shadow-amber-500/20"
+              ? "bg-amber-500/20 text-white border border-white/25 hover:bg-amber-500/30 shadow-amber-500/20"
               : "bg-white hover:bg-zinc-100 text-zinc-950 font-semibold shadow-[0_8px_24px_rgba(255,255,255,0.16)] hover:scale-105"
           }`}
           title={timerRunning ? "Pause" : "Start"}
@@ -261,7 +261,7 @@ export default function PomodoroTimer({
           </span>
           <ChevronDown
             className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-              courseMenuOpen ? "rotate-180 text-amber-300" : ""
+              courseMenuOpen ? "rotate-180 text-white" : ""
             }`}
           />
         </button>
@@ -291,7 +291,7 @@ export default function PomodoroTimer({
                   }`}
                 >
                   <span className="truncate">{courseName}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
                 </button>
               );
             })}

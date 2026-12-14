@@ -298,7 +298,7 @@ function VirtualThumbnailItem({
         isActive
           ? "apple-liquid-glass-active border-white/20 shadow-lg"
           : isMatch
-          ? "bg-amber-500/15 border-amber-400/40 hover:bg-amber-500/20"
+          ? "bg-amber-500/15 border-white/25 hover:bg-amber-500/20"
           : "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.05]"
       }`}
     >
@@ -317,7 +317,7 @@ function VirtualThumbnailItem({
       </div>
       <span
         className={`text-[10px] font-mono ${
-          isActive ? "text-zinc-100 font-bold" : isMatch ? "text-amber-300 font-semibold" : "text-zinc-400"
+          isActive ? "text-zinc-100 font-bold" : isMatch ? "text-white font-semibold" : "text-zinc-400"
         }`}
       >
         {pageNum}
@@ -1515,7 +1515,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     setFolderEmojiInput("folder");
                     setIsFolderModalOpen(true);
                   }}
-                  className="text-[11px] text-zinc-300 hover:text-amber-300 transition cursor-pointer"
+                  className="text-[11px] text-zinc-300 hover:text-white transition cursor-pointer"
                 >
                   + Add
                 </button>
@@ -1625,7 +1625,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       onClick={() => setIsLibrarySidebarCollapsed((prev) => !prev)}
                       className={`p-1.5 rounded-xl border transition cursor-pointer shrink-0 ${
                         isLibrarySidebarCollapsed
-                          ? "apple-liquid-glass-active text-amber-300 border-white/20"
+                          ? "apple-liquid-glass-active text-white border-white/20"
                           : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                       }`}
                       title={isLibrarySidebarCollapsed ? "Show Course Library Sidebar" : "Collapse Course Library Sidebar"}
@@ -1655,7 +1655,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsRenamingTitle(true)}
-                      className="group flex items-center gap-1.5 text-left text-xs font-bold text-white hover:text-amber-300 transition truncate max-w-[340px] cursor-pointer"
+                      className="group flex items-center gap-1.5 text-left text-xs font-bold text-white hover:text-white transition truncate max-w-[340px] cursor-pointer"
                       title="Click to rename document"
                     >
                       <span className="truncate">{activeBook.name}</span>
@@ -1688,7 +1688,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     onClick={() => setShowThumbnails((prev) => !prev)}
                     className={`p-1.5 rounded-xl border transition cursor-pointer ${
                       showThumbnails
-                        ? "apple-liquid-glass-active text-amber-300 border-white/20"
+                        ? "apple-liquid-glass-active text-white border-white/20"
                         : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                     }`}
                     title="Toggle Slide Thumbnails"
@@ -1711,7 +1711,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     }}
                     className={`p-1.5 rounded-xl border transition cursor-pointer ${
                       isPdfSearchOpen
-                        ? "apple-liquid-glass-active text-amber-300 border-amber-400/40"
+                        ? "apple-liquid-glass-active text-white border-white/25"
                         : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                     }`}
                     title={formatShortcut("Search inside PDF (⌘F)", isWindows)}
@@ -1857,7 +1857,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
               {isPdfSearchOpen && (
                 <div className="px-4 py-2 border-b border-white/10 bg-black/70 backdrop-blur-xl flex items-center justify-between gap-3 shrink-0 z-20">
                   <div className="flex items-center gap-2 flex-1 max-w-md">
-                    <Search className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <Search className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                     <input
                       ref={pdfSearchInputRef}
                       type="text"
@@ -2006,7 +2006,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 text-xs text-zinc-300 hover:text-amber-300 font-medium transition cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white font-medium transition cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     Upload to {activeFolder.name}
@@ -2131,7 +2131,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         >
                           <div className="flex items-start gap-3">
                             <div
-                              className="p-2.5 rounded-xl shrink-0 apple-liquid-glass text-amber-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
+                              className="p-2.5 rounded-xl shrink-0 apple-liquid-glass text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
                             >
                               {book.fileType === "pptx" ? (
                                 <Presentation className="w-5 h-5" />
@@ -2238,7 +2238,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         onClick={() => setFolderEmojiInput(tag)}
                         className={`px-2.5 py-1 text-xs font-mono font-medium rounded-xl border transition capitalize cursor-pointer ${
                           folderEmojiInput === tag
-                            ? "bg-white/[0.08] text-amber-300 border-white/20"
+                            ? "bg-white/[0.08] text-white border-white/20"
                             : "bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white"
                         }`}
                       >

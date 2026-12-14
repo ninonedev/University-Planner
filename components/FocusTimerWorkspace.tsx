@@ -62,7 +62,7 @@ export default function FocusTimerWorkspace({
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <div className="lg-tilt-card flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-glass text-zinc-200 text-xs font-semibold tabular-nums">
-            <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-300/20" />
+            <Flame className="w-3.5 h-3.5 text-white fill-white/15" />
             <span>{todayFocusMinutes}m focused today</span>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function FocusTimerWorkspace({
                     <span className="font-semibold truncate max-w-[170px] text-zinc-200" title={session.course}>
                       {session.course}
                     </span>
-                    <span className="font-mono text-amber-300 font-bold text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/12">
+                    <span className="font-mono text-white font-bold text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/12">
                       +{session.durationMinutes}m
                     </span>
                   </div>
