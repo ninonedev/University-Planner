@@ -95,6 +95,7 @@ export default function CourseHubView({
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
+  const [showCompletedTasks, setShowCompletedTasks] = useState(false);
   const appliedInitialCourseRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -163,6 +164,7 @@ export default function CourseHubView({
         coursePages: [],
         courseBooks: [],
         courseTasks: [],
+        completedCourseTasks: [],
         matchedExam: null,
         courseDecks: [],
         totalMinutes: 0,
@@ -198,8 +200,12 @@ export default function CourseHubView({
     );
 
     const courseTasks = tasks
-      .filter((t) => matchesCourse(t.course, activeCourse) || matchesCourse(t.title, activeCourse))
-      .sort((a, b) => Number(a.done) - Number(b.done) || a.date.localeCompare(b.date));
+      .filter((t) => !t.done && (matchesCourse(t.course, activeCourse) || matchesCourse(t.title, activeCourse)))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const completedCourseTasks = tasks
+      .filter((t) => t.done && (matchesCourse(t.course, activeCourse) || matchesCourse(t.title, activeCourse)))
+      .sort((a, b) => b.date.localeCompare(a.date));
 
     const matchedExam =
       examReadiness.find(
@@ -224,6 +230,7 @@ export default function CourseHubView({
       coursePages,
       courseBooks,
       courseTasks,
+      completedCourseTasks,
       matchedExam,
       courseDecks,
       totalMinutes,
@@ -654,11 +661,28 @@ export default function CourseHubView({
               </div>
             )}
 
-            {courseData.courseTasks.length > 0 && (
+            {(courseData.courseTasks.length > 0 || courseData.completedCourseTasks.length > 0) && (
               <div className="space-y-1.5">
-                <div className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 px-1">
-                  Course Deadlines ({courseData.courseTasks.length})
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400">
+                    Course Deadlines ({courseData.courseTasks.length})
+                  </span>
+                  {courseData.completedCourseTasks.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCompletedTasks((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium transition-colors cursor-pointer ${
+                        showCompletedTasks
+                          ? "apple-liquid-glass-active border-emerald-400/40 text-emerald-200"
+                          : "apple-liquid-pill text-zinc-300 hover:text-white"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
+                      <span className="tabular-nums">Done ({courseData.completedCourseTasks.length})</span>
+                    </button>
+                  )}
                 </div>
+
                 {courseData.courseTasks.slice(0, 4).map((task) => (
                   <div
                     key={task.id}
@@ -666,24 +690,32 @@ export default function CourseHubView({
                     className="p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-2 text-xs cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      {task.done ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      ) : (
-                        <Circle className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                      )}
-                      <span
-                        className={`truncate ${
-                          task.done ? "line-through text-zinc-500" : "text-zinc-200"
-                        }`}
-                      >
-                        {task.title}
-                      </span>
+                      <Circle className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                      <span className="truncate text-zinc-200">{task.title}</span>
                     </div>
                     <span className="text-[10px] tabular-nums text-zinc-400 shrink-0">
                       {task.date}
                     </span>
                   </div>
                 ))}
+
+                {showCompletedTasks &&
+                  courseData.completedCourseTasks.map((task) => (
+                    <div
+                      key={task.id}
+                      onClick={() => onToggleTask(task.id)}
+                      className="p-2.5 rounded-2xl apple-liquid-glass opacity-75 hover:opacity-100 flex items-center justify-between gap-2 text-xs cursor-pointer transition-opacity"
+                      title="Click to restore task"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span className="truncate line-through text-zinc-400">{task.title}</span>
+                      </div>
+                      <span className="text-[10px] tabular-nums text-zinc-500 shrink-0">
+                        {task.date}
+                      </span>
+                    </div>
+                  ))}
               </div>
             )}
 
@@ -705,6 +737,7 @@ export default function CourseHubView({
 
             {!examProgress &&
               courseData.courseTasks.length === 0 &&
+              courseData.completedCourseTasks.length === 0 &&
               courseData.courseDecks.length === 0 && (
                 <div className="py-10 text-center text-xs text-zinc-500">
                   No exams, tasks, or flashcard decks linked to this course yet.
