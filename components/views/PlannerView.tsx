@@ -1208,7 +1208,7 @@ export default function PlannerView({
                             : t.priority === "high"
                             ? "bg-rose-500/[0.12] border-rose-400/30 text-rose-200 hover:bg-rose-500/[0.22] hover:border-rose-400/50 hover:text-white"
                             : t.priority === "medium"
-                            ? "bg-sky-500/[0.12] border-sky-400/30 text-sky-200 hover:bg-sky-500/[0.22] hover:border-sky-400/50 hover:text-white"
+                            ? "bg-amber-500/[0.12] border-amber-400/30 text-amber-200 hover:bg-amber-500/[0.22] hover:border-amber-400/50 hover:text-white"
                             : "bg-emerald-500/[0.12] border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/[0.22] hover:border-emerald-400/50 hover:text-white"
                         }`}
                         title={t.course ? `${t.title} · ${t.course}` : t.title}
