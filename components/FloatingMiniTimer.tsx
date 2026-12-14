@@ -47,7 +47,7 @@ export default function FloatingMiniTimer({
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-white/20 hover:bg-[#13151e] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95"
+        className="fixed bottom-5 right-16 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-white/20 hover:bg-[#13151e] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95"
         title="Click to expand Focus Timer"
       >
         <span className="relative flex h-2 w-2 shrink-0">
@@ -81,7 +81,7 @@ export default function FloatingMiniTimer({
   return createPortal(
     <aside
       aria-label="Floating Focus Timer"
-      className="apple-liquid-glass fixed bottom-6 right-6 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl backdrop-blur-2xl border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
+      className="apple-liquid-glass fixed bottom-5 right-16 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl backdrop-blur-2xl border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
     >
       {/* Play / Pause Toggle Button */}
       <button

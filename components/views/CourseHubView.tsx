@@ -16,8 +16,6 @@ import {
   Flame,
   Play,
   Plus,
-  ArrowUpRight,
-  Sparkles,
   FolderOpen,
   CalendarPlus,
 } from "lucide-react";
@@ -164,7 +162,8 @@ export default function CourseHubView({
       };
     }
 
-    const nowLocal = new Date(); const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
+    const nowLocal = new Date();
+    const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
 
     const sessions = scheduleClasses
       .filter((c) => matchesCourse(c.title || c.course, activeCourse))
@@ -260,27 +259,27 @@ export default function CourseHubView({
     return (
       <div className="w-full max-w-4xl mx-auto py-12 animate-in fade-in duration-150 select-none">
         <div className="apple-liquid-panel rounded-3xl p-10 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-zinc-300">
-            <Compass className="w-7 h-7" />
+          <div className="w-12 h-12 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-zinc-300">
+            <Compass className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-white tracking-tight">No Courses Detected Yet</h2>
+          <h2 className="text-lg font-bold text-white tracking-tight">No Courses Yet</h2>
           <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
-            Import your university <span className="font-mono text-zinc-200">.ics</span> schedule in Timetable or create a subject folder in Lecture Notes to automatically populate your Unified Course Hub.
+            Import a university <span className="font-mono text-zinc-200">.ics</span> schedule in Timetable or create a subject folder in Notes to populate Course Hub.
           </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => onNavigateTab("timetable")}
-              className="px-4 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
+              className="px-4 py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-100 text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
             >
               Open Timetable
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab("notes")}
-              className="px-4 py-2 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-xs font-medium text-zinc-200 transition cursor-pointer active:scale-95"
+              className="px-4 py-2 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-xs font-medium text-zinc-200 transition-colors duration-150 cursor-pointer active:scale-95"
             >
-              Go to Notes
+              Open Notes
             </button>
           </div>
         </div>
@@ -289,35 +288,24 @@ export default function CourseHubView({
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-4 pb-16 animate-in fade-in duration-150 select-none">
-      {/* Top Workspace Header & Course Selector Strip */}
-      <div className="p-5 rounded-3xl apple-liquid-panel space-y-4 relative overflow-hidden">
-
-        <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-white border border-white/20 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
-              <Compass className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-extrabold text-white tracking-tight">
-                  {activeCourse}
-                </h1>
-                {courseData.matchedExam?.courseCode && (
-                  <span className="px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-[10px] font-mono text-zinc-300">
-                    {courseData.matchedExam.courseCode}
-                  </span>
-                )}
-                {courseData.matchedExam?.ects && (
-                  <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-[10px] font-mono text-white">
-                    {courseData.matchedExam.ects} ECTS
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                Unified subject cockpit aggregating lectures, slides, notes, deadlines, and exam mastery.
-              </p>
-            </div>
+    <div className="w-full max-w-6xl mx-auto space-y-5 pb-16 animate-in fade-in duration-150 select-none">
+      {/* Clean Borderless Header + Course Selector Strip */}
+      <div className="space-y-3.5 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-bold text-white tracking-tight">
+              {activeCourse}
+            </h1>
+            {courseData.matchedExam?.courseCode && (
+              <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] font-mono text-zinc-300">
+                {courseData.matchedExam.courseCode}
+              </span>
+            )}
+            {courseData.matchedExam?.ects && (
+              <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] font-mono text-zinc-300">
+                {courseData.matchedExam.ects} ECTS
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -328,8 +316,8 @@ export default function CourseHubView({
                   new CustomEvent("start-pomodoro-course", { detail: { course: activeCourse } })
                 )
               }
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
-              title="Start Pomodoro Focus Timer for this course"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-950 text-xs font-semibold shadow-[0_6px_20px_rgba(255,255,255,0.12)] transition-colors duration-150 cursor-pointer active:scale-95"
+              title="Start Focus Timer for this course"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Focus</span>
@@ -337,7 +325,7 @@ export default function CourseHubView({
             <button
               type="button"
               onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Course Note</span>
@@ -345,25 +333,25 @@ export default function CourseHubView({
           </div>
         </div>
 
-        {/* Course Pills Dock */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar relative z-10">
+        {/* Scrollbar-free Platinum Course Pill Dock */}
+        <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {courseList.map((courseName) => {
             const isSelected = courseName === activeCourse;
-            const cTheme = getThemeForCourse(courseName);
             return (
               <button
                 key={courseName}
                 type="button"
                 onClick={() => setSelectedCourse(courseName)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shrink-0 cursor-pointer active:scale-[0.98] ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 shrink-0 cursor-pointer active:scale-[0.98] ${
                   isSelected
-                    ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-                    : "apple-liquid-pill text-zinc-300 hover:text-white hover:border-white/25"
+                    ? "apple-liquid-glass-active text-white font-semibold"
+                    : "apple-liquid-pill text-zinc-400 hover:text-white"
                 }`}
               >
                 <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: cTheme.dotHex }}
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
+                    isSelected ? "bg-white" : "bg-zinc-600"
+                  }`}
                 />
                 <span className="truncate max-w-[220px]">{courseName}</span>
               </button>
@@ -372,155 +360,153 @@ export default function CourseHubView({
         </div>
       </div>
 
-      {/* Hero KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
             Slides & Books
           </span>
-          <div className="text-2xl font-extrabold font-mono text-white my-1">
+          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
             {courseData.courseBooks.length}
           </div>
-          <span className="text-[11px] text-zinc-400">PDFs in subject shelf</span>
+          <span className="text-[11px] text-zinc-500">PDFs in subject shelf</span>
         </div>
 
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
             Lecture Notes
           </span>
-          <div className="text-2xl font-extrabold font-mono text-white my-1">
+          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
             {courseData.coursePages.length}
           </div>
-          <span className="text-[11px] text-zinc-400">Linked notebook pages</span>
+          <span className="text-[11px] text-zinc-500">Linked notebook pages</span>
         </div>
 
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
             Focused Study
           </span>
-          <div className="text-2xl font-extrabold font-mono text-emerald-300 my-1">
+          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
             {(courseData.totalMinutes / 60).toFixed(1)}h
           </div>
-          <span className="text-[11px] text-zinc-400">
+          <span className="text-[11px] text-zinc-500 tabular-nums">
             {courseData.totalMinutes} mins logged
           </span>
         </div>
 
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
             Exam Readiness
           </span>
-          <div className="text-2xl font-extrabold font-mono text-white my-1">
+          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
             {examProgress ? `${examProgress.pct}%` : "—"}
           </div>
-          <span className="text-[11px] text-zinc-400 truncate">
+          <span className="text-[11px] text-zinc-500 truncate">
             {courseData.matchedExam
               ? `Exam: ${courseData.matchedExam.examDate}`
-              : "No exam target linked"}
+              : "No exam linked"}
           </span>
         </div>
       </div>
 
       {/* 2x2 Unified Course Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Quadrant 1: Next Lecture & Schedule */}
+        {/* Quadrant 1: Upcoming Lecture & Schedule */}
         <div className="p-5 rounded-3xl apple-liquid-panel space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-sky-400" />
-                <h2 className="text-sm font-bold text-white">Upcoming Lecture & Schedule</h2>
+                <Calendar className="w-4 h-4 text-zinc-300" />
+                <h2 className="text-sm font-semibold text-white">Upcoming Lecture</h2>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab("timetable")}
-                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
+                className="text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
-                <span>Timetable</span>
-                <ArrowUpRight className="w-3 h-3" />
+                Timetable
               </button>
             </div>
 
             {courseData.nextSession ? (
-              <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card space-y-2.5">
+              <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] font-mono font-semibold text-sky-300">
+                  <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] font-mono font-medium text-zinc-300">
                     {courseData.nextSession.courseType || "SESSION"}
                   </span>
-                  <span className="text-xs font-mono text-zinc-300">
+                  <span className="text-xs font-mono tabular-nums text-zinc-400">
                     {courseData.nextSession.dateStr}
                   </span>
                 </div>
-                <div className="text-sm font-bold text-white">
+                <div className="text-sm font-semibold text-white">
                   {courseData.nextSession.title}
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 font-mono">
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-sky-400" />
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 font-mono tabular-nums">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-zinc-400" />
                     {courseData.nextSession.startTime} – {courseData.nextSession.endTime}
                   </span>
                   {courseData.nextSession.room && (
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-zinc-300" />
+                    <span className="flex items-center gap-1.5">
+                      <MapPin className="w-3 h-3 text-zinc-400" />
                       {courseData.nextSession.room}
                     </span>
                   )}
                   {courseData.nextSession.instructor &&
                     courseData.nextSession.instructor !== "Not specified" && (
-                      <span className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-zinc-300" />
+                      <span className="flex items-center gap-1.5">
+                        <User className="w-3 h-3 text-zinc-400" />
                         {courseData.nextSession.instructor}
                       </span>
                     )}
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() =>
                       onOpenLectureNote(courseData.nextSession!, theme.name.toLowerCase())
                     }
-                    className="w-full py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-white transition cursor-pointer active:scale-[0.99]"
+                    className="w-full py-2 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-xs font-semibold text-white transition-colors cursor-pointer active:scale-[0.99]"
                   >
-                    Open / Create Session Note
+                    Open Session Note
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center text-xs text-zinc-400">
+              <div className="py-8 text-center text-xs text-zinc-500">
                 No timetable sessions matched for this course.
               </div>
             )}
           </div>
 
           {courseData.sessions.length > 1 && (
-            <div className="text-[11px] font-mono text-zinc-400 pt-1">
+            <div className="text-[11px] font-mono tabular-nums text-zinc-500 pt-1">
               {courseData.sessions.length} total sessions in semester calendar
             </div>
           )}
         </div>
 
-        {/* Quadrant 2: Course Library & Slides */}
+        {/* Quadrant 2: Course Books & Slides */}
         <div className="p-5 rounded-3xl apple-liquid-panel space-y-3 flex flex-col">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-zinc-200" />
-              <h2 className="text-sm font-bold text-white">Course Books & Slides</h2>
+              <BookOpen className="w-4 h-4 text-zinc-300" />
+              <h2 className="text-sm font-semibold text-white">Books & Slides</h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab("coursebooks")}
-              className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
+              className="text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
-              <span>Library</span>
-              <ArrowUpRight className="w-3 h-3" />
+              Library
             </button>
           </div>
 
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {courseData.courseBooks.length === 0 ? (
-              <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center text-xs text-zinc-400">
-                No PDFs or slide decks uploaded to this course shelf yet.
+              <div className="py-10 text-center text-xs text-zinc-500">
+                No PDFs or slide decks on this course shelf yet.
               </div>
             ) : (
               courseData.courseBooks.map((book) => {
@@ -530,23 +516,23 @@ export default function CourseHubView({
                     key={book.id}
                     type="button"
                     onClick={() => onOpenBook(book.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 rounded-xl bg-white/[0.08] border border-white/15 text-zinc-200 shrink-0">
+                      <div className="p-2 rounded-xl bg-white/[0.06] border border-white/10 text-zinc-300 shrink-0">
                         <FileText className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white truncate group-hover:text-white transition">
+                        <div className="text-xs font-semibold text-white truncate">
                           {book.name}
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-400">
+                        <div className="text-[10px] font-mono tabular-nums text-zinc-400">
                           {(book.sizeBytes / (1024 * 1024)).toFixed(1)} MB
                         </div>
                       </div>
                     </div>
 
-                    <span className="px-2.5 py-1 rounded-xl apple-liquid-pill text-[10px] font-mono text-white shrink-0">
+                    <span className="px-2.5 py-1 rounded-xl apple-liquid-pill text-[10px] font-mono tabular-nums text-zinc-200 shrink-0">
                       Page {savedPage}
                     </span>
                   </button>
@@ -561,28 +547,27 @@ export default function CourseHubView({
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <FolderOpen className="w-4 h-4 text-zinc-300" />
-              <h2 className="text-sm font-bold text-white">Lecture Notes</h2>
+              <h2 className="text-sm font-semibold text-white">Lecture Notes</h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab("notes")}
-              className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
+              className="text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
-              <span>All Notes</span>
-              <ArrowUpRight className="w-3 h-3" />
+              All Notes
             </button>
           </div>
 
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {courseData.coursePages.length === 0 ? (
-              <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center space-y-2">
-                <p className="text-xs text-zinc-400">No notes in this course folder yet.</p>
+              <div className="py-10 text-center space-y-2.5">
+                <p className="text-xs text-zinc-500">No notes in this course folder yet.</p>
                 <button
                   type="button"
                   onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}
-                  className="px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-semibold text-white hover:text-white transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer"
                 >
-                  + Create First Note
+                  Create First Note
                 </button>
               </div>
             ) : (
@@ -593,10 +578,10 @@ export default function CourseHubView({
                     key={pg.id}
                     type="button"
                     onClick={() => onJumpToPage(pg.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-white truncate group-hover:text-white transition">
+                      <div className="text-xs font-semibold text-white truncate">
                         {pg.title || "Untitled Page"}
                       </div>
                       <p className="text-[11px] text-zinc-400 truncate mt-0.5">
@@ -604,7 +589,7 @@ export default function CourseHubView({
                           "Empty page"}
                       </p>
                     </div>
-                    <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                    <span className="text-[10px] font-mono tabular-nums text-zinc-400 shrink-0">
                       {words}w
                     </span>
                   </button>
@@ -619,14 +604,14 @@ export default function CourseHubView({
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-zinc-300" />
-              <h2 className="text-sm font-bold text-white">Exam Readiness & Deadlines</h2>
+              <h2 className="text-sm font-semibold text-white">Exam Readiness & Deadlines</h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {courseData.matchedExam && onGenerateStudyPlan && (
                 <button
                   type="button"
                   onClick={() => onGenerateStudyPlan(courseData.matchedExam!.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer active:scale-95"
                   title="Schedule spaced topic reviews onto Academic Planner"
                 >
                   <CalendarPlus className="w-3 h-3" />
@@ -636,27 +621,26 @@ export default function CourseHubView({
               <button
                 type="button"
                 onClick={() => onNavigateTab("grades")}
-                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
+                className="text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
-                <span>Cockpit</span>
-                <ArrowUpRight className="w-3 h-3" />
+                Grades
               </button>
             </div>
           </div>
 
           <div className="space-y-3 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {examProgress && (
-              <div className="p-3 rounded-2xl apple-liquid-glass lg-tilt-card space-y-1.5">
+              <div className="p-3 rounded-2xl apple-liquid-glass lg-tilt-card space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-white flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5 text-zinc-300" />
                     Topic Checklist ({examProgress.done}/{examProgress.total})
                   </span>
-                  <span className="font-mono font-bold text-white">{examProgress.pct}%</span>
+                  <span className="font-mono tabular-nums font-bold text-white">{examProgress.pct}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-black/40 border border-white/5 overflow-hidden p-[1px]">
+                <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+                    className="h-full rounded-full bg-white transition-[width] duration-200"
                     style={{ width: `${examProgress.pct}%` }}
                   />
                 </div>
@@ -676,7 +660,7 @@ export default function CourseHubView({
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {task.done ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                       ) : (
                         <Circle className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                       )}
@@ -688,7 +672,7 @@ export default function CourseHubView({
                         {task.title}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                    <span className="text-[10px] font-mono tabular-nums text-zinc-400 shrink-0">
                       {task.date}
                     </span>
                   </div>
@@ -699,15 +683,15 @@ export default function CourseHubView({
             {courseData.courseDecks.length > 0 && (
               <div className="flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card text-xs">
                 <span className="flex items-center gap-2 text-white font-medium">
-                  <Layers className="w-3.5 h-3.5" />
-                  {courseData.courseDecks.length} Active Recall Deck(s)
+                  <Layers className="w-3.5 h-3.5 text-zinc-300" />
+                  {courseData.courseDecks.length} Flashcard Deck(s)
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateTab("flashcards")}
-                  className="text-[11px] font-semibold text-white hover:text-white transition cursor-pointer"
+                  className="text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
                 >
-                  Practice →
+                  Practice
                 </button>
               </div>
             )}
@@ -715,8 +699,7 @@ export default function CourseHubView({
             {!examProgress &&
               courseData.courseTasks.length === 0 &&
               courseData.courseDecks.length === 0 && (
-                <div className="p-6 rounded-2xl apple-liquid-glass lg-tilt-card text-center text-xs text-zinc-400">
-                  <Sparkles className="w-4 h-4 text-zinc-300/70 mx-auto mb-1.5" />
+                <div className="py-10 text-center text-xs text-zinc-500">
                   No exams, tasks, or flashcard decks linked to this course yet.
                 </div>
               )}
