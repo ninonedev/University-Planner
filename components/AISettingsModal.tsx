@@ -159,7 +159,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
               placeholder={getApiKeyPlaceholder()}
               value={config.apiKey}
               onChange={(e) => setConfig({ ...config, apiKey: e.target.value })}
-              className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
+              className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 tabular-nums text-[11px]"
             />
           </div>
 
@@ -173,7 +173,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
               placeholder={DEFAULT_MODELS[config.provider]}
               value={config.model}
               onChange={(e) => setConfig({ ...config, model: e.target.value })}
-              className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 font-mono text-[11px]"
+              className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 tabular-nums text-[11px]"
             />
           </div>
         </div>

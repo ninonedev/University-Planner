@@ -70,7 +70,7 @@ export default function SubjectFilterBar({ availableSubjects }: SubjectFilterBar
           onClick={(e) => e.stopPropagation()} 
           className="absolute right-0 top-full mt-2 w-64 apple-liquid-panel rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100"
         >
-          <div className="flex items-center justify-between px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 border-b border-white/10 pb-1.5 mb-1.5 font-semibold">
+          <div className="flex items-center justify-between px-2.5 py-1.5 text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 border-b border-white/10 pb-1.5 mb-1.5 font-semibold">
             <span>Filter by Subject</span>
             {isFiltered && (
               <button

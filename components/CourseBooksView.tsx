@@ -216,7 +216,7 @@ function PdfPageCanvas({
       {isVisible ? (
         <canvas ref={canvasRef} className="block" />
       ) : (
-        <div className="flex items-center justify-center w-full h-full text-zinc-400 text-xs font-mono">
+        <div className="flex items-center justify-center w-full h-full text-zinc-400 text-xs tabular-nums">
           Page {pageNum}
         </div>
       )}
@@ -309,14 +309,14 @@ function VirtualThumbnailItem({
         {inView ? (
           <canvas ref={canvasRef} className="w-full h-full object-contain block" />
         ) : (
-          <span className="text-[10px] font-mono text-zinc-600">{pageNum}</span>
+          <span className="text-[10px] tabular-nums text-zinc-600">{pageNum}</span>
         )}
         {isMatch && (
           <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
         )}
       </div>
       <span
-        className={`text-[10px] font-mono ${
+        className={`text-[10px] tabular-nums ${
           isActive ? "text-zinc-100 font-bold" : isMatch ? "text-white font-semibold" : "text-zinc-400"
         }`}
       >
@@ -1452,7 +1452,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                   <BookOpen className="w-4 h-4 text-zinc-300" />
                   <span>All Documents</span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
+                <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
                   {books.filter((b) => !b.trashed).length}
                 </span>
               </button>
@@ -1460,10 +1460,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
 
             <div className="space-y-1">
               <div className="flex items-center justify-between px-2 pb-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">
+                <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-500 font-semibold">
                   Timetable Subjects
                 </span>
-                <span className="text-[10px] text-zinc-500 font-mono">Auto-Synced</span>
+                <span className="text-[10px] text-zinc-500 tabular-nums">Auto-Synced</span>
               </div>
 
               {allFolders.filter((f) => f.isTimetableSubject).length === 0 ? (
@@ -1492,7 +1492,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                           <FolderIcon className="w-3.5 h-3.5 text-zinc-300 shrink-0 mt-0.5" />
                           <span className="text-left leading-snug break-words whitespace-normal font-medium">{folder.name}</span>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
+                        <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
                           {count}
                         </span>
                       </button>
@@ -1503,7 +1503,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
 
             <div className="space-y-1">
               <div className="flex items-center justify-between px-2 pb-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">
+                <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-500 font-semibold">
                   Custom Folders
                 </span>
                 <button
@@ -1552,7 +1552,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         </div>
 
                         <div className="relative z-30 flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5 mr-1">
+                          <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5 mr-1">
                             {count}
                           </span>
                           <button
@@ -1602,7 +1602,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                 <span>Recycle Bin</span>
               </div>
               {trashedCount > 0 && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-500/30">
                   {trashedCount}
                 </span>
               )}
@@ -1668,7 +1668,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       value={activeBook.folderId}
                       onChange={(e) => handleMoveBook(activeBook.id, e.target.value)}
                       title="Move to another subject"
-                      className="apple-liquid-glass appearance-none hover:bg-white/[0.08] text-zinc-300 border border-white/10 hover:border-white/20 rounded-xl pl-2.5 pr-6 py-1 text-[10px] font-mono cursor-pointer transition outline-none"
+                      className="apple-liquid-glass appearance-none hover:bg-white/[0.08] text-zinc-300 border border-white/10 hover:border-white/20 rounded-xl pl-2.5 pr-6 py-1 text-[10px] tabular-nums cursor-pointer transition outline-none"
                     >
                       {allFolders.map((folder) => (
                         <option key={folder.id} value={folder.id} className="bg-zinc-900 text-white">
@@ -1765,7 +1765,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                               persistBookPage(activeBookId, clamped, true);
                             }
                           }}
-                          className="w-auto min-w-[1ch] text-center text-xs font-mono font-medium bg-transparent focus:outline-none text-white p-0 m-0"
+                          className="w-auto min-w-[1ch] text-center text-xs tabular-nums font-medium bg-transparent focus:outline-none text-white p-0 m-0"
                         />
                       </div>
                       <span className="text-xs text-zinc-400 font-normal whitespace-nowrap shrink-0">
@@ -1801,7 +1801,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPdfZoom(100)}
-                      className="text-[11px] font-mono font-medium text-zinc-300 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
+                      className="text-[11px] tabular-nums font-medium text-zinc-300 hover:text-white px-1.5 py-0.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
                       title="Reset Zoom to 100%"
                     >
                       {pdfZoom}%
@@ -1884,7 +1884,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       className="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none"
                     />
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] font-mono">
+                  <div className="flex items-center gap-2 text-[11px] tabular-nums">
                     {pdfSearchQuery.trim() && (
                       <span className="text-zinc-300">
                         {pdfSearchMatches.length > 0
@@ -1983,7 +1983,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                   <span className="text-xs font-bold text-white">
                     {activeFolder ? activeFolder.name : selectedFolderId === "trash" ? "Recycle Bin" : "All Documents"}
                   </span>
-                  <span className="text-[11px] font-mono text-zinc-500">
+                  <span className="text-[11px] tabular-nums text-zinc-500">
                     (
                     {selectedFolderId === "trash" ? trashedCount : filteredBooks.length}{" "}
                     {(selectedFolderId === "trash" ? trashedCount : filteredBooks.length) === 1 ? "item" : "items"}
@@ -2054,7 +2054,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                 <div className="space-y-6 pt-3 overflow-y-auto">
                   {selectedFolderId === "trash" && trashedFolders.length > 0 && (
                     <div className="space-y-2.5">
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-rose-400 font-semibold flex items-center gap-1.5">
+                      <h3 className="text-xs tabular-nums uppercase tracking-wider text-rose-400 font-semibold flex items-center gap-1.5">
                         <Folder className="w-3.5 h-3.5" />
                         Deleted Custom Folders ({trashedFolders.length})
                       </h3>
@@ -2093,7 +2093,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                   )}
 
                   {selectedFolderId === "trash" && filteredBooks.length > 0 && (
-                    <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-1.5">
+                    <h3 className="text-xs tabular-nums uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5 text-zinc-300" />
                       Deleted Documents ({filteredBooks.length})
                     </h3>
@@ -2143,14 +2143,14 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                               <h4 className="text-xs font-semibold text-white truncate">
                                 {book.name}
                               </h4>
-                              <span className="text-[10px] text-zinc-400 font-mono flex items-center gap-1 mt-1">
+                              <span className="text-[10px] text-zinc-400 tabular-nums flex items-center gap-1 mt-1">
                                 <FolderIcon className="w-3 h-3 text-zinc-300 shrink-0" />
                                 <span className="truncate">{folder?.name || "General"}</span>
                               </span>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.06] text-[10px] text-zinc-400 font-mono">
+                          <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.06] text-[10px] text-zinc-400 tabular-nums">
                             <span>{formatSize(book.sizeBytes)} • {book.uploadedAt}</span>
                             <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                               {selectedFolderId === "trash" ? (
@@ -2236,7 +2236,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         key={tag}
                         type="button"
                         onClick={() => setFolderEmojiInput(tag)}
-                        className={`px-2.5 py-1 text-xs font-mono font-medium rounded-xl border transition capitalize cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs tabular-nums font-medium rounded-xl border transition capitalize cursor-pointer ${
                           folderEmojiInput === tag
                             ? "bg-white/[0.08] text-white border-white/20"
                             : "bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white"

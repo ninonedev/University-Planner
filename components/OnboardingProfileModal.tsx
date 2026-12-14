@@ -331,7 +331,7 @@ export default function OnboardingProfileModal({
                     : currentQuestion?.category || "Telemetry Calibration"}
                 </h2>
                 {step >= 1 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-white/[0.08] text-amber-300 border border-white/20 shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums bg-white/[0.08] text-amber-300 border border-white/20 shrink-0">
                     {String(step).padStart(2, "0")} / {maxStep}
                   </span>
                 )}
@@ -381,7 +381,7 @@ export default function OnboardingProfileModal({
                     {avatarDataUrl ? (
             <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-lg font-bold font-mono text-zinc-100">
+                      <span className="text-lg font-bold tabular-nums text-zinc-100">
                         {getInitials(name || "UP")}
                       </span>
                     )}
@@ -510,7 +510,7 @@ export default function OnboardingProfileModal({
                           )
                         }
                         className={`option-stagger group relative px-3.5 py-3 rounded-2xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer border active:scale-[0.97] ${
-                          opt.sub ? "text-left" : "text-center font-mono tabular-nums"
+                          opt.sub ? "text-left" : "text-center tabular-nums"
                         } ${
                           isSelected
                             ? "apple-liquid-glass-active text-white border-white/20 scale-[1.01]"
@@ -526,7 +526,7 @@ export default function OnboardingProfileModal({
                           )}
                         </div>
                         {opt.sub && (
-                          <div className="text-[10px] text-zinc-400 mt-0.5 font-mono">
+                          <div className="text-[10px] text-zinc-400 mt-0.5 tabular-nums">
                             {opt.sub}
                           </div>
                         )}

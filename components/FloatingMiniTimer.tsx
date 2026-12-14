@@ -69,7 +69,7 @@ export default function FloatingMiniTimer({
           />
         </span>
         <Timer className="w-3.5 h-3.5 text-zinc-300 shrink-0 group-hover:scale-110 transition-transform" />
-        <span className="font-mono text-xs font-bold tabular-nums tracking-tight text-white">
+        <span className=" text-xs font-bold tabular-nums tracking-tight text-white">
           {timeFormatted}
         </span>
       </button>,
@@ -108,7 +108,7 @@ export default function FloatingMiniTimer({
         title="Open Full Focus Timer Workspace"
       >
         <div className="flex items-center gap-2">
-          <span className="text-xl font-mono font-medium tracking-tight text-white tabular-nums leading-none">
+          <span className="text-xl font-medium tracking-tight text-white tabular-nums leading-none">
             {timeFormatted}
           </span>
           <span

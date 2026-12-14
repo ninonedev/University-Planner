@@ -63,7 +63,7 @@ export default function ProfileCalibrationPanel({
   const weeklyHours = ((cal.dailyFocusMinutes * cal.weeklyStudyDays) / 60).toFixed(1);
 
   const pillBtn = (active: boolean) =>
-    `px-2.5 py-1.5 rounded-xl text-[11px] font-mono tabular-nums transition cursor-pointer border ${
+    `px-2.5 py-1.5 rounded-xl text-[11px] tabular-nums transition cursor-pointer border ${
       active
         ? "apple-liquid-glass-active text-white border-white/20 shadow-sm"
         : "bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400 hover:text-zinc-200 border-white/10"
@@ -98,7 +98,7 @@ export default function ProfileCalibrationPanel({
           {avatarDataUrl ? (
             <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
           ) : (
-            <span className="text-base font-bold font-mono text-zinc-100">
+            <span className="text-base font-bold tabular-nums text-zinc-100">
               {getInitials(name || "UP")}
             </span>
           )}
@@ -143,13 +143,13 @@ export default function ProfileCalibrationPanel({
         </div>
 
         <div className="apple-liquid-glass px-3.5 py-2.5 rounded-2xl border border-white/10 text-right shrink-0">
-          <div className="text-[10px] uppercase tracking-wider font-mono text-zinc-400">
+          <div className="text-[10px] uppercase tracking-wider tabular-nums text-zinc-400">
             Weekly Target
           </div>
-          <div className="text-lg font-bold font-mono tabular-nums text-emerald-300">
+          <div className="text-lg font-bold tabular-nums text-emerald-300">
             {weeklyHours}h
           </div>
-          <div className="text-[10px] font-mono text-zinc-500">
+          <div className="text-[10px] tabular-nums text-zinc-500">
             {cal.dailyFocusMinutes}m × {cal.weeklyStudyDays}d
           </div>
         </div>
@@ -280,7 +280,7 @@ export default function ProfileCalibrationPanel({
 
       <div className="flex items-center justify-end gap-3">
         {savedToast && (
-          <span className="text-xs font-mono text-emerald-300 flex items-center gap-1">
+          <span className="text-xs tabular-nums text-emerald-300 flex items-center gap-1">
             <Check className="w-3.5 h-3.5" />
             Calibration saved
           </span>

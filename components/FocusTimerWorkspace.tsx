@@ -94,18 +94,18 @@ export default function FocusTimerWorkspace({
         <div className="lg:col-span-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="lg-tilt-card apple-liquid-glass p-4 rounded-3xl">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 font-mono block">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 tabular-nums block">
                 Today's Blocks
               </span>
-              <span className="text-2xl font-bold font-mono tracking-tight text-white mt-1 block">
+              <span className="text-2xl font-bold tabular-nums tracking-tight text-white mt-1 block">
                 {todaySessions.length}
               </span>
             </div>
             <div className="lg-tilt-card apple-liquid-glass p-4 rounded-3xl">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 font-mono block">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 tabular-nums block">
                 Total Logged
               </span>
-              <span className="text-2xl font-bold font-mono tracking-tight text-white mt-1 block">
+              <span className="text-2xl font-bold tabular-nums tracking-tight text-white mt-1 block">
                 {totalSessionsCount}
               </span>
             </div>
@@ -116,7 +116,7 @@ export default function FocusTimerWorkspace({
               <span className="text-xs font-bold text-white flex items-center gap-2">
                 <History className="w-3.5 h-3.5 text-zinc-300" /> Recent Sessions
               </span>
-              <span className="text-[10px] text-zinc-400 font-mono">{studySessions.length} logged</span>
+              <span className="text-[10px] text-zinc-400 tabular-nums">{studySessions.length} logged</span>
             </div>
 
             <div className="max-h-52 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
@@ -133,7 +133,7 @@ export default function FocusTimerWorkspace({
                     <span className="font-semibold truncate max-w-[170px] text-zinc-200" title={session.course}>
                       {session.course}
                     </span>
-                    <span className="font-mono text-white font-bold text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/12">
+                    <span className="tabular-nums text-white font-bold text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/12">
                       +{session.durationMinutes}m
                     </span>
                   </div>

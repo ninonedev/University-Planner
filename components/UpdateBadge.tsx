@@ -99,7 +99,7 @@ export default function UpdateBadge() {
         className="apple-liquid-glass px-3 py-1.5 rounded-2xl text-xs font-medium text-emerald-300 border border-emerald-400/30 hover:border-emerald-300/60 hover:scale-[1.02] active:scale-[0.98] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex items-center gap-2 shadow-lg"
       >
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-        <span className="font-mono tabular-nums">Update v{update.version}</span>
+        <span className=" tabular-nums">Update v{update.version}</span>
       </button>
 
       {modalOpen && (
@@ -114,7 +114,7 @@ export default function UpdateBadge() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold">Uni Planner v{update.version} Available</h3>
-                <p className="text-xs text-zinc-400 font-mono tabular-nums">
+                <p className="text-xs text-zinc-400 tabular-nums">
                   Installed: v{currentVersion} → Latest: v{update.version}
                 </p>
               </div>

@@ -404,7 +404,7 @@ export default function SpotlightCommandPalette({
               </button>
             );
           })}
-          <div className="ml-auto text-[11px] font-mono text-zinc-500 whitespace-nowrap shrink-0 whitespace-nowrap shrink-0">
+          <div className="ml-auto text-[11px] tabular-nums text-zinc-500 whitespace-nowrap shrink-0 whitespace-nowrap shrink-0">
             {results.length} result{results.length === 1 ? "" : "s"}
           </div>
         </div>
@@ -460,7 +460,7 @@ export default function SpotlightCommandPalette({
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                      className={`text-[10px] tabular-nums px-2 py-0.5 rounded-full border ${
                         item.type === "command"
                           ? "bg-white/[0.08] border-white/20 text-amber-300"
                           : item.type === "page"
@@ -476,7 +476,7 @@ export default function SpotlightCommandPalette({
                     </span>
 
                     {isSelected && (
-                      <span className="flex items-center gap-1 text-[10px] font-mono text-zinc-300 pl-1">
+                      <span className="flex items-center gap-1 text-[10px] tabular-nums text-zinc-300 pl-1">
                         <CornerDownLeft className="w-3 h-3 text-zinc-300" />
                       </span>
                     )}

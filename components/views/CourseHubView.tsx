@@ -264,7 +264,7 @@ export default function CourseHubView({
           </div>
           <h2 className="text-lg font-bold text-white tracking-tight">No Courses Yet</h2>
           <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
-            Import a university <span className="font-mono text-zinc-200">.ics</span> schedule in Timetable or create a subject folder in Notes to populate Course Hub.
+            Import a university <span className="tabular-nums text-zinc-200">.ics</span> schedule in Timetable or create a subject folder in Notes to populate Course Hub.
           </p>
           <div className="flex items-center justify-center gap-2.5 pt-2">
             <button
@@ -297,12 +297,12 @@ export default function CourseHubView({
               {activeCourse}
             </h1>
             {courseData.matchedExam?.courseCode && (
-              <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] font-mono text-zinc-300">
+              <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] tabular-nums text-zinc-300">
                 {courseData.matchedExam.courseCode}
               </span>
             )}
             {courseData.matchedExam?.ects && (
-              <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] font-mono text-zinc-300">
+              <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] tabular-nums text-zinc-300">
                 {courseData.matchedExam.ects} ECTS
               </span>
             )}
@@ -363,30 +363,30 @@ export default function CourseHubView({
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
             Slides & Books
           </span>
-          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-white my-1.5">
             {courseData.courseBooks.length}
           </div>
           <span className="text-[11px] text-zinc-500">PDFs in subject shelf</span>
         </div>
 
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
             Lecture Notes
           </span>
-          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-white my-1.5">
             {courseData.coursePages.length}
           </div>
           <span className="text-[11px] text-zinc-500">Linked notebook pages</span>
         </div>
 
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
             Focused Study
           </span>
-          <div className="text-2xl font-bold font-mono tabular-nums text-emerald-300 my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-emerald-300 my-1.5">
             {(courseData.totalMinutes / 60).toFixed(1)}h
           </div>
           <span className="text-[11px] text-zinc-500 tabular-nums">
@@ -395,10 +395,10 @@ export default function CourseHubView({
         </div>
 
         <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
             Exam Readiness
           </span>
-          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-white my-1.5">
             {examProgress ? `${examProgress.pct}%` : "—"}
           </div>
           <span className="text-[11px] text-zinc-500 truncate">
@@ -431,17 +431,17 @@ export default function CourseHubView({
             {courseData.nextSession ? (
               <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] font-mono font-medium text-sky-300">
+                  <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] tabular-nums font-medium text-sky-300">
                     {courseData.nextSession.courseType || "SESSION"}
                   </span>
-                  <span className="text-xs font-mono tabular-nums text-zinc-400">
+                  <span className="text-xs tabular-nums text-zinc-400">
                     {courseData.nextSession.dateStr}
                   </span>
                 </div>
                 <div className="text-sm font-semibold text-white">
                   {courseData.nextSession.title}
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 font-mono tabular-nums">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 tabular-nums">
                   <span className="flex items-center gap-1.5">
                     <Clock className="w-3 h-3 text-sky-400" />
                     {courseData.nextSession.startTime} – {courseData.nextSession.endTime}
@@ -481,7 +481,7 @@ export default function CourseHubView({
           </div>
 
           {courseData.sessions.length > 1 && (
-            <div className="text-[11px] font-mono tabular-nums text-zinc-500 pt-1">
+            <div className="text-[11px] tabular-nums text-zinc-500 pt-1">
               {courseData.sessions.length} total sessions in semester calendar
             </div>
           )}
@@ -526,13 +526,13 @@ export default function CourseHubView({
                         <div className="text-xs font-semibold text-white truncate">
                           {book.name}
                         </div>
-                        <div className="text-[10px] font-mono tabular-nums text-zinc-400">
+                        <div className="text-[10px] tabular-nums text-zinc-400">
                           {(book.sizeBytes / (1024 * 1024)).toFixed(1)} MB
                         </div>
                       </div>
                     </div>
 
-                    <span className="px-2.5 py-1 rounded-xl apple-liquid-pill text-[10px] font-mono tabular-nums text-zinc-200 shrink-0">
+                    <span className="px-2.5 py-1 rounded-xl apple-liquid-pill text-[10px] tabular-nums text-zinc-200 shrink-0">
                       Page {savedPage}
                     </span>
                   </button>
@@ -589,7 +589,7 @@ export default function CourseHubView({
                           "Empty page"}
                       </p>
                     </div>
-                    <span className="text-[10px] font-mono tabular-nums text-zinc-400 shrink-0">
+                    <span className="text-[10px] tabular-nums text-zinc-400 shrink-0">
                       {words}w
                     </span>
                   </button>
@@ -636,7 +636,7 @@ export default function CourseHubView({
                     <Flame className="w-3.5 h-3.5 text-zinc-300" />
                     Topic Checklist ({examProgress.done}/{examProgress.total})
                   </span>
-                  <span className="font-mono tabular-nums font-bold text-white">{examProgress.pct}%</span>
+                  <span className=" tabular-nums font-bold text-white">{examProgress.pct}%</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                   <div
@@ -649,7 +649,7 @@ export default function CourseHubView({
 
             {courseData.courseTasks.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 px-1">
+                <div className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 px-1">
                   Course Deadlines ({courseData.courseTasks.length})
                 </div>
                 {courseData.courseTasks.slice(0, 4).map((task) => (
@@ -672,7 +672,7 @@ export default function CourseHubView({
                         {task.title}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono tabular-nums text-zinc-400 shrink-0">
+                    <span className="text-[10px] tabular-nums text-zinc-400 shrink-0">
                       {task.date}
                     </span>
                   </div>

@@ -290,7 +290,7 @@ export default function LiquidGlassSidebar({
                 </span>
 
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-white/[0.08] text-zinc-100 border border-white/20">
+                  <span className="px-2 py-0.5 text-[10px] tabular-nums rounded-full bg-white/[0.08] text-zinc-100 border border-white/20">
                     {item.badge}
                   </span>
                 )}
@@ -397,7 +397,7 @@ export default function LiquidGlassSidebar({
                                 </div>
 
                                 <div className="flex items-center gap-1 shrink-0">
-                                  <span className="text-[10px] font-mono text-zinc-500">
+                                  <span className="text-[10px] tabular-nums text-zinc-500">
                                     ({unfiled.length})
                                   </span>
                                   <button
@@ -551,7 +551,7 @@ export default function LiquidGlassSidebar({
                                 </div>
 
                                 <div className="flex items-center gap-1 shrink-0">
-                                  <span className="text-[10px] font-mono text-zinc-500">
+                                  <span className="text-[10px] tabular-nums text-zinc-500">
                                     ({folderPages.length})
                                   </span>
                                   {folderPages.length > 0 && (
@@ -677,7 +677,7 @@ export default function LiquidGlassSidebar({
               <div className="flex items-center justify-between w-full">
                 <span>Trash</span>
                 {hasMounted && trashCount > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold shadow-[0_0_8px_rgba(244,63,94,0.2)]">
+                  <span className="px-2 py-0.5 text-[10px] tabular-nums bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold shadow-[0_0_8px_rgba(244,63,94,0.2)]">
                     {trashCount}
                   </span>
                 )}

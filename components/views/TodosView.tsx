@@ -192,7 +192,7 @@ export default function TodosView({
                 : "font-medium text-zinc-400 hover:text-white"
             }`}
           >
-            All <span className="opacity-70 font-mono text-[11px] ml-1">({quickTodos.length})</span>
+            All <span className="opacity-70 tabular-nums text-[11px] ml-1">({quickTodos.length})</span>
           </button>
           <button
             ref={setFilterItemRef("active")}
@@ -204,7 +204,7 @@ export default function TodosView({
                 : "font-medium text-zinc-400 hover:text-white"
             }`}
           >
-            Active <span className="opacity-70 font-mono text-[11px] ml-1">({incompleteTodosCount})</span>
+            Active <span className="opacity-70 tabular-nums text-[11px] ml-1">({incompleteTodosCount})</span>
           </button>
           <button
             ref={setFilterItemRef("completed")}
@@ -216,11 +216,11 @@ export default function TodosView({
                 : "font-medium text-zinc-400 hover:text-white"
             }`}
           >
-            Completed <span className="opacity-70 font-mono text-[11px] ml-1">({completedCount})</span>
+            Completed <span className="opacity-70 tabular-nums text-[11px] ml-1">({completedCount})</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-mono text-zinc-400">
+        <div className="flex items-center gap-3 text-xs tabular-nums text-zinc-400">
           <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
           <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
@@ -382,7 +382,7 @@ export default function TodosView({
                                       <span className="truncate">{page.title || "Untitled Note"}</span>
                                     </div>
                                     <span
-                                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                      className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded ${
                                         isPinned
                                           ? "bg-white/[0.08] text-zinc-100 font-bold"
                                           : "text-zinc-500"
@@ -425,7 +425,7 @@ export default function TodosView({
                 {/* Pinned Notes Inside the Task */}
                 {linkedNotes.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+                    <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-500 flex items-center gap-1">
                       <Pin className="w-3 h-3 text-zinc-300" />
                       Pinned Notes:
                     </span>

@@ -296,10 +296,10 @@ export default function GradesView({
               {/* Card 1: Targets */}
               <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Targets</span>
+                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Targets</span>
                   <Flame className="w-4 h-4 text-amber-400/70 group-hover:text-amber-400 transition" />
                 </div>
-                <div className="text-3xl font-extrabold text-white font-mono tracking-tight my-1">
+                <div className="text-3xl font-extrabold text-white tabular-nums tracking-tight my-1">
                   {totalExams}
                 </div>
                 <span className="text-[11px] text-zinc-400">Active registered modules</span>
@@ -308,10 +308,10 @@ export default function GradesView({
               {/* Card 2: Mastery */}
               <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-emerald-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Mastery</span>
+                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Mastery</span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-400/70 group-hover:text-emerald-400 transition" />
                 </div>
-                <div className="text-3xl font-extrabold text-emerald-400 font-mono tracking-tight my-1">
+                <div className="text-3xl font-extrabold text-emerald-400 tabular-nums tracking-tight my-1">
                   {completedTopics}<span className="text-lg text-zinc-500 font-normal">/{allTopics.length}</span>
                   <span className="text-xs text-zinc-400 font-sans ml-2 font-normal">({overallPercent}%)</span>
                 </div>
@@ -321,10 +321,10 @@ export default function GradesView({
               {/* Card 3: Confidence */}
               <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">Readiness</span>
+                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Readiness</span>
                   <TrendingUp className="w-4 h-4 text-zinc-300/70 group-hover:text-zinc-300 transition" />
                 </div>
-                <div className="text-3xl font-extrabold text-zinc-300 font-mono tracking-tight my-1">
+                <div className="text-3xl font-extrabold text-zinc-300 tabular-nums tracking-tight my-1">
                   {avgConf} <span className="text-xs text-zinc-500 font-sans font-normal">/ 5.0</span>
                 </div>
                 <span className="text-[11px] text-zinc-400">Self-assessed confidence avg</span>
@@ -333,7 +333,7 @@ export default function GradesView({
               {/* Card 4: Academic Performance */}
               <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase font-mono tracking-wider">
+                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">
                     {scale === "eu_ects"
                       ? "EU ECTS"
                       : scale === "austrian"
@@ -345,7 +345,7 @@ export default function GradesView({
                   <Award className="w-4 h-4 text-amber-400/70 group-hover:text-amber-400 transition" />
                 </div>
 
-                <div className="text-3xl font-extrabold text-amber-400 font-mono tracking-tight my-1 flex items-baseline gap-1.5">
+                <div className="text-3xl font-extrabold text-amber-400 tabular-nums tracking-tight my-1 flex items-baseline gap-1.5">
                   {weightedAvg !== null ? (
                     scale === "eu_ects" ? (
                       <>
@@ -502,7 +502,7 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
                           );
                         }}
-                        className="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-amber-400 w-auto min-w-[70px] max-w-[130px] outline-none backdrop-blur-md"
+                        className="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 text-xs tabular-nums font-bold text-amber-400 w-auto min-w-[70px] max-w-[130px] outline-none backdrop-blur-md"
                       />
                       <input
                         type="text"
@@ -523,7 +523,7 @@ export default function GradesView({
 
                     {/* Metadata Line */}
                     <div className="flex items-center gap-2.5 text-xs text-zinc-400 flex-wrap">
-                      <span className={`flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded-md border ${urgencyPill.color}`}>
+                      <span className={`flex items-center gap-1 tabular-nums text-[11px] px-2 py-0.5 rounded-md border ${urgencyPill.color}`}>
                         <Hourglass className="w-3 h-3" />
                         {urgencyPill.text}
                       </span>
@@ -559,7 +559,7 @@ export default function GradesView({
                   <div className="flex items-center gap-2 self-end md:self-center flex-wrap">
                     {/* ECTS Input */}
                     <div className="apple-liquid-pill flex items-center gap-1.5 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
-                      <span className="text-[10px] text-zinc-500 font-mono">ECTS</span>
+                      <span className="text-[10px] text-zinc-500 tabular-nums">ECTS</span>
                       <input
                         type="number"
                         step="0.5"
@@ -573,13 +573,13 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, ects: val } : x))
                           );
                         }}
-                        className="bg-transparent w-8 font-mono text-amber-400 outline-none text-right font-medium"
+                        className="bg-transparent w-8 tabular-nums text-amber-400 outline-none text-right font-medium"
                       />
                     </div>
 
                     {/* Grade Selector */}
                     <div className="apple-liquid-pill flex items-center gap-1.5 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
-                      <span className="text-[10px] text-zinc-500 font-mono">GRADE</span>
+                      <span className="text-[10px] text-zinc-500 tabular-nums">GRADE</span>
                       {scale === "eu_ects" ? (
                         <select
                           value={
@@ -604,7 +604,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: point } : x))
                             );
                           }}
-                          className="bg-transparent font-mono font-bold text-amber-400 outline-none cursor-pointer"
+                          className="bg-transparent tabular-nums font-bold text-amber-400 outline-none cursor-pointer"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
                           <option value="A" className="bg-zinc-950 text-white">A</option>
@@ -623,7 +623,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent font-mono font-bold text-amber-400 outline-none cursor-pointer"
+                          className="bg-transparent tabular-nums font-bold text-amber-400 outline-none cursor-pointer"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
                           <option value="1.0" className="bg-zinc-950 text-white">1 (Sehr gut)</option>
@@ -646,7 +646,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent w-10 font-mono text-amber-400 outline-none text-right font-medium"
+                          className="bg-transparent w-10 tabular-nums text-amber-400 outline-none text-right font-medium"
                         />
                       )}
                     </div>
@@ -731,7 +731,7 @@ export default function GradesView({
                   const flashcardMastery = totalLinked > 0 ? Math.round((masteredLinked / totalLinked) * 100) : null;
                   return (
                     <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 font-mono tabular-nums">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 tabular-nums">
                         <span>Revision Progress ({finishedCount}/{totalCount} topics)</span>
                         <div className="flex items-center gap-2.5">
                           {flashcardMastery !== null && (

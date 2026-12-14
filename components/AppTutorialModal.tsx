@@ -303,11 +303,11 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                <span className="text-[11px] tabular-nums uppercase tracking-wider text-amber-300">
                   {step.badge}
                 </span>
                 {step.shortcut && (
-                  <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-zinc-300">
+                  <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] tabular-nums text-zinc-300">
                     Shortcut: {formatShortcut(step.shortcut, isWindows)}
                   </span>
                 )}
@@ -379,7 +379,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
         {/* Footer Controls */}
         <div className="px-6 py-4 border-t border-white/10 bg-black/25 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-[11px] text-zinc-400">
-            <span className="hidden sm:inline-flex items-center gap-1 font-mono">
+            <span className="hidden sm:inline-flex items-center gap-1 tabular-nums">
               <Keyboard className="w-3.5 h-3.5 text-zinc-500" />
               <span>← / → to navigate</span>
             </span>

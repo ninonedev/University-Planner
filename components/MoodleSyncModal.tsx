@@ -129,7 +129,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
 
         {/* Drag & Drop Area */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-mono text-[var(--text-main)] uppercase">Drop .ics File Here</label>
+          <label className="text-[10px] tabular-nums text-[var(--text-main)] uppercase">Drop .ics File Here</label>
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -186,7 +186,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
 
         {/* URL Sync Input */}
         <div className="space-y-1.5 pt-1 border-t border-[#2A2A2E]">
-          <label className="text-[10px] font-mono text-[var(--text-main)] uppercase">Or Paste Webcal Feed Link</label>
+          <label className="text-[10px] tabular-nums text-[var(--text-main)] uppercase">Or Paste Webcal Feed Link</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -194,7 +194,7 @@ export default function MoodleSyncModal({ isOpen, onClose, onImportSuccess }: Mo
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleSyncFromUrl(); }}
-              className="flex-1 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] outline-none focus:border-blue-500 font-mono"
+              className="flex-1 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl px-3 py-2 text-xs text-[var(--text-main)] outline-none focus:border-blue-500 tabular-nums"
             />
             <button
               onClick={handleSyncFromUrl}

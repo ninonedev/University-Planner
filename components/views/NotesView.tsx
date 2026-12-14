@@ -496,7 +496,7 @@ export default function NotesView({
       {/* Top Header Card */}
       <header className="lg-tilt-card p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-          <span className="text-[10px] font-mono font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
+          <span className="text-[10px] tabular-nums font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
           <span className="text-xs text-white/20 shrink-0">/</span>
           <span
             title={activePage?.title || "Untitled Page"}
@@ -615,7 +615,7 @@ export default function NotesView({
                       style={{ transformOrigin: "top left" }}
                       className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
                     >
-                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                      <div className="px-2.5 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-500">
                         Move to Folder
                       </div>
                       <div className="max-h-56 overflow-y-auto custom-scrollbar space-y-0.5 mt-0.5">
@@ -687,7 +687,7 @@ export default function NotesView({
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setColorMenuOpen(false)} />
                       <div className="absolute left-0 mt-2 w-56 rounded-2xl apple-liquid-panel shadow-2xl p-2.5 z-50 backdrop-blur-2xl motion-pop-origin border border-white/10">
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold px-1.5 mb-2">
+                        <div className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-bold px-1.5 mb-2">
                           Accent Color
                         </div>
                         <div className="grid grid-cols-4 gap-1.5">
@@ -708,7 +708,7 @@ export default function NotesView({
                               className="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-white/10 transition cursor-pointer group"
                             >
                               <span className={`w-5 h-5 rounded-full ${swatch.bg} shadow-md group-hover:scale-110 transition-transform ${currentColor === swatch.name ? "ring-2 ring-white" : ""}`} />
-                              <span className="text-[9px] font-mono text-zinc-400 group-hover:text-white capitalize">{swatch.name}</span>
+                              <span className="text-[9px] tabular-nums text-zinc-400 group-hover:text-white capitalize">{swatch.name}</span>
                             </button>
                           ))}
                         </div>
@@ -752,7 +752,7 @@ export default function NotesView({
                       style={{ transformOrigin: "top left" }}
                       className="absolute left-0 top-full mt-2 w-64 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
                     >
-                      <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                      <div className="px-2.5 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-500">
                         Link to Course / Task
                       </div>
                       <div className="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5 mt-0.5">
@@ -793,7 +793,7 @@ export default function NotesView({
                             >
                               <span className="flex items-center gap-2 truncate min-w-0">
                                 {t.course && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/12 text-[10px] font-mono text-amber-300 shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/12 text-[10px] tabular-nums text-amber-300 shrink-0">
                                     {t.course}
                                   </span>
                                 )}
@@ -952,7 +952,7 @@ export default function NotesView({
 
               {/* Word count & Reading stats */}
               {showWordCountHUD && (
-                <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 select-none ml-auto">
+                <div className="flex items-center gap-2 text-[11px] tabular-nums text-zinc-400 select-none ml-auto">
                   <span>{wordCount} {wordCount === 1 ? "word" : "words"}</span>
                   <span>·</span>
                   <span>{readTime}</span>
@@ -1035,7 +1035,7 @@ export default function NotesView({
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-2 font-bold">Table of Contents</span>
+                    <span className="text-[10px] tabular-nums tracking-wider text-zinc-400 uppercase px-2 font-bold">Table of Contents</span>
                     {outline.map((heading, i) => (
                       <div
                         key={i}
@@ -1050,7 +1050,7 @@ export default function NotesView({
                 )
               ) : (
                 <div className="space-y-3">
-                  <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-1 font-bold">Linked Academic Material</span>
+                  <span className="text-[10px] tabular-nums tracking-wider text-zinc-400 uppercase px-1 font-bold">Linked Academic Material</span>
 
                   {linkedTask ? (
                     <div className="lg-tilt-card apple-liquid-glass p-3 rounded-2xl border border-white/12 bg-white/[0.06] space-y-1">
@@ -1069,7 +1069,7 @@ export default function NotesView({
 
                   {linkedBooks.length > 0 && (
                     <div className="space-y-2 pt-1">
-                      <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase px-1 font-bold">
+                      <span className="text-[10px] tabular-nums tracking-wider text-zinc-400 uppercase px-1 font-bold">
                         Attached PDFs ({linkedBooks.length})
                       </span>
                       {linkedBooks.map((book) => (
@@ -1223,7 +1223,7 @@ export default function NotesView({
                     return (
                       <div className="pt-2 border-t border-white/10 space-y-2">
                         <div className="flex items-center justify-between gap-1 px-1">
-                          <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase font-bold">
+                          <span className="text-[10px] tabular-nums tracking-wider text-zinc-400 uppercase font-bold">
                             Course Library
                           </span>
                           {activeNoteSubjectName && (

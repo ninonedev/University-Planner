@@ -402,7 +402,7 @@ export default function PlannerView({
                     {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
                   </button>
                 </span>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
                   {todayBriefing.isToday
                     ? todayBriefing.minsUntil <= 0
                       ? "In progress"
@@ -412,7 +412,7 @@ export default function PlannerView({
                     : `${todayBriefing.nextClass.dateStr} · ${todayBriefing.nextClass.startTime}`}
                 </span>
                 {todayBriefing.nextClass.room && (
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                  <span className="inline-flex items-center gap-1 tabular-nums text-[11px] text-zinc-400">
                     <MapPin className="w-3 h-3 text-amber-400" />
                     {todayBriefing.nextClass.room}
                   </span>
@@ -422,11 +422,11 @@ export default function PlannerView({
               <span className="text-zinc-300">No upcoming classes in calendar.</span>
             )}
             {todayBriefing.dueTodayCount > 0 ? (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
+              <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
                 {todayBriefing.dueTodayCount} due today
               </span>
             ) : todayBriefing.openTasksCount > 0 ? (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-zinc-300">
+              <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-zinc-300">
                 {todayBriefing.openTasksCount} open task{todayBriefing.openTasksCount === 1 ? "" : "s"}
               </span>
             ) : null}
@@ -495,7 +495,7 @@ export default function PlannerView({
             >
               <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>{MONTH_NAMES[selectedDate.getMonth()]}</span>
-              <span className="font-mono text-zinc-400">{selectedDate.getFullYear()}</span>
+              <span className="tabular-nums text-zinc-400">{selectedDate.getFullYear()}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${
                   openPicker === "monthYear" ? "rotate-180 text-emerald-300" : ""
@@ -506,7 +506,7 @@ export default function PlannerView({
             {openPicker === "monthYear" && (
               <div className="absolute left-0 mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl z-50">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                  <span className="text-[11px] tabular-nums uppercase tracking-wider text-zinc-400">
                     Jump to Period
                   </span>
                   <button
@@ -534,7 +534,7 @@ export default function PlannerView({
                           d.setFullYear(yr);
                           setSelectedDate(d);
                         }}
-                        className={`px-2.5 py-1 rounded-xl text-xs font-mono font-semibold transition cursor-pointer shrink-0 ${
+                        className={`px-2.5 py-1 rounded-xl text-xs tabular-nums font-semibold transition cursor-pointer shrink-0 ${
                           active
                             ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/40"
                             : "bg-white/[0.04] hover:bg-white/10 text-zinc-400 hover:text-white border border-white/5"
@@ -626,7 +626,7 @@ export default function PlannerView({
                         setCourseFilter(c);
                         setOpenPicker(null);
                       }}
-                      className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-mono transition cursor-pointer ${
+                      className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs tabular-nums transition cursor-pointer ${
                         active
                           ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 font-semibold"
                           : "text-zinc-300 hover:bg-white/10 hover:text-white"
@@ -723,7 +723,7 @@ export default function PlannerView({
             placeholder="Course tag (e.g. CHEM101)"
             value={newCourse}
             onChange={(e) => setNewCourse(e.target.value)}
-            className="lg-tilt-card apple-liquid-glass md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 font-mono"
+            className="lg-tilt-card apple-liquid-glass md:w-44 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/20 tabular-nums"
           />
 
           <div ref={taskDatePickerRef} className="relative">
@@ -736,7 +736,7 @@ export default function PlannerView({
                 }
                 setOpenPicker((prev) => (prev === "taskDate" ? null : "taskDate"));
               }}
-              className={`flex items-center justify-between gap-2 w-full md:w-40 px-3.5 py-2 rounded-2xl border text-xs font-mono transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
+              className={`flex items-center justify-between gap-2 w-full md:w-40 px-3.5 py-2 rounded-2xl border text-xs tabular-nums transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
                 openPicker === "taskDate"
                   ? "bg-white/10 border-emerald-400/45 text-white shadow-[0_0_18px_rgba(16,185,129,0.18)]"
                   : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-zinc-200"
@@ -770,7 +770,7 @@ export default function PlannerView({
                   </button>
                   <span className="text-xs font-semibold text-white tracking-wide">
                     {MONTH_NAMES[taskCalendarMonth.getMonth()]}{" "}
-                    <span className="font-mono text-zinc-400">
+                    <span className="tabular-nums text-zinc-400">
                       {taskCalendarMonth.getFullYear()}
                     </span>
                   </span>
@@ -819,7 +819,7 @@ export default function PlannerView({
                   {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((wd) => (
                     <span
                       key={wd}
-                      className="text-[10px] font-mono uppercase text-zinc-500 py-0.5"
+                      className="text-[10px] tabular-nums uppercase text-zinc-500 py-0.5"
                     >
                       {wd}
                     </span>
@@ -839,7 +839,7 @@ export default function PlannerView({
                           setNewTaskDate(dateStr);
                           setOpenPicker(null);
                         }}
-                        className={`h-8 rounded-xl text-xs font-mono transition cursor-pointer flex items-center justify-center ${
+                        className={`h-8 rounded-xl text-xs tabular-nums transition cursor-pointer flex items-center justify-center ${
                           isSelected
                             ? "bg-emerald-600 text-white font-bold shadow-[0_0_14px_rgba(16,185,129,0.45)]"
                             : isToday
@@ -918,7 +918,7 @@ export default function PlannerView({
         <div className="rounded-3xl apple-liquid-panel shadow-xl overflow-hidden p-4 sm:p-5">
           <div className="grid grid-cols-7 gap-2 pb-3 mb-2 border-b border-white/10 text-center">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
-              <span key={dayName} className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+              <span key={dayName} className="text-[11px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                 {dayName}
               </span>
             ))}
@@ -965,14 +965,14 @@ export default function PlannerView({
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-xs font-mono font-bold ${
+                      className={`text-xs tabular-nums font-bold ${
                         isToday ? "text-emerald-400 font-extrabold" : "text-zinc-400"
                       }`}
                     >
                       {d.getDate()}
                     </span>
                     {dayTasks.length > 0 && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/5 text-zinc-400 border border-white/5">
+                      <span className="text-[10px] tabular-nums px-1.5 py-0.2 rounded-md bg-white/5 text-zinc-400 border border-white/5">
                         {dayTasks.length}
                       </span>
                     )}
@@ -1007,7 +1007,7 @@ export default function PlannerView({
                       </div>
                     ))}
                     {dayTasks.length > 3 && (
-                      <div className="text-[10px] text-zinc-500 font-mono text-center">
+                      <div className="text-[10px] text-zinc-500 tabular-nums text-center">
                         +{dayTasks.length - 3} more
                       </div>
                     )}
@@ -1064,10 +1064,10 @@ export default function PlannerView({
                 }`}
               >
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-                  <h3 className={`text-xs font-mono uppercase font-bold tracking-wider ${colColor}`}>
+                  <h3 className={`text-xs tabular-nums uppercase font-bold tracking-wider ${colColor}`}>
                     {colPriority} Priority
                   </h3>
-                  <span className="text-xs font-mono text-zinc-400 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
+                  <span className="text-xs tabular-nums text-zinc-400 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
                     {colTasks.length}
                   </span>
                 </div>
@@ -1136,13 +1136,13 @@ export default function PlannerView({
                                       e.stopPropagation();
                                       onOpenCourseHub?.(task.course);
                                     }}
-                                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.08] hover:bg-white/[0.08] text-amber-300 border border-white/20 transition cursor-pointer"
+                                    className="px-2 py-0.5 rounded-md text-[10px] tabular-nums bg-white/[0.08] hover:bg-white/[0.08] text-amber-300 border border-white/20 transition cursor-pointer"
                                     title="Open in Course Hub"
                                   >
                                     {task.course}
                                   </button>
                                 )}
-                                <span className="text-[11px] font-mono text-zinc-400">
+                                <span className="text-[11px] tabular-nums text-zinc-400">
                                   {task.date}
                                 </span>
                               </div>
@@ -1209,7 +1209,7 @@ export default function PlannerView({
               <List className="w-4 h-4 text-emerald-400" />
               All Scheduled Events & Tasks
             </h3>
-            <span className="text-xs font-mono text-zinc-400">
+            <span className="text-xs tabular-nums text-zinc-400">
               {visibleTasks.length} Total
             </span>
           </div>
@@ -1263,11 +1263,11 @@ export default function PlannerView({
                         </span>
                         <div className="flex items-center gap-2 mt-1">
                           {task.course && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.08] text-amber-300 border border-white/20">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] tabular-nums bg-white/[0.08] text-amber-300 border border-white/20">
                               {task.course}
                             </span>
                           )}
-                          <span className="text-[11px] font-mono text-zinc-400">
+                          <span className="text-[11px] tabular-nums text-zinc-400">
                             {task.date}
                           </span>
                         </div>
@@ -1276,7 +1276,7 @@ export default function PlannerView({
 
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`px-2 py-0.5 rounded-lg border text-[10px] font-mono uppercase font-bold ${priorityBadge(
+                        className={`px-2 py-0.5 rounded-lg border text-[10px] tabular-nums uppercase font-bold ${priorityBadge(
                           task.priority
                         )}`}
                       >
@@ -1399,7 +1399,7 @@ export default function PlannerView({
                                           </span>
                                         </div>
                                         <span
-                                          className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                                          className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded ${
                                             isPinned
                                               ? "bg-white/[0.08] text-zinc-100 font-bold"
                                               : "text-zinc-500"
@@ -1436,14 +1436,14 @@ export default function PlannerView({
                                         <div className="truncate min-w-0">
                                           <div className="truncate">{book.name}</div>
                                           {book.folderId && (
-                                            <div className="text-[10px] text-zinc-500 font-mono">
+                                            <div className="text-[10px] text-zinc-500 tabular-nums">
                                               {book.folderId}
                                             </div>
                                           )}
                                         </div>
                                       </div>
                                       <span
-                                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                                        className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded shrink-0 ${
                                           isPinned
                                             ? "bg-white/[0.08] text-zinc-100 font-bold"
                                             : "text-zinc-500"
@@ -1474,7 +1474,7 @@ export default function PlannerView({
                   {/* Pinned Notes & Books Badges */}
                   {(linkedNotes.length > 0 || linkedBooks.length > 0) && (
                     <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.04]">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+                      <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-500 flex items-center gap-1">
                         <Pin className="w-3 h-3 text-zinc-300" />
                         Pinned:
                       </span>

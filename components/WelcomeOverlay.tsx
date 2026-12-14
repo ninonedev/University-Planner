@@ -161,7 +161,7 @@ export function WelcomeOverlay({
         <div className="space-y-1">
           <p
             suppressHydrationWarning
-            className="text-xs uppercase tracking-widest font-mono text-[var(--text-muted,#71717A)]"
+            className="text-xs uppercase tracking-wider tabular-nums text-[var(--text-muted,#71717A)]"
           >
             {getGreeting()}
             {userName ? `, ${userName}` : ""}
@@ -186,7 +186,7 @@ export function WelcomeOverlay({
       </div>
 
       {/* Subtle Skip Hint at Bottom */}
-      <div className="relative text-[10px] font-mono text-[var(--text-muted,#71717A)] opacity-60 tracking-wider">
+      <div className="relative text-[10px] tabular-nums text-[var(--text-muted,#71717A)] opacity-60 tracking-wider">
         Press <kbd className="px-1 py-0.5 rounded bg-[var(--bg-card,#18181B)] border border-[var(--border-color,#27272A)] text-[var(--text-main,#FAFAFA)] font-sans">Esc</kbd> or click anywhere to skip
       </div>
     </div>

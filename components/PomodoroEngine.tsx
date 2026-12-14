@@ -306,7 +306,7 @@ export default function PomodoroEngine({
         <div className="fixed bottom-6 right-6 z-[950] max-w-sm apple-liquid-panel rounded-2xl p-4 border border-white/15 shadow-2xl space-y-3 animate-in fade-in duration-150">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+              <div className="text-[10px] tabular-nums uppercase tracking-wider text-emerald-300">
                 Session Continuity
               </div>
               <div className="text-xs font-semibold text-white mt-0.5">
@@ -352,7 +352,7 @@ export default function PomodoroEngine({
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-amber-300">
+              <div className="text-[10px] tabular-nums uppercase tracking-wider text-amber-300">
                 Focus Block Wrap-Up · {reflectionPrompt.durationMinutes}m
               </div>
               <div className="text-xs font-semibold text-white mt-0.5 truncate max-w-[230px]">
@@ -372,7 +372,7 @@ export default function PomodoroEngine({
             onCompleteExamTopic &&
             uncompletedTopicsForCourse(reflectionPrompt.course).length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[10px] font-mono uppercase text-zinc-400">
+                <div className="text-[10px] tabular-nums uppercase text-zinc-400">
                   Mark Exam Topic Completed
                 </div>
                 <div className="max-h-24 overflow-y-auto space-y-1 pr-0.5">

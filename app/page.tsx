@@ -4174,7 +4174,7 @@ Active Content: ${activePage?.markdown || "None"}`;
               </button>
 
               {!isOnline && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-800 text-[11px] font-mono text-rose-300">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-800 text-[11px] tabular-nums text-rose-300">
                   <WifiOff className="w-3 h-3 text-rose-400" />
                   <span className="hidden sm:inline">Offline Mode</span>
                 </div>
@@ -4224,7 +4224,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 >
                   <Bell className="w-4 h-4 pointer-events-none" />
                   {unreadAlertsCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500/90 border border-rose-300/40 text-white text-[9px] font-mono font-bold flex items-center justify-center shadow-[0_2px_8px_rgba(244,63,94,0.5)] pointer-events-none">
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500/90 border border-rose-300/40 text-white text-[9px] tabular-nums font-bold flex items-center justify-center shadow-[0_2px_8px_rgba(244,63,94,0.5)] pointer-events-none">
                       {unreadAlertsCount}
                     </span>
                   )}
@@ -4246,7 +4246,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                         </div>
                         <span className="text-xs font-semibold text-white tracking-tight">Notifications</span>
                         {notifications.length > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-zinc-300">
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] tabular-nums text-zinc-300">
                             {notifications.length}
                           </span>
                         )}
@@ -4328,7 +4328,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                                     <span className={`text-xs font-semibold truncate ${notif.read ? "line-through text-zinc-400" : "text-white"}`}>
                                       {notif.title}
                                     </span>
-                                    <span className="text-[10px] text-zinc-400 font-mono tabular-nums shrink-0">
+                                    <span className="text-[10px] text-zinc-400 tabular-nums shrink-0">
                                       {notif.time}
                                     </span>
                                   </div>
@@ -4714,7 +4714,7 @@ Rules:
                   Evening Continuity Cutoff ({studyProfile?.calibration?.cutoffHour}:00)
                 </div>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Log <span className="text-amber-300 font-mono">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
+                  Log <span className="text-amber-300 tabular-nums">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
                 </p>
               </div>
               <button
@@ -4876,7 +4876,7 @@ Rules:
             {isHistoryViewOpen ? (
               <div className="flex-1 overflow-y-auto my-3 space-y-2 pr-1 custom-scrollbar text-xs relative z-10">
                 <div className="flex items-center justify-between px-1.5 py-1">
-                  <span className="text-[10px] font-mono font-semibold text-zinc-400 uppercase tracking-wider">
+                  <span className="text-[10px] tabular-nums font-semibold text-zinc-400 uppercase tracking-wider">
                     Saved Sessions ({chatSessions.length})
                   </span>
                 </div>
@@ -4953,7 +4953,7 @@ Rules:
                           : "apple-liquid-glass text-zinc-100 mr-2"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1.5 mb-1.5 text-[10px] font-mono text-zinc-400">
+                      <div className="flex items-center justify-between gap-1.5 mb-1.5 text-[10px] tabular-nums text-zinc-400">
                         <div className="flex items-center gap-1.5">
                           {msg.role === "user" ? (
                             <User className="w-3 h-3 text-amber-300" />
@@ -5035,7 +5035,7 @@ Rules:
               <div className="flex-1 pr-2 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-white truncate">{activeBanner.title}</span>
-                  <span className="text-[10px] text-zinc-400 font-mono tabular-nums shrink-0">{activeBanner.time}</span>
+                  <span className="text-[10px] text-zinc-400 tabular-nums shrink-0">{activeBanner.time}</span>
                 </div>
                 <p className="text-[11px] text-zinc-300 mt-0.5 leading-snug">{activeBanner.body}</p>
               </div>
@@ -5077,7 +5077,7 @@ Rules:
 
             <div className="space-y-3">
               <div>
-                <label className="text-[11px] font-mono text-[#888] block mb-1">FOLDER NAME</label>
+                <label className="text-[11px] tabular-nums text-[#888] block mb-1">FOLDER NAME</label>
                 <input
                   type="text"
                   autoFocus
@@ -5090,7 +5090,7 @@ Rules:
               </div>
 
               <div>
-                <label className="text-[11px] font-mono text-[#888] block mb-2">FOLDER COLOR BADGE</label>
+                <label className="text-[11px] tabular-nums text-[#888] block mb-2">FOLDER COLOR BADGE</label>
                 <div className="grid grid-cols-7 gap-2">
                   {COLOR_SWATCHES.map((swatch) => (
                     <button
@@ -5173,7 +5173,7 @@ Rules:
                   className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-[#2A2A30] transition cursor-pointer"
                 >
                   <span className={`w-5 h-5 rounded-full ${swatch.bg} shadow-md`} />
-                  <span className="text-[10px] text-[var(--text-main)] font-mono capitalize">{swatch.name}</span>
+                  <span className="text-[10px] text-[var(--text-main)] tabular-nums capitalize">{swatch.name}</span>
                 </button>
               ))}
             </div>
@@ -5229,7 +5229,7 @@ Rules:
                           <GraduationCap className="w-3.5 h-3.5" />
                           <span>Semesters & Workspaces</span>
                         </div>
-                        <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-full tabular-nums">
                           {trashedWorkspaces.length}
                         </span>
                       </div>
@@ -5281,7 +5281,7 @@ Rules:
                           <Layers className="w-3.5 h-3.5" />
                           <span>Flashcard Decks</span>
                         </div>
-                        <span className="text-[10px] bg-white/[0.08] text-zinc-300 border border-white/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-white/[0.08] text-zinc-300 border border-white/20 px-1.5 py-0.5 rounded-full tabular-nums">
                           {trashedDecks.length}
                         </span>
                       </div>
@@ -5294,7 +5294,7 @@ Rules:
                             <div className="flex items-center gap-2.5 truncate">
                               <Layers className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                               <span className="truncate text-white font-medium">{deck.title}</span>
-                              <span className="text-[10px] text-[#71717A] font-mono">
+                              <span className="text-[10px] text-[#71717A] tabular-nums">
                                 ({deck.cards?.length || 0} {(deck.cards?.length || 0) === 1 ? "card" : "cards"})
                               </span>
                               {deck.course && (
@@ -5333,7 +5333,7 @@ Rules:
                           <Folder className="w-3.5 h-3.5" />
                           <span>Folders</span>
                         </div>
-                        <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-full tabular-nums">
                           {trashedFolders.length}
                         </span>
                       </div>
@@ -5348,7 +5348,7 @@ Rules:
                                 <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
                                 <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                                 <span className="truncate text-white font-medium">{folder.name}</span>
-                                <span className="text-[10px] text-[#71717A] font-mono">({noteCount} {noteCount === 1 ? "note" : "notes"})</span>
+                                <span className="text-[10px] text-[#71717A] tabular-nums">({noteCount} {noteCount === 1 ? "note" : "notes"})</span>
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
                                 <button
@@ -5381,7 +5381,7 @@ Rules:
                           <Calendar className="w-3.5 h-3.5" />
                           <span>Timetable Sessions</span>
                         </div>
-                        <span className="text-[10px] bg-white/[0.08] text-zinc-300 border border-white/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-white/[0.08] text-zinc-300 border border-white/20 px-1.5 py-0.5 rounded-full tabular-nums">
                           {trashedSessions.length}
                         </span>
                       </div>
@@ -5396,7 +5396,7 @@ Rules:
                                 </div>
                                 <div className="flex flex-col truncate">
                                   <span className="truncate text-white font-medium">{sTitle}</span>
-                                  <span className="text-[10px] text-[#71717A] font-mono">{session.dateStr} • {session.startTime} - {session.endTime}</span>
+                                  <span className="text-[10px] text-[#71717A] tabular-nums">{session.dateStr} • {session.startTime} - {session.endTime}</span>
                                 </div>
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
@@ -5430,7 +5430,7 @@ Rules:
                           <FileText className="w-3.5 h-3.5" />
                           <span>Notes</span>
                         </div>
-                        <span className="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-1.5 py-0.5 rounded-full font-mono">
+                        <span className="text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-1.5 py-0.5 rounded-full tabular-nums">
                           {trashedPages.filter((p) => !p.folderId || !trashedFolders.some((f) => f.id === p.folderId)).length}
                         </span>
                       </div>
@@ -5469,7 +5469,7 @@ Rules:
                   )}
                                   {trashedBooks.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-[10px] font-mono text-[#777] uppercase px-1">Books & PDFs ({trashedBooks.length})</span>
+                  <span className="text-[10px] tabular-nums text-[#777] uppercase px-1">Books & PDFs ({trashedBooks.length})</span>
                   <div className="space-y-1">
                     {trashedBooks.map((b) => (
                       <div
@@ -5516,7 +5516,7 @@ Rules:
 
               {trashedExams.length > 0 && (
                     <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-mono text-[#777] uppercase px-1">Trashed Exam Targets</span>
+                      <span className="text-[10px] tabular-nums text-[#777] uppercase px-1">Trashed Exam Targets</span>
                       {trashedExams.map((exam) => (
                         <div key={exam.id} className="lg-tilt-card flex items-center justify-between p-2.5 apple-liquid-glass rounded-2xl text-xs transition">
                           <div className="flex items-center gap-2 truncate">
@@ -5606,7 +5606,7 @@ Rules:
             </button>
 
             <div className="space-y-1.5 max-h-64 overflow-y-auto overflow-x-hidden pr-0.5">
-              <span className="text-[10px] font-mono text-[#777] uppercase px-1">Available Note Folders ({folders.length})</span>
+              <span className="text-[10px] tabular-nums text-[#777] uppercase px-1">Available Note Folders ({folders.length})</span>
               {folders.length === 0 ? (
                 <div className="p-4 text-center text-xs text-[#666]">No folders created yet. Click above to create one!</div>
               ) : (
@@ -5633,7 +5633,7 @@ Rules:
                         <span className={`w-2.5 h-2.5 rounded-full ${swatch.bg} shrink-0`} />
                         <Folder className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                         <span className="truncate font-medium">{f.name}</span>
-                        <span className="text-[10px] text-[#666] font-mono">({noteCount} notes)</span>
+                        <span className="text-[10px] text-[#666] tabular-nums">({noteCount} notes)</span>
                       </div>
                       {isSelected && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
                     </button>
@@ -5752,7 +5752,7 @@ Rules:
             <div className="space-y-4">
               {/* Source Type Segmented Pill */}
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                <label className="block text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                   Source Type
                 </label>
                 <div className="apple-liquid-glass grid grid-cols-2 p-1 rounded-2xl border border-white/10 shadow-inner">
@@ -5793,7 +5793,7 @@ Rules:
 
               {/* Source Item Dropdown */}
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                <label className="block text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                   {flashcardSourceType === "note" ? "Choose Target Note" : "Choose Course Book / Slides"}
                 </label>
                 {flashcardSourceType === "note" ? (
@@ -5829,7 +5829,7 @@ Rules:
 
               {/* Card Count Selector */}
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                <label className="block text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                   Number of Flashcards
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -5898,7 +5898,7 @@ Rules:
               <div className="flex items-center gap-2.5 min-w-0">
                 <Layers className="w-4 h-4 text-zinc-300 shrink-0" />
                 <h3 className="font-semibold text-base text-[var(--text-main)] truncate">{activeReviewDeck.title}</h3>
-                <span className="text-xs font-mono tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] shrink-0">
+                <span className="text-xs tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] shrink-0">
                   {reviewCardIndex + 1} / {activeReviewDeck.cards.length}
                 </span>
               </div>
@@ -5909,7 +5909,7 @@ Rules:
               onClick={() => setIsFlipped(!isFlipped)}
               className="lg-tilt-card min-h-[290px] md:min-h-[320px] p-8 md:p-10 rounded-2xl apple-liquid-glass hover:border-white/20 flex flex-col justify-between gap-6 cursor-pointer transition select-none text-center"
             >
-              <div className="text-[11px] font-mono tracking-wider text-zinc-400 uppercase">
+              <div className="text-[11px] tabular-nums tracking-wider text-zinc-400 uppercase">
                 {isFlipped ? "Answer" : "Question (Click to flip)"}
               </div>
               <div className="my-auto max-w-xl mx-auto text-base md:text-lg font-medium text-[var(--text-main)] leading-relaxed tracking-normal">
@@ -5917,7 +5917,7 @@ Rules:
                   ? activeReviewDeck.cards[reviewCardIndex]?.answer
                   : activeReviewDeck.cards[reviewCardIndex]?.question}
               </div>
-              <div className="text-[11px] text-zinc-500 font-mono">
+              <div className="text-[11px] text-zinc-500 tabular-nums">
                 {isFlipped ? "Rate your recall below" : "Click anywhere to reveal answer"}
               </div>
             </div>
@@ -5982,8 +5982,8 @@ Rules:
               <div className="space-y-4 overflow-y-auto overflow-x-hidden pr-0.5">
                 <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-mono text-[#777] uppercase block">Calculated Readiness</span>
-                    <span className="text-2xl font-bold text-[var(--text-main)] font-mono">{calculatedReadinessScore}% Prepared</span>
+                    <span className="text-[10px] tabular-nums text-[#777] uppercase block">Calculated Readiness</span>
+                    <span className="text-2xl font-bold text-[var(--text-main)] tabular-nums">{calculatedReadinessScore}% Prepared</span>
                   </div>
                   <div className={`px-3 py-1 rounded-full text-xs font-bold border ${
                     calculatedReadinessScore >= 80
@@ -6252,10 +6252,10 @@ Rules:
                     <div className="lg-tilt-card p-6 rounded-2xl apple-liquid-glass border border-white/10 relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
                       <div className="space-y-3 z-10 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-white/[0.08] text-amber-300 border border-white/20">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums tracking-wider uppercase bg-white/[0.08] text-amber-300 border border-white/20">
                             Workspace Ready
                           </span>
-                          <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-mono">
+                          <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 tabular-nums">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                             Local Vault Active
                           </span>
@@ -6290,19 +6290,19 @@ Rules:
                       <div className="text-xs font-semibold text-zinc-300 px-1">Study Metrics</div>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase font-mono text-zinc-400">Total Notes</div>
-                          <div className="text-xl font-bold text-white font-mono">{pages.length}</div>
+                          <div className="text-[10px] uppercase tabular-nums text-zinc-400">Total Notes</div>
+                          <div className="text-xl font-bold text-white tabular-nums">{pages.length}</div>
                           <div className="text-[10px] text-zinc-500">Lecture notes in vault</div>
                         </div>
 
                         <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase font-mono text-zinc-400">Scheduled Classes</div>
-                          <div className="text-xl font-bold text-amber-300 font-mono">{scheduleClasses.length}</div>
+                          <div className="text-[10px] uppercase tabular-nums text-zinc-400">Scheduled Classes</div>
+                          <div className="text-xl font-bold text-amber-300 tabular-nums">{scheduleClasses.length}</div>
                           <div className="text-[10px] text-zinc-500">Synced timetable sessions</div>
                         </div>
 
                         <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase font-mono text-zinc-400">Privacy & Storage</div>
+                          <div className="text-[10px] uppercase tabular-nums text-zinc-400">Privacy & Storage</div>
                           <div className="text-xl font-bold text-emerald-400">100% Local</div>
                           <div className="text-[10px] text-zinc-500">Zero cloud telemetry</div>
                         </div>
@@ -6763,7 +6763,7 @@ Rules:
                           value={aiApiKey}
                           onChange={(e) => setAiApiKey(e.target.value)}
                           placeholder="Enter your provider API key..."
-                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 font-mono text-xs shadow-inner"
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 tabular-nums text-xs shadow-inner"
                         />
                       </div>
 
@@ -6773,7 +6773,7 @@ Rules:
                           type="text"
                           value={aiModelName}
                           onChange={(e) => setAiModelName(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 font-mono text-xs shadow-inner"
+                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 tabular-nums text-xs shadow-inner"
                         />
                       </div>
 
@@ -6809,7 +6809,7 @@ Rules:
                       <div className="space-y-2.5 pt-1">
                         <div className="flex justify-between items-center">
                           <label className="font-medium text-[var(--text-main)] block">Creativity (Temperature)</label>
-                          <div className="flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-card)]">
+                          <div className="flex items-center gap-1.5 tabular-nums text-xs px-2 py-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-card)]">
                             <span className="text-zinc-300 font-semibold">{aiTemperature.toFixed(1)}</span>
                             <span className="text-[10px] text-[var(--text-muted)] border-l border-[var(--border-color)] pl-1.5 uppercase">
                               {aiTemperature <= 0.3 ? "Precise" : aiTemperature <= 0.8 ? "Balanced" : "Creative"}
@@ -6864,9 +6864,9 @@ Rules:
                         <span className="text-[var(--text-muted)]">
                           Status:{" "}
                           {aiApiKey.trim().length > 0 ? (
-                            <span className="text-emerald-400 font-mono font-medium">Active & Connected</span>
+                            <span className="text-emerald-400 tabular-nums font-medium">Active & Connected</span>
                           ) : (
-                            <span className="text-amber-400 font-mono font-medium">API Key Required</span>
+                            <span className="text-amber-400 tabular-nums font-medium">API Key Required</span>
                           )}
                         </span>
                         <button
@@ -6957,10 +6957,10 @@ Rules:
                       {/* 1. Workspace Navigation */}
                       <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-amber-300">
                             Workspace Navigation
                           </span>
-                          <span className="text-[10px] text-zinc-500 font-mono">10 Views</span>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">10 Views</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
                           <div className="flex items-center justify-between"><span>Course Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ 1", isWindows)}</kbd></div>
@@ -6979,10 +6979,10 @@ Rules:
                       {/* 2. Global & AI Tools */}
                       <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-emerald-300">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-emerald-300">
                             Global &amp; AI Tools
                           </span>
-                          <span className="text-[10px] text-zinc-500 font-mono">App-Wide</span>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">App-Wide</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
                           <div className="flex items-center justify-between"><span>Spotlight Command Hub</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ K", isWindows)}</kbd></div>
@@ -6997,10 +6997,10 @@ Rules:
                       {/* 3. Course Library & PDF Reader */}
                       <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-amber-300">
                             Course Library &amp; PDF Reader
                           </span>
-                          <span className="text-[10px] text-zinc-500 font-mono">Slide Viewer</span>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">Slide Viewer</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
                           <div className="flex items-center justify-between"><span>Search Text Inside PDF</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">{formatShortcut("⌘ F", isWindows)}</kbd></div>
@@ -7014,10 +7014,10 @@ Rules:
                       {/* 4. Modals & macOS Window Safety */}
                       <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-sky-300">
+                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-sky-300">
                             Modals &amp; macOS Window
                           </span>
-                          <span className="text-[10px] text-zinc-500 font-mono">Layered</span>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">Layered</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
                           <div className="flex items-center justify-between"><span>Close Modal or Overlay</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Esc</kbd></div>
@@ -7034,14 +7034,14 @@ Rules:
                     <div className="lg-tilt-card p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="font-bold text-white text-sm">Uni Planner — Open-Source Academic Workspace</div>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                           MIT Licensed · Local-First
                         </span>
                       </div>
                       <p className="text-zinc-300 leading-relaxed text-xs">
                         Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
                       </p>
-                      <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 font-mono">
+                      <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 tabular-nums">
                         <span>{"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0") + " (Desktop & Web)"}</span>
                         <span>·</span>
                         <span>Storage: On-Device IndexedDB + localStorage</span>
@@ -7051,35 +7051,35 @@ Rules:
                     {/* 1. Disclosure / Impressum (§ 25 MedienG / § 5 ECG) */}
                     <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="font-semibold text-white text-xs uppercase tracking-wider font-mono text-amber-300">
+                        <div className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-amber-300">
                           1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
                         </div>
-                        <span className="text-[10px] text-zinc-500 font-mono">EU / Austria</span>
+                        <span className="text-[10px] text-zinc-500 tabular-nums">EU / Austria</span>
                       </div>
                       <p className="text-[11px] text-zinc-400 leading-relaxed">
                         Information pursuant to Austrian Media Act (§ 25 MedienG) and E-Commerce Act (§ 5 ECG) for non-commercial open-source software distribution:
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <div className="text-[10px] font-mono uppercase text-zinc-400">Maintainer / Responsible</div>
+                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Maintainer / Responsible</div>
                           <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
                             Nino (ninonedev)
                           </div>
                         </div>
                         <div className="space-y-1">
-                          <div className="text-[10px] font-mono uppercase text-zinc-400">Location / Jurisdiction</div>
+                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Location / Jurisdiction</div>
                           <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
                             Linz, Austria
                           </div>
                         </div>
                         <div className="space-y-1">
-                          <div className="text-[10px] font-mono uppercase text-zinc-400">Contact Channel</div>
+                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Contact Channel</div>
                           <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
                             Via GitHub Issues / Repository Maintainer
                           </div>
                         </div>
                         <div className="space-y-1">
-                          <div className="text-[10px] font-mono uppercase text-zinc-400">Source Repository</div>
+                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Source Repository</div>
                           <a
                             href="https://github.com/ninonedev/University-Planner"
                             target="_blank"
@@ -7097,7 +7097,7 @@ Rules:
 
                     {/* 2. Privacy Policy & GDPR (DSGVO Art. 13) */}
                     <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
-                      <div className="font-semibold text-xs uppercase tracking-wider font-mono text-emerald-300">
+                      <div className="font-semibold text-xs uppercase tracking-wider tabular-nums text-emerald-300">
                         2. Local-First Privacy Notice (GDPR / DSGVO Art. 13)
                       </div>
                       <ul className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
@@ -7119,7 +7119,7 @@ Rules:
                     {/* 3. Disclaimer of Warranty & Limitation of Liability */}
                     <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <div className="font-semibold text-xs uppercase tracking-wider font-mono text-amber-300">
+                        <div className="font-semibold text-xs uppercase tracking-wider tabular-nums text-amber-300">
                           3. Disclaimer of Warranty &amp; Limitation of Liability
                         </div>
                         <button
@@ -7146,10 +7146,10 @@ Rules:
                     {/* 4. Third-Party Open-Source Software Notices */}
                     <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="font-semibold text-xs uppercase tracking-wider font-mono text-sky-300">
+                        <div className="font-semibold text-xs uppercase tracking-wider tabular-nums text-sky-300">
                           4. Third-Party Open-Source Licenses &amp; Attributions
                         </div>
-                        <span className="text-[10px] text-zinc-400 font-mono">Click to inspect text</span>
+                        <span className="text-[10px] text-zinc-400 tabular-nums">Click to inspect text</span>
                       </div>
                       <p className="text-[11px] text-zinc-400 leading-relaxed">
                         Uni Planner incorporates the following open-source libraries. Their respective copyright notices and permission terms apply:
@@ -7215,12 +7215,12 @@ Rules:
                                   <div className="text-xs font-semibold text-white truncate">{pkg.name}</div>
                                   <div className="text-[10px] text-zinc-400 truncate">{pkg.holder}</div>
                                 </div>
-                                <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-sky-300">
+                                <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] tabular-nums text-sky-300">
                                   {pkg.license}
                                 </span>
                               </button>
                               {isOpen && (
-                                <div className="px-3.5 py-2.5 border-t border-white/10 bg-black/40 text-[10px] font-mono text-zinc-300 leading-relaxed">
+                                <div className="px-3.5 py-2.5 border-t border-white/10 bg-black/40 text-[10px] tabular-nums text-zinc-300 leading-relaxed">
                                   {pkg.text}
                                 </div>
                               )}
@@ -7376,7 +7376,7 @@ Rules:
               <div className="space-y-4 overflow-y-auto flex-1 pr-1">
                 <div className="flex items-center justify-between bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)]">
                   <div>
-                    <span className="text-[10px] font-mono uppercase bg-[#2A2333] text-zinc-200 px-1.5 py-0.5 rounded font-bold mr-2">
+                    <span className="text-[10px] tabular-nums uppercase bg-[#2A2333] text-zinc-200 px-1.5 py-0.5 rounded font-bold mr-2">
                       {activeExamPlan.course}
                     </span>
                     <span className="text-xs font-semibold text-[var(--text-main)]">{activeExamPlan.title}</span>
@@ -7423,7 +7423,7 @@ Rules:
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#2A2333] text-zinc-200 font-bold">
+                              <span className="tabular-nums text-[10px] px-1.5 py-0.5 rounded bg-[#2A2333] text-zinc-200 font-bold">
                                 {item.course}
                               </span>
                               <span className="font-semibold text-[var(--text-main)]">{item.title}</span>
@@ -7432,15 +7432,15 @@ Rules:
                               <Clock className="w-3 h-3" />
                               <span>Date: {item.date}</span>
                               {linkedCount > 0 ? (
-                                <span className="text-zinc-300 font-mono">• {linkedCount} note{linkedCount > 1 ? "s" : ""} linked</span>
+                                <span className="text-zinc-300 tabular-nums">• {linkedCount} note{linkedCount > 1 ? "s" : ""} linked</span>
                               ) : (
-                                <span className="text-[#666] font-mono">• (Course scope fallback)</span>
+                                <span className="text-[#666] tabular-nums">• (Course scope fallback)</span>
                               )}
                             </div>
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className={`font-mono font-bold text-xs px-2.5 py-1 rounded-lg border ${
+                            <span className={`tabular-nums font-bold text-xs px-2.5 py-1 rounded-lg border ${
                               item.daysRemaining <= 1
                                 ? "bg-rose-950/80 text-rose-300 border-rose-800"
                                 : item.daysRemaining <= 5
@@ -7501,7 +7501,7 @@ Rules:
               <div className="flex items-center gap-2"><FileText className="w-4 h-4 text-zinc-300"/><h3 className="font-semibold text-sm text-[var(--text-main)]">Import Syllabus</h3></div>
               <button onClick={() => setIsSyllabusOpen(false)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
-            <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[var(--bg-card)] border border-[#333] rounded-lg p-3 text-xs text-[var(--text-main)] outline-none font-mono" />
+            <textarea rows={6} value={syllabusText} onChange={(e) => setSyllabusText(e.target.value)} placeholder="Paste syllabus text here..." className="w-full bg-[var(--bg-card)] border border-[#333] rounded-lg p-3 text-xs text-[var(--text-main)] outline-none tabular-nums" />
             <div className="flex justify-end gap-2">
               <button onClick={() => setIsSyllabusOpen(false)} className="px-3 py-1.5 rounded text-xs text-[#888] cursor-pointer">Cancel</button>
               <button onClick={handleExtractSyllabus} disabled={parsingSyllabus || !syllabusText.trim()} className={`px-3 py-1.5 btn-accent rounded text-xs font-semibold cursor-pointer`}>
@@ -7523,19 +7523,19 @@ Rules:
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-[var(--text-main)] block mb-1">Navigation</span>
-                <div className="flex justify-between"><span>Planner</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 1", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Notes</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 2", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Exam Readiness</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 3", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Analytics</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 4", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Tasks</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 5", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Planner</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 1", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Notes</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 2", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Exam Readiness</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 3", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Analytics</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 4", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Tasks</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ 5", isWindows)}</span></div>
               </div>
               <div className="p-3 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] space-y-2">
                 <span className="font-semibold text-[var(--text-main)] block mb-1">Tools & Palette</span>
-                <div className="flex justify-between"><span>Command Palette</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ K", isWindows)}</span></div>
-                <div className="flex justify-between"><span>New Note</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ N", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ \\", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ J", isWindows)}</span></div>
-                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="font-mono bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ /", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Command Palette</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ K", isWindows)}</span></div>
+                <div className="flex justify-between"><span>New Note</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ N", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Toggle Sidebar</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ \\", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Toggle AI Tutor</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ J", isWindows)}</span></div>
+                <div className="flex justify-between"><span>Shortcuts Hub</span><span className="tabular-nums bg-[var(--bg-card)] px-1.5 py-0.5 rounded text-[var(--text-main)]">{formatShortcut("⌘ /", isWindows)}</span></div>
               </div>
             </div>
             <div className="flex justify-end pt-1">

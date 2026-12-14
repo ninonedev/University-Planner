@@ -40,7 +40,7 @@ export default function DailyExecutionRing({
             {profile.avatarDataUrl ? (
               <img src={profile.avatarDataUrl} alt={profile.name} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-[10px] font-mono font-bold text-zinc-100">
+              <span className="text-[10px] tabular-nums font-bold text-zinc-100">
                 {getInitials(profile.name)}
               </span>
             )}
@@ -89,7 +89,7 @@ export default function DailyExecutionRing({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-[10px] font-mono font-bold text-zinc-100">
+              <span className="text-[10px] tabular-nums font-bold text-zinc-100">
                 {getInitials(profile.name)}
               </span>
             )}
@@ -134,7 +134,7 @@ export default function DailyExecutionRing({
             className="transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500"
           />
         </svg>
-        <span className="text-[11px] font-mono font-semibold tabular-nums">
+        <span className="text-[11px] font-semibold tabular-nums">
           {clamped}%
         </span>
       </button>

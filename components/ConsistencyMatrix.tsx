@@ -60,7 +60,7 @@ export default function ConsistencyMatrix({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="text-[11px] font-mono tabular-nums text-zinc-300 px-3 py-1 rounded-xl apple-liquid-glass min-w-[190px] text-right">
+          <div className="text-[11px] tabular-nums text-zinc-300 px-3 py-1 rounded-xl apple-liquid-glass min-w-[190px] text-right">
             {hovered ? (
               <span>
                 {hovered.date} · {hovered.minutes}m · {hovered.blocks}{" "}
@@ -95,7 +95,7 @@ export default function ConsistencyMatrix({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 pt-1">
+      <div className="flex items-center justify-between text-[10px] tabular-nums text-zinc-500 pt-1">
         <span>12 weeks ago</span>
         <div className="flex items-center gap-1.5">
           <span>Low</span>

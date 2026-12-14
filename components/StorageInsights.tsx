@@ -76,7 +76,7 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+            <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
               {storage ? `${storage.usedFormatted} / ${storage.quotaFormatted}` : "Calculating..."}
             </span>
             <button

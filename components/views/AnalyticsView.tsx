@@ -292,11 +292,11 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-white/[0.08] rounded-full blur-2xl group-hover:bg-white/[0.08] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-            <span className="uppercase tracking-wider font-mono text-[10px]">Study Time</span>
+            <span className="uppercase tracking-wider tabular-nums text-[10px]">Study Time</span>
             <Clock className="w-4 h-4 text-zinc-300" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold font-mono tracking-tight text-white">
+            <span className="text-3xl font-bold tabular-nums tracking-tight text-white">
               {currentStats.totalHours}
             </span>
             <span className="text-xs font-semibold text-zinc-400">hours</span>
@@ -310,11 +310,11 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-            <span className="uppercase tracking-wider font-mono text-[10px]">Pomodoro Blocks</span>
+            <span className="uppercase tracking-wider tabular-nums text-[10px]">Pomodoro Blocks</span>
             <Zap className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold font-mono tabular-nums tracking-tight text-white">
+            <span className="text-3xl font-bold tabular-nums tracking-tight text-white">
               {animatedBlocks}
             </span>
             <span className="text-xs font-semibold text-zinc-400">sprints</span>
@@ -326,16 +326,16 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-            <span className="uppercase tracking-wider font-mono text-[10px]">Study Streak</span>
+            <span className="uppercase tracking-wider tabular-nums text-[10px]">Study Streak</span>
             <Flame className="w-4 h-4 text-amber-400" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold font-mono tabular-nums tracking-tight text-amber-300">
+            <span className="text-3xl font-bold tabular-nums tracking-tight text-amber-300">
               {animatedStreak}
             </span>
             <span className="text-xs font-semibold text-zinc-400">days</span>
           </div>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-amber-200/80">
+          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] tabular-nums text-amber-200/80">
             <span>Best Streak:</span>
             <span className="font-semibold text-amber-300">
               {bestStreakDays} {bestStreakDays === 1 ? "day" : "days"}
@@ -348,11 +348,11 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         <div className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-white/[0.08] rounded-full blur-2xl group-hover:bg-white/[0.08] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-            <span className="uppercase tracking-wider font-mono text-[10px]">Average Session</span>
+            <span className="uppercase tracking-wider tabular-nums text-[10px]">Average Session</span>
             <Target className="w-4 h-4 text-zinc-200" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold font-mono tracking-tight text-white">
+            <span className="text-3xl font-bold tabular-nums tracking-tight text-white">
               {studySessions.length > 0
                 ? Math.round(
                     studySessions.reduce((acc, s) => acc + s.durationMinutes, 0) /
@@ -376,7 +376,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                 <Calendar className="w-4 h-4 text-zinc-300" />
                 7-Day Study Rhythm
               </h3>
-              <span className="text-[11px] text-zinc-400 font-mono">
+              <span className="text-[11px] text-zinc-400 tabular-nums">
                 {last7Days.reduce((a, b) => a + b.minutes, 0)}m past week
               </span>
             </div>
@@ -390,7 +390,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
               const heightPct = day.minutes > 0 ? Math.max(16, (day.minutes / maxDayMinutes) * 100) : 6;
               return (
                 <div key={day.date} className="flex flex-col items-center h-full justify-end gap-2 group">
-                  <span className="text-[10px] font-mono font-medium text-zinc-400 group-hover:text-amber-300 transition-colors">
+                  <span className="text-[10px] tabular-nums font-medium text-zinc-400 group-hover:text-amber-300 transition-colors">
                     {day.minutes > 0 ? `${day.minutes}m` : "-"}
                   </span>
                   <div className="apple-liquid-glass w-full rounded-xl h-full flex items-end p-1 border border-white/5 overflow-hidden shadow-inner">
@@ -406,7 +406,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                     />
                   </div>
                   <span
-                    className={`text-[10px] font-mono tracking-tight uppercase ${
+                    className={`text-[10px] tabular-nums tracking-tight uppercase ${
                       day.isToday ? "text-zinc-300 font-bold" : "text-zinc-500"
                     }`}
                   >
@@ -426,7 +426,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                 <BookOpen className="w-4 h-4 text-cyan-400" />
                 Course Time Allocation
               </h3>
-              <span className="text-[11px] text-zinc-400 font-mono">
+              <span className="text-[11px] text-zinc-400 tabular-nums">
                 {currentStats.courseBreakdown.length} Active Courses
               </span>
             </div>
@@ -457,13 +457,13 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                     <div className="flex justify-between items-center text-xs">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`px-2.5 py-0.5 rounded-lg border text-[10px] font-mono font-semibold uppercase ${palette.badge} ${palette.text}`}
+                          className={`px-2.5 py-0.5 rounded-lg border text-[10px] tabular-nums font-semibold uppercase ${palette.badge} ${palette.text}`}
                         >
                           {item.course}
                         </span>
                         <span className="text-[11px] text-zinc-400">{pct}%</span>
                       </div>
-                      <span className="font-mono text-zinc-300 font-medium">
+                      <span className="tabular-nums text-zinc-300 font-medium">
                         {item.hours}h <span className="text-zinc-500 text-[11px]">({item.minutes}m)</span>
                       </span>
                     </div>
@@ -520,7 +520,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                       <span className="text-xs font-semibold text-white truncate" title={item.title}>
                         {item.title}
                       </span>
-                      <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg border shrink-0 ${badgeClass}`}>
+                      <span className={`text-[10px] tabular-nums font-semibold px-2 py-0.5 rounded-lg border shrink-0 ${badgeClass}`}>
                         {item.status}
                       </span>
                     </div>
@@ -530,7 +530,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                         style={{ width: `${Math.max(4, item.readinessPct)}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-zinc-400">
+                    <div className="flex items-center justify-between text-[10px] tabular-nums text-zinc-400">
                       <span>{item.readinessPct}% ready · {item.completedTopics}/{item.totalTopics} topics</span>
                       <span>{item.daysRemaining === 0 ? "Today" : `${item.daysRemaining}d left`}</span>
                     </div>
@@ -549,7 +549,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             Recent Focus Blocks Log
           </h3>
-          <span className="text-[11px] text-zinc-400 font-mono">
+          <span className="text-[11px] text-zinc-400 tabular-nums">
             Showing latest {Math.min(8, studySessions.length)} of {studySessions.length} sessions
           </span>
         </div>
@@ -566,8 +566,8 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                 className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-zinc-400">{session.date}</span>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                  <span className="text-[10px] tabular-nums text-zinc-400">{session.date}</span>
+                  <span className="text-[10px] tabular-nums font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                     +{session.durationMinutes}m
                   </span>
                 </div>

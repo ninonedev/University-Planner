@@ -150,7 +150,7 @@ export default function PomodoroTimer({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+              <label className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                 Focus Duration
               </label>
               <div className="relative">
@@ -172,7 +172,7 @@ export default function PomodoroTimer({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+              <label className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                 Break Duration
               </label>
               <div className="relative">
@@ -195,10 +195,10 @@ export default function PomodoroTimer({
 
       {/* Main Countdown Display */}
       <div className="flex flex-col items-center">
-        <div className="text-6xl sm:text-7xl font-light tracking-tight font-mono text-white tabular-nums drop-shadow-md select-none">
+        <div className="text-6xl sm:text-7xl font-light tracking-tight text-white tabular-nums drop-shadow-md select-none">
           {timeFormatted}
         </div>
-        <div className="text-[10px] font-mono tracking-widest uppercase text-zinc-400 mt-2 flex items-center gap-1.5">
+        <div className="text-[10px] tabular-nums tracking-wider uppercase text-zinc-400 mt-2 flex items-center gap-1.5">
           <span
             className={`w-2 h-2 rounded-full ${
               timerRunning

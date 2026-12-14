@@ -153,10 +153,10 @@ export default function FlashcardsWorkspace({
           }}
           className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
         >
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Decks
           </span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold tabular-nums text-white mt-1.5 block tracking-tight">
             {animatedDecksCount}
           </span>
         </div>
@@ -168,18 +168,18 @@ export default function FlashcardsWorkspace({
           }}
           className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
         >
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Total Flashcards
           </span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold tabular-nums text-white mt-1.5 block tracking-tight">
             {animatedTotalCards}
           </span>
         </div>
         <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Due Today
           </span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-amber-300 mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold tabular-nums text-amber-300 mt-1.5 block tracking-tight">
             {decks.reduce((acc, d) => acc + (d.cards || []).filter((c) => !c.nextReviewDate || new Date(c.nextReviewDate).getTime() <= Date.now()).length, 0)}
           </span>
         </div>
@@ -309,7 +309,7 @@ export default function FlashcardsWorkspace({
                         {deck.course}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-zinc-400 font-mono">General</span>
+                      <span className="text-[10px] text-zinc-400 tabular-nums">General</span>
                     )}
 
                     {onDeleteDeck && (
@@ -327,16 +327,16 @@ export default function FlashcardsWorkspace({
                     {deck.title}
                   </h4>
                   <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                    <span className="text-[11px] text-zinc-400 font-mono tabular-nums">
+                    <span className="text-[11px] text-zinc-400 tabular-nums">
                       {cardCount} {cardCount === 1 ? "card" : "cards"}
                     </span>
                     {cardCount > 0 && (
                       dueCount > 0 ? (
-                        <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-white border border-amber-400/30">
+                        <span className="text-[10px] tabular-nums font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-white border border-amber-400/30">
                           {dueCount} due today
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                        <span className="text-[10px] tabular-nums font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                           All caught up ({masteredCount}/{cardCount} mastered)
                         </span>
                       )
@@ -380,7 +380,7 @@ export default function FlashcardsWorkspace({
                 <h3 className="text-sm font-bold text-white">
                   Manage Cards: {activeDeck.title}
                 </h3>
-                <p className="text-[11px] text-zinc-400 font-mono mt-0.5">
+                <p className="text-[11px] text-zinc-400 tabular-nums mt-0.5">
                   {activeDeck.cards?.length || 0} total cards in this deck
                 </p>
               </div>
@@ -433,7 +433,7 @@ export default function FlashcardsWorkspace({
 
               {/* Existing Cards List */}
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block font-mono">
+                <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block tabular-nums">
                   Current Cards ({activeDeck.cards?.length || 0})
                 </span>
 
@@ -450,11 +450,11 @@ export default function FlashcardsWorkspace({
                       >
                         <div className="space-y-1 flex-1 min-w-0">
                           <p className="font-medium text-white leading-snug">
-                            <span className="text-[10px] font-mono text-white mr-1.5">Q:</span>
+                            <span className="text-[10px] tabular-nums text-white mr-1.5">Q:</span>
                             {card.question}
                           </p>
                           <p className="text-zinc-400 text-[11px] leading-snug">
-                            <span className="text-[10px] font-mono text-emerald-400 mr-1.5">A:</span>
+                            <span className="text-[10px] tabular-nums text-emerald-400 mr-1.5">A:</span>
                             {card.answer}
                           </p>
                         </div>

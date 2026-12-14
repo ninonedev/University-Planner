@@ -636,7 +636,7 @@ export default function TimetableView({
             </button>
 
             <div className="px-3 py-0.5 flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-amber-300 bg-white/[0.08] px-2.5 py-0.5 rounded-lg border border-white/20">
+              <span className="tabular-nums text-xs font-bold text-amber-300 bg-white/[0.08] px-2.5 py-0.5 rounded-lg border border-white/20">
                 KW {calendarWeek}
               </span>
               <span className="text-xs font-medium text-zinc-300 hidden sm:inline">
@@ -692,7 +692,7 @@ export default function TimetableView({
                 <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Smart Gaps</span>
                 {smartStudyGaps.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-[10px] font-mono text-emerald-200">
+                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-[10px] tabular-nums text-emerald-200">
                     {smartStudyGaps.length}
                   </span>
                 )}
@@ -778,7 +778,7 @@ export default function TimetableView({
                               }`}
                             >
                               <span>{tab.label}</span>
-                              <span className="font-mono opacity-75">({count})</span>
+                              <span className="tabular-nums opacity-75">({count})</span>
                             </button>
                           );
                         })}
@@ -814,7 +814,7 @@ export default function TimetableView({
                                   >
                                     <div className="min-w-0">
                                       <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
-                                        <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-emerald-300 shrink-0">
+                                        <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] tabular-nums text-emerald-300 shrink-0">
                                           KW{gap.weekNumber}
                                         </span>
                                         <span className="truncate">
@@ -943,7 +943,7 @@ export default function TimetableView({
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className={`text-[9.5px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-lg border ${
+                  className={`text-[9.5px] tabular-nums uppercase tracking-wider font-bold px-2 py-0.5 rounded-lg border ${
                     liveStatus.type === "active"
                       ? "border-white/20 bg-white/[0.08] text-amber-300"
                       : "border-amber-400/40 bg-amber-500/20 text-amber-300"
@@ -956,7 +956,7 @@ export default function TimetableView({
                   {liveStatus.timeLabel}
                 </span>
 
-                <span className="text-[11px] text-zinc-400 font-mono">
+                <span className="text-[11px] text-zinc-400 tabular-nums">
                   ({liveStatus.session.startTime} – {liveStatus.session.endTime})
                 </span>
               </div>
@@ -1013,7 +1013,7 @@ export default function TimetableView({
                 : "64px repeat(5, minmax(0, 1fr))",
             }}
           >
-            <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider flex items-center justify-center font-bold">
+            <div className="text-[10px] tabular-nums text-zinc-400 uppercase tracking-wider flex items-center justify-center font-bold">
               TIME
             </div>
             {weekDays.map((dayDate, i) => {
@@ -1035,7 +1035,7 @@ export default function TimetableView({
                 >
                   <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
                   <div
-                    className={`text-[10px] font-mono mt-0.5 ${
+                    className={`text-[10px] tabular-nums mt-0.5 ${
                       isToday ? "text-amber-300 font-semibold" : "text-zinc-400"
                     }`}
                   >
@@ -1073,7 +1073,7 @@ export default function TimetableView({
                   return (
                     <div
                       key={timeLabel}
-                      className={`absolute text-[10px] font-mono text-zinc-400 font-medium right-2 select-none ${
+                      className={`absolute text-[10px] tabular-nums text-zinc-400 font-medium right-2 select-none ${
                         isFirst
                           ? "top-1"
                           : isLast
@@ -1193,11 +1193,11 @@ export default function TimetableView({
                         >
                           <div className="flex items-center justify-between gap-1 leading-none mb-1">
                             <span
-                              className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-lg border truncate max-w-[95px] shadow-sm ${theme.badgeBg}`}
+                              className={`text-[9px] tabular-nums font-bold px-2 py-0.5 rounded-lg border truncate max-w-[95px] shadow-sm ${theme.badgeBg}`}
                             >
                               {cls.courseCodeId || cls.course}
                             </span>
-                            <span className="text-[9.5px] font-mono text-zinc-300 font-semibold drop-shadow-sm">
+                            <span className="text-[9.5px] tabular-nums text-zinc-300 font-semibold drop-shadow-sm">
                               {formatTimeString(cls.startTime, timeFormat)}–{formatTimeString(cls.endTime, timeFormat)}
                             </span>
                           </div>
@@ -1238,7 +1238,7 @@ export default function TimetableView({
                   className="apple-liquid-panel rounded-3xl max-w-md text-white w-full p-6 shadow-2xl space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <span className="text-xs font-bold tracking-widest text-zinc-400 uppercase font-mono">
+                    <span className="text-xs font-bold tracking-wider text-zinc-400 uppercase tabular-nums">
                       Course Date Information
                     </span>
                     <button
@@ -1257,7 +1257,7 @@ export default function TimetableView({
                     </div>
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-zinc-400 tracking-wider uppercase block font-mono">
+                        <span className="text-[11px] font-bold text-zinc-400 tracking-wider uppercase block tabular-nums">
                           {selectedClass.courseType || "LECTURE"}
                         </span>
                         <div className="flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-full border border-white/10 shrink-0 backdrop-blur-md">
@@ -1282,7 +1282,7 @@ export default function TimetableView({
                       </div>
 
                       {selectedClass.courseCodeId && (
-                        <span className="inline-block px-2.5 py-0.5 rounded-lg apple-liquid-pill text-xs font-mono font-medium text-zinc-300">
+                        <span className="inline-block px-2.5 py-0.5 rounded-lg apple-liquid-pill text-xs tabular-nums font-medium text-zinc-300">
                           {selectedClass.courseCodeId}
                         </span>
                       )}
@@ -1345,7 +1345,7 @@ export default function TimetableView({
                           year: "numeric",
                         })}
                       </span>
-                      <span className="text-xs text-zinc-400 font-mono">
+                      <span className="text-xs text-zinc-400 tabular-nums">
                         {selectedClass.startTime} – {selectedClass.endTime}
                       </span>
                     </div>
@@ -1443,7 +1443,7 @@ export default function TimetableView({
 
               <form onSubmit={handleSaveNewSession} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                  <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                     Course Title
                   </label>
                   <input
@@ -1458,7 +1458,7 @@ export default function TimetableView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Session Type
                     </label>
                     <select
@@ -1473,7 +1473,7 @@ export default function TimetableView({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Date
                     </label>
                     <input
@@ -1488,7 +1488,7 @@ export default function TimetableView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Start Time
                     </label>
                     <input
@@ -1500,7 +1500,7 @@ export default function TimetableView({
                     />
                   </div>
                   <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       End Time
                     </label>
                     <input
@@ -1515,7 +1515,7 @@ export default function TimetableView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Room / Location
                     </label>
                     <input
@@ -1527,7 +1527,7 @@ export default function TimetableView({
                     />
                   </div>
                   <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase font-mono text-[10px] tracking-wider">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Instructor
                     </label>
                     <input
@@ -1588,7 +1588,7 @@ export default function TimetableView({
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1 uppercase tracking-wider font-mono">
+                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1 uppercase tracking-wider tabular-nums">
                     File Name
                   </label>
                   <input
@@ -1601,7 +1601,7 @@ export default function TimetableView({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1 uppercase tracking-wider font-mono">
+                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1 uppercase tracking-wider tabular-nums">
                     Destination Directory
                   </label>
                   <select

@@ -111,7 +111,7 @@ export default function BackupRestoreManager() {
             >
               <div className="space-y-0.5">
                 <div className="font-medium text-[var(--text-main)]">{b.formattedDate}</div>
-                <div className="text-[10px] text-[var(--text-muted)] font-mono">
+                <div className="text-[10px] text-[var(--text-muted)] tabular-nums">
                   {formatBytes(b.sizeBytes)} • {b.filename}
                 </div>
               </div>
