@@ -130,12 +130,12 @@ export default function FlashcardsWorkspace({
             onClick={onOpenDeckConfig}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-zinc-200 text-xs font-semibold hover:border-white/25 hover:text-white transition-colors duration-150 cursor-pointer active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5 text-white" />
+            <Sparkles className="w-3.5 h-3.5 text-sky-300" />
             <span>Generate with AI</span>
           </button>
           <button
             onClick={() => setIsAddingDeck((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-100 text-xs font-semibold shadow-[0_6px_20px_rgba(255,255,255,0.14)] transition-colors duration-150 cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Deck</span>
@@ -179,7 +179,7 @@ export default function FlashcardsWorkspace({
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
             Due Today
           </span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold font-mono tabular-nums text-amber-300 mt-1.5 block tracking-tight">
             {decks.reduce((acc, d) => acc + (d.cards || []).filter((c) => !c.nextReviewDate || new Date(c.nextReviewDate).getTime() <= Date.now()).length, 0)}
           </span>
         </div>
@@ -215,7 +215,7 @@ export default function FlashcardsWorkspace({
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <BookOpen className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
+                  <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                   <span className="truncate">{selectedCourse || "General"}</span>
                 </span>
                 <ChevronDown
@@ -250,7 +250,7 @@ export default function FlashcardsWorkspace({
                         }`}
                       >
                         <span className="truncate">{courseName}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
                       </button>
                     );
                   })}

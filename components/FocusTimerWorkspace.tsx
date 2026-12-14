@@ -62,7 +62,7 @@ export default function FocusTimerWorkspace({
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <div className="lg-tilt-card flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-glass text-zinc-200 text-xs font-semibold tabular-nums">
-            <Flame className="w-3.5 h-3.5 text-white fill-white/15" />
+            <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
             <span>{todayFocusMinutes}m focused today</span>
           </div>
         </div>

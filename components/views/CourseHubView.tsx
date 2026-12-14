@@ -316,7 +316,7 @@ export default function CourseHubView({
                   new CustomEvent("start-pomodoro-course", { detail: { course: activeCourse } })
                 )
               }
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-950 text-xs font-semibold shadow-[0_6px_20px_rgba(255,255,255,0.12)] transition-colors duration-150 cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-xs font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] transition-colors duration-150 cursor-pointer active:scale-95"
               title="Start Focus Timer for this course"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
@@ -337,6 +337,7 @@ export default function CourseHubView({
         <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {courseList.map((courseName) => {
             const isSelected = courseName === activeCourse;
+            const cTheme = getThemeForCourse(courseName);
             return (
               <button
                 key={courseName}
@@ -344,14 +345,13 @@ export default function CourseHubView({
                 onClick={() => setSelectedCourse(courseName)}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 shrink-0 cursor-pointer active:scale-[0.98] ${
                   isSelected
-                    ? "apple-liquid-glass-active text-white font-semibold"
+                    ? "apple-liquid-glass-active text-white font-semibold border-sky-400/35"
                     : "apple-liquid-pill text-zinc-400 hover:text-white"
                 }`}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
-                    isSelected ? "bg-white" : "bg-zinc-600"
-                  }`}
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: cTheme.dotHex }}
                 />
                 <span className="truncate max-w-[220px]">{courseName}</span>
               </button>
@@ -386,7 +386,7 @@ export default function CourseHubView({
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
             Focused Study
           </span>
-          <div className="text-2xl font-bold font-mono tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold font-mono tabular-nums text-emerald-300 my-1.5">
             {(courseData.totalMinutes / 60).toFixed(1)}h
           </div>
           <span className="text-[11px] text-zinc-500 tabular-nums">
@@ -431,7 +431,7 @@ export default function CourseHubView({
             {courseData.nextSession ? (
               <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] font-mono font-medium text-zinc-300">
+                  <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] font-mono font-medium text-sky-300">
                     {courseData.nextSession.courseType || "SESSION"}
                   </span>
                   <span className="text-xs font-mono tabular-nums text-zinc-400">
@@ -443,7 +443,7 @@ export default function CourseHubView({
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 font-mono tabular-nums">
                   <span className="flex items-center gap-1.5">
-                    <Clock className="w-3 h-3 text-zinc-400" />
+                    <Clock className="w-3 h-3 text-sky-400" />
                     {courseData.nextSession.startTime} – {courseData.nextSession.endTime}
                   </span>
                   {courseData.nextSession.room && (
@@ -640,7 +640,7 @@ export default function CourseHubView({
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-white transition-[width] duration-200"
+                    className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-[width] duration-200"
                     style={{ width: `${examProgress.pct}%` }}
                   />
                 </div>
@@ -660,7 +660,7 @@ export default function CourseHubView({
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {task.done ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       ) : (
                         <Circle className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                       )}

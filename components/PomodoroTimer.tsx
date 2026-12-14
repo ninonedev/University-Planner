@@ -97,7 +97,7 @@ export default function PomodoroTimer({
             onClick={() => onModeChange("focus")}
             className={`relative z-10 px-4 py-1.5 text-xs font-semibold rounded-xl transition-colors duration-200 cursor-pointer ${
               timerMode === "focus"
-                ? "text-white"
+                ? "text-sky-300"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -256,12 +256,12 @@ export default function PomodoroTimer({
           title="Tag study session to a course"
         >
           <span className="flex items-center gap-2 min-w-0">
-            <BookOpen className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
+            <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
             <span className="truncate">{timerCourse}</span>
           </span>
           <ChevronDown
             className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-              courseMenuOpen ? "rotate-180 text-white" : ""
+              courseMenuOpen ? "rotate-180 text-sky-300" : ""
             }`}
           />
         </button>
@@ -291,7 +291,7 @@ export default function PomodoroTimer({
                   }`}
                 >
                   <span className="truncate">{courseName}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
                 </button>
               );
             })}
