@@ -1177,7 +1177,7 @@ export default function PlannerView({
                     >
                       {d.getDate()}
                     </span>
-                    {dayTasks.length > 0 && (
+                    {dayTasks.length > 3 && (
                       <span className="text-[10px] tabular-nums px-1.5 py-0.5 rounded-lg apple-liquid-pill text-zinc-300">
                         {dayTasks.length}
                       </span>
