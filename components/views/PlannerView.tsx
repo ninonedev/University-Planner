@@ -382,8 +382,8 @@ export default function PlannerView({
             }`}
           >
           <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/12 text-amber-300 font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-200 font-semibold">
+              <Calendar className="w-3.5 h-3.5 text-sky-400" />
               Today Briefing
             </span>
             {todayBriefing.nextClass ? (
@@ -397,7 +397,7 @@ export default function PlannerView({
                         todayBriefing.nextClass.title || todayBriefing.nextClass.course
                       )
                     }
-                    className="font-bold text-white hover:text-amber-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
+                    className="font-bold text-white hover:text-sky-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
                   >
                     {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
                   </button>
@@ -413,7 +413,7 @@ export default function PlannerView({
                 </span>
                 {todayBriefing.nextClass.room && (
                   <span className="inline-flex items-center gap-1 tabular-nums text-[11px] text-zinc-400">
-                    <MapPin className="w-3 h-3 text-amber-400" />
+                    <MapPin className="w-3 h-3 text-zinc-400" />
                     {todayBriefing.nextClass.room}
                   </span>
                 )}
@@ -437,7 +437,7 @@ export default function PlannerView({
               <button
                 type="button"
                 onClick={() => onOpenLectureNote(todayBriefing.nextClass, "indigo")}
-                className="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] text-zinc-100 border border-white/20 text-xs font-semibold transition cursor-pointer active:scale-95"
+                className="px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
               >
                 Open Lecture Note
               </button>
@@ -458,9 +458,6 @@ export default function PlannerView({
 
       {/* Top Glass Control Bar */}
       <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative z-30">
-        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-          <div className="absolute -left-16 -top-16 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl" />
-        </div>
 
         {/* Month & Year Navigation */}
         <div className="relative flex items-center gap-2.5">
@@ -489,22 +486,22 @@ export default function PlannerView({
               onClick={() => setOpenPicker((prev) => (prev === "monthYear" ? null : "monthYear"))}
               className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-semibold transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.98] ${
                 openPicker === "monthYear"
-                  ? "bg-white/12 border-emerald-400/45 text-white shadow-[0_0_20px_rgba(16,185,129,0.18)]"
-                  : "bg-black/40 hover:bg-white/[0.08] border-white/10 text-white"
+                  ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                  : "apple-liquid-glass hover:bg-white/[0.08] border-white/10 text-white"
               }`}
             >
-              <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Calendar className="w-3.5 h-3.5 text-sky-400 shrink-0" />
               <span>{MONTH_NAMES[selectedDate.getMonth()]}</span>
               <span className="tabular-nums text-zinc-400">{selectedDate.getFullYear()}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${
-                  openPicker === "monthYear" ? "rotate-180 text-emerald-300" : ""
+                  openPicker === "monthYear" ? "rotate-180 text-sky-300" : ""
                 }`}
               />
             </button>
 
             {openPicker === "monthYear" && (
-              <div className="absolute left-0 mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl z-50">
+              <div style={{ transformOrigin: "top left" }} className="absolute left-0 mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
                   <span className="text-[11px] tabular-nums uppercase tracking-wider text-zinc-400">
                     Jump to Period
@@ -515,7 +512,7 @@ export default function PlannerView({
                       setSelectedDate(new Date());
                       setOpenPicker(null);
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-300 transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] font-semibold text-sky-300 transition cursor-pointer"
                   >
                     Today
                   </button>
@@ -536,8 +533,8 @@ export default function PlannerView({
                         }}
                         className={`px-2.5 py-1 rounded-xl text-xs tabular-nums font-semibold transition cursor-pointer shrink-0 ${
                           active
-                            ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/40"
-                            : "bg-white/[0.04] hover:bg-white/10 text-zinc-400 hover:text-white border border-white/5"
+                            ? "apple-liquid-glass-active border-sky-400/40 text-sky-200"
+                            : "apple-liquid-pill text-zinc-400 hover:text-white"
                         }`}
                       >
                         {yr}
@@ -562,8 +559,8 @@ export default function PlannerView({
                         }}
                         className={`py-2 px-2 rounded-xl text-xs font-medium transition cursor-pointer ${
                           active
-                            ? "bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-semibold shadow-[0_0_14px_rgba(16,185,129,0.2)]"
-                            : "bg-white/[0.03] hover:bg-white/10 text-zinc-300 hover:text-white border border-transparent"
+                            ? "apple-liquid-glass-active border-sky-400/40 text-sky-200 font-semibold"
+                            : "apple-liquid-pill text-zinc-300 hover:text-white"
                         }`}
                       >
                         {m.slice(0, 3)}
@@ -584,23 +581,23 @@ export default function PlannerView({
               onClick={() => setOpenPicker((prev) => (prev === "course" ? null : "course"))}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.98] ${
                 openPicker === "course" || courseFilter !== "all"
-                  ? "bg-white/10 border-emerald-400/40 text-white"
-                  : "bg-black/40 hover:bg-white/[0.08] border-white/10 text-zinc-300"
+                  ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                  : "apple-liquid-glass hover:bg-white/[0.08] border-white/10 text-zinc-300"
               }`}
             >
-              <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Filter className="w-3.5 h-3.5 text-sky-400 shrink-0" />
               <span className="max-w-[130px] truncate">
                 {courseFilter === "all" ? "All Courses" : courseFilter}
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${
-                  openPicker === "course" ? "rotate-180 text-emerald-300" : ""
+                  openPicker === "course" ? "rotate-180 text-sky-300" : ""
                 }`}
               />
             </button>
 
             {openPicker === "course" && (
-              <div className="absolute right-0 mt-2.5 w-56 p-2 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl z-50 max-h-64 overflow-y-auto space-y-1">
+              <div style={{ transformOrigin: "top right" }} className="absolute right-0 mt-2.5 w-56 p-2 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 max-h-64 overflow-y-auto space-y-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -609,12 +606,12 @@ export default function PlannerView({
                   }}
                   className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
                     courseFilter === "all"
-                      ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/35"
+                      ? "bg-sky-500/20 text-sky-200 border border-sky-400/35"
                       : "text-zinc-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <span>All Courses</span>
-                  {courseFilter === "all" && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                  {courseFilter === "all" && <Check className="w-3.5 h-3.5 text-sky-300" />}
                 </button>
                 {distinctCourses.map((c) => {
                   const active = courseFilter === c;
@@ -628,12 +625,12 @@ export default function PlannerView({
                       }}
                       className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs tabular-nums transition cursor-pointer ${
                         active
-                          ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 font-semibold"
+                          ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
                           : "text-zinc-300 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <span className="truncate">{c}</span>
-                      {active && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                      {active && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
                     </button>
                   );
                 })}
@@ -655,7 +652,7 @@ export default function PlannerView({
                   transition:
                     "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
-                className="pointer-events-none absolute top-0 left-0 rounded-xl bg-emerald-600 shadow-md shadow-emerald-600/30 z-0 will-change-transform"
+                className="pointer-events-none absolute top-0 left-0 rounded-xl bg-sky-500/25 border border-sky-400/40 z-0 will-change-transform"
               />
             )}
             <button
@@ -704,11 +701,11 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-emerald-500/30 focus-within:border-emerald-500/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+        className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           <div className="lg-tilt-card apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
-            <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Plus className="w-4 h-4 text-sky-400 shrink-0" />
             <input
               type="text"
               placeholder="Schedule an academic task, assignment, or reading..."
@@ -738,23 +735,23 @@ export default function PlannerView({
               }}
               className={`flex items-center justify-between gap-2 w-full md:w-40 px-3.5 py-2 rounded-2xl border text-xs tabular-nums transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
                 openPicker === "taskDate"
-                  ? "bg-white/10 border-emerald-400/45 text-white shadow-[0_0_18px_rgba(16,185,129,0.18)]"
-                  : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-zinc-200"
+                  ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                  : "apple-liquid-glass hover:bg-white/[0.07] border-white/10 text-zinc-200"
               }`}
             >
               <span className="flex items-center gap-2 truncate">
-                <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <Calendar className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                 <span>{formattedTaskDateLabel}</span>
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                  openPicker === "taskDate" ? "rotate-180 text-emerald-300" : ""
+                  openPicker === "taskDate" ? "rotate-180 text-sky-300" : ""
                 }`}
               />
             </button>
 
             {openPicker === "taskDate" && (
-              <div className="absolute left-0 md:right-0 md:left-auto mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel bg-[#0d1017]/95 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl z-50">
+              <div style={{ transformOrigin: "top right" }} className="absolute left-0 md:right-0 md:left-auto mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50">
                 {/* Calendar Header */}
                 <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
                   <button
@@ -796,7 +793,7 @@ export default function PlannerView({
                       setNewTaskDate(toLocalDateString(now));
                       setOpenPicker(null);
                     }}
-                    className="flex-1 py-1 rounded-xl bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/35 text-[11px] font-medium text-zinc-300 hover:text-emerald-200 transition cursor-pointer"
+                    className="flex-1 py-1 rounded-xl apple-liquid-pill hover:border-sky-400/35 text-[11px] font-medium text-zinc-300 hover:text-sky-200 transition-colors duration-150 cursor-pointer"
                   >
                     Today
                   </button>
@@ -808,7 +805,7 @@ export default function PlannerView({
                       setNewTaskDate(toLocalDateString(tmr));
                       setOpenPicker(null);
                     }}
-                    className="flex-1 py-1 rounded-xl bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/35 text-[11px] font-medium text-zinc-300 hover:text-emerald-200 transition cursor-pointer"
+                    className="flex-1 py-1 rounded-xl apple-liquid-pill hover:border-sky-400/35 text-[11px] font-medium text-zinc-300 hover:text-sky-200 transition-colors duration-150 cursor-pointer"
                   >
                     Tomorrow
                   </button>
@@ -841,12 +838,12 @@ export default function PlannerView({
                         }}
                         className={`h-8 rounded-xl text-xs tabular-nums transition cursor-pointer flex items-center justify-center ${
                           isSelected
-                            ? "bg-emerald-600 text-white font-bold shadow-[0_0_14px_rgba(16,185,129,0.45)]"
+                            ? "apple-liquid-glass-active border-sky-400/45 text-sky-200 font-bold"
                             : isToday
-                            ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 font-semibold"
+                            ? "apple-liquid-pill border-sky-400/35 text-sky-300 font-semibold"
                             : inMonth
-                            ? "text-zinc-200 hover:bg-white/10"
-                            : "text-zinc-600 hover:bg-white/5"
+                            ? "text-zinc-200 hover:bg-white/[0.08] border border-transparent"
+                            : "text-zinc-600 hover:bg-white/[0.04] border border-transparent"
                         }`}
                       >
                         {date.getDate()}
@@ -905,10 +902,10 @@ export default function PlannerView({
           <button
             type="submit"
             disabled={!newTitle.trim()}
-            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Event</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </form>
@@ -953,26 +950,26 @@ export default function PlannerView({
                     setDraggedPlannerTaskId(null);
                     if (droppedId) onDropDay(dateStr, droppedId);
                   }}
-                  className={`min-h-[105px] p-2 rounded-2xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between ${
+                  className={`min-h-[105px] p-2.5 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between ${
                     isDropTarget
-                      ? "bg-emerald-500/20 border-emerald-400 ring-2 ring-emerald-400/50 scale-[1.01] shadow-[0_0_20px_rgba(16,185,129,0.25)]"
+                      ? "apple-liquid-glass-active border-sky-400 ring-2 ring-sky-400/40 scale-[1.01]"
                       : isToday
-                      ? "bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+                      ? "apple-liquid-glass-active border-sky-400/40"
                       : isCurrentMonth
-                      ? "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]"
-                      : "bg-black/20 border-white/[0.02] opacity-40"
+                      ? "apple-liquid-glass"
+                      : "rounded-2xl bg-black/25 border border-white/[0.04] opacity-45"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={`text-xs tabular-nums font-bold ${
-                        isToday ? "text-emerald-400 font-extrabold" : "text-zinc-400"
+                        isToday ? "text-sky-300 font-bold" : "text-zinc-400"
                       }`}
                     >
                       {d.getDate()}
                     </span>
                     {dayTasks.length > 0 && (
-                      <span className="text-[10px] tabular-nums px-1.5 py-0.2 rounded-md bg-white/5 text-zinc-400 border border-white/5">
+                      <span className="text-[10px] tabular-nums px-1.5 py-0.5 rounded-lg apple-liquid-pill text-zinc-300">
                         {dayTasks.length}
                       </span>
                     )}
@@ -1060,7 +1057,7 @@ export default function PlannerView({
                   }
                 }}
                 className={`p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
-                  isColDropTarget ? "ring-2 ring-indigo-400/60 bg-indigo-500/[0.06] scale-[1.005]" : ""
+                  isColDropTarget ? "ring-2 ring-sky-400/50 bg-sky-500/[0.06] scale-[1.005]" : ""
                 }`}
               >
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
@@ -1074,7 +1071,7 @@ export default function PlannerView({
 
                 <div className="space-y-3 flex-1 overflow-y-auto">
                   {colTasks.length === 0 ? (
-                    <div className="lg-tilt-card apple-liquid-glass text-center py-12 text-xs text-zinc-500 border border-dashed border-white/5 rounded-2xl">
+                    <div className="text-center py-12 text-xs text-zinc-500">
                       No {colPriority} tasks scheduled
                     </div>
                   ) : (
@@ -1136,7 +1133,7 @@ export default function PlannerView({
                                       e.stopPropagation();
                                       onOpenCourseHub?.(task.course);
                                     }}
-                                    className="px-2 py-0.5 rounded-md text-[10px] tabular-nums bg-white/[0.08] hover:bg-white/[0.08] text-amber-300 border border-white/20 transition cursor-pointer"
+                                    className="px-2 py-0.5 rounded-md text-[10px] tabular-nums apple-liquid-pill hover:bg-white/[0.1] text-sky-300 transition cursor-pointer"
                                     title="Open in Course Hub"
                                   >
                                     {task.course}
@@ -1156,7 +1153,7 @@ export default function PlannerView({
                                         e.stopPropagation();
                                         handleJumpToPage?.(note.id);
                                       }}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-white/[0.06] border border-white/12 text-amber-300 hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] apple-liquid-pill text-zinc-200 hover:text-white cursor-pointer"
                                     >
                                       <FileText className="w-3 h-3 text-zinc-300" />
                                       <span className="truncate max-w-[110px]">
@@ -1171,7 +1168,7 @@ export default function PlannerView({
                                         e.stopPropagation();
                                         openBookInViewer(book.id);
                                       }}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] bg-white/[0.06] border border-white/12 text-amber-300 hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] apple-liquid-pill text-zinc-200 hover:text-white cursor-pointer"
                                     >
                                       <BookOpen className="w-3 h-3 text-zinc-300" />
                                       <span className="truncate max-w-[110px]">{book.name}</span>
@@ -1206,7 +1203,7 @@ export default function PlannerView({
         <div className="p-6 rounded-3xl apple-liquid-panel shadow-xl space-y-3 relative overflow-visible">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <List className="w-4 h-4 text-emerald-400" />
+              <List className="w-4 h-4 text-sky-400" />
               All Scheduled Events & Tasks
             </h3>
             <span className="text-xs tabular-nums text-zinc-400">
@@ -1237,7 +1234,7 @@ export default function PlannerView({
                   className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-colors duration-150 gap-2.5 ${
                     task.done
     ? "bg-black/25 border-white/[0.03] opacity-50"
-    : "apple-liquid-glass hover:border-emerald-500/30"
+    : "apple-liquid-glass hover:border-white/20"
                   }`}
                 >
                   <div className="flex items-start sm:items-center justify-between gap-3">
@@ -1263,7 +1260,7 @@ export default function PlannerView({
                         </span>
                         <div className="flex items-center gap-2 mt-1">
                           {task.course && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] tabular-nums bg-white/[0.08] text-amber-300 border border-white/20">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] tabular-nums apple-liquid-pill text-sky-300">
                               {task.course}
                             </span>
                           )}
@@ -1293,7 +1290,7 @@ export default function PlannerView({
                           }}
                           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 border ${
                             isPickerOpen || totalPinned > 0
-                              ? "bg-white/[0.08] border-white/20 text-amber-300"
+                              ? "apple-liquid-glass-active border-sky-400/35 text-sky-200"
                               : "bg-white/[0.02] hover:bg-white/[0.06] border-white/5 text-zinc-400 hover:text-white"
                           }`}
                           title="Pin notes or whole books from your library"
@@ -1331,7 +1328,7 @@ export default function PlannerView({
                                 onClick={() => setPickerTab("notes")}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                                   pickerTab === "notes"
-                                    ? "bg-indigo-600 text-white shadow-sm"
+                                    ? "bg-sky-500/25 border border-sky-400/40 text-sky-200"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
@@ -1343,7 +1340,7 @@ export default function PlannerView({
                                 onClick={() => setPickerTab("books")}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                                   pickerTab === "books"
-                                    ? "bg-indigo-600 text-white shadow-sm"
+                                    ? "bg-sky-500/25 border border-sky-400/40 text-sky-200"
                                     : "text-zinc-400 hover:text-white"
                                 }`}
                               >
