@@ -89,6 +89,7 @@ export default function GradesView({
   const [scale, setScale] = useState<GradingScale>("eu_ects");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "ready" | "in_progress" | "needs_focus">("all");
+  const [scaleMenuOpen, setScaleMenuOpen] = useState(false);
   const {
     containerRef: gradeFilterDockRef,
     setItemRef: setGradeFilterItemRef,
@@ -198,17 +199,26 @@ export default function GradesView({
     });
   }, [examReadiness, searchQuery, statusFilter]);
 
+  const SCALE_OPTIONS: { id: GradingScale; title: string; shortLabel: string; desc: string }[] = [
+    { id: "eu_ects", title: "EU ECTS (A–F)", shortLabel: "EU ECTS (A–F)", desc: "European credit transfer letter scale" },
+    { id: "austrian", title: "AT Noten (1–5)", shortLabel: "AT Noten (1–5)", desc: "Austrian university grading (1 Sehr gut – 5)" },
+    { id: "gpa4", title: "US GPA (4.0)", shortLabel: "US GPA (4.0)", desc: "Standard 4.0 cumulative grade point scale" },
+    { id: "percent", title: "Percentage (%)", shortLabel: "Percentage (%)", desc: "0–100% raw weighted exam score" },
+  ];
+
+  const activeScaleMeta = SCALE_OPTIONS.find((s) => s.id === scale) || SCALE_OPTIONS[0];
+
   return (
     <div className="space-y-5 w-full pb-16 [contain:layout_paint] motion-view-enter">
       {/* Top Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl apple-liquid-panel shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="lg-tilt-card apple-liquid-glass p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl apple-liquid-panel shadow-xl relative z-20">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 rounded-2xl bg-white/[0.06] border border-white/12 text-zinc-200 shadow-inner shrink-0">
             <GraduationCap className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
-              Exam Readiness & Grade Cockpit
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+              Exam Readiness &amp; Grade Cockpit
             </h1>
             <p className="text-xs text-zinc-400 mt-0.5">
               Track revision milestones, countdowns, and academic performance.
@@ -218,23 +228,67 @@ export default function GradesView({
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
-          {/* Grading Scale Picker */}
+          {/* Grading Scale Popover (Templates-style Liquid Glass) */}
           <div className="relative">
-            <select
-              value={scale}
-              onChange={(e) => changeScale(e.target.value as GradingScale)}
-              className="apple-liquid-glass appearance-none hover:bg-white/[0.05] text-zinc-300 hover:text-white border border-white/10 text-xs font-medium rounded-xl pl-3 pr-8 py-2 outline-none cursor-pointer backdrop-blur-md transition shadow-sm"
+            <button
+              type="button"
+              onClick={() => setScaleMenuOpen((prev) => !prev)}
+              className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
+                scaleMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+              }`}
+              title="Select Grading Scale"
             >
-              <option value="eu_ects" className="bg-zinc-950 text-white">🇪🇺 EU ECTS (A–F)</option>
-              <option value="austrian" className="bg-zinc-950 text-white">🇦🇹 AT Noten (1–5)</option>
-              <option value="gpa4" className="bg-zinc-950 text-white">🇺🇸 US GPA (4.0)</option>
-              <option value="percent" className="bg-zinc-950 text-white">% Percentage</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Award className={`w-3.5 h-3.5 shrink-0 transition-colors ${scaleMenuOpen ? "text-sky-300" : "text-zinc-300"}`} />
+              <span className="leading-none">{activeScaleMeta.shortLabel}</span>
+              <ChevronDown
+                className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
+                  scaleMenuOpen ? "rotate-180 text-sky-300" : "text-zinc-400"
+                }`}
+              />
+            </button>
+
+            {scaleMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setScaleMenuOpen(false)} />
+                <div
+                  style={{ transformOrigin: "top right" }}
+                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
+                >
+                  {SCALE_OPTIONS.map((opt) => {
+                    const selected = scale === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          changeScale(opt.id);
+                          setScaleMenuOpen(false);
+                        }}
+                        className={`w-full text-left p-2 rounded-xl transition cursor-pointer flex items-center justify-between gap-2.5 group ${
+                          selected ? "bg-white/[0.09]" : "hover:bg-white/[0.08]"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 group-hover:text-white group-hover:border-white/25 transition shrink-0 mt-0.5">
+                            <Award className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-white truncate">{opt.title}</div>
+                            <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">{opt.desc}</p>
+                          </div>
+                        </div>
+                        {selected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Sync Button */}
           <button
+            type="button"
             onClick={() => {
               const count = syncExamsFromCalendar();
               if (count > 0) {
@@ -243,35 +297,37 @@ export default function GradesView({
                 triggerInAppNotification("Calendar Up to Date", "No new exams found in timetable.", "info");
               }
             }}
-            className="flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white font-medium text-xs rounded-xl border border-white/10 backdrop-blur-md transition shadow-sm cursor-pointer"
+            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white font-medium text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
             title="Scan imported calendar for exam sessions"
           >
-            <RotateCw className="w-3.5 h-3.5 text-amber-400" />
-            <span>Sync</span>
+            <RotateCw className="w-3.5 h-3.5 text-sky-300" />
+            <span className="leading-none">Sync</span>
           </button>
 
-          {/* Add Target Button */}
+          {/* Add Target Button (Cerulean Liquid Glass Primary CTA) */}
           <button
+            type="button"
             onClick={() => {
               const newId = "exam-" + Date.now();
               const newExam: ExamReadinessCourse = {
                 id: newId,
                 courseCode: "COURSE",
                 title: "New Exam",
-                examDate: (() => { const d = new Date(Date.now() + 14 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })(),
+                examDate: (() => {
+                  const d = new Date(Date.now() + 14 * 86400000);
+                  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                })(),
                 confidence: 3,
                 ects: 3.0,
                 grade: scale === "eu_ects" ? 4.0 : scale === "austrian" ? 1.0 : scale === "gpa4" ? 4.0 : 90,
-                topics: [
-                  { id: "top-" + Date.now(), name: "First Review Chapter", completed: false }
-                ]
+                topics: [{ id: "top-" + Date.now(), name: "First Review Chapter", completed: false }],
               };
               setExamReadiness([...examReadiness, newExam]);
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-semibold text-xs rounded-xl transition shadow-lg shadow-amber-500/20 active:scale-95 cursor-pointer"
+            className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white font-semibold text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] active:scale-95 cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Add Target</span>
+            <Plus className="w-3.5 h-3.5 stroke-[2.5] text-sky-300" />
+            <span className="leading-none">Add Target</span>
           </button>
         </div>
       </div>
@@ -294,10 +350,10 @@ export default function GradesView({
           return (
             <>
               {/* Card 1: Targets */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Targets</span>
-                  <Flame className="w-4 h-4 text-amber-400/70 group-hover:text-amber-400 transition" />
+                  <Flame className="w-4 h-4 text-zinc-400 group-hover:text-sky-300 transition" />
                 </div>
                 <div className="text-3xl font-extrabold text-white tabular-nums tracking-tight my-1">
                   {totalExams}
@@ -306,13 +362,14 @@ export default function GradesView({
               </div>
 
               {/* Card 2: Mastery */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-emerald-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Mastery</span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400/70 group-hover:text-emerald-400 transition" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400/75 group-hover:text-emerald-400 transition" />
                 </div>
                 <div className="text-3xl font-extrabold text-emerald-400 tabular-nums tracking-tight my-1">
-                  {completedTopics}<span className="text-lg text-zinc-500 font-normal">/{allTopics.length}</span>
+                  {completedTopics}
+                  <span className="text-lg text-zinc-500 font-normal">/{allTopics.length}</span>
                   <span className="text-xs text-zinc-400 font-sans ml-2 font-normal">({overallPercent}%)</span>
                 </div>
                 <span className="text-[11px] text-zinc-400">Preparation checklist items</span>
@@ -322,16 +379,16 @@ export default function GradesView({
               <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Readiness</span>
-                  <TrendingUp className="w-4 h-4 text-zinc-300/70 group-hover:text-zinc-300 transition" />
+                  <TrendingUp className="w-4 h-4 text-zinc-400 group-hover:text-sky-300 transition" />
                 </div>
-                <div className="text-3xl font-extrabold text-zinc-300 tabular-nums tracking-tight my-1">
+                <div className="text-3xl font-extrabold text-white tabular-nums tracking-tight my-1">
                   {avgConf} <span className="text-xs text-zinc-500 font-sans font-normal">/ 5.0</span>
                 </div>
                 <span className="text-[11px] text-zinc-400">Self-assessed confidence avg</span>
               </div>
 
               {/* Card 4: Academic Performance */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-amber-500/30 transition group flex flex-col justify-between">
+              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">
                     {scale === "eu_ects"
@@ -342,10 +399,10 @@ export default function GradesView({
                       ? "GPA"
                       : "Average"}
                   </span>
-                  <Award className="w-4 h-4 text-amber-400/70 group-hover:text-amber-400 transition" />
+                  <Award className="w-4 h-4 text-zinc-400 group-hover:text-sky-300 transition" />
                 </div>
 
-                <div className="text-3xl font-extrabold text-amber-400 tabular-nums tracking-tight my-1 flex items-baseline gap-1.5">
+                <div className="text-3xl font-extrabold text-sky-300 tabular-nums tracking-tight my-1 flex items-baseline gap-1.5">
                   {weightedAvg !== null ? (
                     scale === "eu_ects" ? (
                       <>
@@ -386,14 +443,14 @@ export default function GradesView({
             placeholder="Search exams, courses..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-transparent text-xs text-white placeholder:text-zinc-600 outline-none w-full"
+            className="bg-transparent text-xs text-white placeholder:text-zinc-500 outline-none w-full"
           />
         </div>
 
         {/* Filter Pills */}
         <div
           ref={gradeFilterDockRef as React.RefObject<HTMLDivElement>}
-          className="relative flex items-center gap-1 p-1 rounded-xl bg-black/35 border border-white/10 self-start sm:self-auto overflow-x-auto"
+          className="relative flex items-center gap-1 p-1 rounded-xl bg-black/40 border border-white/10 self-start sm:self-auto overflow-x-auto"
         >
           {gradeFilterPillRect.ready && (
             <div
@@ -403,41 +460,47 @@ export default function GradesView({
                 width: `${gradeFilterPillRect.width}px`,
                 height: `${gradeFilterPillRect.height}px`,
                 transition:
-                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 210ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="pointer-events-none absolute top-0 left-0 rounded-lg apple-liquid-glass-active shadow-sm z-0 will-change-transform"
+              className="pointer-events-none absolute top-0 left-0 rounded-[7px] apple-liquid-glass-active shadow-sm z-0 will-change-transform"
             />
           )}
           <button
+            type="button"
             ref={setGradeFilterItemRef("all")}
             onClick={() => setStatusFilter("all")}
-            className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+            className={`relative z-10 px-2.5 py-1 rounded-[7px] text-xs font-medium transition-colors duration-150 cursor-pointer ${
               statusFilter === "all" ? "text-white font-semibold" : "text-zinc-400 hover:text-white"
             }`}
           >
             All ({examReadiness.length})
           </button>
           <button
+            type="button"
             ref={setGradeFilterItemRef("ready")}
             onClick={() => setStatusFilter("ready")}
-            className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
-              statusFilter === "ready" ? "text-emerald-300 font-semibold" : "text-zinc-400 hover:text-emerald-300"
+            className={`relative z-10 px-2.5 py-1 rounded-[7px] text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              statusFilter === "ready" ? "text-emerald-300 font-semibold" : "text-zinc-400 hover:text-white"
             }`}
           >
             Ready
           </button>
           <button
-            ref={setGradeFilterItemRef("in_progress")} onClick={() => setStatusFilter("in_progress")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-              statusFilter === "in_progress" ? "bg-amber-500/20 text-amber-300" : "text-zinc-400 hover:text-amber-300"
+            type="button"
+            ref={setGradeFilterItemRef("in_progress")}
+            onClick={() => setStatusFilter("in_progress")}
+            className={`relative z-10 px-2.5 py-1 rounded-[7px] text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              statusFilter === "in_progress" ? "text-sky-300 font-semibold" : "text-zinc-400 hover:text-white"
             }`}
           >
             In Progress
           </button>
           <button
-            ref={setGradeFilterItemRef("needs_focus")} onClick={() => setStatusFilter("needs_focus")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-              statusFilter === "needs_focus" ? "bg-rose-500/20 text-rose-300" : "text-zinc-400 hover:text-rose-300"
+            type="button"
+            ref={setGradeFilterItemRef("needs_focus")}
+            onClick={() => setStatusFilter("needs_focus")}
+            className={`relative z-10 px-2.5 py-1 rounded-[7px] text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              statusFilter === "needs_focus" ? "text-rose-300 font-semibold" : "text-zinc-400 hover:text-white"
             }`}
           >
             Needs Focus
@@ -448,10 +511,10 @@ export default function GradesView({
       {/* Exam Cards Grid/List */}
       <div className="space-y-4">
         {filteredExams.length === 0 ? (
-          <div className="lg-tilt-card apple-liquid-glass text-center py-12 rounded-3xl bg-white/[0.01] border border-white/5">
+          <div className="apple-liquid-glass text-center py-12 rounded-3xl border border-white/10">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <div className="text-sm font-medium text-zinc-400">No exams match your current view</div>
-            <p className="text-xs text-zinc-600 mt-1">Click "Add Target" or sync from your schedule</p>
+            <p className="text-xs text-zinc-500 mt-1">Click &ldquo;Add Target&rdquo; or sync from your schedule</p>
           </div>
         ) : (
           filteredExams.map((exam) => {
@@ -466,27 +529,26 @@ export default function GradesView({
 
             const readinessBadge =
               exam.confidence >= 4
-                ? { label: "Exam Ready", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" }
+                ? { label: "Exam Ready", color: "text-emerald-300 bg-emerald-500/10 border-emerald-400/25" }
                 : exam.confidence === 3
-                ? { label: "In Progress", color: "text-amber-400 bg-amber-500/10 border-amber-500/20" }
-                : { label: "Needs Focus", color: "text-rose-400 bg-rose-500/10 border-rose-500/20" };
+                ? { label: "In Progress", color: "text-sky-300 bg-sky-500/10 border-sky-400/25" }
+                : { label: "Needs Focus", color: "text-rose-300 bg-rose-500/10 border-rose-400/25" };
 
-            // Days Urgency Color
             const urgencyPill =
               daysRemaining > 14
-                ? { text: `${daysRemaining} days left`, color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" }
+                ? { text: `${daysRemaining} days left`, color: "text-emerald-300 bg-emerald-500/10 border-emerald-400/25" }
                 : daysRemaining > 3
-                ? { text: `${daysRemaining} days left`, color: "text-amber-400 bg-amber-500/10 border-amber-500/20" }
+                ? { text: `${daysRemaining} days left`, color: "text-sky-300 bg-sky-500/10 border-sky-400/25" }
                 : daysRemaining > 0
-                ? { text: `⚠️ ${daysRemaining} days left!`, color: "text-rose-400 bg-rose-500/10 border-rose-500/30 animate-pulse" }
+                ? { text: `${daysRemaining} days left!`, color: "text-rose-300 bg-rose-500/10 border-rose-400/30 animate-pulse" }
                 : daysRemaining === 0
-                ? { text: "🔥 Today!", color: "text-rose-400 bg-rose-500/20 border-rose-500/40 font-bold" }
-                : { text: "Completed", color: "text-zinc-500 bg-white/[0.02] border-white/10" };
+                ? { text: "Today!", color: "text-rose-300 bg-rose-500/20 border-rose-400/40 font-bold" }
+                : { text: "Completed", color: "text-zinc-400 bg-white/[0.04] border-white/10" };
 
             return (
               <div
                 key={exam.id}
-                className="lg-tilt-card rounded-3xl apple-liquid-glass p-5 space-y-4 shadow-xl transition hover:border-white/20"
+                className="rounded-3xl apple-liquid-panel p-5 space-y-4 shadow-xl transition hover:border-white/20"
               >
                 {/* Header Row */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
@@ -502,7 +564,7 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
                           );
                         }}
-                        className="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 text-xs tabular-nums font-bold text-amber-400 w-auto min-w-[70px] max-w-[130px] outline-none backdrop-blur-md"
+                        className="apple-liquid-pill rounded-lg px-2.5 py-1 text-xs tabular-nums font-bold text-sky-300 w-auto min-w-[70px] max-w-[130px] outline-none focus:border-sky-400/40"
                       />
                       <input
                         type="text"
@@ -514,7 +576,7 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, title: val } : x))
                           );
                         }}
-                        className="bg-transparent hover:bg-white/[0.03] focus:bg-white/[0.05] border border-transparent focus:border-white/10 rounded-lg px-2 py-1 text-base font-bold text-white outline-none flex-1 min-w-[180px] transition"
+                        className="bg-transparent hover:bg-white/[0.04] focus:bg-white/[0.06] border border-transparent focus:border-white/15 rounded-lg px-2 py-1 text-base font-bold text-white outline-none flex-1 min-w-[180px] transition"
                       />
                       <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${readinessBadge.color}`}>
                         {readinessBadge.label}
@@ -523,7 +585,7 @@ export default function GradesView({
 
                     {/* Metadata Line */}
                     <div className="flex items-center gap-2.5 text-xs text-zinc-400 flex-wrap">
-                      <span className={`flex items-center gap-1 tabular-nums text-[11px] px-2 py-0.5 rounded-md border ${urgencyPill.color}`}>
+                      <span className={`flex items-center gap-1 tabular-nums text-[11px] px-2 py-0.5 rounded-lg border ${urgencyPill.color}`}>
                         <Hourglass className="w-3 h-3" />
                         {urgencyPill.text}
                       </span>
@@ -539,14 +601,14 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, examDate: val } : x))
                           );
                         }}
-                        className="bg-white/[0.03] hover:bg-white/[0.08] rounded-lg px-2 py-0.5 text-xs text-zinc-300 outline-none border border-white/10 cursor-pointer"
+                        className="apple-liquid-pill rounded-lg px-2.5 py-0.5 text-xs text-zinc-300 hover:text-white outline-none cursor-pointer"
                       />
 
                       {/* Linked Note Folder Badge if attached */}
                       {exam.linkedFolderId && (
                         <>
                           <span className="text-white/20">•</span>
-                          <span className="flex items-center gap-1 text-[11px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                          <span className="flex items-center gap-1 text-[11px] text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-lg border border-sky-400/25">
                             <Folder className="w-3 h-3" />
                             {folders.find((f) => f.id === exam.linkedFolderId)?.name || "Folder Linked"}
                           </span>
@@ -555,10 +617,10 @@ export default function GradesView({
                     </div>
                   </div>
 
-                  {/* Right Header Controls: ECTS, Grade, Stars, Trash */}
+                  {/* Right Header Controls: ECTS, Grade, Stars, Hub, Trash */}
                   <div className="flex items-center gap-2 self-end md:self-center flex-wrap">
                     {/* ECTS Input */}
-                    <div className="apple-liquid-pill flex items-center gap-1.5 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
+                    <div className="h-7 apple-liquid-pill inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs">
                       <span className="text-[10px] text-zinc-500 tabular-nums">ECTS</span>
                       <input
                         type="number"
@@ -573,12 +635,12 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, ects: val } : x))
                           );
                         }}
-                        className="bg-transparent w-8 tabular-nums text-amber-400 outline-none text-right font-medium"
+                        className="bg-transparent w-8 tabular-nums text-sky-300 outline-none text-right font-semibold"
                       />
                     </div>
 
                     {/* Grade Selector */}
-                    <div className="apple-liquid-pill flex items-center gap-1.5 border border-white/10 rounded-xl px-2.5 py-1 text-xs backdrop-blur-md">
+                    <div className="h-7 apple-liquid-pill inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs">
                       <span className="text-[10px] text-zinc-500 tabular-nums">GRADE</span>
                       {scale === "eu_ects" ? (
                         <select
@@ -604,7 +666,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: point } : x))
                             );
                           }}
-                          className="bg-transparent tabular-nums font-bold text-amber-400 outline-none cursor-pointer"
+                          className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
                           <option value="A" className="bg-zinc-950 text-white">A</option>
@@ -623,7 +685,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent tabular-nums font-bold text-amber-400 outline-none cursor-pointer"
+                          className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
                           <option value="1.0" className="bg-zinc-950 text-white">1 (Sehr gut)</option>
@@ -646,16 +708,17 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent w-10 tabular-nums text-amber-400 outline-none text-right font-medium"
+                          className="bg-transparent w-10 tabular-nums text-sky-300 outline-none text-right font-semibold"
                         />
                       )}
                     </div>
 
                     {/* Star Confidence Rating */}
-                    <div className="apple-liquid-glass flex items-center gap-0.5 border border-white/10 rounded-xl px-2 py-1 backdrop-blur-md">
+                    <div className="h-7 apple-liquid-pill inline-flex items-center gap-0.5 rounded-xl px-2">
                       {[1, 2, 3, 4, 5].map((starVal) => (
                         <button
                           key={starVal}
+                          type="button"
                           onClick={() => {
                             setExamReadiness(
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, confidence: starVal } : x))
@@ -666,7 +729,7 @@ export default function GradesView({
                           <Star
                             className={`w-3.5 h-3.5 ${
                               starVal <= exam.confidence
-                                ? "text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
+                                ? "text-sky-400 fill-sky-400 drop-shadow-[0_0_6px_rgba(56,189,248,0.45)]"
                                 : "text-zinc-700"
                             }`}
                           />
@@ -679,7 +742,7 @@ export default function GradesView({
                       <button
                         type="button"
                         onClick={() => onGenerateStudyPlan(exam.id)}
-                        className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 flex items-center gap-1 transition cursor-pointer active:scale-95"
+                        className="h-7 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 inline-flex items-center gap-1 transition cursor-pointer active:scale-95"
                         title="Distribute uncompleted syllabus topics across your Academic Planner up to exam day"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" />
@@ -692,7 +755,7 @@ export default function GradesView({
                       <button
                         type="button"
                         onClick={() => onOpenCourseHub(exam.title || exam.courseCode)}
-                        className="px-2.5 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-[11px] font-semibold text-amber-300 hover:text-white flex items-center gap-1 transition cursor-pointer active:scale-95"
+                        className="h-7 px-2.5 rounded-xl apple-liquid-pill hover:border-white/25 text-[11px] font-semibold text-sky-300 hover:text-white inline-flex items-center gap-1 transition cursor-pointer active:scale-95"
                         title="Open Unified Course Hub"
                       >
                         <Compass className="w-3.5 h-3.5" />
@@ -700,8 +763,9 @@ export default function GradesView({
                       </button>
                     )}
 
-                    {/* Delete Note Target */}
+                    {/* Delete Exam Target */}
                     <button
+                      type="button"
                       onClick={() => {
                         setExamReadiness(examReadiness.filter((x) => x.id !== exam.id));
                         setTrashedExams((prev) => [...prev, exam]);
@@ -715,7 +779,7 @@ export default function GradesView({
                   </div>
                 </div>
 
-                {/* Progress Bar with Liquid Glow */}
+                {/* Progress Bar */}
                 {(() => {
                   const codeKey = (exam.courseCode || "").trim().toLowerCase();
                   const titleKey = (exam.title || "").trim().toLowerCase();
@@ -738,7 +802,7 @@ export default function GradesView({
                             <button
                               type="button"
                               onClick={() => setActiveTab("flashcards")}
-                              className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.08] text-amber-300 border border-white/20 hover:bg-white/[0.08] transition cursor-pointer"
+                              className="text-[11px] px-2 py-0.5 rounded-full apple-liquid-pill text-sky-300 hover:text-white transition cursor-pointer"
                               title="Open linked flashcard decks"
                             >
                               Flashcard Mastery: {flashcardMastery}% ({masteredLinked}/{totalLinked})
@@ -747,9 +811,9 @@ export default function GradesView({
                           <span className="text-white font-semibold">{pct}%</span>
                         </div>
                       </div>
-                      <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden border border-white/5 p-[1px]">
+                      <div className="w-full bg-black/50 h-2 rounded-full overflow-hidden border border-white/10 p-[1px]">
                         <div
-                          className="bg-gradient-to-r from-amber-500 via-emerald-400 to-indigo-500 h-full rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+                          className="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 h-full rounded-full transition-[width] duration-200"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -759,13 +823,14 @@ export default function GradesView({
 
                 {/* Topics Checklist */}
                 <div className="space-y-2 pt-1">
-                  <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                  <div className="space-y-1.5 max-h-60 overflow-y-auto custom-scrollbar pr-1">
                     {exam.topics.map((topic) => (
                       <div
                         key={topic.id}
-                        className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/15 transition group"
+                        className="flex items-center justify-between p-2.5 rounded-2xl bg-white/[0.025] border border-white/[0.06] hover:border-white/15 transition group"
                       >
                         <button
+                          type="button"
                           onClick={() => {
                             const now = new Date();
                             const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -784,7 +849,7 @@ export default function GradesView({
                             className={`w-4 h-4 rounded-md border flex items-center justify-center transition ${
                               topic.completed
                                 ? "bg-emerald-500 border-emerald-500 text-black shadow-sm shadow-emerald-500/30"
-                                : "border-white/20 group-hover:border-white/40"
+                                : "border-white/25 group-hover:border-white/45"
                             }`}
                           >
                             {topic.completed && <Check className="w-3 h-3 stroke-[3]" />}
@@ -799,6 +864,7 @@ export default function GradesView({
                         </button>
 
                         <button
+                          type="button"
                           onClick={() => {
                             const updated = exam.topics.filter((t) => t.id !== topic.id);
                             setExamReadiness(
@@ -828,20 +894,22 @@ export default function GradesView({
                           handleAddTopics(exam.id);
                         }
                       }}
-                      className="apple-liquid-pill flex-1 border border-white/10 focus:border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-zinc-600 outline-none backdrop-blur-md transition"
+                      className="apple-liquid-pill flex-1 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-white/25 transition"
                     />
                     <button
+                      type="button"
                       onClick={() => handleAddTopics(exam.id)}
-                      className="px-3 py-1.5 bg-white/[0.05] hover:bg-white/10 text-white text-xs font-medium rounded-xl border border-white/10 transition cursor-pointer active:scale-95"
+                      className="h-8 px-3.5 apple-liquid-pill text-zinc-200 hover:text-white text-xs font-semibold rounded-xl transition cursor-pointer active:scale-95"
                     >
                       Add
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setLinkingExam(exam)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 hover:text-white text-xs font-medium rounded-xl border border-white/10 transition cursor-pointer backdrop-blur-md active:scale-95"
+                      className="h-8 inline-flex items-center gap-1.5 px-3 apple-liquid-pill text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition cursor-pointer active:scale-95"
                     >
-                      <Folder className="w-3.5 h-3.5 text-amber-400" />
+                      <Folder className="w-3.5 h-3.5 text-sky-300" />
                       <span>{exam.linkedFolderId ? "Change Folder" : "Link Folder"}</span>
                     </button>
                   </div>
