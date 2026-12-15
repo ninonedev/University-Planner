@@ -370,6 +370,7 @@ export default function TimetableView({
     saveCourseColor(courseTitle, colorKey, secondaryKeys);
     const updated = getSavedCourseColors();
     setCourseColors(updated);
+    setSelectedClass((prev) => (prev ? { ...prev, color: colorKey } : null));
     if (onCourseColorChange) {
       onCourseColorChange(courseTitle, colorKey);
     }
@@ -1348,14 +1349,15 @@ export default function TimetableView({
         selectedClass &&
         createPortal(
           (() => {
-            const rawCourseName = (selectedClass.title || selectedClass.course).trim();
+            const liveSelectedClass = classes.find((c) => c.id === selectedClass.id) || selectedClass;
+            const rawCourseName = (liveSelectedClass.title || liveSelectedClass.course).trim();
             const isSelectedStudyBlock =
-              selectedClass.courseType === "STUDY_BLOCK" || selectedClass.courseCodeId === "STUDY";
+              liveSelectedClass.courseType === "STUDY_BLOCK" || liveSelectedClass.courseCodeId === "STUDY";
             const currentTheme = getThemeForCourse(
-              selectedClass.title,
+              liveSelectedClass.title,
               courseColors,
-              selectedClass.course,
-              (selectedClass as any).color || (isSelectedStudyBlock ? "emerald" : undefined)
+              liveSelectedClass.course,
+              liveSelectedClass.color || (isSelectedStudyBlock ? "emerald" : undefined)
             );
 
             return (
