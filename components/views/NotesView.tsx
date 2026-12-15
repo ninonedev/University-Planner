@@ -511,7 +511,7 @@ export default function NotesView({
             type="button"
             onClick={() => handleGenerateFlashcardsFromNote()}
             disabled={generatingDeck}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] border border-white/20 disabled:opacity-50 text-xs font-semibold text-amber-300 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 disabled:opacity-50 text-xs font-semibold text-sky-200 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
           >
             {generatingDeck ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5 text-zinc-300" />}
             <span>Flashcards</span>
@@ -571,7 +571,7 @@ export default function NotesView({
           <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-2 sm:px-4 flex-1">
             {/* Title Block */}
             <div className="flex items-center gap-3 pt-2">
-              <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(currentColor).bg} shrink-0 ring-4 ring-indigo-500/10 shadow-sm transition-colors duration-150`} />
+              <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(currentColor).bg} shrink-0 ring-4 ring-white/10 shadow-sm transition-colors duration-150`} />
               <input
                 type="text"
                 value={activePage?.title || ""}
@@ -605,7 +605,7 @@ export default function NotesView({
                     </span>
                     <ChevronDown
                       className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                        folderMenuOpen ? "rotate-180 text-amber-300" : ""
+                        folderMenuOpen ? "rotate-180 text-sky-300" : ""
                       }`}
                     />
                   </button>
@@ -613,7 +613,7 @@ export default function NotesView({
                   {folderMenuOpen && (
                     <div
                       style={{ transformOrigin: "top left" }}
-                      className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
+                      className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
                     >
                       <div className="px-2.5 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-500">
                         Move to Folder
@@ -742,7 +742,7 @@ export default function NotesView({
                     </span>
                     <ChevronDown
                       className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                        courseMenuOpen ? "rotate-180 text-amber-300" : ""
+                        courseMenuOpen ? "rotate-180 text-sky-300" : ""
                       }`}
                     />
                   </button>
@@ -750,7 +750,7 @@ export default function NotesView({
                   {courseMenuOpen && (
                     <div
                       style={{ transformOrigin: "top left" }}
-                      className="absolute left-0 top-full mt-2 w-64 p-1.5 rounded-2xl apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
+                      className="absolute left-0 top-full mt-2 w-64 p-1.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 motion-pop-origin"
                     >
                       <div className="px-2.5 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-500">
                         Link to Course / Task
@@ -793,7 +793,7 @@ export default function NotesView({
                             >
                               <span className="flex items-center gap-2 truncate min-w-0">
                                 {t.course && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/12 text-[10px] tabular-nums text-amber-300 shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-[10px] tabular-nums text-sky-300 shrink-0">
                                     {t.course}
                                   </span>
                                 )}
@@ -815,7 +815,7 @@ export default function NotesView({
                     onClick={() => setTemplateMenuOpen(!templateMenuOpen)}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <FileText className="w-3.5 h-3.5 text-sky-400" />
                     <span>Templates</span>
                     <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${templateMenuOpen ? "rotate-180" : ""}`} />
                   </button>
@@ -862,7 +862,7 @@ export default function NotesView({
                     onClick={() => setAiMenuOpen(!aiMenuOpen)}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-300 hover:text-white transition cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
+                    <BookOpen className="w-3.5 h-3.5 text-sky-400" />
                     <span>AI Study Tools</span>
                     <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${aiMenuOpen ? "rotate-180" : ""}`} />
                   </button>
@@ -900,11 +900,11 @@ export default function NotesView({
                           }}
                           className="w-full text-left p-2 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-2.5 group"
                         >
-                          <div className="p-1.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-400 shrink-0 mt-0.5">
+                          <div className="p-1.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 shrink-0 mt-0.5">
                             <HelpCircle className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-white group-hover:text-amber-400 transition">
+                            <div className="text-xs font-semibold text-white group-hover:text-sky-300 transition">
                               Active Recall Quiz
                             </div>
                             <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
@@ -1031,7 +1031,7 @@ export default function NotesView({
                 outline.length === 0 ? (
                   <div className="text-center py-10 px-4 text-xs text-zinc-400">
                     <Bookmark className="w-6 h-6 mx-auto mb-2 opacity-30 text-zinc-300" />
-                    No headers found. Add headings (<code className="text-zinc-300 font-mono">#</code>, <code className="text-zinc-300 font-mono">##</code>) to populate your outline automatically.
+                    No headers found. Add headings (<code className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-zinc-200 font-semibold">#</code>, <code className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-zinc-200 font-semibold">##</code>) to populate your outline automatically.
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -1054,7 +1054,7 @@ export default function NotesView({
 
                   {linkedTask ? (
                     <div className="lg-tilt-card apple-liquid-glass p-3 rounded-2xl border border-white/12 bg-white/[0.06] space-y-1">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{linkedTask.course || "Linked Task"}</span>
                       </div>
@@ -1138,7 +1138,7 @@ export default function NotesView({
                     onClick={() => resourcePdfInputRef.current?.click()}
                     className={`p-4 rounded-2xl border border-dashed text-center text-xs transition cursor-pointer ${
                       isResourcePdfDragging
-                        ? "border-indigo-400 bg-white/[0.08] text-white scale-[1.01]"
+                        ? "border-sky-400/50 bg-sky-500/15 text-sky-200 font-semibold"
                         : "border-white/15 hover:border-white/20 hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
@@ -1278,7 +1278,7 @@ export default function NotesView({
                               <button
                                 type="button"
                                 onClick={() => setLibraryScope("all")}
-                                className="block mx-auto mt-1.5 text-[10px] text-zinc-300 hover:text-amber-300 underline cursor-pointer"
+                                className="block mx-auto mt-1.5 text-[10px] text-zinc-300 hover:text-sky-300 underline cursor-pointer"
                               >
                                 Browse all {unlinkedAll.length} Library PDFs
                               </button>

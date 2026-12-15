@@ -131,7 +131,7 @@ function compileDocumentSafely(content: string): string {
       }
       const title = nextLine || "";
       if (level === 3) {
-        processedLines.push("<h3 class=\"text-xl font-bold mt-5 mb-2 text-amber-500\">" + title + "</h3>");
+        processedLines.push("<h3 class=\"text-xl font-bold mt-5 mb-2 text-sky-400\">" + title + "</h3>");
       } else if (level === 2) {
         processedLines.push("<h2 class=\"text-2xl font-bold mt-8 mb-3 pb-1 border-b border-[var(--border-color)]\">" + title + "</h2>");
       } else {
@@ -141,7 +141,7 @@ function compileDocumentSafely(content: string): string {
     }
 
     if (l.startsWith("### ")) {
-      processedLines.push("<h3 class=\"text-xl font-bold mt-5 mb-2 text-amber-500\">" + l.slice(4) + "</h3>");
+      processedLines.push("<h3 class=\"text-xl font-bold mt-5 mb-2 text-sky-400\">" + l.slice(4) + "</h3>");
       continue;
     }
     if (l.startsWith("## ")) {
@@ -157,11 +157,11 @@ function compileDocumentSafely(content: string): string {
     if (/^\d+\.\s/.test(l)) {
       const match = l.match(/^(\d+\.\s+)(.*)/);
       if (match) {
-        prefix = "<span class=\"font-semibold text-amber-500 mr-2\">" + match[1] + "</span>";
+        prefix = "<span class=\"font-semibold text-sky-400 mr-2 tabular-nums\">" + match[1] + "</span>";
         l = match[2];
       }
     } else if (/^[-*]\s/.test(l)) {
-      prefix = "<span class=\"text-amber-500 mr-2\">•</span>";
+      prefix = "<span class=\"text-sky-400 mr-2\">•</span>";
       l = l.replace(/^[-*]\s+/, "");
     }
 
@@ -181,7 +181,7 @@ function compileDocumentSafely(content: string): string {
   }
 
   finalHtml = finalHtml.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
-      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] tabular-nums font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500 hover:text-white transition cursor-pointer select-none mx-1\">Slide " + p + "</button>";
+      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/30 hover:text-white transition cursor-pointer select-none mx-1\">Slide " + p + "</button>";
     });
     return finalHtml;
 }
@@ -734,7 +734,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     const sourceText = markdownContent || initialMarkdown || "";
     const html = compileDocumentSafely(sourceText);
     return html.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
-      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs tabular-nums font-semibold bg-amber-500/20 text-amber-500 border border-amber-500/40 hover:bg-amber-500 hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">Slide " + p + "</button>";
+      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/30 hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">Slide " + p + "</button>";
     });
   }, [mode, markdownContent, initialMarkdown]);
 
