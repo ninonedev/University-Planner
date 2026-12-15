@@ -517,7 +517,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
             <button
               type="button"
               onClick={handlePinSlide}
-              className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 rounded transition"
+              className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 hover:text-white rounded-md transition cursor-pointer"
               title="Insert Slide Pin into Editor"
             >
               {copiedRef ? <Check className="w-3 h-3 text-emerald-500" /> : <Bookmark className="w-3 h-3" />}
@@ -529,7 +529,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
             <button
               title="Fit to Width"
               onClick={() => onUpdateTab({ autoFit: true })}
-              className={`p-1 rounded transition ${tabState.autoFit ? "bg-amber-500/20 text-amber-500" : "hover:bg-black/10 dark:hover:bg-white/10"}`}
+              className={`p-1 rounded-md transition cursor-pointer ${tabState.autoFit ? "bg-sky-500/20 text-sky-300 border border-sky-400/30" : "text-zinc-400 hover:text-white hover:bg-white/10"}`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -832,7 +832,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
           <button
             type="button"
             onClick={handleAddTab}
-            className="p-1 text-stone-400 hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition"
+            className="p-1 text-zinc-400 hover:text-sky-300 hover:bg-sky-500/15 rounded-lg transition cursor-pointer"
             title="Open Another Document Tab"
           >
             <Plus className="w-3.5 h-3.5" />
