@@ -5569,102 +5569,182 @@ Rules:
       )}
 
             {/* MODAL: Link Course Folder to Exam */}
-      {linkingExam && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="apple-liquid-panel rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl flex flex-col">
-            <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-3">
-              <div className="flex items-center gap-2">
-                <Folder className="w-4 h-4 text-zinc-300" />
-                <h3 className="font-semibold text-sm text-[var(--text-main)]">Connect Course Folder</h3>
-              </div>
-              <button onClick={() => setLinkingExam(null)} className="text-[#888] hover:text-[var(--text-main)] cursor-pointer"><X className="w-4 h-4" /></button>
-            </div>
+      {linkingExam && (() => {
+        const cleanCode =
+          linkingExam.courseCode && linkingExam.courseCode !== "COURSE"
+            ? linkingExam.courseCode.trim()
+            : "";
+        const targetLabel =
+          [cleanCode, linkingExam.title].filter(Boolean).join(" – ") || "this exam";
+        const createTargetLabel = cleanCode || linkingExam.title || "this Exam";
 
-            <p className="text-xs text-[#888]">
-              Select the folder containing lecture notes for <span className="text-[var(--text-main)] font-semibold">{linkingExam.courseCode} - {linkingExam.title}</span>.
-            </p>
-
-            {/* Quick Action: Create New Folder for this Subject */}
-            <button
-              onClick={() => {
-                const newFolderId = "folder-" + Date.now();
-                const folderName = `${linkingExam.courseCode} - ${linkingExam.title}`.slice(0, 30);
-                const newFolder: NoteFolder = {
-                  id: newFolderId,
-                  name: folderName,
-                  color: "indigo"
-                };
-                setFolders(prev => [...prev, newFolder]);
-                setExamReadiness(prev => prev.map(e => e.id === linkingExam.id ? { ...e, linkedFolderId: newFolderId } : e));
-                setLinkingExam(null);
-                setActiveTab("notes");
-                triggerInAppNotification("Folder Created", `Created folder "${folderName}" and linked to exam.`, "info");
-              }}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-amber-300 border border-white/20 rounded-lg text-xs font-semibold transition cursor-pointer"
+        return (
+          <div
+            onClick={() => setLinkingExam(null)}
+            className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="apple-liquid-panel border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-[0_24px_64px_rgba(0,0,0,0.85)] flex flex-col motion-pop-origin"
             >
-              <FolderPlus className="w-4 h-4" />
-              <span>+ Create Folder for {linkingExam.courseCode}</span>
-            </button>
-
-            <div className="space-y-1.5 max-h-64 overflow-y-auto overflow-x-hidden pr-0.5">
-              <span className="text-[10px] tabular-nums text-[#777] uppercase px-1">Available Note Folders ({folders.length})</span>
-              {folders.length === 0 ? (
-                <div className="p-4 text-center text-xs text-[#666]">No folders created yet. Click above to create one!</div>
-              ) : (
-                folders.map((f) => {
-                  const isSelected = linkingExam.linkedFolderId === f.id;
-                  const noteCount = pages.filter(p => p.folderId === f.id).length;
-                  const swatch = getSwatch(f.color);
-
-                  return (
-                    <button
-                      key={f.id}
-                      onClick={() => {
-                        setExamReadiness(prev => prev.map(e => e.id === linkingExam.id ? { ...e, linkedFolderId: f.id } : e));
-                        setLinkingExam(null);
-                        triggerInAppNotification("Folder Linked", `Linked folder "${f.name}" to ${linkingExam.courseCode}.`, "info");
-                      }}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-lg border text-xs transition cursor-pointer text-left ${
-                        isSelected
-                          ? "bg-[#1F2937] border-white/20 text-[var(--text-main)]"
-                          : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--border-color)]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <span className={`w-2.5 h-2.5 rounded-full ${swatch.bg} shrink-0`} />
-                        <Folder className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
-                        <span className="truncate font-medium">{f.name}</span>
-                        <span className="text-[10px] text-[#666] tabular-nums">({noteCount} notes)</span>
-                      </div>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-zinc-300 shrink-0" />}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="flex justify-between items-center pt-2 border-t border-[var(--border-color)]">
-              {linkingExam.linkedFolderId ? (
+              <div className="flex justify-between items-center border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-1.5 rounded-xl bg-white/[0.06] border border-white/12 text-zinc-200">
+                    <Folder className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-bold text-sm text-white tracking-tight">
+                    Connect Course Folder
+                  </h3>
+                </div>
                 <button
-                  onClick={() => {
-                    setExamReadiness(prev => prev.map(e => e.id === linkingExam.id ? { ...e, linkedFolderId: undefined } : e));
-                    setLinkingExam(null);
-                  }}
-                  className="text-rose-400 hover:underline text-xs cursor-pointer"
+                  type="button"
+                  onClick={() => setLinkingExam(null)}
+                  className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
                 >
-                  Unlink folder
+                  <X className="w-4 h-4" />
                 </button>
-              ) : <span />}
+              </div>
+
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Select the folder containing lecture notes for{" "}
+                <span className="text-white font-semibold">{targetLabel}</span>.
+              </p>
+
+              {/* Quick Action: Create New Folder for this Subject */}
               <button
-                onClick={() => setLinkingExam(null)}
-                className="px-4 py-1.5 rounded-lg bg-[#2B2B2B] hover:bg-[#383838] text-[var(--text-main)] text-xs cursor-pointer"
+                type="button"
+                onClick={() => {
+                  const newFolderId = "folder-" + Date.now();
+                  const folderName = (
+                    [cleanCode, linkingExam.title].filter(Boolean).join(" - ") ||
+                    "Exam Notes"
+                  ).slice(0, 36);
+                  const newFolder: NoteFolder = {
+                    id: newFolderId,
+                    name: folderName,
+                    color: "indigo",
+                  };
+                  setFolders((prev) => [...prev, newFolder]);
+                  setExamReadiness((prev) =>
+                    prev.map((e) =>
+                      e.id === linkingExam.id
+                        ? { ...e, linkedFolderId: newFolderId }
+                        : e
+                    )
+                  );
+                  setLinkingExam(null);
+                  setActiveTab("notes");
+                  triggerInAppNotification(
+                    "Folder Created",
+                    `Created folder "${folderName}" and linked to exam.`,
+                    "info"
+                  );
+                }}
+                className="w-full h-9 flex items-center justify-center gap-2 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold transition active:scale-[0.99] cursor-pointer"
               >
-                Close
+                <FolderPlus className="w-4 h-4 text-sky-300 shrink-0" />
+                <span className="truncate">Create Folder for {createTargetLabel}</span>
               </button>
+
+              <div className="space-y-1.5 max-h-64 overflow-y-auto overflow-x-hidden custom-scrollbar pr-0.5">
+                <div className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold px-1">
+                  Available Note Folders ({folders.length})
+                </div>
+                {folders.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-zinc-500 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+                    No folders created yet. Click above to create one!
+                  </div>
+                ) : (
+                  folders.map((f) => {
+                    const isSelected = linkingExam.linkedFolderId === f.id;
+                    const noteCount = pages.filter((p) => p.folderId === f.id).length;
+                    const swatch = getSwatch(f.color);
+
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          setExamReadiness((prev) =>
+                            prev.map((e) =>
+                              e.id === linkingExam.id
+                                ? { ...e, linkedFolderId: f.id }
+                                : e
+                            )
+                          );
+                          setLinkingExam(null);
+                          triggerInAppNotification(
+                            "Folder Linked",
+                            `Linked folder "${f.name}" to ${createTargetLabel}.`,
+                            "info"
+                          );
+                        }}
+                        className={`w-full flex items-center justify-between p-2.5 rounded-2xl border text-xs transition cursor-pointer text-left group ${
+                          isSelected
+                            ? "bg-white/[0.09] border-white/20 text-white"
+                            : "bg-white/[0.025] border-white/[0.07] text-zinc-200 hover:bg-white/[0.07] hover:border-white/15"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full ${swatch.bg} ring-2 ring-white/10 shrink-0`}
+                          />
+                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 group-hover:text-white transition shrink-0">
+                            <Folder className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-white truncate">
+                              {f.name}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 tabular-nums">
+                              {noteCount} {noteCount === 1 ? "note" : "notes"}
+                            </div>
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="flex justify-between items-center pt-3 border-t border-white/10">
+                {linkingExam.linkedFolderId ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExamReadiness((prev) =>
+                        prev.map((e) =>
+                          e.id === linkingExam.id
+                            ? { ...e, linkedFolderId: undefined }
+                            : e
+                        )
+                      );
+                      setLinkingExam(null);
+                    }}
+                    className="text-xs font-medium text-rose-400 hover:text-rose-300 transition cursor-pointer"
+                  >
+                    Unlink folder
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLinkingExam(null)}
+                  className="px-4 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] hover:border-white/25 text-xs font-semibold text-white transition cursor-pointer active:scale-95"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
+
+      
 
       {/* MODAL: Link Notes to Task Selector */}
       {linkingTask && (
