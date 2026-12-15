@@ -16,6 +16,7 @@ export interface ParsedClassSession {
   room: string;
   url?: string;
   description?: string;
+  color?: string;
 }
 
 export interface ParsedDeadlineTask {
