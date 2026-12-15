@@ -961,7 +961,7 @@ export default function NotesView({
             </div>
 
             {/* Document Editor Canvas */}
-            <div className="lg-tilt-card apple-liquid-glass w-full rounded-2xl border border-white/5 p-2 sm:p-4 shadow-inner min-h-[650px] flex flex-col flex-1">
+            <div className="w-full rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)] p-2 sm:p-4 min-h-[650px] flex flex-col flex-1">
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
                   <div className="w-full h-full p-2 sm:p-4">

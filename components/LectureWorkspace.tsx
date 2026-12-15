@@ -257,7 +257,11 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           style={{
             display: layoutMode === "book-only" ? "none" : undefined,
           }}
-          className="flex-1 h-full min-h-0 min-w-[280px] overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.07),0_20px_44px_-12px_rgba(0,0,0,0.85)]"
+          className={`flex-1 h-full min-h-0 min-w-[280px] overflow-y-auto ${
+            layoutMode === "split"
+              ? "rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)]"
+              : "border-none bg-transparent"
+          }`}
         >
           <div className="w-full min-h-full flex flex-col">
             {children}
