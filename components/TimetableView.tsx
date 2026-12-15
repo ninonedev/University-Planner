@@ -128,6 +128,9 @@ export default function TimetableView({
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [isGapFinderOpen, setIsGapFinderOpen] = useState(false);
+  const [isGapCourseMenuOpen, setIsGapCourseMenuOpen] = useState(false);
+  const [isSessionTypeMenuOpen, setIsSessionTypeMenuOpen] = useState(false);
+  const [isExportLocMenuOpen, setIsExportLocMenuOpen] = useState(false);
   const [gapRefreshSeed, setGapRefreshSeed] = useState(0);
   const [gapPeriodFilter, setGapPeriodFilter] = useState<"all" | "morning" | "midday" | "evening">("all");
   const [selectedGapCourse, setSelectedGapCourse] = useState<string>("");
@@ -604,16 +607,30 @@ export default function TimetableView({
     setIsAddModalOpen(false);
   };
 
+  const SESSION_TYPE_OPTIONS = [
+    { value: "LECTURE", title: "Lecture", desc: "Regular university lecture session" },
+    { value: "EXERCISE / CLASS", title: "Exercise / Tutorial", desc: "Problem sets, exercises, or seminar" },
+    { value: "LAB / PRACTICAL", title: "Lab / Practical", desc: "Wet-lab or hands-on practical block" },
+    { value: "STUDY BLOCK", title: "Study Block", desc: "Dedicated self-study or revision slot" },
+  ];
+
+  const EXPORT_LOCATION_OPTIONS = [
+    { value: "Downloads", title: "~/Downloads", desc: "Default browser downloads folder" },
+    { value: "Documents", title: "~/Documents", desc: "Personal documents directory" },
+    { value: "Desktop", title: "~/Desktop", desc: "Quick access on your Desktop" },
+    { value: "Uni-Planner Calendar", title: "~/Documents/Uni-Planner", desc: "Dedicated Uni Planner archive" },
+  ];
+
   return (
-    <div className="flex flex-col h-full w-full space-y-4 animate-in fade-in duration-150 select-none">
-      {/* Top Header Card — Identical layout to Course Library */}
+    <div className="flex flex-col h-full w-full space-y-4 motion-view-enter select-none">
+      {/* Top Header Card */}
       <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
-        <div className="flex items-center gap-3">
-          <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-zinc-300 border border-white/20">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 rounded-2xl bg-white/[0.06] border border-white/12 text-zinc-200 shadow-inner shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+            <h1 className="text-xl font-extrabold text-white tracking-tight">
               Weekly Timetable
             </h1>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -625,18 +642,18 @@ export default function TimetableView({
         {/* Action Controls Dock */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* Week Pager Dock */}
-          <div className="flex items-center p-1 rounded-2xl apple-liquid-glass backdrop-blur-md">
+          <div className="h-8 flex items-center px-1 rounded-xl apple-liquid-glass border border-white/12">
             <button
               type="button"
               onClick={() => navigateWeek(-1)}
-              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
               title="Previous Week"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="px-3 py-0.5 flex items-center gap-2">
-              <span className="tabular-nums text-xs font-bold text-amber-300 bg-white/[0.08] px-2.5 py-0.5 rounded-lg border border-white/20">
+            <div className="px-2.5 flex items-center gap-2">
+              <span className="tabular-nums text-[11px] font-bold text-sky-300 bg-sky-500/12 px-2 py-0.5 rounded-md border border-sky-400/25">
                 KW {calendarWeek}
               </span>
               <span className="text-xs font-medium text-zinc-300 hidden sm:inline">
@@ -652,7 +669,7 @@ export default function TimetableView({
             <button
               type="button"
               onClick={() => navigateWeek(1)}
-              className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
+              className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer active:scale-95"
               title="Next Week"
             >
               <ChevronRight className="w-4 h-4" />
@@ -662,7 +679,7 @@ export default function TimetableView({
           <button
             type="button"
             onClick={jumpToToday}
-            className="px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+            className="h-8 inline-flex items-center px-3 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer active:scale-95"
           >
             Today
           </button>
@@ -670,9 +687,9 @@ export default function TimetableView({
           <button
             type="button"
             onClick={toggleWeekends}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm ${
+            className={`h-8 inline-flex items-center px-3 rounded-xl text-xs font-medium transition cursor-pointer active:scale-95 ${
               showWeekends
-                ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
+                ? "apple-liquid-glass-active text-white font-semibold"
                 : "apple-liquid-pill text-zinc-300 hover:text-white"
             }`}
             title="Toggle Saturday & Sunday"
@@ -685,14 +702,17 @@ export default function TimetableView({
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setIsGapFinderOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+                onClick={() => {
+                  setIsGapFinderOpen((prev) => !prev);
+                  setIsGapCourseMenuOpen(false);
+                }}
+                className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer active:scale-95"
                 title="Find open Morning, Midday, and Evening study gaps across the next 14 days"
               >
                 <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Smart Gaps</span>
                 {smartStudyGaps.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-[10px] tabular-nums text-emerald-200">
+                  <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-[10px] tabular-nums text-emerald-200 leading-none">
                     {smartStudyGaps.length}
                   </span>
                 )}
@@ -702,9 +722,15 @@ export default function TimetableView({
                 <>
                   <div
                     className="fixed inset-0 z-[90]"
-                    onClick={() => setIsGapFinderOpen(false)}
+                    onClick={() => {
+                      setIsGapFinderOpen(false);
+                      setIsGapCourseMenuOpen(false);
+                    }}
                   />
-                  <div className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel p-3.5 z-[100] shadow-2xl backdrop-blur-2xl border border-white/15 motion-pop-origin">
+                  <div
+                    style={{ transformOrigin: "top right" }}
+                    className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel border border-white/15 p-3.5 z-[100] shadow-[0_24px_60px_rgba(0,0,0,0.88)] motion-pop-origin"
+                  >
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
                       <div>
                         <div className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -726,7 +752,10 @@ export default function TimetableView({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setIsGapFinderOpen(false)}
+                          onClick={() => {
+                            setIsGapFinderOpen(false);
+                            setIsGapCourseMenuOpen(false);
+                          }}
                           className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 transition cursor-pointer"
                           title="Close"
                         >
@@ -735,21 +764,82 @@ export default function TimetableView({
                       </div>
                     </div>
 
-                    {/* Course selector + Morning / Midday / Evening filter tabs */}
+                    {/* Course selector (Templates-style popover) + Morning / Midday / Evening filter tabs */}
                     <div className="flex flex-col gap-2 mb-2.5">
                       {availableGapCourses.length > 0 && (
-                        <select
-                          value={selectedGapCourse}
-                          onChange={(e) => setSelectedGapCourse(e.target.value)}
-                          className="apple-liquid-pill w-full rounded-xl border border-white/10 px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-400/50"
-                        >
-                          <option value="">Auto-Prioritize Nearest Exam / Course</option>
-                          {availableGapCourses.map((c) => (
-                            <option key={c} value={c}>
-                              Subject: {c}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setIsGapCourseMenuOpen((prev) => !prev)}
+                            className="w-full h-8 apple-liquid-pill rounded-xl px-2.5 text-[11px] text-zinc-200 hover:text-white flex items-center justify-between gap-2 transition cursor-pointer"
+                          >
+                            <span className="truncate">
+                              {selectedGapCourse
+                                ? `Subject: ${selectedGapCourse}`
+                                : "Auto-Prioritize Nearest Exam / Course"}
+                            </span>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                                isGapCourseMenuOpen ? "rotate-180 text-sky-300" : ""
+                              }`}
+                            />
+                          </button>
+
+                          {isGapCourseMenuOpen && (
+                            <div
+                              style={{ transformOrigin: "top center" }}
+                              className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-[110] space-y-1 max-h-56 overflow-y-auto custom-scrollbar motion-pop-origin"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedGapCourse("");
+                                  setIsGapCourseMenuOpen(false);
+                                }}
+                                className={`w-full text-left p-2 rounded-xl transition cursor-pointer flex items-start gap-2.5 group ${
+                                  !selectedGapCourse ? "bg-white/[0.09]" : "hover:bg-white/[0.08]"
+                                }`}
+                              >
+                                <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
+                                  <Sparkles className="w-3.5 h-3.5" />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-white">Auto-Prioritize</div>
+                                  <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
+                                    Match nearest upcoming exam or active module
+                                  </p>
+                                </div>
+                              </button>
+
+                              {availableGapCourses.map((c) => {
+                                const active = selectedGapCourse === c;
+                                return (
+                                  <button
+                                    key={c}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedGapCourse(c);
+                                      setIsGapCourseMenuOpen(false);
+                                    }}
+                                    className={`w-full text-left p-2 rounded-xl transition cursor-pointer flex items-start gap-2.5 group ${
+                                      active ? "bg-white/[0.09]" : "hover:bg-white/[0.08]"
+                                    }`}
+                                  >
+                                    <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
+                                      <BookOpen className="w-3.5 h-3.5" />
+                                    </div>
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-semibold text-white truncate">{c}</div>
+                                      <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
+                                        Schedule study blocks for this course
+                                      </p>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
                       )}
 
                       <div className="apple-liquid-glass grid grid-cols-4 gap-1 p-1 rounded-xl border border-white/10">
@@ -787,10 +877,12 @@ export default function TimetableView({
 
                     {smartStudyGaps.length === 0 ? (
                       <p className="text-xs text-zinc-400 py-4 text-center">
-                        {classes.length === 0 ? "Import an .ics university calendar or add classes first to detect optimal study gaps." : "No open study gaps found on your calibrated study days over the next 2 weeks."}
+                        {classes.length === 0
+                          ? "Import an .ics university calendar or add classes first to detect optimal study gaps."
+                          : "No open study gaps found on your calibrated study days over the next 2 weeks."}
                       </p>
                     ) : (
-                      <div className="flex flex-col gap-3 max-h-80 overflow-y-auto pr-0.5">
+                      <div className="flex flex-col gap-3 max-h-80 overflow-y-auto custom-scrollbar pr-0.5">
                         {(["morning", "midday", "evening"] as const)
                           .filter((cat) => gapPeriodFilter === "all" || gapPeriodFilter === cat)
                           .map((cat) => {
@@ -863,14 +955,17 @@ export default function TimetableView({
             </div>
           )}
 
-          {/* Add Session Button */}
+          {/* Add Session Button (Cerulean Liquid Glass Primary CTA) */}
           <button
             type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+            onClick={() => {
+              setIsSessionTypeMenuOpen(false);
+              setIsAddModalOpen(true);
+            }}
+            className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition cursor-pointer active:scale-95"
             title="Add custom class or study block"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <Plus className="w-3.5 h-3.5 stroke-[2.5] text-sky-300" />
             <span>Add Session</span>
           </button>
 
@@ -879,14 +974,16 @@ export default function TimetableView({
             <button
               type="button"
               onClick={() => setIsCalendarMenuOpen(!isCalendarMenuOpen)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+              className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium transition cursor-pointer active:scale-95 ${
+                isCalendarMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+              }`}
               title="Calendar sync & export options"
             >
-              <CalendarIcon className="w-3.5 h-3.5 text-zinc-300" />
+              <CalendarIcon className={`w-3.5 h-3.5 transition-colors ${isCalendarMenuOpen ? "text-sky-300" : "text-zinc-300"}`} />
               <span>Calendar</span>
               <ChevronDown
-                className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${
-                  isCalendarMenuOpen ? "rotate-180" : ""
+                className={`w-3 h-3 transition-transform duration-200 ${
+                  isCalendarMenuOpen ? "rotate-180 text-sky-300" : "text-zinc-400"
                 }`}
               />
             </button>
@@ -897,7 +994,10 @@ export default function TimetableView({
                   className="fixed inset-0 z-[90]"
                   onClick={() => setIsCalendarMenuOpen(false)}
                 />
-                <div style={{ transformOrigin: "top right" }} className="absolute right-0 mt-2 w-68 rounded-2xl apple-liquid-panel border border-white/15 p-2 z-[100] space-y-1 shadow-[0_24px_60px_rgba(0,0,0,0.85)] motion-pop-origin">
+                <div
+                  style={{ transformOrigin: "top right" }}
+                  className="absolute right-0 mt-2 w-68 rounded-2xl apple-liquid-panel border border-white/15 p-2 z-[100] space-y-1 shadow-[0_24px_60px_rgba(0,0,0,0.85)] motion-pop-origin"
+                >
                   <button
                     type="button"
                     onClick={() => {
@@ -921,6 +1021,7 @@ export default function TimetableView({
                     type="button"
                     onClick={() => {
                       setIsCalendarMenuOpen(false);
+                      setIsExportLocMenuOpen(false);
                       setIsExportModalOpen(true);
                     }}
                     className="w-full text-left p-2 rounded-xl hover:bg-white/[0.08] transition cursor-pointer flex items-start gap-2.5 group"
@@ -946,11 +1047,11 @@ export default function TimetableView({
       {liveStatus && (
         <div className="p-3.5 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg relative z-10">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="apple-liquid-glass p-2 rounded-2xl border border-white/12 bg-white/[0.06] text-zinc-300 flex items-center justify-center shrink-0">
+            <div className="p-2 rounded-2xl border border-white/12 bg-white/[0.06] text-zinc-200 flex items-center justify-center shrink-0">
               {liveStatus.type === "active" ? (
-                <Radio className="w-4 h-4 animate-pulse text-zinc-300" />
+                <Radio className="w-4 h-4 animate-pulse text-sky-300" />
               ) : (
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4 text-zinc-300" />
               )}
             </div>
 
@@ -959,8 +1060,8 @@ export default function TimetableView({
                 <span
                   className={`text-[9.5px] tabular-nums uppercase tracking-wider font-bold px-2 py-0.5 rounded-lg border ${
                     liveStatus.type === "active"
-                      ? "border-white/20 bg-white/[0.08] text-amber-300"
-                      : "border-amber-400/40 bg-amber-500/20 text-amber-300"
+                      ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-300"
+                      : "border-sky-400/35 bg-sky-500/15 text-sky-300"
                   }`}
                 >
                   {liveStatus.type === "active" ? "● Live In-Progress" : "Up Next"}
@@ -1004,7 +1105,7 @@ export default function TimetableView({
                   const palette = getThemeForCourse(courseName);
                   onOpenLectureNote(liveStatus.session, palette.name);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-white transition cursor-pointer backdrop-blur-md active:scale-95 shadow-sm"
+                className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-200 hover:text-white transition cursor-pointer active:scale-95"
               >
                 <FileText className="w-3.5 h-3.5 text-zinc-300" />
                 <span>Open Notes</span>
@@ -1014,7 +1115,7 @@ export default function TimetableView({
         </div>
       )}
 
-      {/* Main Glass Workspace Frame — Exact match to Course Library Frame */}
+      {/* Main Glass Workspace Frame */}
       <div className="flex-1 flex flex-col min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10 shadow-2xl">
         <div className="min-w-[980px] flex flex-col flex-1 min-h-0">
           {/* Pinned Day Headers */}
@@ -1050,7 +1151,7 @@ export default function TimetableView({
                   <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
                   <div
                     className={`text-[10px] tabular-nums mt-0.5 ${
-                      isToday ? "text-amber-300 font-semibold" : "text-zinc-400"
+                      isToday ? "text-sky-300 font-semibold" : "text-zinc-400"
                     }`}
                   >
                     {String(dayDate.getDate()).padStart(2, "0")}/
@@ -1131,7 +1232,7 @@ export default function TimetableView({
                       isWeekendCol ? "motion-weekend-enter" : ""
                     } ${
                       isToday
-                        ? "border-white/20 bg-indigo-950/10 shadow-inner"
+                        ? "border-sky-400/25 bg-sky-950/10 shadow-inner"
                         : "border-white/5 bg-white/[0.015]"
                     }`}
                   >
@@ -1164,7 +1265,7 @@ export default function TimetableView({
                       );
                     })()}
 
-                    {/* Class Session Cards with Library Card Standard */}
+                    {/* Class Session Cards (Subject Colors Preserved) */}
                     {dayClasses.map((cls) => {
                       const topMinutes = Math.max(0, cls.startMinutes - gridStartHour * 60);
                       const durationMinutes = Math.max(25, cls.endMinutes - cls.startMinutes);
@@ -1182,10 +1283,8 @@ export default function TimetableView({
                       const widthStyle =
                         totalCols > 1 ? `calc(${100 / totalCols}% - 4px)` : "calc(100% - 8px)";
 
-                      const courseName = (cls.title || cls.course).trim();
                       const theme = getThemeForCourse(cls.title, courseColors, cls.course, (cls as any).color);
 
-                      // Check if session is already completed today or on a past day of the week
                       const sessionEndTotalMins = cls.endMinutes;
                       const nowTotalMins = currentTime.getHours() * 60 + currentTime.getMinutes();
                       const isPastDay = dStr < todayStr;
@@ -1243,13 +1342,21 @@ export default function TimetableView({
         createPortal(
           (() => {
             const rawCourseName = (selectedClass.title || selectedClass.course).trim();
-            const currentTheme = getThemeForCourse(selectedClass.title, courseColors, selectedClass.course, (selectedClass as any).color);
+            const currentTheme = getThemeForCourse(
+              selectedClass.title,
+              courseColors,
+              selectedClass.course,
+              (selectedClass as any).color
+            );
 
             return (
-              <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-[999] backdrop-blur-md animate-in fade-in duration-150">
+              <div
+                onClick={() => setSelectedClass(null)}
+                className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[999]"
+              >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="apple-liquid-panel rounded-3xl max-w-md text-white w-full p-6 shadow-2xl space-y-4"
+                  className="apple-liquid-panel border border-white/15 rounded-3xl max-w-md text-white w-full p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <span className="text-xs font-bold tracking-wider text-zinc-400 uppercase tabular-nums">
@@ -1258,15 +1365,15 @@ export default function TimetableView({
                     <button
                       type="button"
                       onClick={() => setSelectedClass(null)}
-                      className="text-zinc-400 hover:text-white p-1 rounded-xl hover:bg-white/10 transition cursor-pointer"
+                      className="text-zinc-400 hover:text-white p-1.5 rounded-xl hover:bg-white/[0.08] transition cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
-                  {/* Header with Live Color Dots */}
+                  {/* Header with Live Subject Color Dots */}
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-2xl apple-liquid-glass flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-md">
+                    <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/12 flex items-center justify-center font-bold text-sm text-zinc-200 shrink-0 shadow-inner">
                       {selectedClass.courseType?.includes("LECTURE") ? "LE" : "EX"}
                     </div>
                     <div className="space-y-1 flex-1 min-w-0">
@@ -1274,14 +1381,19 @@ export default function TimetableView({
                         <span className="text-[11px] font-bold text-zinc-400 tracking-wider uppercase block tabular-nums">
                           {selectedClass.courseType || "LECTURE"}
                         </span>
-                        <div className="flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-full border border-white/10 shrink-0 backdrop-blur-md">
+                        <div className="flex items-center gap-1.5 bg-black/45 px-2.5 py-1.5 rounded-full border border-white/10 shrink-0">
                           {Object.entries(COURSE_PALETTES).map(([key, pal]) => {
                             const isSelected = currentTheme.name.toLowerCase() === key.toLowerCase();
                             return (
                               <button
                                 key={key}
                                 type="button"
-                                onClick={() => handleSetCourseColor(rawCourseName, key, [selectedClass?.course || "", selectedClass?.courseCodeId || ""])}
+                                onClick={() =>
+                                  handleSetCourseColor(rawCourseName, key, [
+                                    selectedClass?.course || "",
+                                    selectedClass?.courseCodeId || "",
+                                  ])
+                                }
                                 className={`w-4 h-4 rounded-full shrink-0 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer relative ${
                                   isSelected
                                     ? "ring-2 ring-white scale-110 shadow-sm opacity-100"
@@ -1296,7 +1408,7 @@ export default function TimetableView({
                       </div>
 
                       {selectedClass.courseCodeId && (
-                        <span className="inline-block px-2.5 py-0.5 rounded-lg apple-liquid-pill text-xs tabular-nums font-medium text-zinc-300">
+                        <span className="inline-block px-2.5 py-0.5 rounded-lg apple-liquid-pill text-xs tabular-nums font-medium text-sky-300">
                           {selectedClass.courseCodeId}
                         </span>
                       )}
@@ -1312,9 +1424,9 @@ export default function TimetableView({
                               setSelectedClass(null);
                               onOpenCourseHub(target);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:border-white/25 text-xs font-semibold text-amber-300 hover:text-white transition cursor-pointer active:scale-95"
+                            className="h-7 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill hover:border-white/25 text-xs font-semibold text-sky-300 hover:text-white transition cursor-pointer active:scale-95"
                           >
-                            <Compass className="w-3 h-3" />
+                            <Compass className="w-3.5 h-3.5" />
                             <span>Course Hub</span>
                           </button>
                         )}
@@ -1337,7 +1449,7 @@ export default function TimetableView({
                         href={selectedClass.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-1 text-xs font-bold text-zinc-300 hover:text-amber-300 transition"
+                        className="flex items-center gap-1 text-xs font-bold text-zinc-300 hover:text-sky-300 transition"
                       >
                         <span>GO TO COURSE</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1385,10 +1497,10 @@ export default function TimetableView({
                         }
                         setSelectedClass(null);
                       }}
-                      className="w-full py-2.5 apple-liquid-glass text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+                      className="w-full py-2.5 apple-liquid-pill hover:bg-white/[0.08] text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
                     >
                       <BookOpen className="w-4 h-4 text-zinc-300" />
-                      <span>Open Course Books & PDFs</span>
+                      <span>Open Course Books &amp; PDFs</span>
                     </button>
 
                     <button
@@ -1399,7 +1511,7 @@ export default function TimetableView({
                         }
                         setSelectedClass(null);
                       }}
-                      className="w-full py-2.5 apple-liquid-glass text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+                      className="w-full py-2.5 apple-liquid-pill hover:bg-white/[0.08] text-white text-xs font-semibold rounded-2xl transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]"
                     >
                       <FileText className="w-4 h-4 text-zinc-300" />
                       <span>Open / Take Lecture Notes for this Class</span>
@@ -1413,7 +1525,7 @@ export default function TimetableView({
                           onDeleteSession(selectedClass);
                           setSelectedClass(null);
                         }}
-                        className="apple-liquid-glass w-full flex items-center justify-center gap-2 py-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition cursor-pointer active:scale-95"
+                        className="w-full flex items-center justify-center gap-2 py-2 rounded-2xl border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition cursor-pointer active:scale-[0.99]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete Session</span>
@@ -1439,17 +1551,26 @@ export default function TimetableView({
       {typeof document !== "undefined" &&
         isAddModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[999] bg-black/75 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-100">
+          <div
+            onClick={() => {
+              setIsAddModalOpen(false);
+              setIsSessionTypeMenuOpen(false);
+            }}
+            className="fixed inset-0 z-[999] bg-black/80 flex items-center justify-center p-4"
+          >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="apple-liquid-panel rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4"
+              className="apple-liquid-panel border border-white/15 rounded-3xl w-full max-w-md p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <h3 className="text-base font-bold text-white">Add Class Session</h3>
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="text-zinc-400 hover:text-white p-1 rounded-xl hover:bg-white/10 transition cursor-pointer"
+                  onClick={() => {
+                    setIsAddModalOpen(false);
+                    setIsSessionTypeMenuOpen(false);
+                  }}
+                  className="text-zinc-400 hover:text-white p-1.5 rounded-xl hover:bg-white/[0.08] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1466,26 +1587,63 @@ export default function TimetableView({
                     placeholder="e.g. Software Architecture"
                     value={newSessionForm.course}
                     onChange={(e) => setNewSessionForm({ ...newSessionForm, course: e.target.value })}
-                    className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-400 outline-none focus:border-white/40 transition"
+                    className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30 transition"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
+                  <div className="relative">
                     <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Session Type
                     </label>
-                    <select
-                      value={newSessionForm.courseType}
-                      onChange={(e) => setNewSessionForm({ ...newSessionForm, courseType: e.target.value })}
-                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white outline-none cursor-pointer bg-[#121217]"
+                    <button
+                      type="button"
+                      onClick={() => setIsSessionTypeMenuOpen((prev) => !prev)}
+                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white flex items-center justify-between gap-2 cursor-pointer"
                     >
-                      <option value="LECTURE" className="bg-zinc-900">Lecture</option>
-                      <option value="EXERCISE / CLASS" className="bg-zinc-900">Exercise / Tutorial</option>
-                      <option value="LAB / PRACTICAL" className="bg-zinc-900">Lab / Practical</option>
-                      <option value="STUDY BLOCK" className="bg-zinc-900">Study Block</option>
-                    </select>
+                      <span className="truncate">
+                        {SESSION_TYPE_OPTIONS.find((o) => o.value === newSessionForm.courseType)?.title || "Lecture"}
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                          isSessionTypeMenuOpen ? "rotate-180 text-sky-300" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isSessionTypeMenuOpen && (
+                      <div
+                        style={{ transformOrigin: "top left" }}
+                        className="absolute left-0 top-full mt-1.5 w-68 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1 motion-pop-origin"
+                      >
+                        {SESSION_TYPE_OPTIONS.map((opt) => {
+                          const selected = newSessionForm.courseType === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setNewSessionForm({ ...newSessionForm, courseType: opt.value });
+                                setIsSessionTypeMenuOpen(false);
+                              }}
+                              className={`w-full text-left p-2 rounded-xl transition cursor-pointer flex items-start gap-2.5 group ${
+                                selected ? "bg-white/[0.09]" : "hover:bg-white/[0.08]"
+                              }`}
+                            >
+                              <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
+                                <Clock className="w-3.5 h-3.5" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-white">{opt.title}</div>
+                                <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">{opt.desc}</p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
+
                   <div>
                     <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Date
@@ -1495,7 +1653,7 @@ export default function TimetableView({
                       required
                       value={newSessionForm.dateStr}
                       onChange={(e) => setNewSessionForm({ ...newSessionForm, dateStr: e.target.value })}
-                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white outline-none cursor-pointer bg-[#121217]"
+                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white outline-none cursor-pointer"
                     />
                   </div>
                 </div>
@@ -1510,7 +1668,7 @@ export default function TimetableView({
                       required
                       value={newSessionForm.startTime}
                       onChange={(e) => setNewSessionForm({ ...newSessionForm, startTime: e.target.value })}
-                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white outline-none cursor-pointer bg-[#121217]"
+                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white outline-none cursor-pointer"
                     />
                   </div>
                   <div>
@@ -1522,7 +1680,7 @@ export default function TimetableView({
                       required
                       value={newSessionForm.endTime}
                       onChange={(e) => setNewSessionForm({ ...newSessionForm, endTime: e.target.value })}
-                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white outline-none cursor-pointer bg-[#121217]"
+                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white outline-none cursor-pointer"
                     />
                   </div>
                 </div>
@@ -1537,7 +1695,7 @@ export default function TimetableView({
                       placeholder="e.g. HS 3 / Online"
                       value={newSessionForm.room}
                       onChange={(e) => setNewSessionForm({ ...newSessionForm, room: e.target.value })}
-                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-400 outline-none focus:border-white/40 transition"
+                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30 transition"
                     />
                   </div>
                   <div>
@@ -1549,7 +1707,7 @@ export default function TimetableView({
                       placeholder="e.g. Prof. Miller"
                       value={newSessionForm.instructor}
                       onChange={(e) => setNewSessionForm({ ...newSessionForm, instructor: e.target.value })}
-                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-400 outline-none focus:border-white/40 transition"
+                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30 transition"
                     />
                   </div>
                 </div>
@@ -1557,14 +1715,17 @@ export default function TimetableView({
                 <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
                   <button
                     type="button"
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="px-3 py-1.5 rounded-xl apple-liquid-pill text-zinc-400 hover:text-white transition cursor-pointer"
+                    onClick={() => {
+                      setIsAddModalOpen(false);
+                      setIsSessionTypeMenuOpen(false);
+                    }}
+                    className="h-8 px-3.5 rounded-xl apple-liquid-pill text-zinc-400 hover:text-white transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 px-3.5 py-1.5 apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+                    className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
                   >
                     Save Session
                   </button>
@@ -1579,22 +1740,31 @@ export default function TimetableView({
       {typeof document !== "undefined" &&
         isExportModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
+          <div
+            onClick={() => {
+              setIsExportModalOpen(false);
+              setIsExportLocMenuOpen(false);
+            }}
+            className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/80"
+          >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md apple-liquid-panel rounded-3xl shadow-2xl p-6 space-y-4"
+              className="w-full max-w-md apple-liquid-panel border border-white/15 rounded-3xl shadow-[0_24px_64px_rgba(0,0,0,0.88)] p-6 space-y-4 motion-pop-origin"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/30 shadow-[0_0_15px_rgba(16,185,129,0.25)]">
+                  <div className="p-2 rounded-xl bg-white/[0.06] text-zinc-200 border border-white/12">
                     <Download className="w-4 h-4" />
                   </div>
                   <h3 className="font-bold text-sm text-white">Export Timetable (.ics)</h3>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setIsExportModalOpen(false)}
-                  className="p-1 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  onClick={() => {
+                    setIsExportModalOpen(false);
+                    setIsExportLocMenuOpen(false);
+                  }}
+                  className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1610,32 +1780,71 @@ export default function TimetableView({
                     value={exportFileName}
                     onChange={(e) => setExportFileName(e.target.value)}
                     placeholder="university-timetable.ics"
-                    className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-400 outline-none focus:border-white/40 transition"
+                    className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30 transition"
                   />
                 </div>
 
-                <div>
+                <div className="relative">
                   <label className="block text-[11px] font-semibold text-zinc-400 mb-1 uppercase tracking-wider tabular-nums">
                     Destination Directory
                   </label>
-                  <select
-                    value={exportLocation}
-                    onChange={(e) => setExportLocation(e.target.value)}
-                    className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white outline-none cursor-pointer bg-[#121217]"
+                  <button
+                    type="button"
+                    onClick={() => setIsExportLocMenuOpen((prev) => !prev)}
+                    className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white flex items-center justify-between gap-2 cursor-pointer"
                   >
-                    <option value="Downloads" className="bg-zinc-900">~/Downloads</option>
-                    <option value="Documents" className="bg-zinc-900">~/Documents</option>
-                    <option value="Desktop" className="bg-zinc-900">~/Desktop</option>
-                    <option value="Uni-Planner Calendar" className="bg-zinc-900">~/Documents/Uni-Planner</option>
-                  </select>
+                    <span className="truncate">
+                      {EXPORT_LOCATION_OPTIONS.find((o) => o.value === exportLocation)?.title || `~/${exportLocation}`}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                        isExportLocMenuOpen ? "rotate-180 text-sky-300" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isExportLocMenuOpen && (
+                    <div
+                      style={{ transformOrigin: "top center" }}
+                      className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1 motion-pop-origin"
+                    >
+                      {EXPORT_LOCATION_OPTIONS.map((opt) => {
+                        const selected = exportLocation === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              setExportLocation(opt.value);
+                              setIsExportLocMenuOpen(false);
+                            }}
+                            className={`w-full text-left p-2 rounded-xl transition cursor-pointer flex items-start gap-2.5 group ${
+                              selected ? "bg-white/[0.09]" : "hover:bg-white/[0.08]"
+                            }`}
+                          >
+                            <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
+                              <Download className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-white">{opt.title}</div>
+                              <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">{opt.desc}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
                 <button
                   type="button"
-                  onClick={() => setIsExportModalOpen(false)}
-                  className="px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white apple-liquid-pill rounded-[11px] transition cursor-pointer"
+                  onClick={() => {
+                    setIsExportModalOpen(false);
+                    setIsExportLocMenuOpen(false);
+                  }}
+                  className="h-8 px-3.5 text-xs font-semibold text-zinc-400 hover:text-white apple-liquid-pill rounded-xl transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1657,6 +1866,7 @@ export default function TimetableView({
                     URL.revokeObjectURL(url);
 
                     setIsExportModalOpen(false);
+                    setIsExportLocMenuOpen(false);
 
                     window.dispatchEvent(
                       new CustomEvent("app-notification", {
@@ -1668,9 +1878,9 @@ export default function TimetableView({
                       })
                     );
                   }}
-                  className="flex items-center gap-2 px-3.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-semibold rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)] transition cursor-pointer backdrop-blur-md active:scale-95"
+                  className="h-8 inline-flex items-center gap-1.5 px-3.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 hover:text-white border border-sky-400/40 text-xs font-semibold rounded-xl transition cursor-pointer active:scale-95"
                 >
-                  Export & Save
+                  Export &amp; Save
                 </button>
               </div>
             </div>
