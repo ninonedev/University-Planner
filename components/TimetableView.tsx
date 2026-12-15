@@ -1365,7 +1365,7 @@ export default function TimetableView({
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="apple-liquid-panel border border-white/15 rounded-3xl max-w-md text-white w-full p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
+                  className="apple-liquid-panel border border-white/15 rounded-3xl max-w-md text-white w-full p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin select-none"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <span className="text-xs font-bold tracking-wider text-zinc-400 uppercase tabular-nums">
