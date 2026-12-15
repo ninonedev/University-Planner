@@ -870,24 +870,24 @@ export default function NotesView({
                   {aiMenuOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setAiMenuOpen(false)} />
-                      <div className="absolute left-0 mt-2 w-72 rounded-2xl apple-liquid-panel shadow-2xl p-2 z-50 space-y-1 backdrop-blur-2xl motion-pop-origin">
+                      <div style={{ transformOrigin: "top left" }} className="absolute left-0 mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin">
                         <button
                           type="button"
                           onClick={() => {
                             handleSendChatMessage("Summarize the top key takeaways and core formulas from this lecture note.");
                             setAiMenuOpen(false);
                           }}
-                          className="w-full text-left p-2 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-2.5 group"
+                          className="w-full text-left p-2 rounded-xl hover:bg-white/[0.08] transition cursor-pointer flex items-start gap-2.5 group"
                         >
-                          <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 shrink-0 mt-0.5">
+                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 group-hover:text-white group-hover:border-white/25 transition shrink-0 mt-0.5">
                             <ListChecks className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-white group-hover:text-emerald-400 transition">
+                            <div className="text-xs font-semibold text-white">
                               Key Takeaways
                             </div>
                             <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
-                              Summarize core formulas & main concepts
+                              Summarize core formulas &amp; main concepts
                             </p>
                           </div>
                         </button>
@@ -898,13 +898,13 @@ export default function NotesView({
                             handleSendChatMessage("Generate an active recall quiz based on this note. Ask me question 1 first, and wait for my answer before moving on to the next question.");
                             setAiMenuOpen(false);
                           }}
-                          className="w-full text-left p-2 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-2.5 group"
+                          className="w-full text-left p-2 rounded-xl hover:bg-white/[0.08] transition cursor-pointer flex items-start gap-2.5 group"
                         >
-                          <div className="p-1.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400 shrink-0 mt-0.5">
+                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 group-hover:text-white group-hover:border-white/25 transition shrink-0 mt-0.5">
                             <HelpCircle className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-white group-hover:text-sky-300 transition">
+                            <div className="text-xs font-semibold text-white">
                               Active Recall Quiz
                             </div>
                             <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
@@ -919,13 +919,13 @@ export default function NotesView({
                             handleSendChatMessage("Explain the most complicated concept in this note using an everyday analogy (Feynman Technique).");
                             setAiMenuOpen(false);
                           }}
-                          className="w-full text-left p-2 rounded-xl hover:bg-white/10 transition cursor-pointer flex items-start gap-2.5 group"
+                          className="w-full text-left p-2 rounded-xl hover:bg-white/[0.08] transition cursor-pointer flex items-start gap-2.5 group"
                         >
-                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 shrink-0 mt-0.5">
+                          <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 group-hover:text-white group-hover:border-white/25 transition shrink-0 mt-0.5">
                             <Lightbulb className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-white group-hover:text-zinc-300 transition">
+                            <div className="text-xs font-semibold text-white">
                               Explain Like I&apos;m 5
                             </div>
                             <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">

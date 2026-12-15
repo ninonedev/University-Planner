@@ -105,7 +105,7 @@ export default function WorkspaceSwitcher() {
                     }}
                     onBlur={() => handleRename(ws.id)}
                     autoFocus
-                    className="w-full bg-[var(--bg-app)] border border-amber-500/50 rounded px-1.5 py-0.5 text-xs text-[var(--text-main)] outline-none"
+                    className="w-full bg-[var(--bg-app)] border border-sky-400/50 rounded px-1.5 py-0.5 text-xs text-[var(--text-main)] outline-none"
                     onClick={(e) => e.stopPropagation()}
                   />
                 ) : (
@@ -116,7 +116,7 @@ export default function WorkspaceSwitcher() {
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
-                      {ws.id === activeWorkspace.id && <Check className="w-3.5 h-3.5 text-amber-500" />}
+                      {ws.id === activeWorkspace.id && <Check className="w-3.5 h-3.5 text-sky-300" />}
                       <button
                         title="Rename"
                         onClick={(e) => {
@@ -156,7 +156,7 @@ export default function WorkspaceSwitcher() {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   autoFocus
-                  className="w-full bg-[var(--bg-app)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-[var(--text-main)] outline-none focus:border-amber-500/50"
+                  className="w-full bg-[var(--bg-app)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-[var(--text-main)] outline-none focus:border-sky-400/50"
                 />
                 <div className="flex items-center justify-end gap-1">
                   <button
