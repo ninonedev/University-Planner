@@ -936,6 +936,7 @@ export default function TimetableView({
                                           startMinutes: gap.startMinutes,
                                           endMinutes: gap.endMinutes,
                                           room: "Deep Focus",
+                                          color: "emerald",
                                         });
                                       }}
                                       className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200 transition cursor-pointer shrink-0"
@@ -1283,7 +1284,13 @@ export default function TimetableView({
                       const widthStyle =
                         totalCols > 1 ? `calc(${100 / totalCols}% - 4px)` : "calc(100% - 8px)";
 
-                      const theme = getThemeForCourse(cls.title, courseColors, cls.course, (cls as any).color);
+                      const isStudyBlock = cls.courseType === "STUDY_BLOCK" || cls.courseCodeId === "STUDY";
+                      const theme = getThemeForCourse(
+                        cls.title,
+                        courseColors,
+                        cls.course,
+                        (cls as any).color || (isStudyBlock ? "emerald" : undefined)
+                      );
 
                       const sessionEndTotalMins = cls.endMinutes;
                       const nowTotalMins = currentTime.getHours() * 60 + currentTime.getMinutes();
@@ -1342,11 +1349,13 @@ export default function TimetableView({
         createPortal(
           (() => {
             const rawCourseName = (selectedClass.title || selectedClass.course).trim();
+            const isSelectedStudyBlock =
+              selectedClass.courseType === "STUDY_BLOCK" || selectedClass.courseCodeId === "STUDY";
             const currentTheme = getThemeForCourse(
               selectedClass.title,
               courseColors,
               selectedClass.course,
-              (selectedClass as any).color
+              (selectedClass as any).color || (isSelectedStudyBlock ? "emerald" : undefined)
             );
 
             return (
