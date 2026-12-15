@@ -19,8 +19,10 @@ import {
   Flame,
   ArrowRight,
   CalendarPlus,
+  BookOpen,
 } from "lucide-react";
 import type { ExamReadinessCourse } from "@/app/page";
+import type { ParsedClassSession } from "@/lib/icsParser";
 import type { FlashcardDeck } from "@/lib/storage";
 
 interface NoteFolder {
@@ -40,6 +42,7 @@ interface PageDoc {
 }
 
 interface GradesViewProps {
+  scheduleClasses?: ParsedClassSession[];
   examReadiness: ExamReadinessCourse[];
   setExamReadiness: React.Dispatch<React.SetStateAction<ExamReadinessCourse[]>>;
   setTrashedExams: React.Dispatch<React.SetStateAction<ExamReadinessCourse[]>>;
@@ -70,6 +73,7 @@ const EU_GRADE_POINTS: Record<string, number> = {
 };
 
 export default function GradesView({
+  scheduleClasses = [],
   examReadiness,
   setExamReadiness,
   setTrashedExams,
@@ -90,6 +94,47 @@ export default function GradesView({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "ready" | "in_progress" | "needs_focus">("all");
   const [scaleMenuOpen, setScaleMenuOpen] = useState(false);
+  const [openCodePickerId, setOpenCodePickerId] = useState<string | null>(null);
+
+  const availableCourses = useMemo(() => {
+    const map = new Map<string, { code: string; title: string; subtitle: string; folderId?: string }>();
+
+    for (const s of scheduleClasses) {
+      const code = (s.courseCodeId || "").trim().toUpperCase();
+      const title = (s.course || s.title || "").trim();
+      if (!code && !title) continue;
+      const key = code || title.toLowerCase();
+      if (!map.has(key)) {
+        const matchedFolder = folders.find(
+          (f) =>
+            (code && f.name.toLowerCase().includes(code.toLowerCase())) ||
+            (title && f.name.toLowerCase().includes(title.toLowerCase()))
+        );
+        map.set(key, {
+          code: code || title.slice(0, 8).toUpperCase(),
+          title: title || code,
+          subtitle: [s.courseType, s.instructor].filter(Boolean).join(" • ") || "Imported timetable course",
+          folderId: matchedFolder?.id,
+        });
+      }
+    }
+
+    for (const f of folders) {
+      const codeMatch = f.name.match(/\b(\d{3}\.\d{3}|\d{6})\b/);
+      const code = codeMatch ? codeMatch[1] : f.name.slice(0, 8).toUpperCase();
+      const key = code || f.name.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          code,
+          title: f.name,
+          subtitle: "Note folder subject",
+          folderId: f.id,
+        });
+      }
+    }
+
+    return Array.from(map.values());
+  }, [scheduleClasses, folders]);
   const {
     containerRef: gradeFilterDockRef,
     setItemRef: setGradeFilterItemRef,
@@ -554,18 +599,101 @@ export default function GradesView({
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
                   <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <input
-                        type="text"
-                        value={exam.courseCode}
-                        placeholder="CODE"
-                        onChange={(e) => {
-                          const val = e.target.value.toUpperCase();
-                          setExamReadiness(
-                            examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
-                          );
-                        }}
-                        className="apple-liquid-pill rounded-lg px-2.5 py-1 text-xs tabular-nums font-bold text-sky-300 w-auto min-w-[70px] max-w-[130px] outline-none focus:border-sky-400/40"
-                      />
+                      <div className="relative">
+                        <div className="h-7 apple-liquid-pill inline-flex items-center gap-1 rounded-xl px-2.5 border border-white/12 focus-within:border-sky-400/45 transition">
+                          <input
+                            type="text"
+                            value={exam.courseCode === "COURSE" ? "" : exam.courseCode}
+                            placeholder="CODE"
+                            onFocus={() => {
+                              if (availableCourses.length > 0) setOpenCodePickerId(exam.id);
+                            }}
+                            onChange={(e) => {
+                              const val = e.target.value.toUpperCase();
+                              setExamReadiness(
+                                examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
+                              );
+                            }}
+                            className="bg-transparent text-xs tabular-nums font-bold text-sky-300 placeholder:text-zinc-500 w-[76px] outline-none"
+                          />
+                          {availableCourses.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenCodePickerId((prev) => (prev === exam.id ? null : exam.id))
+                              }
+                              className="text-zinc-400 hover:text-white transition cursor-pointer p-0.5"
+                              title="Pick from existing subjects"
+                            >
+                              <ChevronDown
+                                className={`w-3 h-3 transition-transform duration-200 ${
+                                  openCodePickerId === exam.id ? "rotate-180 text-sky-300" : ""
+                                }`}
+                              />
+                            </button>
+                          )}
+                        </div>
+
+                        {openCodePickerId === exam.id && availableCourses.length > 0 && (
+                          <>
+                            <div className="fixed inset-0 z-40" onClick={() => setOpenCodePickerId(null)} />
+                            <div
+                              style={{ transformOrigin: "top left" }}
+                              className="absolute left-0 top-full mt-2 w-80 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 z-50 space-y-1 motion-pop-origin max-h-72 overflow-y-auto custom-scrollbar"
+                            >
+                              <div className="px-2 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+                                Existing Subjects
+                              </div>
+                              {availableCourses.map((subj) => {
+                                const isSelected = exam.courseCode === subj.code;
+                                return (
+                                  <button
+                                    key={`${subj.code}-${subj.title}`}
+                                    type="button"
+                                    onClick={() => {
+                                      setExamReadiness(
+                                        examReadiness.map((x) =>
+                                          x.id === exam.id
+                                            ? {
+                                                ...x,
+                                                courseCode: subj.code,
+                                                title:
+                                                  !x.title || x.title === "New Exam"
+                                                    ? subj.title
+                                                    : x.title,
+                                                linkedFolderId: x.linkedFolderId || subj.folderId,
+                                              }
+                                            : x
+                                        )
+                                      );
+                                      setOpenCodePickerId(null);
+                                    }}
+                                    className={`w-full text-left p-2 rounded-xl transition cursor-pointer flex items-center justify-between gap-2.5 group ${
+                                      isSelected ? "bg-white/[0.09]" : "hover:bg-white/[0.08]"
+                                    }`}
+                                  >
+                                    <div className="flex items-start gap-2.5 min-w-0">
+                                      <div className="p-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-300 group-hover:text-white group-hover:border-white/25 transition shrink-0 mt-0.5">
+                                        <BookOpen className="w-3.5 h-3.5" />
+                                      </div>
+                                      <div className="min-w-0">
+                                        <div className="text-xs font-semibold text-white truncate">
+                                          <span className="text-sky-300 tabular-nums mr-1.5">{subj.code}</span>
+                                          {subj.title}
+                                        </div>
+                                        <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
+                                          {subj.subtitle}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    {isSelected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </>
+                        )}
+                      </div>
                       <input
                         type="text"
                         value={exam.title}

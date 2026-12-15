@@ -4654,6 +4654,7 @@ Rules:
             {/* TAB 3: EXAM READINESS COCKPIT */}
             {activeTab === "grades" && (
               <GradesView
+                scheduleClasses={scheduleClasses}
                 examReadiness={examReadiness}
                 setExamReadiness={setExamReadiness}
                 setTrashedExams={setTrashedExams}
