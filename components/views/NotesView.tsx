@@ -47,7 +47,7 @@ const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
 
 export const COLOR_SWATCHES = [
   { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-zinc-300", border: "border-white/20" },
-  { name: "violet", label: "Violet", bg: "bg-white/[0.08]", text: "text-zinc-200", border: "border-white/15" },
+  { name: "violet", label: "Violet", bg: "bg-violet-500", text: "text-violet-400", border: "border-violet-500/50" },
   { name: "rose", label: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/50" },
   { name: "amber", label: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/50" },
   { name: "emerald", label: "Emerald", bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500/50" },
