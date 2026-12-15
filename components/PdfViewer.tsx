@@ -54,6 +54,18 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
   const [totalPages, setTotalPages] = useState<number>(1);
   const [inputPage, setInputPage] = useState<string>(String(tabState.pageNum || 1));
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [dropdownOpen]);
 
   useEffect(() => {
     setInputPage(String(tabState.pageNum || 1));
@@ -400,37 +412,66 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     >
       {/* Pane Toolbar */}
       <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-white/10 bg-white/[0.03] backdrop-blur-md relative z-20">
-        <div className="relative">
+        <div ref={dropdownRef} className="relative">
           <button
             type="button"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold apple-liquid-glass-active text-white rounded-[11px] transition shadow-md max-w-[200px]"
+            onClick={() => setDropdownOpen((prev) => !prev)}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-[11px] border transition-[transform,border-color,background-color,box-shadow,color] duration-150 active:scale-[0.98] cursor-pointer max-w-[220px] ${
+              dropdownOpen || tabState.bookId
+                ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                : "apple-liquid-pill text-zinc-300 hover:text-white"
+            }`}
           >
-            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <BookOpen
+              className={`w-3.5 h-3.5 shrink-0 ${
+                dropdownOpen || tabState.bookId ? "text-sky-400" : "text-zinc-400"
+              }`}
+            />
             <span className="truncate">{tabState.bookName || "Select Document"}</span>
-            <ChevronDown className="w-3 h-3 shrink-0 ml-0.5" />
+            <ChevronDown
+              className={`w-3 h-3 shrink-0 ml-0.5 transition-transform duration-200 ${
+                dropdownOpen ? "rotate-180 text-sky-300" : "text-zinc-400"
+              }`}
+            />
           </button>
 
           {dropdownOpen && (
-            <div className="absolute top-full left-0 mt-1 w-60 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl py-1 z-50 max-h-60 overflow-y-auto">
-              <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-[var(--border-color)]">
+            <div
+              style={{ transformOrigin: "top left" }}
+              className="absolute top-full left-0 mt-2 w-72 p-1.5 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50"
+            >
+              <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-white/10 mb-1">
                 Course Documents & Sheets
               </div>
-              {storedBooks.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectBook(b);
-                    setDropdownOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs hover:bg-amber-500/10 hover:text-amber-500 transition flex items-center justify-between ${
-                    tabState.bookId === b.id ? "font-bold text-amber-500 bg-amber-500/5" : "text-[var(--text-main)]"
-                  }`}
-                >
-                  <span className="truncate mr-2">{b.name}</span>
-                </button>
-              ))}
+              {storedBooks.length === 0 ? (
+                <div className="px-3 py-4 text-center text-xs text-zinc-500">
+                  No documents in your Course Library yet.
+                </div>
+              ) : (
+                <div className="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5">
+                  {storedBooks.map((b) => {
+                    const isSelected = tabState.bookId === b.id;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectBook(b);
+                          setDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition flex items-center justify-between gap-2 cursor-pointer ${
+                          isSelected
+                            ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
+                            : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <span className="truncate">{b.name}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
