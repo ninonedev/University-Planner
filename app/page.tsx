@@ -4564,8 +4564,12 @@ handleJumpToPage={handleJumpToPage}
                     const aiConfig = loadAISettings();
                     if (!aiConfig.apiKey && aiConfig.provider !== "custom") {
                       setIsAiSettingsOpen(true);
-                    }
-
+                      triggerInAppNotification(
+                        "AI Key Required",
+                        "Add your Gemini API key in AI Settings to generate conceptual cards. Created a quick slide card instead.",
+                        "info"
+                      );
+                    } else {
                     const prompt = `You are a university professor writing ONE high-yield active-recall flashcard from a lecture slide.
 Course: ${course}
 Deck: ${bookTitle} (Slide ${pageNumber})
@@ -4598,8 +4602,9 @@ Rules:
                       question = String(parsed.question).trim();
                       answer = String(parsed.answer).trim();
                     }
+                    }
                   } catch (err) {
-                    console.error("Universal AI slide flashcard generation failed, using fallback:", err);
+                    console.warn("Universal AI slide flashcard generation failed, using fallback:", err);
                   }
 
                   const newCard = {
