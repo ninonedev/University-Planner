@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { Clock, Flame, History } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Clock, Flame, History, Timer } from "lucide-react";
+import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
 import PomodoroTimer from "@/components/PomodoroTimer";
 
 interface StudySessionLog {
@@ -44,24 +45,49 @@ export default function FocusTimerWorkspace({
   breakMins,
   onDurationsChange,
 }: FocusTimerWorkspaceProps) {
+  const [courseColors, setCourseColors] = useState<Record<string, string>>(() => getSavedCourseColors());
+
+  useEffect(() => {
+    const syncColors = (e?: any) => {
+      if (e?.detail?.colors) {
+        setCourseColors(e.detail.colors);
+      } else {
+        setCourseColors(getSavedCourseColors());
+      }
+    };
+    window.addEventListener("focus", syncColors);
+    window.addEventListener("storage", syncColors);
+    window.addEventListener("uni_planner_color_change" as any, syncColors);
+    return () => {
+      window.removeEventListener("focus", syncColors);
+      window.removeEventListener("storage", syncColors);
+      window.removeEventListener("uni_planner_color_change" as any, syncColors);
+    };
+  }, []);
+
   const todayStr = toLocalDateString(new Date());
   const todaySessions = studySessions.filter((s) => s.date === todayStr);
   const todayFocusMinutes = todaySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
   const totalSessionsCount = studySessions.length;
 
   return (
-    <div className="max-w-4xl w-full mx-auto py-4 space-y-6 select-none animate-in fade-in duration-200">
+    <div className="max-w-4xl w-full mx-auto py-2 space-y-6 select-none motion-view-enter">
       {/* Workspace Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1 pb-1">
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold text-white tracking-tight">Focus Timer</h2>
-          <p className="text-xs text-zinc-400">
-            Deliberate study intervals tagged by lecture and logged to your analytics.
-          </p>
+      <div className="p-5 rounded-3xl apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-[11px] bg-white/[0.06] border border-white/12 text-zinc-200">
+            <Timer className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-white tracking-tight">Focus Timer</h2>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Deliberate study intervals tagged by lecture and logged to your analytics.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <div className="lg-tilt-card flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-glass text-zinc-200 text-xs font-semibold tabular-nums">
+          <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-pill text-zinc-200 text-xs font-semibold tabular-nums">
             <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
             <span>{todayFocusMinutes}m focused today</span>
           </div>
@@ -125,19 +151,40 @@ export default function FocusTimerWorkspace({
                   No sessions recorded yet today. Complete a focus interval to log your activity.
                 </div>
               ) : (
-                studySessions.slice(0, 10).map((session) => (
-                  <div
-                    key={session.id}
-                    className="lg-tilt-card flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass text-xs hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
-                  >
-                    <span className="font-semibold truncate max-w-[170px] text-zinc-200" title={session.course}>
-                      {session.course}
-                    </span>
-                    <span className="tabular-nums text-white font-bold text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/12">
-                      +{session.durationMinutes}m
-                    </span>
-                  </div>
-                ))
+                studySessions.slice(0, 10).map((session) => {
+                  const isGeneral =
+                    !session.course || session.course.trim().toLowerCase() === "general study";
+                  const theme = !isGeneral ? getThemeForCourse(session.course, courseColors) : null;
+                  return (
+                    <div
+                      key={session.id}
+                      className="lg-tilt-card flex items-center justify-between gap-2 p-2.5 rounded-2xl apple-liquid-glass text-xs hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {theme ? (
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: theme.dotHex }}
+                          />
+                        ) : (
+                          <span className="w-2 h-2 rounded-full bg-sky-400/70 shrink-0" />
+                        )}
+                        <span className="font-semibold truncate max-w-[165px] text-zinc-200" title={session.course}>
+                          {session.course}
+                        </span>
+                      </div>
+                      <span
+                        className={`tabular-nums font-bold text-[11px] px-2 py-0.5 rounded-lg border shrink-0 ${
+                          theme
+                            ? theme.badgeBg
+                            : "bg-white/[0.06] border-white/12 text-white"
+                        }`}
+                      >
+                        +{session.durationMinutes}m
+                      </span>
+                    </div>
+                  );
+                })
               )}
             </div>
           </div>

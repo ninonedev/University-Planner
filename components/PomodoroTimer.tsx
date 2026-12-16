@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useGlidingIndicator } from "@/lib/motion";
 import { Play, Pause, RotateCw, Settings, BookOpen, ChevronDown, Check, X } from "lucide-react";
+import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
 
 export interface PomodoroTimerProps {
   courses: string[];
@@ -35,6 +36,25 @@ export default function PomodoroTimer({
 }: PomodoroTimerProps) {
   const [showSettings, setShowSettings] = useState(false);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const [courseColors, setCourseColors] = useState<Record<string, string>>(() => getSavedCourseColors());
+
+  useEffect(() => {
+    const syncColors = (e?: any) => {
+      if (e?.detail?.colors) {
+        setCourseColors(e.detail.colors);
+      } else {
+        setCourseColors(getSavedCourseColors());
+      }
+    };
+    window.addEventListener("focus", syncColors);
+    window.addEventListener("storage", syncColors);
+    window.addEventListener("uni_planner_color_change" as any, syncColors);
+    return () => {
+      window.removeEventListener("focus", syncColors);
+      window.removeEventListener("storage", syncColors);
+      window.removeEventListener("uni_planner_color_change" as any, syncColors);
+    };
+  }, []);
   const courseMenuRef = useRef<HTMLDivElement | null>(null);
 
   const {
@@ -133,7 +153,7 @@ export default function PomodoroTimer({
 
       {/* Settings Drawer */}
       {showSettings && (
-        <div className="w-full max-w-sm p-4 rounded-3xl apple-liquid-panel motion-pop-origin space-y-3.5 shadow-2xl">
+        <div className="w-full max-w-sm p-4 rounded-3xl apple-liquid-panel border border-white/15 motion-pop-origin space-y-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
             <span className="text-xs font-bold text-white tracking-tight">
               Timer Intervals
@@ -148,45 +168,54 @@ export default function PomodoroTimer({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-3">
             <div className="space-y-1.5">
-              <label className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+              <label className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold block">
                 Focus Duration
               </label>
-              <div className="relative">
-                <select
-                  value={focusMins}
-                  onChange={(e) => onDurationsChange(parseInt(e.target.value, 10), breakMins)}
-                  className="w-full appearance-none apple-liquid-pill rounded-[11px] px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-white/20"
-                >
-                  <option value={20} className="bg-[#14141a] text-white">20 minutes</option>
-                  <option value={25} className="bg-[#14141a] text-white">25 minutes</option>
-                  <option value={30} className="bg-[#14141a] text-white">30 minutes</option>
-                  <option value={45} className="bg-[#14141a] text-white">45 minutes</option>
-                  <option value={50} className="bg-[#14141a] text-white">50 minutes</option>
-                  <option value={60} className="bg-[#14141a] text-white">60 minutes</option>
-                  <option value={90} className="bg-[#14141a] text-white">90 minutes</option>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="flex flex-wrap gap-1.5">
+                {[20, 25, 30, 45, 50, 60, 90].map((m) => {
+                  const active = focusMins === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => onDurationsChange(m, breakMins)}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] tabular-nums font-semibold border transition cursor-pointer ${
+                        active
+                          ? "apple-liquid-glass-active border-sky-400/40 text-sky-200"
+                          : "apple-liquid-pill text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+              <label className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold block">
                 Break Duration
               </label>
-              <div className="relative">
-                <select
-                  value={breakMins}
-                  onChange={(e) => onDurationsChange(focusMins, parseInt(e.target.value, 10))}
-                  className="w-full appearance-none apple-liquid-pill rounded-[11px] px-3 py-2 pr-7 text-xs text-white bg-[#121217] outline-none transition cursor-pointer focus:border-emerald-400/50"
-                >
-                  <option value={3} className="bg-[#14141a] text-white">3 minutes</option>
-                  <option value={5} className="bg-[#14141a] text-white">5 minutes</option>
-                  <option value={10} className="bg-[#14141a] text-white">10 minutes</option>
-                  <option value={15} className="bg-[#14141a] text-white">15 minutes</option>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="flex flex-wrap gap-1.5">
+                {[3, 5, 10, 15].map((m) => {
+                  const active = breakMins === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => onDurationsChange(focusMins, m)}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] tabular-nums font-semibold border transition cursor-pointer ${
+                        active
+                          ? "apple-liquid-glass-active border-emerald-400/40 text-emerald-200"
+                          : "apple-liquid-pill text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -203,7 +232,7 @@ export default function PomodoroTimer({
             className={`w-2 h-2 rounded-full ${
               timerRunning
                 ? timerMode === "focus"
-                  ? "bg-indigo-400 animate-pulse"
+                  ? "bg-sky-400 animate-pulse shadow-[0_0_8px_rgba(56,189,248,0.8)]"
                   : "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"
                 : "bg-zinc-600"
             }`}
@@ -220,7 +249,7 @@ export default function PomodoroTimer({
           className={`w-14 h-14 rounded-full flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-lg active:scale-95 ${
             timerRunning
               ? "bg-amber-500/20 text-white border border-white/25 hover:bg-amber-500/30 shadow-amber-500/20"
-              : "bg-white hover:bg-zinc-100 text-zinc-950 font-semibold shadow-[0_8px_24px_rgba(255,255,255,0.16)] hover:scale-105"
+              : "bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] hover:scale-105"
           }`}
           title={timerRunning ? "Pause" : "Start"}
         >
@@ -256,7 +285,20 @@ export default function PomodoroTimer({
           title="Tag study session to a course"
         >
           <span className="flex items-center gap-2 min-w-0">
-            <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+            {(() => {
+              const isGeneral =
+                !timerCourse || timerCourse.trim().toLowerCase() === "general study";
+              if (isGeneral) {
+                return <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />;
+              }
+              const theme = getThemeForCourse(timerCourse, courseColors);
+              return (
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: theme.dotHex }}
+                />
+              );
+            })()}
             <span className="truncate">{timerCourse}</span>
           </span>
           <ChevronDown
@@ -290,7 +332,17 @@ export default function PomodoroTimer({
                       : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
-                  <span className="truncate">{courseName}</span>
+                  <span className="flex items-center gap-2 min-w-0">
+                    {courseName.trim().toLowerCase() === "general study" ? (
+                      <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                    ) : (
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: getThemeForCourse(courseName, courseColors).dotHex }}
+                      />
+                    )}
+                    <span className="truncate">{courseName}</span>
+                  </span>
                   {isSelected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
                 </button>
               );
