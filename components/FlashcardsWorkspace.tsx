@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { FlashcardDeck, Flashcard } from "@/lib/storage";
 import { useAnimatedNumber } from "@/lib/motion";
+import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
 
 interface FlashcardsWorkspaceProps {
   decks: FlashcardDeck[];
@@ -43,6 +44,25 @@ export default function FlashcardsWorkspace({
   const [deckFormShake, setDeckFormShake] = useState(false);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
   const courseMenuRef = useRef<HTMLDivElement | null>(null);
+  const [courseColors, setCourseColors] = useState<Record<string, string>>(() => getSavedCourseColors());
+
+  useEffect(() => {
+    const syncColors = (e?: any) => {
+      if (e?.detail?.colors) {
+        setCourseColors(e.detail.colors);
+      } else {
+        setCourseColors(getSavedCourseColors());
+      }
+    };
+    window.addEventListener("focus", syncColors);
+    window.addEventListener("storage", syncColors);
+    window.addEventListener("uni_planner_color_change" as any, syncColors);
+    return () => {
+      window.removeEventListener("focus", syncColors);
+      window.removeEventListener("storage", syncColors);
+      window.removeEventListener("uni_planner_color_change" as any, syncColors);
+    };
+  }, []);
 
   useEffect(() => {
     if (courses.length > 0 && (!selectedCourse || selectedCourse === "General" || !courses.includes(selectedCourse))) {
@@ -115,27 +135,34 @@ export default function FlashcardsWorkspace({
   const animatedTotalCards = useAnimatedNumber(totalCards, 280);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto py-2 select-none animate-in fade-in duration-150">
+    <div className="space-y-6 max-w-5xl mx-auto py-2 select-none motion-view-enter">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1 pb-1">
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold tracking-tight text-white">Flashcards</h2>
-          <p className="text-xs text-zinc-400">
-            Spaced repetition decks and active recall cards linked to your courses.
-          </p>
+      <div className="p-5 rounded-3xl apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-[11px] bg-white/[0.06] border border-white/12 text-zinc-200">
+            <Layers className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-white">Flashcards</h2>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Spaced repetition decks and active recall cards linked to your courses.
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <button
+            type="button"
             onClick={onOpenDeckConfig}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-zinc-200 text-xs font-semibold hover:border-white/25 hover:text-white transition-colors duration-150 cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill text-zinc-200 text-xs font-semibold hover:border-white/25 hover:text-white transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
           >
             <Sparkles className="w-3.5 h-3.5 text-sky-300" />
             <span>Generate with AI</span>
           </button>
           <button
+            type="button"
             onClick={() => setIsAddingDeck((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 hover:text-white border border-sky-400/40 text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Deck</span>
@@ -175,7 +202,14 @@ export default function FlashcardsWorkspace({
             {animatedTotalCards}
           </span>
         </div>
-        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass">
+        <div
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+          }}
+          className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
+        >
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Due Today
           </span>
@@ -199,7 +233,7 @@ export default function FlashcardsWorkspace({
               placeholder="e.g. Inorganic Chemistry Reactions"
               value={newDeckTitle}
               onChange={(e) => setNewDeckTitle(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20"
+              className="px-3.5 py-2.5 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/50 transition select-text"
               autoFocus
             />
             <div ref={courseMenuRef} className="relative w-full">
@@ -215,7 +249,14 @@ export default function FlashcardsWorkspace({
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  {!selectedCourse || selectedCourse.trim().toLowerCase() === "general" ? (
+                    <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  ) : (
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: getThemeForCourse(selectedCourse, courseColors).dotHex }}
+                    />
+                  )}
                   <span className="truncate">{selectedCourse || "General"}</span>
                 </span>
                 <ChevronDown
@@ -249,7 +290,17 @@ export default function FlashcardsWorkspace({
                             : "text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                         }`}
                       >
-                        <span className="truncate">{courseName}</span>
+                        <span className="flex items-center gap-2 min-w-0">
+                          {courseName.trim().toLowerCase() === "general" ? (
+                            <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                          ) : (
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: getThemeForCourse(courseName, courseColors).dotHex }}
+                            />
+                          )}
+                          <span className="truncate">{courseName}</span>
+                        </span>
                         {isSelected && <Check className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
                       </button>
                     );
@@ -269,7 +320,7 @@ export default function FlashcardsWorkspace({
             <button
               type="submit"
               disabled={!newDeckTitle.trim()}
-              className="px-4 py-1.5 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold transition cursor-pointer disabled:opacity-40"
+              className="px-4 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 hover:text-white border border-sky-400/40 text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 active:scale-95"
             >
               Save Deck
             </button>
@@ -300,16 +351,30 @@ export default function FlashcardsWorkspace({
             return (
               <div
                 key={deck.id}
-                className="lg-tilt-card p-5 rounded-2xl apple-liquid-glass transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between space-y-4 cursor-default"
+                onMouseMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+                  e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+                }}
+                className="lg-tilt-card p-5 rounded-2xl apple-liquid-glass hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between space-y-4 cursor-default"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    {deck.course ? (
-                      <span className="text-[10px] font-semibold text-white bg-white/[0.06] border border-white/12 px-2.5 py-0.5 rounded-full truncate">
-                        {deck.course}
+                    {deck.course && deck.course.trim().toLowerCase() !== "general" ? (() => {
+                      const theme = getThemeForCourse(deck.course, courseColors);
+                      return (
+                        <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold border px-2.5 py-0.5 rounded-full truncate max-w-[200px] ${theme.badgeBg}`}>
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0"
+                            style={{ backgroundColor: theme.dotHex }}
+                          />
+                          <span className="truncate">{deck.course}</span>
+                        </span>
+                      );
+                    })() : (
+                      <span className="text-[10px] font-medium text-zinc-300 apple-liquid-pill px-2.5 py-0.5 rounded-full">
+                        General
                       </span>
-                    ) : (
-                      <span className="text-[10px] text-zinc-400 tabular-nums">General</span>
                     )}
 
                     {onDeleteDeck && (
@@ -372,8 +437,8 @@ export default function FlashcardsWorkspace({
 
       {/* Manage Cards Modal */}
       {activeDeck && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="apple-liquid-panel rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 border border-white/10">
+        <div onClick={() => setManagingDeckId(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
+          <div onClick={(e) => e.stopPropagation()} className="apple-liquid-panel rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.88)] overflow-hidden motion-pop-origin border border-white/15 select-none">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div>
@@ -408,7 +473,7 @@ export default function FlashcardsWorkspace({
                     placeholder="Question, prompt, or term..."
                     value={cardQuestion}
                     onChange={(e) => setCardQuestion(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20 resize-none"
+                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/50 transition resize-none select-text"
                     autoFocus
                   />
                   <textarea
@@ -416,14 +481,14 @@ export default function FlashcardsWorkspace({
                     placeholder="Answer, definition, or explanation..."
                     value={cardAnswer}
                     onChange={(e) => setCardAnswer(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20 resize-none"
+                    className="w-full px-3 py-2 rounded-xl apple-liquid-pill text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/50 transition resize-none select-text"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
                     disabled={!cardQuestion.trim() || !cardAnswer.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 disabled:opacity-40 text-xs font-semibold transition cursor-pointer active:scale-95"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 hover:text-white border border-sky-400/40 disabled:opacity-40 text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add to Deck</span>
@@ -448,7 +513,7 @@ export default function FlashcardsWorkspace({
                         key={card.id || idx}
                         className="lg-tilt-card p-3.5 rounded-2xl apple-liquid-glass flex items-start justify-between gap-3 text-xs"
                       >
-                        <div className="space-y-1 flex-1 min-w-0">
+                        <div className="space-y-1 flex-1 min-w-0 select-text">
                           <p className="font-medium text-white leading-snug">
                             <span className="text-[10px] tabular-nums text-white mr-1.5">Q:</span>
                             {card.question}
