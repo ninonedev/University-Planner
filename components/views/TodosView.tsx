@@ -107,14 +107,14 @@ export default function TodosView({
   );
 
   return (
-    <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none animate-in fade-in duration-200">
+    <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none motion-view-enter">
       {/* Liquid Glass Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl apple-liquid-panel relative overflow-hidden shadow-2xl">
-        <div className="absolute -right-16 -top-16 w-52 h-52 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-16 -top-16 w-52 h-52 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative space-y-1">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-teal-500/15 border border-teal-500/30 text-teal-400">
+            <div className="p-2 rounded-xl bg-white/[0.06] border border-white/12 text-zinc-200">
               <ListTodo className="w-5 h-5" />
             </div>
             <h1 className="text-xl font-bold tracking-tight text-white">
@@ -139,10 +139,10 @@ export default function TodosView({
       {/* Floating Glass Input Dock */}
       <form
         onSubmit={handleAddQuickTodo}
-        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-teal-400/40 focus-within:border-teal-400/50 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shadow-xl"
+        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shadow-xl"
       >
         <div className="flex items-center gap-2">
-          <div className="pl-3 text-zinc-500 group-focus-within:text-teal-400 transition-colors">
+          <div className="pl-3 text-zinc-500 group-focus-within:text-sky-400 transition-colors">
             <Plus className="w-4 h-4" />
           </div>
           <input
@@ -155,7 +155,7 @@ export default function TodosView({
           <button
             type="submit"
             disabled={!newTodoInput.trim()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg shadow-teal-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <span>Add Task</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -224,7 +224,7 @@ export default function TodosView({
           <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
           <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
-              className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-500 shadow-sm"
+              className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-sm"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -235,7 +235,7 @@ export default function TodosView({
       <div className="space-y-2.5">
         {filteredQuickTodos.length === 0 ? (
           <div className="lg-tilt-card text-center py-16 px-4 rounded-3xl apple-liquid-glass">
-            <Sparkles className="w-6 h-6 text-teal-400/60 mx-auto mb-2" />
+            <Sparkles className="w-6 h-6 text-sky-400/60 mx-auto mb-2" />
             <p className="text-sm font-medium text-zinc-300">
               {todoFilter === "completed"
                 ? "No completed tasks yet."
@@ -261,7 +261,7 @@ export default function TodosView({
                 className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-colors duration-150 gap-2.5 ${
                   todo.done
                     ? "bg-white/[0.015] border-white/5 opacity-55 hover:opacity-85"
-                    : "apple-liquid-glass hover:border-teal-400/35"
+                    : "apple-liquid-glass hover:border-white/20"
                 }`}
               >
                 {/* Main Task Row */}
@@ -284,9 +284,9 @@ export default function TodosView({
                       }`}
                     >
                       {todo.done ? (
-                        <CheckCircle2 className="w-5 h-5 text-teal-400 transition-colors motion-peak-check" />
+                        <CheckCircle2 className="w-5 h-5 text-emerald-400 transition-colors motion-peak-check" />
                       ) : (
-                        <Circle className="w-5 h-5 text-zinc-500 hover:text-teal-400 transition-colors" />
+                        <Circle className="w-5 h-5 text-zinc-500 hover:text-sky-400 transition-colors" />
                       )}
                     </button>
 
@@ -313,7 +313,7 @@ export default function TodosView({
                         }}
                         className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer backdrop-blur-md active:scale-95 border ${
                           isPickerOpen || linkedNotes.length > 0
-                            ? "bg-white/[0.08] border-white/20 text-amber-300"
+                            ? "apple-liquid-glass-active border-sky-400/35 text-sky-200"
                             : "bg-white/[0.02] hover:bg-white/[0.06] border-white/5 text-zinc-400 hover:text-zinc-200"
                         }`}
                         title="Pin existing notes to this task"
@@ -328,7 +328,8 @@ export default function TodosView({
                       {isPickerOpen && (
                         <div
                           ref={pickerRef}
-                          className="absolute right-0 top-full mt-2 w-72 p-3.5 rounded-2xl apple-liquid-panel shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-2.5"
+                          style={{ transformOrigin: "top right" }}
+                          className="absolute right-0 top-full mt-2 w-72 p-3.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 motion-pop-origin space-y-2.5"
                         >
                           <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                             <span className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -403,7 +404,7 @@ export default function TodosView({
                     <button
                       type="button"
                       onClick={() => handlePromoteTodoToPlanner(todo)}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-xl apple-liquid-pill hover:border-teal-500/30 text-teal-300 text-xs transition cursor-pointer backdrop-blur-md active:scale-95"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-xl apple-liquid-pill hover:border-sky-400/35 text-sky-300 hover:text-sky-200 text-xs transition cursor-pointer active:scale-95"
                       title="Schedule on Academic Planner"
                     >
                       <Calendar className="w-3.5 h-3.5" />
@@ -432,7 +433,7 @@ export default function TodosView({
                     {linkedNotes.map((note) => (
                       <div
                         key={note.id}
-                        className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-white/[0.06] border border-white/12 hover:border-white/20 text-amber-300 transition"
+                        className="group/pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs bg-white/[0.06] border border-white/12 hover:border-sky-400/35 text-sky-300 transition"
                       >
                         <FileText className="w-3 h-3 text-zinc-300" />
                         <button
