@@ -6690,10 +6690,27 @@ Rules:
         const activeMeta = tabMeta[settingsTab] || tabMeta.overview;
 
         const providerPresets: Record<string, string[]> = {
-          gemini: ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"],
-          chatgpt: ["gpt-4o-mini", "gpt-4o", "o3-mini"],
-          claude: ["claude-3-5-haiku-latest", "claude-3-7-sonnet-latest"],
-          grok: ["grok-2", "grok-3-mini"],
+          gemini: [
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-4-carbon",
+          ],
+          chatgpt: [
+            "gpt-6-luna",
+            "gpt-6.1-terra",
+            "gpt-6.2-sol",
+            "gpt-5.4-mini",
+            "gpt-5.5",
+          ],
+          claude: [
+            "claude-haiku-5-5",
+            "claude-sonnet-5-5",
+            "claude-opus-5-5",
+            "claude-fable-5-2",
+          ],
+          grok: ["grok-4.3", "grok-4.5", "grok-4.7"],
           custom: ["deepseek-chat", "llama-3.3-70b"],
         };
 
@@ -7412,9 +7429,9 @@ Rules:
                                     setAiApiKey(updatedKeys[prov] || "");
                                     setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
                                     if (prov === "gemini") setAiModelName("gemini-3.5-flash-lite");
-                                    if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
-                                    if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
-                                    if (prov === "grok") setAiModelName("grok-2");
+                                    if (prov === "chatgpt") setAiModelName("gpt-6-luna");
+                                    if (prov === "claude") setAiModelName("claude-haiku-5-5");
+                                    if (prov === "grok") setAiModelName("grok-4.3");
                                     if (prov === "custom") setAiModelName("deepseek-chat");
                                   }}
                                   className={`relative z-10 py-2 px-2.5 rounded-xl text-center capitalize transition-colors duration-150 cursor-pointer text-xs ${
@@ -7429,6 +7446,12 @@ Rules:
                             </div>
                           );
                         })()}
+                        <p className="text-[11px] text-zinc-400 leading-relaxed flex items-center gap-1.5 pt-0.5">
+                          <span className="inline-block w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
+                          <span>
+                            <span className="text-sky-200 font-medium">Works best with Gemini</span> — free API key via Google AI Studio (no card required). OpenAI, Claude, and Grok use separate API billing.
+                          </span>
+                        </p>
                       </div>
 
                       {/* API Key */}
