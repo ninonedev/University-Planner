@@ -4333,6 +4333,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <span>{activeTabMeta.label}</span>
               </div>
               <div id="header-timer-slot" className="flex items-center ml-1" />
+              <UpdateBadge />
             </div>
 
             {/* Right Header Buttons */}
