@@ -6643,10 +6643,10 @@ Rules:
           {
             label: "Workspace",
             items: [
-              { id: "overview" as const, label: "Overview", icon: Compass, keywords: "overview metrics typography font sans serif walkthrough timer header pill" },
+              { id: "overview" as const, label: "Overview", icon: Compass, keywords: "overview metrics walkthrough backup status" },
               { id: "profile" as const, label: "Study Profile", icon: GraduationCap, keywords: "profile calibration wizard goal semester university" },
-              { id: "editor" as const, label: "Editor & Notes", icon: FileText, keywords: "editor markdown autosave brackets word count hud pdf slide resume" },
-              { id: "schedule" as const, label: "Schedule & Grid", icon: Calendar, keywords: "schedule timetable grid 24h 12h week 5-day 7-day scroll past" },
+              { id: "editor" as const, label: "Editor & Notes", icon: FileText, keywords: "editor markdown autosave brackets word count hud pdf slide resume typography font sans serif" },
+              { id: "schedule" as const, label: "Schedule & Grid", icon: Calendar, keywords: "schedule timetable grid 24h 12h week 5-day 7-day scroll past timer header pill" },
               { id: "notifications" as const, label: "Audio & Alerts", icon: Bell, keywords: "audio sound chime toast banner notification reminder class" },
             ],
           },
@@ -6676,10 +6676,10 @@ Rules:
           .filter((g) => g.items.length > 0);
 
         const tabMeta: Record<string, { title: string; subtitle: string }> = {
-          overview: { title: "Workspace Overview", subtitle: "Health snapshot, typography, and quick actions" },
+          overview: { title: "Workspace Overview", subtitle: "Vault health snapshot and quick actions" },
           profile: { title: "Study Profile & Calibration", subtitle: "Personalize daily focus targets and academic pacing" },
-          editor: { title: "Editor & Reader", subtitle: "Markdown writing ergonomics and slide bookmarking" },
-          schedule: { title: "Schedule & Timetable", subtitle: "Grid span, clock format, and live time tracking" },
+          editor: { title: "Editor & Reader", subtitle: "Typography, Markdown ergonomics, and slide bookmarking" },
+          schedule: { title: "Schedule & Timetable", subtitle: "Grid span, clock format, and header focus timer" },
           notifications: { title: "Audio & Alerts", subtitle: "Chimes, toast banners, and upcoming class reminders" },
           ai: { title: "AI Tutor & Models", subtitle: "Bring-your-own-key providers, persona, and temperature" },
           data: { title: "Data & Backups", subtitle: "Local storage insights, .zip snapshots, and recovery" },
@@ -6900,73 +6900,6 @@ Rules:
                         </div>
                       </div>
 
-                      {/* Typography Style Preference */}
-                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
-                        <div>
-                          <div className="font-semibold text-xs text-white">Reading &amp; Typography Mode</div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5">Choose the font pairing used for reading and editing lecture notes.</p>
-                        </div>
-                        <div className="grid grid-cols-2 gap-3">
-                          <button
-                            type="button"
-                            onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
-                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                              fontMode === "sans"
-                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
-                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
-                            }`}
-                          >
-                            <div className="text-xs font-semibold font-sans flex items-center justify-between">
-                              <span>Clean Sans-Serif</span>
-                              {fontMode === "sans" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
-                            </div>
-                            <div className="text-[11px] text-zinc-400 font-normal">Modern, balanced UI typography for fast note taking.</div>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
-                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                              fontMode === "serif"
-                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
-                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
-                            }`}
-                          >
-                            <div className="text-xs font-semibold font-serif flex items-center justify-between">
-                              <span>Editorial Serif</span>
-                              {fontMode === "serif" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
-                            </div>
-                            <div className="text-[11px] text-zinc-400 font-normal">Book typography optimized for long study sessions.</div>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Header Focus Timer Toggle */}
-                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Header Focus Timer Pill</div>
-                          <div className="text-[11px] text-zinc-400">
-                            Show the compact focus timer beside the workspace title in the top bar across every view.
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={showHeaderTimer}
-                          onClick={() => {
-                            const next = !showHeaderTimer;
-                            setShowHeaderTimer(next);
-                            localStorage.setItem("uni_pref_header_timer", String(next));
-                          }}
-                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            showHeaderTimer
-                              ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]"
-                              : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
-
                       {/* Quick Navigation */}
                       <div className="grid grid-cols-3 gap-3">
                         <button
@@ -7008,6 +6941,46 @@ Rules:
 
                   {settingsTab === "editor" && (
                     <div className="space-y-5">
+                      {/* Typography Style Preference */}
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
+                        <div>
+                          <div className="font-semibold text-xs text-white">Reading &amp; Typography Mode</div>
+                          <p className="text-[11px] text-zinc-400 mt-0.5">Choose the font pairing used for reading and editing lecture notes.</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
+                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                              fontMode === "sans"
+                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
+                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
+                            }`}
+                          >
+                            <div className="text-xs font-semibold font-sans flex items-center justify-between">
+                              <span>Clean Sans-Serif</span>
+                              {fontMode === "sans" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 font-normal">Modern, balanced UI typography for fast note taking.</div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
+                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                              fontMode === "serif"
+                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
+                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
+                            }`}
+                          >
+                            <div className="text-xs font-semibold font-serif flex items-center justify-between">
+                              <span>Editorial Serif</span>
+                              {fontMode === "serif" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 font-normal">Book typography optimized for long study sessions.</div>
+                          </button>
+                        </div>
+                      </div>
+
                       <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 divide-y divide-white/10">
                         {/* Auto-save Cadence */}
                         <div className="flex items-center justify-between gap-4 pb-4">
@@ -7112,7 +7085,8 @@ Rules:
                   )}
 
                   {settingsTab === "schedule" && (
-                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 divide-y divide-white/10">
+                    <div className="space-y-5">
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 divide-y divide-white/10">
                       {/* Week Span */}
                       <div className="flex items-center justify-between gap-4 pb-4">
                         <div className="space-y-0.5">
@@ -7229,6 +7203,34 @@ Rules:
                           }}
                           className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
                             timetableDimPastClasses ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
+                      </div>
+                    </div>
+
+                      {/* Header Focus Timer Toggle */}
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Header Focus Timer Pill</div>
+                          <div className="text-[11px] text-zinc-400">
+                            Show the compact focus timer beside the workspace title in the top bar across every view.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={showHeaderTimer}
+                          onClick={() => {
+                            const next = !showHeaderTimer;
+                            setShowHeaderTimer(next);
+                            localStorage.setItem("uni_pref_header_timer", String(next));
+                          }}
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            showHeaderTimer
+                              ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]"
+                              : "bg-white/10 justify-start"
                           }`}
                         >
                           <div className="w-4 h-4 rounded-full bg-white shadow-md" />
