@@ -5,17 +5,12 @@ import {
   Terminal,
   Search,
   X,
-  Sparkles,
   FileText,
   CheckSquare,
   GraduationCap,
-  Folder,
-  ArrowRight,
   CornerDownLeft,
   Command,
-  Clock,
   Layers,
-  ChevronRight,
   BookOpen,
   Calendar,
 } from "lucide-react";
@@ -81,6 +76,17 @@ interface SpotlightProps {
   onSelectExam?: (exam: any) => void;
 }
 
+const CATEGORIES: ReadonlyArray<{ id: SearchCategory; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "commands", label: "Commands" },
+  { id: "books", label: "PDFs" },
+  { id: "notes", label: "Notes" },
+  { id: "decks", label: "Flashcards" },
+  { id: "timetable", label: "Schedule" },
+  { id: "tasks", label: "Tasks" },
+  { id: "exams", label: "Exams" },
+];
+
 export default function SpotlightCommandPalette({
   isOpen,
   onClose,
@@ -118,7 +124,7 @@ export default function SpotlightCommandPalette({
         const bm = localStorage.getItem("uni_planner_book_bookmarks");
         if (bm) setBookBookmarks(JSON.parse(bm));
       } catch {}
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [isOpen, workspaceId]);
 
@@ -127,139 +133,171 @@ export default function SpotlightCommandPalette({
     const q = query.trim().toLowerCase();
 
     // 1. Filter commands
-    const matchingCommands = (selectedCategory === "all" || selectedCategory === "commands")
-      ? commands
-          .filter((c) => !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q))
-          .map((c) => ({
-            type: "command" as const,
-            id: c.id,
-            title: c.title,
-            sub: c.category,
-            icon: c.icon,
-            badge: "Command",
-            action: c.action,
-          }))
-      : [];
+    const matchingCommands =
+      selectedCategory === "all" || selectedCategory === "commands"
+        ? commands
+            .filter(
+              (c) =>
+                !q ||
+                c.title.toLowerCase().includes(q) ||
+                c.category.toLowerCase().includes(q)
+            )
+            .map((c) => ({
+              type: "command" as const,
+              id: c.id,
+              title: c.title,
+              sub: c.category,
+              icon: c.icon,
+              badge: "Command",
+              action: c.action,
+            }))
+        : [];
 
     // 2. Filter notes (search title + body snippet)
-    const matchingPages = (selectedCategory === "all" || selectedCategory === "notes")
-      ? pages
-          .filter((p) => {
-            if (!q) return true;
-            const titleMatch = (p.title || "").toLowerCase().includes(q);
-            const contentMatch = (p.markdown || "").toLowerCase().includes(q);
-            return titleMatch || contentMatch;
-          })
-          .map((p) => {
-            let snippet = "";
-            if (q && p.markdown) {
-              const lower = p.markdown.toLowerCase();
-              const idx = lower.indexOf(q);
-              if (idx !== -1) {
-                const start = Math.max(0, idx - 20);
-                const end = Math.min(p.markdown.length, idx + 40);
-                snippet = "..." + p.markdown.substring(start, end).replace(/\n/g, " ") + "...";
+    const matchingPages =
+      selectedCategory === "all" || selectedCategory === "notes"
+        ? pages
+            .filter((p) => {
+              if (!q) return true;
+              const titleMatch = (p.title || "").toLowerCase().includes(q);
+              const contentMatch = (p.markdown || "").toLowerCase().includes(q);
+              return titleMatch || contentMatch;
+            })
+            .map((p) => {
+              let snippet = "";
+              if (q && p.markdown) {
+                const lower = p.markdown.toLowerCase();
+                const idx = lower.indexOf(q);
+                if (idx !== -1) {
+                  const start = Math.max(0, idx - 20);
+                  const end = Math.min(p.markdown.length, idx + 40);
+                  snippet = "..." + p.markdown.substring(start, end).replace(/\n/g, " ") + "...";
+                }
               }
-            }
-            return {
-              type: "page" as const,
-              id: p.id,
-              title: p.title || "Untitled Notebook",
-              sub: snippet || "Lecture Note",
-              icon: FileText,
-              badge: "Note",
-              action: () => onSelectPage(p.id),
-            };
-          })
-      : [];
+              return {
+                type: "page" as const,
+                id: p.id,
+                title: p.title || "Untitled Notebook",
+                sub: snippet || "Lecture Note",
+                icon: FileText,
+                badge: "Note",
+                action: () => onSelectPage(p.id),
+              };
+            })
+        : [];
 
     // 3. Filter tasks
-    const matchingTasks = (selectedCategory === "all" || selectedCategory === "tasks")
-      ? tasks
-          .filter((t) => !q || t.title.toLowerCase().includes(q) || (t.course || "").toLowerCase().includes(q))
-          .map((t) => ({
-            type: "task" as const,
-            id: t.id,
-            title: t.title,
-            sub: t.course ? `${t.course} • ${t.dateStr || "No date"}` : t.dateStr || "Task",
-            icon: CheckSquare,
-            badge: t.done ? "Completed" : "Deadline",
-            action: () => onSelectTask(t),
-          }))
-      : [];
+    const matchingTasks =
+      selectedCategory === "all" || selectedCategory === "tasks"
+        ? tasks
+            .filter(
+              (t) =>
+                !q ||
+                t.title.toLowerCase().includes(q) ||
+                (t.course || "").toLowerCase().includes(q)
+            )
+            .map((t) => ({
+              type: "task" as const,
+              id: t.id,
+              title: t.title,
+              sub: t.course ? `${t.course} • ${t.dateStr || "No date"}` : t.dateStr || "Task",
+              icon: CheckSquare,
+              badge: t.done ? "Completed" : "Deadline",
+              action: () => onSelectTask(t),
+            }))
+        : [];
 
     // 4. Filter exams
-    const matchingExams = (selectedCategory === "all" || selectedCategory === "exams")
-      ? exams
-          .filter((e) => !q || e.title.toLowerCase().includes(q) || e.courseCode.toLowerCase().includes(q))
-          .map((e) => ({
-            type: "exam" as const,
-            id: e.id,
-            title: `${e.courseCode}: ${e.title}`,
-            sub: e.examDate ? `Exam Target: ${e.examDate}` : "Exam Target",
-            icon: GraduationCap,
-            badge: "Exam",
-            action: () => (onSelectExam ? onSelectExam(e) : null),
-          }))
-      : [];
+    const matchingExams =
+      selectedCategory === "all" || selectedCategory === "exams"
+        ? exams
+            .filter(
+              (e) =>
+                !q ||
+                e.title.toLowerCase().includes(q) ||
+                e.courseCode.toLowerCase().includes(q)
+            )
+            .map((e) => ({
+              type: "exam" as const,
+              id: e.id,
+              title: `${e.courseCode}: ${e.title}`,
+              sub: e.examDate ? `Exam Target: ${e.examDate}` : "Exam Target",
+              icon: GraduationCap,
+              badge: "Exam",
+              action: () => (onSelectExam ? onSelectExam(e) : null),
+            }))
+        : [];
 
     // 5. Filter Library PDFs
-    const matchingBooks = (selectedCategory === "all" || selectedCategory === "books")
-      ? libraryBooks
-          .filter((b) => !q || (b.name || "").toLowerCase().includes(q) || (b.folderId || "").toLowerCase().includes(q))
-          .map((b) => {
-            const pg = bookBookmarks[b.id] || 1;
-            return {
-              type: "book" as const,
-              id: b.id,
-              title: b.name,
-              sub: `Library PDF • Resume at Page ${pg}`,
-              icon: BookOpen,
-              badge: `Page ${pg}`,
-              action: () => onSelectBook?.(b.id),
-            };
-          })
-      : [];
+    const matchingBooks =
+      selectedCategory === "all" || selectedCategory === "books"
+        ? libraryBooks
+            .filter(
+              (b) =>
+                !q ||
+                (b.name || "").toLowerCase().includes(q) ||
+                (b.folderId || "").toLowerCase().includes(q)
+            )
+            .map((b) => {
+              const pg = bookBookmarks[b.id] || 1;
+              return {
+                type: "book" as const,
+                id: b.id,
+                title: b.name,
+                sub: `Library PDF • Resume at Page ${pg}`,
+                icon: BookOpen,
+                badge: `Page ${pg}`,
+                action: () => onSelectBook?.(b.id),
+              };
+            })
+        : [];
 
     // 5b. Filter Flashcard Decks
-    const matchingDecks = (selectedCategory === "all" || selectedCategory === "decks")
-      ? decks
-          .filter((d) => !q || (d.title || "").toLowerCase().includes(q) || (d.course || "").toLowerCase().includes(q))
-          .map((d) => {
-            const count = Array.isArray(d.cards) ? d.cards.length : 0;
-            return {
-              type: "deck" as const,
-              id: d.id,
-              title: d.title || "Untitled Deck",
-              sub: `${d.course ? d.course + " • " : ""}${count} flashcard${count === 1 ? "" : "s"}`,
-              icon: Layers,
-              badge: `${count} cards`,
-              action: () => onSelectDeck?.(d.id),
-            };
-          })
-      : [];
+    const matchingDecks =
+      selectedCategory === "all" || selectedCategory === "decks"
+        ? decks
+            .filter(
+              (d) =>
+                !q ||
+                (d.title || "").toLowerCase().includes(q) ||
+                (d.course || "").toLowerCase().includes(q)
+            )
+            .map((d) => {
+              const count = Array.isArray(d.cards) ? d.cards.length : 0;
+              return {
+                type: "deck" as const,
+                id: d.id,
+                title: d.title || "Untitled Deck",
+                sub: `${d.course ? d.course + " • " : ""}${count} flashcard${count === 1 ? "" : "s"}`,
+                icon: Layers,
+                badge: `${count} cards`,
+                action: () => onSelectDeck?.(d.id),
+              };
+            })
+        : [];
 
     // 6. Filter Timetable Sessions & Rooms
-    const matchingSessions = (selectedCategory === "timetable" || (selectedCategory === "all" && Boolean(q)))
-      ? scheduleClasses
-          .filter(
-            (s) =>
-              (s.title || "").toLowerCase().includes(q) ||
-              (s.course || "").toLowerCase().includes(q) ||
-              (s.room || "").toLowerCase().includes(q) ||
-              (s.instructor || "").toLowerCase().includes(q)
-          )
-          .slice(0, 12)
-          .map((s, i) => ({
-            type: "session" as const,
-            id: `${s.id || s.title}-${s.dateStr}-${i}`,
-            title: s.title || s.course,
-            sub: `${s.dateStr} • ${s.startTime}–${s.endTime}${s.room ? ` • Room ${s.room}` : ""}`,
-            icon: Calendar,
-            badge: s.room || "Lecture",
-            action: () => onSelectSession?.(s),
-          }))
-      : [];
+    const matchingSessions =
+      selectedCategory === "timetable" || (selectedCategory === "all" && Boolean(q))
+        ? scheduleClasses
+            .filter(
+              (s) =>
+                (s.title || "").toLowerCase().includes(q) ||
+                (s.course || "").toLowerCase().includes(q) ||
+                (s.room || "").toLowerCase().includes(q) ||
+                (s.instructor || "").toLowerCase().includes(q)
+            )
+            .slice(0, 12)
+            .map((s, i) => ({
+              type: "session" as const,
+              id: `${s.id || s.title}-${s.dateStr}-${i}`,
+              title: s.title || s.course,
+              sub: `${s.dateStr} • ${s.startTime}–${s.endTime}${s.room ? ` • Room ${s.room}` : ""}`,
+              icon: Calendar,
+              badge: s.room || "Lecture",
+              action: () => onSelectSession?.(s),
+            }))
+        : [];
 
     return [
       ...matchingCommands,
@@ -309,7 +347,9 @@ export default function SpotlightCommandPalette({
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         e.stopPropagation();
-        setSelectedIndex((prev) => (results.length > 0 ? (prev - 1 + results.length) % results.length : 0));
+        setSelectedIndex((prev) =>
+          results.length > 0 ? (prev - 1 + results.length) % results.length : 0
+        );
       } else if (e.key === "Enter") {
         e.preventDefault();
         e.stopPropagation();
@@ -334,19 +374,44 @@ export default function SpotlightCommandPalette({
 
   if (!isOpen) return null;
 
+  const badgeTone = (type: string, isSelected: boolean) => {
+    if (type === "command") {
+      return isSelected
+        ? "bg-sky-500/20 border-sky-400/40 text-sky-200"
+        : "bg-white/[0.04] border-white/10 text-zinc-400";
+    }
+    if (type === "page") {
+      return "bg-sky-500/12 border-sky-400/30 text-sky-300";
+    }
+    if (type === "task") {
+      return "bg-teal-500/12 border-teal-400/30 text-teal-300";
+    }
+    if (type === "exam") {
+      return "bg-amber-500/12 border-amber-400/30 text-amber-300";
+    }
+    if (type === "book") {
+      return "bg-indigo-500/12 border-indigo-400/30 text-indigo-300";
+    }
+    return "bg-white/[0.05] border-white/12 text-zinc-300";
+  };
+
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150 select-none"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150 select-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         style={{ transformOrigin: "top center" }}
-        className="w-full max-w-2xl apple-liquid-panel rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex flex-col max-h-[82vh] motion-pop-origin"
+        className="relative w-full max-w-2xl apple-liquid-panel rounded-3xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)] border border-white/15 flex flex-col max-h-[78vh] motion-pop-origin"
       >
+        {/* Specular Top Edge Rim + Faint Cerulean Ambient Bloom */}
+        <div className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent z-20" />
+        <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-sky-500/[0.09] blur-3xl" />
+
         {/* Top Input Bar */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-white/[0.02]">
-          <div className="p-2 rounded-xl bg-white/[0.08] text-zinc-300 border border-white/20 shrink-0">
+        <div className="relative z-10 flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
+          <div className="w-8 h-8 rounded-xl bg-sky-500/12 border border-sky-400/25 flex items-center justify-center text-sky-300 shrink-0">
             <Search className="w-4 h-4" />
           </div>
 
@@ -355,67 +420,63 @@ export default function SpotlightCommandPalette({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search notes, deadlines, course targets, or commands..."
-            className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 outline-none font-medium"
+            placeholder="Search notes, PDFs, tasks, exams, or commands..."
+            className="flex-1 bg-transparent text-[15px] text-white placeholder-zinc-500 outline-none font-medium tracking-[-0.01em]"
           />
 
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="p-1 rounded-lg text-zinc-500 hover:text-white transition"
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/10 transition-colors duration-150 cursor-pointer"
+              title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
 
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono text-zinc-400 bg-white/[0.05] border border-white/10 rounded-md">
+          <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-zinc-400 bg-white/[0.05] border border-white/10 rounded-lg">
             ESC
           </kbd>
         </div>
 
         {/* Filter Category Pills Bar */}
-        <div className="flex items-center gap-1.5 px-5 py-2.5 border-b border-white/5 bg-black/20 overflow-x-auto text-xs">
-          {(
-            [
-              { id: "all", label: "All" },
-              { id: "commands", label: "Commands" },
-              { id: "books", label: "PDFs" },
-              { id: "notes", label: "Notes" },
-              { id: "decks", label: "Flashcards" },
-              { id: "timetable", label: "Schedule" },
-              { id: "tasks", label: "Tasks" },
-              { id: "exams", label: "Exams" },
-            ] as const
-          ).map((cat) => {
+        <div className="relative z-10 flex items-center gap-1.5 px-4 py-2 border-b border-white/[0.06] bg-black/25 overflow-x-auto">
+          {CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1 rounded-xl text-xs font-medium transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-xl text-[11px] border whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] cursor-pointer ${
                   isActive
-                    ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                    : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                    ? "bg-sky-500/15 border-sky-400/40 text-sky-200 font-semibold shadow-[0_0_12px_rgba(56,189,248,0.16)]"
+                    : "border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] font-medium"
                 }`}
               >
                 {cat.label}
               </button>
             );
           })}
-          <div className="ml-auto text-[11px] tabular-nums text-zinc-500 whitespace-nowrap shrink-0 whitespace-nowrap shrink-0">
+          <div className="ml-auto pl-2 text-[11px] tabular-nums text-zinc-500 whitespace-nowrap shrink-0">
             {results.length} result{results.length === 1 ? "" : "s"}
           </div>
         </div>
 
-        {/* Results List */}
-        <div ref={listRef} className="flex-1 overflow-y-auto p-3 space-y-1.5 max-h-[460px]">
+        {/* Results List — Concentric 14px rows inside 24px shell with 8px padding */}
+        <div ref={listRef} className="relative z-10 flex-1 overflow-y-auto p-2 space-y-0.5 max-h-[440px]">
           {results.length === 0 ? (
             <div className="py-14 text-center space-y-2">
-              <Terminal className="w-7 h-7 mx-auto text-zinc-600 opacity-60" />
-              <p className="text-xs text-zinc-400 font-medium">No results found for &ldquo;{query}&rdquo;</p>
-              <p className="text-[11px] text-zinc-600">Try searching for lecture keywords, note titles, or course codes.</p>
+              <div className="w-10 h-10 mx-auto rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-zinc-500">
+                <Terminal className="w-4 h-4" />
+              </div>
+              <p className="text-xs text-zinc-300 font-medium">
+                No results for &ldquo;{query}&rdquo;
+              </p>
+              <p className="text-[11px] text-zinc-500">
+                Try a lecture keyword, note title, PDF name, or course code.
+              </p>
             </div>
           ) : (
             results.map((item, idx) => {
@@ -431,27 +492,33 @@ export default function SpotlightCommandPalette({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`group flex items-center justify-between p-3 rounded-2xl cursor-pointer transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
+                  className={`group flex items-center justify-between px-3 py-2.5 rounded-[14px] border cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.99] ${
                     isSelected
-                      ? "apple-liquid-glass-active text-white shadow-lg ring-1 ring-white/20"
-                      : "apple-liquid-glass text-zinc-300 hover:text-white"
+                      ? "bg-sky-500/[0.13] border-sky-400/35 text-white shadow-[0_0_20px_rgba(56,189,248,0.08)]"
+                      : "bg-transparent border-transparent text-zinc-300 hover:bg-white/[0.04]"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0 pr-2">
+                  <div className="flex items-center gap-3 min-w-0 pr-3">
                     <div
-                      className={`p-2 rounded-xl shrink-0 transition ${
+                      className={`w-8 h-8 rounded-[10px] border flex items-center justify-center shrink-0 transition-colors duration-150 ${
                         isSelected
-                          ? "bg-white/10 text-white"
-                          : "bg-white/[0.04] text-zinc-400 group-hover:text-white group-hover:bg-white/[0.08]"
+                          ? "bg-sky-500/20 border-sky-400/35 text-sky-200"
+                          : "bg-white/[0.04] border-white/[0.08] text-zinc-400"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
 
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold truncate leading-tight">{item.title}</div>
+                      <div className="text-[13px] font-medium truncate leading-tight">
+                        {item.title}
+                      </div>
                       {item.sub && (
-                        <div className="text-[11px] text-zinc-400 truncate mt-0.5 font-normal">
+                        <div
+                          className={`text-[11px] truncate mt-0.5 ${
+                            isSelected ? "text-sky-100/70" : "text-zinc-500"
+                          }`}
+                        >
                           {item.sub}
                         </div>
                       )}
@@ -460,26 +527,19 @@ export default function SpotlightCommandPalette({
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`text-[10px] tabular-nums px-2 py-0.5 rounded-full border ${
-                        item.type === "command"
-                          ? "bg-white/[0.08] border-white/20 text-amber-300"
-                          : item.type === "page"
-                          ? "bg-sky-500/15 border-sky-500/30 text-sky-300"
-                          : item.type === "deck"
-                          ? "bg-white/[0.08] border-white/15 text-zinc-200"
-                          : item.type === "task"
-                          ? "bg-teal-500/15 border-teal-500/30 text-teal-300"
-                          : "bg-amber-500/15 border-amber-500/30 text-amber-300"
-                      }`}
+                      className={`text-[10px] font-medium tabular-nums px-2 py-0.5 rounded-lg border ${badgeTone(
+                        item.type,
+                        isSelected
+                      )}`}
                     >
                       {item.badge}
                     </span>
 
-                    {isSelected && (
-                      <span className="flex items-center gap-1 text-[10px] tabular-nums text-zinc-300 pl-1">
-                        <CornerDownLeft className="w-3 h-3 text-zinc-300" />
-                      </span>
-                    )}
+                    <CornerDownLeft
+                      className={`w-3.5 h-3.5 transition-opacity duration-150 ${
+                        isSelected ? "opacity-90 text-sky-300" : "opacity-0"
+                      }`}
+                    />
                   </div>
                 </div>
               );
@@ -488,25 +548,31 @@ export default function SpotlightCommandPalette({
         </div>
 
         {/* Keyboard Hints Footer */}
-        <div className="px-5 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between text-[11px] text-zinc-500">
-          <div className="flex items-center gap-4">
+        <div className="relative z-10 px-4 py-2 border-t border-white/[0.07] bg-black/25 flex items-center justify-between text-[11px] text-zinc-500">
+          <div className="flex items-center gap-3.5">
             <span className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white/[0.06] border border-white/10 rounded font-mono text-[10px] text-zinc-400">↑↓</kbd>
+              <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded-md font-mono text-[10px] text-zinc-400">
+                ↑↓
+              </kbd>
               <span>Navigate</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white/[0.06] border border-white/10 rounded font-mono text-[10px] text-zinc-400">↵</kbd>
-              <span>Select</span>
+              <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded-md font-mono text-[10px] text-zinc-400">
+                ↵
+              </kbd>
+              <span>Open</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white/[0.06] border border-white/10 rounded font-mono text-[10px] text-zinc-400">ESC</kbd>
+              <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded-md font-mono text-[10px] text-zinc-400">
+                ESC
+              </kbd>
               <span>Close</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-zinc-400">
-            <Sparkles className="w-3 h-3 text-zinc-300" />
-            <span>Spotlight Command Hub</span>
+          <div className="flex items-center gap-1.5 text-zinc-400 font-medium">
+            <Command className="w-3 h-3 text-sky-300/80" />
+            <span>Quick Search</span>
           </div>
         </div>
       </div>
