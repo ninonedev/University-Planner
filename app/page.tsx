@@ -7042,11 +7042,11 @@ Rules:
                               setEditorAutoPair(next);
                               localStorage.setItem("uni_pref_auto_pair", JSON.stringify(next));
                             }}
-                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                              editorAutoPair ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                              editorAutoPair ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10"
                             }`}
                           >
-                            <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                            <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${editorAutoPair ? "translate-x-4" : "translate-x-0"}`} />
                           </button>
                         </div>
 
@@ -7065,11 +7065,11 @@ Rules:
                               setEditorWordCountHUD(next);
                               localStorage.setItem("uni_pref_word_count_hud", JSON.stringify(next));
                             }}
-                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                              editorWordCountHUD ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                              editorWordCountHUD ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10"
                             }`}
                           >
-                            <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                            <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${editorWordCountHUD ? "translate-x-4" : "translate-x-0"}`} />
                           </button>
                         </div>
                       </div>
@@ -7091,11 +7091,11 @@ Rules:
                                 localStorage.setItem("uni_planner_auto_resume_folder_doc", String(next));
                               }
                             }}
-                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                              autoResumeFolderDoc ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                              autoResumeFolderDoc ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10"
                             }`}
                           >
-                            <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                            <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${autoResumeFolderDoc ? "translate-x-4" : "translate-x-0"}`} />
                           </button>
                         </div>
                       </div>
@@ -7204,11 +7204,11 @@ Rules:
                             setTimetableAutoScroll(next);
                             localStorage.setItem("uni_pref_autoscroll_time", JSON.stringify(next));
                           }}
-                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            timetableAutoScroll ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                            timetableAutoScroll ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10"
                           }`}
                         >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                          <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${timetableAutoScroll ? "translate-x-4" : "translate-x-0"}`} />
                         </button>
                       </div>
 
@@ -7227,11 +7227,11 @@ Rules:
                             setTimetableDimPastClasses(next);
                             localStorage.setItem("uni_pref_dim_past", JSON.stringify(next));
                           }}
-                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            timetableDimPastClasses ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                            timetableDimPastClasses ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10"
                           }`}
                         >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                          <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${timetableDimPastClasses ? "translate-x-4" : "translate-x-0"}`} />
                         </button>
                       </div>
                     </div>
@@ -7253,13 +7253,12 @@ Rules:
                             setShowHeaderTimer(next);
                             localStorage.setItem("uni_pref_header_timer", String(next));
                           }}
-                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            showHeaderTimer
-                              ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]"
-                              : "bg-white/10 justify-start"
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                            showHeaderTimer ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]"
+ : "bg-white/10"
                           }`}
                         >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                          <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${showHeaderTimer ? "translate-x-4" : "translate-x-0"}`} />
                         </button>
                       </div>
                     </div>
@@ -7388,7 +7387,8 @@ Rules:
                         <div className="text-xs font-semibold text-white">AI Model Provider</div>
                         {(() => {
                           const providers = ["gemini", "chatgpt", "claude", "grok", "custom"] as const;
-                          const activeIdx = Math.max(0, providers.indexOf(aiProvider));
+                          const normalizedProvider = aiProvider === "openai" ? "chatgpt" : aiProvider === "anthropic" ? "claude" : aiProvider;
+                          const activeIdx = Math.max(0, providers.indexOf(normalizedProvider));
                           return (
                             <div className="relative grid grid-cols-5 p-1 rounded-2xl bg-black/45 border border-white/10">
                               <div
