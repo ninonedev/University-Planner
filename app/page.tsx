@@ -504,6 +504,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   
 
   const [settingsTab, setSettingsTab] = useState<"profile" | "overview" | "editor" | "schedule" | "notifications" | "ai" | "data" | "shortcuts" | "trash" | "about">("overview");
+  const [settingsSearch, setSettingsSearch] = useState("");
   const [editorAutoPair, setEditorAutoPair] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_pref_auto_pair");
@@ -6626,500 +6627,547 @@ Rules:
       />
 
       {/* Comprehensive Settings Modal */}
-      {isSettingsModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-6 z-50 animate-in fade-in duration-200">
-          <div className="apple-liquid-panel rounded-3xl w-full max-w-5xl h-[700px] max-h-[90vh] shadow-2xl flex overflow-hidden animate-in zoom-in-95 duration-150">
-            {/* Left Sidebar Navigation */}
-            <div className="w-64 border-r border-white/10 bg-black/25 p-4 flex flex-col justify-between shrink-0">
-              <div className="space-y-1">
-                <div className="px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                  Settings
+      {isSettingsModalOpen && (() => {
+        const navGroups = [
+          {
+            label: "Workspace",
+            items: [
+              { id: "overview" as const, label: "Overview", icon: Compass, keywords: "overview metrics typography font sans serif walkthrough" },
+              { id: "profile" as const, label: "Study Profile", icon: GraduationCap, keywords: "profile calibration wizard goal semester university" },
+              { id: "editor" as const, label: "Editor & Notes", icon: FileText, keywords: "editor markdown autosave brackets word count hud pdf slide resume" },
+              { id: "schedule" as const, label: "Schedule & Grid", icon: Calendar, keywords: "schedule timetable grid 24h 12h week 5-day 7-day scroll past" },
+              { id: "notifications" as const, label: "Audio & Alerts", icon: Bell, keywords: "audio sound chime toast banner notification reminder class" },
+            ],
+          },
+          {
+            label: "Platform & Data",
+            items: [
+              { id: "ai" as const, label: "AI & Models", icon: Sparkles, keywords: "ai gemini chatgpt claude grok api key model persona temperature" },
+              { id: "data" as const, label: "Data & Backups", icon: HardDrive, keywords: "data backup zip export import storage trash reset preferences" },
+              { id: "shortcuts" as const, label: "Shortcuts Hub", icon: Keyboard, keywords: "shortcuts keyboard hotkeys command spotlight" },
+              { id: "about" as const, label: "About & Legal", icon: HelpCircle, keywords: "about version license mit gdpr privacy impressum" },
+            ],
+          },
+        ];
+
+        const q = settingsSearch.trim().toLowerCase();
+        const filteredGroups = navGroups
+          .map((g) => ({
+            ...g,
+            items: q
+              ? g.items.filter(
+                  (it) =>
+                    it.label.toLowerCase().includes(q) ||
+                    it.keywords.toLowerCase().includes(q)
+                )
+              : g.items,
+          }))
+          .filter((g) => g.items.length > 0);
+
+        const tabMeta: Record<string, { title: string; subtitle: string }> = {
+          overview: { title: "Workspace Overview", subtitle: "Health snapshot, typography, and quick actions" },
+          profile: { title: "Study Profile & Calibration", subtitle: "Personalize daily focus targets and academic pacing" },
+          editor: { title: "Editor & Reader", subtitle: "Markdown writing ergonomics and slide bookmarking" },
+          schedule: { title: "Schedule & Timetable", subtitle: "Grid span, clock format, and live time tracking" },
+          notifications: { title: "Audio & Alerts", subtitle: "Chimes, toast banners, and upcoming class reminders" },
+          ai: { title: "AI Tutor & Models", subtitle: "Bring-your-own-key providers, persona, and temperature" },
+          data: { title: "Data & Backups", subtitle: "Local storage insights, .zip snapshots, and recovery" },
+          shortcuts: { title: "Shortcuts Hub", subtitle: "Fast keyboard navigation across every workspace view" },
+          about: { title: "About & Legal", subtitle: "Version info, local-first privacy, and open-source notices" },
+        };
+
+        const activeMeta = tabMeta[settingsTab] || tabMeta.overview;
+
+        const providerPresets: Record<string, string[]> = {
+          gemini: ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"],
+          chatgpt: ["gpt-4o-mini", "gpt-4o", "o3-mini"],
+          claude: ["claude-3-5-haiku-latest", "claude-3-7-sonnet-latest"],
+          grok: ["grok-2", "grok-3-mini"],
+          custom: ["deepseek-chat", "llama-3.3-70b"],
+        };
+
+        return (
+          <div
+            onClick={() => setIsSettingsModalOpen(false)}
+            className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 z-50 select-none"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="apple-liquid-panel border border-white/15 rounded-3xl w-full max-w-5xl h-[720px] max-h-[90vh] shadow-[0_28px_80px_rgba(0,0,0,0.9)] flex overflow-hidden motion-pop-origin relative"
+            >
+              {/* Subtle Cerulean Ambient Bloom */}
+              <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-sky-500/[0.08] blur-3xl" />
+
+              {/* Left Sidebar Navigation */}
+              <aside className="w-60 sm:w-64 border-r border-white/10 bg-black/30 p-4 flex flex-col gap-3 shrink-0">
+                <div className="flex items-center justify-between px-1.5 pt-0.5">
+                  <span className="text-xs font-bold text-white tracking-tight">Settings</span>
+                  <span className="text-[10px] tabular-nums text-zinc-500">
+                    {"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0")}
+                  </span>
                 </div>
-                <button
-                  onClick={() => setSettingsTab("overview")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "overview"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <Compass className="w-4 h-4" />
-                  Overview
-                </button>
-                <button
-                  onClick={() => setSettingsTab("editor")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "editor"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <FileText className="w-4 h-4" />
-                  Editor & Notes
-                </button>
-                <button
-                  onClick={() => setSettingsTab("schedule")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "schedule"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <Calendar className="w-4 h-4" />
-                  Schedule & Grid
-                </button>
-                <button
-                  onClick={() => setSettingsTab("notifications")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "notifications"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <Bell className="w-4 h-4" />
-                  Audio & Alerts
-                </button>
-                <div className="pt-2 pb-1 px-3 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
-                  Platform & Data
-                </div>
-                <button
-                  onClick={() => setSettingsTab("ai")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "ai"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4" />
-                  AI & Models
-                </button>
-                <button
-                  onClick={() => setSettingsTab("data")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "data"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <HardDrive className="w-4 h-4" />
-                  Data & Backups
-                </button>
-                <button
-                  onClick={() => setSettingsTab("shortcuts")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "shortcuts"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <Keyboard className="w-4 h-4" />
-                  Shortcuts Hub
-                </button>
 
-                <button
-                  onClick={() => setSettingsTab("about")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer text-left ${
-                    settingsTab === "about"
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <HelpCircle className="w-4 h-4" />
-                  About & System
-                </button>
-              </div>
-            </div>
-
-            {/* Right Content Pane */}
-            <div className="flex-1 flex flex-col overflow-hidden bg-transparent">
-              {/* Header */}
-              <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between shrink-0">
-                <h3 className="font-semibold text-sm text-white capitalize">
-                  {settingsTab === "overview" && "Workspace Overview"}
-                  {settingsTab === "editor" && "Editor & Writing Configuration"}
-                  {settingsTab === "schedule" && "Academic Schedule & Timetable Preferences"}
-                  {settingsTab === "notifications" && "Sound, Haptics & Notification Settings"}
-                  {settingsTab === "ai" && "AI Tutor & Models Configuration"}
-                  {settingsTab === "data" && "Workspace Data & Backups"}
-                  {settingsTab === "shortcuts" && "Keyboard Shortcuts Hub"}
-                  {settingsTab === "trash" && "Trash Management"}
-                  {settingsTab === "about" && "About Uni Planner"}
-                </h3>
-                <button
-                  onClick={() => setIsSettingsModalOpen(false)}
-                  className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Body */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-white">
-                {settingsTab === "profile" && (
-                  <ProfileCalibrationPanel
-                    profile={studyProfile}
-                    onSaveProfile={(updated) => setStudyProfile(updated)}
-                    onOpenWizard={() => {
-                      setOnboardingMode("recalibrate");
-                      setIsOnboardingOpen(true);
-                    }}
+                {/* Quick Search */}
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={settingsSearch}
+                    onChange={(e) => setSettingsSearch(e.target.value)}
+                    placeholder="Filter settings..."
+                    className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 focus:border-sky-400/50 focus:outline-none text-xs text-white placeholder-zinc-500 transition"
                   />
-                )}
+                  {settingsSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setSettingsSearch("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white p-0.5 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
 
-                {settingsTab === "overview" && (
-                  <div className="space-y-6 animate-in fade-in duration-150">
-                    {/* Welcome Banner Card */}
-                    <div className="lg-tilt-card p-6 rounded-2xl apple-liquid-glass border border-white/10 relative overflow-hidden flex items-start justify-between gap-5 shadow-xl">
-                      <div className="space-y-3 z-10 min-w-0 flex-1">
-                        <div className="flex items-center gap-2.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums tracking-wider uppercase bg-white/[0.08] text-amber-300 border border-white/20">
-                            Workspace Ready
-                          </span>
-                          <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 tabular-nums">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            Local Vault Active
-                          </span>
+                {/* Navigation Groups */}
+                <nav className="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-0.5">
+                  {filteredGroups.length === 0 ? (
+                    <div className="px-3 py-6 text-center text-[11px] text-zinc-500">
+                      No matching settings
+                    </div>
+                  ) : (
+                    filteredGroups.map((group) => (
+                      <div key={group.label} className="space-y-1">
+                        <div className="px-2.5 pb-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                          {group.label}
                         </div>
-                        <div className="space-y-1">
-                          <h2 className="text-xl font-bold text-white tracking-tight">Academic Command Center</h2>
-                          <p className="text-xs text-zinc-400 leading-relaxed">
-                            All notes, schedules, and active recall decks are encrypted and stored locally on your Mac.
-                          </p>
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = settingsTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setSettingsTab(item.id)}
+                              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer text-left ${
+                                isActive
+                                  ? "apple-liquid-glass-active border-sky-400/35 text-sky-100 font-semibold shadow-sm"
+                                  : "text-zinc-400 hover:text-white hover:bg-white/[0.06] font-medium"
+                              }`}
+                            >
+                              <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-sky-300" : "text-zinc-500"}`} />
+                              <span className="truncate">{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))
+                  )}
+                </nav>
+
+                {/* Sidebar Footer: Trash Shortcut */}
+                <div className="pt-2 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSettingsModalOpen(false);
+                      setIsTrashOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Trash2 className="w-3.5 h-3.5 text-zinc-500" />
+                      <span>Open Trash</span>
+                    </span>
+                    {totalTrashCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] tabular-nums text-zinc-300">
+                        {totalTrashCount}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </aside>
+
+              {/* Right Content Pane */}
+              <div className="flex-1 flex flex-col overflow-hidden bg-transparent relative z-10">
+                {/* Header */}
+                <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+                  <div>
+                    <h3 className="font-bold text-sm text-white tracking-tight">{activeMeta.title}</h3>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">{activeMeta.subtitle}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsSettingsModalOpen(false)}
+                    className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                    aria-label="Close Settings"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Body */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-5 text-xs text-white">
+                  {settingsTab === "profile" && (
+                    <ProfileCalibrationPanel
+                      profile={studyProfile}
+                      onSaveProfile={(updated) => setStudyProfile(updated)}
+                      onOpenWizard={() => {
+                        setOnboardingMode("recalibrate");
+                        setIsOnboardingOpen(true);
+                      }}
+                    />
+                  )}
+
+                  {settingsTab === "overview" && (
+                    <div className="space-y-5">
+                      {/* Hero Banner */}
+                      <div className="p-5 rounded-2xl apple-liquid-glass border border-white/12 relative overflow-hidden flex items-start justify-between gap-4">
+                        <div className="space-y-2.5 min-w-0 flex-1">
+                          <div className="flex items-center gap-2.5">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                              Workspace Ready
+                            </span>
+                            <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 tabular-nums">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Local Vault Active
+                            </span>
+                          </div>
+                          <div>
+                            <h2 className="text-base font-bold text-white tracking-tight">Academic Command Center</h2>
+                            <p className="text-xs text-zinc-400 leading-relaxed mt-0.5">
+                              Notes, timetables, PDFs, and flashcard decks stay 100% local on your device.
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsSettingsModalOpen(false);
+                                setIsTutorialOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs font-semibold text-sky-200 transition cursor-pointer active:scale-95"
+                            >
+                              <Compass className="w-3.5 h-3.5" />
+                              <span>App Walkthrough</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleExportWorkspaceBackup()}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-zinc-200 transition cursor-pointer active:scale-95"
+                            >
+                              <Archive className="w-3.5 h-3.5 text-sky-300" />
+                              <span>Quick Backup (.zip)</span>
+                            </button>
+                          </div>
                         </div>
-                        <div className="pt-0.5">
+                        <div className="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
+                          <Compass className="w-5 h-5" />
+                        </div>
+                      </div>
+
+                      {/* Workspace Metrics */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="p-3.5 rounded-2xl apple-liquid-glass border border-white/10 space-y-1">
+                          <div className="text-[10px] uppercase tracking-wider text-zinc-400">Notes</div>
+                          <div className="text-xl font-bold text-white tabular-nums">{pages.length}</div>
+                          <div className="text-[10px] text-zinc-500">In local vault</div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl apple-liquid-glass border border-white/10 space-y-1">
+                          <div className="text-[10px] uppercase tracking-wider text-zinc-400">Classes</div>
+                          <div className="text-xl font-bold text-sky-300 tabular-nums">{scheduleClasses.length}</div>
+                          <div className="text-[10px] text-zinc-500">Synced sessions</div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl apple-liquid-glass border border-white/10 space-y-1">
+                          <div className="text-[10px] uppercase tracking-wider text-zinc-400">Decks</div>
+                          <div className="text-xl font-bold text-white tabular-nums">{decks.length}</div>
+                          <div className="text-[10px] text-zinc-500">Active recall</div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl apple-liquid-glass border border-white/10 space-y-1">
+                          <div className="text-[10px] uppercase tracking-wider text-zinc-400">Privacy</div>
+                          <div className="text-xl font-bold text-emerald-400">Local</div>
+                          <div className="text-[10px] text-zinc-500">Zero telemetry</div>
+                        </div>
+                      </div>
+
+                      {/* Typography Style Preference */}
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
+                        <div>
+                          <div className="font-semibold text-xs text-white">Reading &amp; Typography Mode</div>
+                          <p className="text-[11px] text-zinc-400 mt-0.5">Choose the font pairing used for reading and editing lecture notes.</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
                           <button
                             type="button"
-                            onClick={() => {
-                              setIsSettingsModalOpen(false);
-                              setIsTutorialOpen(true);
-                            }}
-                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] border border-white/20 text-xs font-semibold text-zinc-100 transition cursor-pointer"
+                            onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
+                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                              fontMode === "sans"
+                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
+                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
+                            }`}
                           >
-                            <Compass className="w-3.5 h-3.5 text-amber-300" />
-                            <span>Launch App Walkthrough</span>
+                            <div className="text-xs font-semibold font-sans flex items-center justify-between">
+                              <span>Clean Sans-Serif</span>
+                              {fontMode === "sans" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 font-normal">Modern, balanced UI typography for fast note taking.</div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
+                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
+                              fontMode === "serif"
+                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
+                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
+                            }`}
+                          >
+                            <div className="text-xs font-semibold font-serif flex items-center justify-between">
+                              <span>Editorial Serif</span>
+                              {fontMode === "serif" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 font-normal">Book typography optimized for long study sessions.</div>
                           </button>
                         </div>
                       </div>
-                      <div className="w-12 h-12 rounded-2xl apple-liquid-pill flex items-center justify-center border border-white/10 text-zinc-300 shadow-inner shrink-0">
-                        <Compass className="w-6 h-6" />
-                      </div>
-                    </div>
 
-                    {/* Workspace Metrics */}
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-zinc-300 px-1">Study Metrics</div>
-                      <div className="grid grid-cols-3 gap-3">
-                        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase tabular-nums text-zinc-400">Total Notes</div>
-                          <div className="text-xl font-bold text-white tabular-nums">{pages.length}</div>
-                          <div className="text-[10px] text-zinc-500">Lecture notes in vault</div>
-                        </div>
-
-                        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase tabular-nums text-zinc-400">Scheduled Classes</div>
-                          <div className="text-xl font-bold text-amber-300 tabular-nums">{scheduleClasses.length}</div>
-                          <div className="text-[10px] text-zinc-500">Synced timetable sessions</div>
-                        </div>
-
-                        <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/5 space-y-1">
-                          <div className="text-[10px] uppercase tabular-nums text-zinc-400">Privacy & Storage</div>
-                          <div className="text-xl font-bold text-emerald-400">100% Local</div>
-                          <div className="text-[10px] text-zinc-500">Zero cloud telemetry</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Typography Style Preference */}
-                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-3">
-                      <div>
-                        <div className="font-semibold text-sm text-white">Reading & Typography Mode</div>
-                        <p className="text-xs text-zinc-400">Select the typography font pairing used for reading and editing notes.</p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
-                          className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                            fontMode === "sans"
-                              ? "apple-liquid-glass-active border-white/20 text-white font-semibold shadow-md"
-                              : "apple-liquid-glass border-white/5 text-zinc-400 hover:text-white"
-                          }`}
-                        >
-                          <div className="text-xs font-semibold font-sans">Clean Sans-Serif</div>
-                          <div className="text-[11px] text-zinc-400 font-normal">Modern, balanced UI typography for fast note taking.</div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
-                          className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                            fontMode === "serif"
-                              ? "apple-liquid-glass-active border-white/20 text-white font-semibold shadow-md"
-                              : "apple-liquid-glass border-white/5 text-zinc-400 hover:text-white"
-                          }`}
-                        >
-                          <div className="text-xs font-semibold font-serif">Editorial Serif</div>
-                          <div className="text-[11px] text-zinc-400 font-normal">Book and paper typography optimized for long study sessions.</div>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Fast Jump Modules */}
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-zinc-300 px-1">Quick Navigation</div>
+                      {/* Quick Navigation */}
                       <div className="grid grid-cols-3 gap-3">
                         <button
+                          type="button"
                           onClick={() => setSettingsTab("ai")}
-                          className="p-3.5 rounded-xl apple-liquid-glass hover:apple-liquid-glass-active border border-white/10 text-left transition cursor-pointer group space-y-1"
+                          className="p-3.5 rounded-2xl apple-liquid-glass hover:border-sky-400/35 border border-white/10 text-left transition cursor-pointer group space-y-1"
                         >
-                          <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
+                          <div className="flex items-center justify-between text-zinc-200 group-hover:text-white">
                             <span className="text-xs font-semibold">AI Assistant</span>
-                            <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
+                            <Sparkles className="w-3.5 h-3.5 text-sky-300" />
                           </div>
-                          <p className="text-[10px] text-zinc-400">
-                            Configure Claude, OpenAI, and Gemini API keys.
-                          </p>
+                          <p className="text-[11px] text-zinc-400">API keys, models &amp; persona.</p>
                         </button>
-
                         <button
+                          type="button"
                           onClick={() => setSettingsTab("data")}
-                          className="p-3.5 rounded-xl apple-liquid-glass hover:apple-liquid-glass-active border border-white/10 text-left transition cursor-pointer group space-y-1"
+                          className="p-3.5 rounded-2xl apple-liquid-glass hover:border-sky-400/35 border border-white/10 text-left transition cursor-pointer group space-y-1"
                         >
-                          <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
+                          <div className="flex items-center justify-between text-zinc-200 group-hover:text-white">
                             <span className="text-xs font-semibold">Data Backups</span>
-                            <HardDrive className="w-3.5 h-3.5 text-zinc-300" />
+                            <HardDrive className="w-3.5 h-3.5 text-sky-300" />
                           </div>
-                          <p className="text-[10px] text-zinc-400">
-                            Export your workspace as a zip archive snapshot.
-                          </p>
+                          <p className="text-[11px] text-zinc-400">Export or restore .zip vaults.</p>
                         </button>
-
                         <button
+                          type="button"
                           onClick={() => setSettingsTab("shortcuts")}
-                          className="p-3.5 rounded-xl apple-liquid-glass hover:apple-liquid-glass-active border border-white/10 text-left transition cursor-pointer group space-y-1"
+                          className="p-3.5 rounded-2xl apple-liquid-glass hover:border-sky-400/35 border border-white/10 text-left transition cursor-pointer group space-y-1"
                         >
-                          <div className="flex items-center justify-between text-zinc-300 group-hover:text-white">
+                          <div className="flex items-center justify-between text-zinc-200 group-hover:text-white">
                             <span className="text-xs font-semibold">Shortcuts</span>
-                            <Keyboard className="w-3.5 h-3.5 text-zinc-300" />
+                            <Keyboard className="w-3.5 h-3.5 text-sky-300" />
                           </div>
-                          <p className="text-[10px] text-zinc-400">
-                            View keyboard navigation and quick commands.
-                          </p>
+                          <p className="text-[11px] text-zinc-400">All keyboard commands.</p>
                         </button>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {settingsTab === "editor" && (
-                  <div className="space-y-6 animate-in fade-in duration-150">
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-white">Markdown Writing Environment</h4>
-                      <p className="text-xs text-zinc-400">Configure auto-pairing behaviors and productivity HUDs in lecture notes.</p>
-                    </div>
-
-                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
-                      {/* Auto-save Cadence */}
-                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Auto-Save Frequency</div>
-                          <div className="text-[11px] text-zinc-400">Controls how quickly changes persist to your local IndexedDB vault.</div>
+                  {settingsTab === "editor" && (
+                    <div className="space-y-5">
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 divide-y divide-white/10">
+                        {/* Auto-save Cadence */}
+                        <div className="flex items-center justify-between gap-4 pb-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">Auto-Save Frequency</div>
+                            <div className="text-[11px] text-zinc-400">How quickly changes persist to your local IndexedDB vault.</div>
+                          </div>
+                          <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
+                            {(["instant", "5s", "30s"] as const).map((mode) => (
+                              <button
+                                key={mode}
+                                type="button"
+                                onClick={() => {
+                                  setEditorAutoSaveCadence(mode);
+                                  localStorage.setItem("uni_pref_autosave_cadence", mode);
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                                  editorAutoSaveCadence === mode
+                                    ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
+                                    : "text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                {mode === "5s" ? "5s" : mode === "30s" ? "30s" : "Instant"}
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
-                          {(["instant", "5s", "30s"] as const).map((mode) => (
-                            <button
-                              key={mode}
-                              onClick={() => {
-                                setEditorAutoSaveCadence(mode);
-                                localStorage.setItem("uni_pref_autosave_cadence", mode);
-                              }}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer capitalize ${
-                                editorAutoSaveCadence === mode
-                                  ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
-                                  : "text-zinc-400 hover:text-white"
-                              }`}
-                            >
-                              {mode === "5s" ? "5 Seconds" : mode === "30s" ? "30 Seconds" : "Instant"}
-                            </button>
-                          ))}
+
+                        {/* Bracket Auto-Pair */}
+                        <div className="flex items-center justify-between gap-4 py-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">Auto-Close Brackets &amp; Quotes</div>
+                            <div className="text-[11px] text-zinc-400">Automatically inserts matching pairs for (), [], {}, &quot;&quot;, and &apos;&apos;.</div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={editorAutoPair}
+                            onClick={() => {
+                              const next = !editorAutoPair;
+                              setEditorAutoPair(next);
+                              localStorage.setItem("uni_pref_auto_pair", JSON.stringify(next));
+                            }}
+                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                              editorAutoPair ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                            }`}
+                          >
+                            <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                          </button>
+                        </div>
+
+                        {/* Word Count HUD */}
+                        <div className="flex items-center justify-between gap-4 pt-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">Floating Word Count &amp; Reading Time HUD</div>
+                            <div className="text-[11px] text-zinc-400">Display live word count and reading estimate above the lecture editor.</div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={editorWordCountHUD}
+                            onClick={() => {
+                              const next = !editorWordCountHUD;
+                              setEditorWordCountHUD(next);
+                              localStorage.setItem("uni_pref_word_count_hud", JSON.stringify(next));
+                            }}
+                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                              editorWordCountHUD ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                            }`}
+                          >
+                            <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                          </button>
                         </div>
                       </div>
 
-                      {/* Bracket Auto-Pair */}
-                      <div className="flex items-center justify-between py-1 border-b border-white/5 pb-3">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Auto-Close Brackets & Quotes</div>
-                          <div className="text-[11px] text-zinc-400">Automatically inserts matching pairs for (), [], {}, "", and ''.</div>
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">Remember Last Presentation Page</div>
+                            <div className="text-[11px] text-zinc-400">Automatically save and resume your exact slide page whenever you reopen a PDF or presentation.</div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={autoResumeFolderDoc}
+                            onClick={() => {
+                              const next = !autoResumeFolderDoc;
+                              setAutoResumeFolderDoc(next);
+                              if (typeof window !== "undefined") {
+                                localStorage.setItem("uni_planner_auto_resume_folder_doc", String(next));
+                              }
+                            }}
+                            className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                              autoResumeFolderDoc ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                            }`}
+                          >
+                            <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = !editorAutoPair;
-                            setEditorAutoPair(next);
-                            localStorage.setItem("uni_pref_auto_pair", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            editorAutoPair ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
                       </div>
-
-                      {/* Word Count HUD */}
-                      <div className="flex items-center justify-between py-1">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Floating Word Count & Reading Time HUD</div>
-                          <div className="text-[11px] text-zinc-400">Display live word count and reading estimate above the lecture editor.</div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = !editorWordCountHUD;
-                            setEditorWordCountHUD(next);
-                            localStorage.setItem("uni_pref_word_count_hud", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            editorWordCountHUD ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
-
-                      {/* Line Numbers Toggle */}
-                      
-
-                      {/* Bracket Auto-Pair */}
-
                     </div>
+                  )}
 
-                 <div className="space-y-1 pt-1">
-                   <h4 className="text-sm font-semibold text-white">Course Library &amp; Slide Reader</h4>
-                   <p className="text-xs text-zinc-400">Configure presentation bookmarking and slide viewer behavior.</p>
-                 </div>
-
-                 <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10">
-                   <div className="flex items-center justify-between py-1">
-                     <div className="space-y-0.5 pr-4">
-                       <div className="text-xs font-semibold text-white">Remember Last Presentation Page</div>
-                       <div className="text-[11px] text-zinc-400">Automatically save and resume your exact slide page whenever you reopen a PDF or presentation.</div>
-                     </div>
-                     <button
-                       type="button"
-                       role="switch"
-                       aria-checked={autoResumeFolderDoc}
-                       onClick={() => {
-                         const next = !autoResumeFolderDoc;
-                         setAutoResumeFolderDoc(next);
-                         if (typeof window !== "undefined") {
-                           localStorage.setItem("uni_planner_auto_resume_folder_doc", String(next));
-                         }
-                       }}
-                       className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
-                         autoResumeFolderDoc ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                       }`}
-                     >
-                       <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                     </button>
-                   </div>
-                 </div>
-                  </div>
-                )}
-
-                {settingsTab === "schedule" && (
-                  <div className="space-y-6 animate-in fade-in duration-150">
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-white">Academic Calendar & Grid Display</h4>
-                      <p className="text-xs text-zinc-400">Configure timetable visibility, daytime intervals, and viewport centering.</p>
-                    </div>
-
-                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
+                  {settingsTab === "schedule" && (
+                    <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 divide-y divide-white/10">
                       {/* Week Span */}
-                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                      <div className="flex items-center justify-between gap-4 pb-4">
                         <div className="space-y-0.5">
                           <div className="text-xs font-semibold text-white">Default Schedule Span</div>
                           <div className="text-[11px] text-zinc-400">Choose between academic weekdays only or the complete seven-day week.</div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
+                        <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
                           <button
+                            type="button"
                             onClick={() => {
                               setTimetableWorkWeekOnly(true);
                               localStorage.setItem("uni_pref_workweek_only", JSON.stringify(true));
                             }}
                             className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                               timetableWorkWeekOnly
-                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
                                 : "text-zinc-400 hover:text-white"
                             }`}
                           >
-                            5-Day (Mon–Fri)
+                            5-Day
                           </button>
                           <button
+                            type="button"
                             onClick={() => {
                               setTimetableWorkWeekOnly(false);
                               localStorage.setItem("uni_pref_workweek_only", JSON.stringify(false));
                             }}
                             className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                               !timetableWorkWeekOnly
-                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
                                 : "text-zinc-400 hover:text-white"
                             }`}
                           >
-                            7-Day (Full Week)
+                            7-Day
                           </button>
                         </div>
                       </div>
 
                       {/* Time Format */}
-                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                      <div className="flex items-center justify-between gap-4 py-4">
                         <div className="space-y-0.5">
                           <div className="text-xs font-semibold text-white">Time Display Format</div>
                           <div className="text-[11px] text-zinc-400">24-hour European standard or 12-hour AM/PM format.</div>
                         </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
+                        <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
                           <button
+                            type="button"
                             onClick={() => {
                               setTimetableTimeFormat("24h");
                               localStorage.setItem("uni_pref_time_format", "24h");
                             }}
                             className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                               timetableTimeFormat === "24h"
-                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
                                 : "text-zinc-400 hover:text-white"
                             }`}
                           >
-                            24-Hour (14:00)
+                            24-Hour
                           </button>
                           <button
+                            type="button"
                             onClick={() => {
                               setTimetableTimeFormat("12h");
                               localStorage.setItem("uni_pref_time_format", "12h");
                             }}
                             className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                               timetableTimeFormat === "12h"
-                                ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
+                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
                                 : "text-zinc-400 hover:text-white"
                             }`}
                           >
-                            12-Hour (2:00 PM)
+                            12-Hour
                           </button>
                         </div>
                       </div>
 
                       {/* Auto-scroll */}
-                      <div className="flex items-center justify-between py-1">
+                      <div className="flex items-center justify-between gap-4 py-4">
                         <div className="space-y-0.5">
                           <div className="text-xs font-semibold text-white">Auto-Scroll to Current Time</div>
                           <div className="text-[11px] text-zinc-400">Automatically centers the timetable grid around the current hour when opened.</div>
                         </div>
                         <button
+                          type="button"
+                          role="switch"
+                          aria-checked={timetableAutoScroll}
                           onClick={() => {
                             const next = !timetableAutoScroll;
                             setTimetableAutoScroll(next);
                             localStorage.setItem("uni_pref_autoscroll_time", JSON.stringify(next));
                           }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            timetableAutoScroll ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            timetableAutoScroll ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
                           }`}
                         >
                           <div className="w-4 h-4 rounded-full bg-white shadow-md" />
@@ -7127,218 +7175,268 @@ Rules:
                       </div>
 
                       {/* Dim Past Classes */}
-                      <div className="flex items-center justify-between py-1">
+                      <div className="flex items-center justify-between gap-4 pt-4">
                         <div className="space-y-0.5">
                           <div className="text-xs font-semibold text-white">Dim Past Classes</div>
                           <div className="text-[11px] text-zinc-400">Reduces opacity of completed lectures earlier in the day for immediate focus.</div>
                         </div>
                         <button
+                          type="button"
+                          role="switch"
+                          aria-checked={timetableDimPastClasses}
                           onClick={() => {
                             const next = !timetableDimPastClasses;
                             setTimetableDimPastClasses(next);
                             localStorage.setItem("uni_pref_dim_past", JSON.stringify(next));
                           }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            timetableDimPastClasses ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            timetableDimPastClasses ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
                           }`}
                         >
                           <div className="w-4 h-4 rounded-full bg-white shadow-md" />
                         </button>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {settingsTab === "notifications" && (
-                  <div className="space-y-6 animate-in fade-in duration-150">
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-white">Audio & Notification Center</h4>
-                      <p className="text-xs text-zinc-400">Control sensory feedback, in-app alert toasts, and class reminder lead times.</p>
-                    </div>
-
-                    <div className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass border border-white/10 space-y-4">
-                      {/* Audio Feedback Toggle */}
-                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Interface Audio Chimes</div>
-                          <div className="text-[11px] text-zinc-400">Play subtle, haptic audio cues when archiving notes, exporting backups, or ending timers.</div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const next = !soundEffectsEnabled;
-                            setSoundEffectsEnabled(next);
-                            localStorage.setItem("uni_pref_sound_fx", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            soundEffectsEnabled ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
-
-                      {/* Toast Alerts Toggle */}
-                      <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">In-App Banner Toasts</div>
-                          <div className="text-[11px] text-zinc-400">Show non-blocking confirmation banners in the bottom-right corner.</div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const next = !inAppToastAlerts;
-                            setInAppToastAlerts(next);
-                            localStorage.setItem("uni_pref_toast_alerts", JSON.stringify(next));
-                          }}
-                          className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
-                            inAppToastAlerts ? "bg-indigo-600 justify-end" : "bg-white/10 justify-start"
-                          }`}
-                        >
-                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
-                        </button>
-                      </div>
-
-                      {/* Class Reminder Lead Time */}
-                      <div className="flex items-center justify-between py-1">
-                        <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-white">Upcoming Class Alert Lead</div>
-                          <div className="text-[11px] text-zinc-400">Minutes before a lecture or laboratory session starts to trigger an on-screen heads-up.</div>
-                        </div>
-                        <div className="flex gap-1.5 p-1 rounded-xl apple-liquid-glass">
-                          {[5, 10, 15, 30].map((mins) => (
+                  {settingsTab === "notifications" && (
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 divide-y divide-white/10">
+                        {/* Audio Feedback Toggle */}
+                        <div className="flex items-center justify-between gap-4 pb-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">Interface Audio Chimes</div>
+                            <div className="text-[11px] text-zinc-400">Play subtle audio cues when archiving notes, exporting backups, or ending timers.</div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
                             <button
-                              key={mins}
+                              type="button"
+                              onClick={() => playChime()}
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-medium text-zinc-200 transition cursor-pointer"
+                            >
+                              Test
+                            </button>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={soundEffectsEnabled}
                               onClick={() => {
-                                setClassReminderMinutes(mins);
-                                localStorage.setItem("uni_pref_reminder_lead", mins.toString());
+                                const next = !soundEffectsEnabled;
+                                setSoundEffectsEnabled(next);
+                                localStorage.setItem("uni_pref_sound_fx", JSON.stringify(next));
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                                classReminderMinutes === mins
-                                  ? "apple-liquid-glass-active text-white font-semibold shadow-sm"
-                                  : "text-zinc-400 hover:text-white"
+                              className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                                soundEffectsEnabled ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
                               }`}
                             >
-                              {mins}m
+                              <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Toast Alerts Toggle */}
+                        <div className="flex items-center justify-between gap-4 py-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">In-App Banner Toasts</div>
+                            <div className="text-[11px] text-zinc-400">Show non-blocking confirmation banners in the top-right corner.</div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                triggerInAppNotification(
+                                  "Notification Preview",
+                                  "In-app alerts are active and styled with Obsidian Liquid Glass.",
+                                  "info"
+                                )
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-medium text-zinc-200 transition cursor-pointer"
+                            >
+                              Preview
+                            </button>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={inAppToastAlerts}
+                              onClick={() => {
+                                const next = !inAppToastAlerts;
+                                setInAppToastAlerts(next);
+                                localStorage.setItem("uni_pref_toast_alerts", JSON.stringify(next));
+                              }}
+                              className={`w-10 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+                                inAppToastAlerts ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10 justify-start"
+                              }`}
+                            >
+                              <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Class Reminder Lead Time */}
+                        <div className="flex items-center justify-between gap-4 pt-4">
+                          <div className="space-y-0.5">
+                            <div className="text-xs font-semibold text-white">Upcoming Class Alert Lead</div>
+                            <div className="text-[11px] text-zinc-400">Minutes before a lecture or lab starts to trigger an on-screen heads-up.</div>
+                          </div>
+                          <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
+                            {[5, 10, 15, 30].map((mins) => (
+                              <button
+                                key={mins}
+                                type="button"
+                                onClick={() => {
+                                  setClassReminderMinutes(mins);
+                                  localStorage.setItem("uni_pref_reminder_lead", mins.toString());
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer tabular-nums ${
+                                  classReminderMinutes === mins
+                                    ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
+                                    : "text-zinc-400 hover:text-white"
+                                }`}
+                              >
+                                {mins}m
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {settingsTab === "ai" && (
+                    <div className="p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-5">
+                      <div className="space-y-2">
+                        <div className="text-xs font-semibold text-white">AI Model Provider</div>
+                        <div className="grid grid-cols-5 gap-2">
+                          {(["gemini", "chatgpt", "claude", "grok", "custom"] as const).map((prov) => (
+                            <button
+                              key={prov}
+                              type="button"
+                              onClick={() => {
+                                const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
+                                const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
+                                setSavedApiKeys(updatedKeys);
+                                setSavedTemperatures(updatedTemps);
+                                setAiProvider(prov);
+                                setAiApiKey(updatedKeys[prov] || "");
+                                setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
+                                if (prov === "gemini") setAiModelName("gemini-3.5-flash-lite");
+                                if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
+                                if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
+                                if (prov === "grok") setAiModelName("grok-2");
+                                if (prov === "custom") setAiModelName("deepseek-chat");
+                              }}
+                              className={`py-2 px-2.5 rounded-xl border text-center capitalize transition cursor-pointer text-xs font-medium ${
+                                aiProvider === prov
+                                  ? "border-sky-400/45 bg-sky-500/15 text-sky-200 font-semibold shadow-sm"
+                                  : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white hover:border-white/20"
+                              }`}
+                            >
+                              {prov === "chatgpt" ? "ChatGPT" : prov}
                             </button>
                           ))}
                         </div>
                       </div>
-                    </div>
-                  </div>
-                )}
 
-                {settingsTab === "ai" && (
-                  <div className="space-y-4">
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl space-y-4 shadow-sm">
-                      <div className="space-y-1">
-                        <div className="font-semibold text-[var(--text-main)]">AI Model Provider</div>
-                        <p className="text-[var(--text-muted)]">Choose which engine powers your AI Tutor & study tools.</p>
-                      </div>
-                      <div className="grid grid-cols-5 gap-2 pt-1">
-                        {(["gemini", "chatgpt", "claude", "grok", "custom"] as const).map((prov) => (
-                          <button
-                            key={prov}
-                            onClick={() => {
-                              // Preserve current key and temperature under current provider
-                              const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
-                              const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
-                              setSavedApiKeys(updatedKeys);
-                              setSavedTemperatures(updatedTemps);
-
-                              setAiProvider(prov);
-                              // Switch active input key to selected provider's saved key
-                              setAiApiKey(updatedKeys[prov] || "");
-                              // Switch active temperature slider to selected provider's saved temp (default 0.7)
-                              setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
-
-                              if (prov === "gemini") setAiModelName("gemini-3.5-flash-lite");
-                              if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
-                              if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
-                              if (prov === "grok") setAiModelName("grok-2");
-                              if (prov === "custom") setAiModelName("deepseek-chat");
-                            }}
-                            className={`py-2 px-3 rounded-lg border text-center capitalize transition cursor-pointer font-medium ${
-                              aiProvider === prov
-                                ? "border-indigo-500 bg-white/[0.08] text-zinc-300 font-semibold"
-                                : "border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                            }`}
-                          >
-                            {prov === "chatgpt" ? "ChatGPT" : prov}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="space-y-2 pt-2">
+                      {/* API Key */}
+                      <div className="space-y-1.5">
                         <div className="flex justify-between items-center">
-                          <label className="font-medium text-[var(--text-main)] block">API Key</label>
-                          <button
-                            type="button"
-                            onClick={() => setShowApiKey(!showApiKey)}
-                            className="text-[11px] text-zinc-300 hover:text-amber-300 font-medium cursor-pointer transition"
-                          >
-                            {showApiKey ? "Hide Key" : "Show Key"}
-                          </button>
+                          <label className="text-xs font-semibold text-white">API Key</label>
+                          <div className="flex items-center gap-3">
+                            {aiApiKey.trim().length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setAiApiKey("")}
+                                className="text-[11px] text-zinc-400 hover:text-rose-300 font-medium cursor-pointer transition"
+                              >
+                                Clear
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setShowApiKey(!showApiKey)}
+                              className="text-[11px] text-sky-300 hover:text-sky-200 font-medium cursor-pointer transition"
+                            >
+                              {showApiKey ? "Hide Key" : "Show Key"}
+                            </button>
+                          </div>
                         </div>
                         <input
                           type={showApiKey ? "text" : "password"}
                           value={aiApiKey}
                           onChange={(e) => setAiApiKey(e.target.value)}
                           placeholder="Enter your provider API key..."
-                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 tabular-nums text-xs shadow-inner"
+                          className="w-full px-3.5 py-2 rounded-xl border border-white/12 bg-black/40 text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/50 tabular-nums text-xs"
                         />
                       </div>
 
-                      <div className="space-y-2 pt-1">
-                        <label className="font-medium text-[var(--text-main)] block">Model Name</label>
+                      {/* Model Name + Quick Presets */}
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-white block">Model Name</label>
                         <input
                           type="text"
                           value={aiModelName}
                           onChange={(e) => setAiModelName(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 tabular-nums text-xs shadow-inner"
+                          className="w-full px-3.5 py-2 rounded-xl border border-white/12 bg-black/40 text-white focus:outline-none focus:border-sky-400/50 tabular-nums text-xs"
                         />
+                        <div className="flex flex-wrap gap-1.5">
+                          {(providerPresets[aiProvider] || []).map((presetModel) => (
+                            <button
+                              key={presetModel}
+                              type="button"
+                              onClick={() => setAiModelName(presetModel)}
+                              className={`px-2 py-0.5 rounded-lg text-[10px] tabular-nums border transition cursor-pointer ${
+                                aiModelName === presetModel
+                                  ? "bg-sky-500/20 border-sky-400/40 text-sky-200 font-semibold"
+                                  : "bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              {presetModel}
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
-                      {/* AI Persona Selector */}
-                      <div className="space-y-2 pt-1">
-                        <label className="font-medium text-[var(--text-main)] block">AI Tutor Persona</label>
+                      {/* AI Persona */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-white block">AI Tutor Persona</label>
                         <select
                           value={aiPersona}
                           onChange={(e) => setAiPersona(e.target.value as any)}
-                          className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] focus:outline-none focus:border-indigo-500 text-xs shadow-inner cursor-pointer"
+                          className="w-full px-3.5 py-2 rounded-xl border border-white/12 bg-black/50 text-white focus:outline-none focus:border-sky-400/50 text-xs cursor-pointer"
                         >
                           <option value="socratic">Socratic Questioner (Guides with questions)</option>
                           <option value="professor">Rigorous Professor (Deep academic rigor)</option>
-                          <option value="summarizer">Concise Summarizer (Bullet points & definitions)</option>
+                          <option value="summarizer">Concise Summarizer (Bullet points &amp; definitions)</option>
                           <option value="custom">Custom Persona</option>
                         </select>
                       </div>
 
                       {aiPersona === "custom" && (
-                        <div className="space-y-2 pt-1">
-                          <label className="font-medium text-[var(--text-main)] block">Custom System Prompt</label>
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold text-white block">Custom System Prompt</label>
                           <textarea
                             value={customPersonaPrompt}
                             onChange={(e) => setCustomPersonaPrompt(e.target.value)}
                             placeholder="Instruct the tutor how to behave..."
                             rows={3}
-                            className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-indigo-500 text-xs shadow-inner resize-none"
+                            className="w-full px-3.5 py-2 rounded-xl border border-white/12 bg-black/40 text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/50 text-xs resize-none"
                           />
                         </div>
                       )}
 
-                      {/* Temperature Slider & Presets */}
-                      <div className="space-y-2.5 pt-1">
+                      {/* Temperature Slider */}
+                      <div className="space-y-2.5">
                         <div className="flex justify-between items-center">
-                          <label className="font-medium text-[var(--text-main)] block">Creativity (Temperature)</label>
-                          <div className="flex items-center gap-1.5 tabular-nums text-xs px-2 py-0.5 rounded border border-[var(--border-color)] bg-[var(--bg-card)]">
-                            <span className="text-zinc-300 font-semibold">{aiTemperature.toFixed(1)}</span>
-                            <span className="text-[10px] text-[var(--text-muted)] border-l border-[var(--border-color)] pl-1.5 uppercase">
+                          <label className="text-xs font-semibold text-white">Creativity (Temperature)</label>
+                          <div className="flex items-center gap-1.5 tabular-nums text-xs px-2.5 py-0.5 rounded-lg border border-white/10 bg-black/40">
+                            <span className="text-sky-300 font-semibold">{aiTemperature.toFixed(1)}</span>
+                            <span className="text-[10px] text-zinc-400 border-l border-white/10 pl-1.5 uppercase">
                               {aiTemperature <= 0.3 ? "Precise" : aiTemperature <= 0.8 ? "Balanced" : "Creative"}
                             </span>
                           </div>
                         </div>
 
-                        {/* Custom Slider with Dynamic Progress Track */}
-                        <div className="px-3 py-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-2.5 shadow-inner">
+                        <div className="p-3 rounded-xl border border-white/10 bg-black/35 space-y-2.5">
                           <input
                             type="range"
                             min="0.0"
@@ -7347,13 +7445,11 @@ Rules:
                             value={aiTemperature}
                             onChange={(e) => setAiTemperature(parseFloat(e.target.value))}
                             style={{
-                              background: `linear-gradient(to right, rgb(99, 102, 241) 0%, rgb(99, 102, 241) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, var(--border-color) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, var(--border-color) 100%)`
+                              background: `linear-gradient(to right, rgb(56, 189, 248) 0%, rgb(56, 189, 248) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, rgba(255,255,255,0.12) ${((aiTemperature / 1.2) * 100).toFixed(0)}%, rgba(255,255,255,0.12) 100%)`,
                             }}
-                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-indigo-400 focus:outline-none transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+                            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-sky-400 focus:outline-none"
                           />
-
-                          {/* Quick Preset Buttons with Descriptions */}
-                          <div className="grid grid-cols-3 gap-2 pt-0.5">
+                          <div className="grid grid-cols-3 gap-2">
                             {[
                               { val: 0.2, label: "0.2 Precise", desc: "Formulas & facts" },
                               { val: 0.7, label: "0.7 Balanced", desc: "General study" },
@@ -7365,14 +7461,14 @@ Rules:
                                   key={preset.val}
                                   type="button"
                                   onClick={() => setAiTemperature(preset.val)}
-                                  className={`py-2 px-2.5 rounded-lg border text-left transition cursor-pointer ${
+                                  className={`py-2 px-2.5 rounded-xl border text-left transition cursor-pointer ${
                                     active
-                                      ? "border-indigo-500 bg-white/[0.08] text-zinc-300 font-semibold shadow-sm"
-                                      : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-white/20"
+                                      ? "border-sky-400/45 bg-sky-500/15 text-sky-200 font-semibold"
+                                      : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white"
                                   }`}
                                 >
                                   <div className="text-xs font-medium leading-tight">{preset.label}</div>
-                                  <div className="text-[10px] text-[var(--text-muted)] mt-0.5 leading-tight">{preset.desc}</div>
+                                  <div className="text-[10px] text-zinc-400 mt-0.5 leading-tight">{preset.desc}</div>
                                 </button>
                               );
                             })}
@@ -7380,16 +7476,17 @@ Rules:
                         </div>
                       </div>
 
-                      <div className="pt-3 flex items-center justify-between border-t border-[var(--border-color)]">
-                        <span className="text-[var(--text-muted)]">
+                      <div className="pt-3 flex items-center justify-between border-t border-white/10">
+                        <span className="text-zinc-400 text-xs">
                           Status:{" "}
                           {aiApiKey.trim().length > 0 ? (
-                            <span className="text-emerald-400 tabular-nums font-medium">Active & Connected</span>
+                            <span className="text-emerald-400 font-medium">Active &amp; Connected</span>
                           ) : (
-                            <span className="text-amber-400 tabular-nums font-medium">API Key Required</span>
+                            <span className="text-amber-300 font-medium">API Key Required</span>
                           )}
                         </span>
                         <button
+                          type="button"
                           onClick={() => {
                             const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
                             const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
@@ -7407,79 +7504,117 @@ Rules:
                             });
                             triggerInAppNotification("AI Settings Saved", `Model: ${aiModelName} | Persona: ${aiPersona} | Temp: ${aiTemperature}`, "task");
                           }}
-                          className="px-3.5 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer shadow-sm text-xs"
+                          className="px-4 py-1.5 rounded-xl border border-sky-400/40 bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 font-semibold transition cursor-pointer active:scale-95 text-xs"
                         >
-                          Save Settings
+                          Save AI Settings
                         </button>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {settingsTab === "data" && (
-                  <div className="space-y-3">
-                    <StorageInsights onTriggerBackup={handleExportWorkspaceBackup} />
-                    <BackupRestoreManager />
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="font-semibold text-[var(--text-main)]">Import PDF Slide Deck</div>
-                        <p className="text-[var(--text-muted)]">Upload course slides and automatically parse chapters or milestones.</p>
-                      </div>
-                      <button
-                        onClick={() => { setIsSettingsModalOpen(false); setIsPdfModalOpen(true); }}
-                        className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm"
-                      >
-                        <UploadCloud className="w-3.5 h-3.5 text-zinc-200" />
-                        <span>Import PDF</span>
-                      </button>
-                    </div>
+                  {settingsTab === "data" && (
+                    <div className="space-y-3">
+                      <StorageInsights onTriggerBackup={handleExportWorkspaceBackup} />
+                      <BackupRestoreManager />
 
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="font-semibold text-[var(--text-main)]">Full Workspace Backup (.zip)</div>
-                        <p className="text-[var(--text-muted)]">Download a complete snapshot of your local profile, calibration, notes, tasks, grades, and analytics.</p>
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-white">Import PDF Slide Deck</div>
+                          <p className="text-[11px] text-zinc-400">Upload course slides and automatically parse chapters or milestones.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { setIsSettingsModalOpen(false); setIsPdfModalOpen(true); }}
+                          className="px-3.5 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] border border-white/15 text-white font-medium transition cursor-pointer flex items-center gap-2 shrink-0"
+                        >
+                          <UploadCloud className="w-3.5 h-3.5 text-sky-300" />
+                          <span>Import PDF</span>
+                        </button>
                       </div>
-                      <button
-                        onClick={() => handleExportWorkspaceBackup()}
-                        className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm"
-                      >
-                        <Archive className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>Download .zip</span>
-                      </button>
-                    </div>
 
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl flex items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="font-semibold text-[var(--text-main)]">Restore Backup (.zip)</div>
-                        <p className="text-[var(--text-muted)]">Import a saved .zip archive on a new PC to restore your local profile, calibration, and all workspace data.</p>
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-white">Full Workspace Backup (.zip)</div>
+                          <p className="text-[11px] text-zinc-400">Download a complete snapshot of your profile, notes, tasks, grades, and analytics.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleExportWorkspaceBackup()}
+                          className="px-3.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 font-semibold transition cursor-pointer flex items-center gap-2 shrink-0"
+                        >
+                          <Archive className="w-3.5 h-3.5" />
+                          <span>Download .zip</span>
+                        </button>
                       </div>
-                      <label className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium transition cursor-pointer flex items-center gap-2 shrink-0 shadow-sm">
-                        <UploadCloud className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Import .zip</span>
-                        <input
-                          type="file"
-                          accept=".zip"
-                          className="hidden"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f) handleImportWorkspaceBackup(f);
-                            e.target.value = "";
+
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-white">Restore Backup (.zip)</div>
+                          <p className="text-[11px] text-zinc-400">Import a saved .zip archive to restore your local profile and workspace data.</p>
+                        </div>
+                        <label className="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-semibold transition cursor-pointer flex items-center gap-2 shrink-0">
+                          <UploadCloud className="w-3.5 h-3.5" />
+                          <span>Import .zip</span>
+                          <input
+                            type="file"
+                            accept=".zip"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleImportWorkspaceBackup(f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-white">Reset Interface Preferences</div>
+                          <p className="text-[11px] text-zinc-400">Restore default typography, editor, timetable, and alert toggles without deleting any notes or data.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFontMode("sans");
+                            setEditorAutoSaveCadence("instant");
+                            setEditorAutoPair(true);
+                            setEditorWordCountHUD(true);
+                            setTimetableWorkWeekOnly(true);
+                            setTimetableTimeFormat("24h");
+                            setTimetableAutoScroll(true);
+                            setTimetableDimPastClasses(true);
+                            setSoundEffectsEnabled(false);
+                            setInAppToastAlerts(true);
+                            setClassReminderMinutes(10);
+                            [
+                              "uni_pref_font_mode",
+                              "uni_pref_autosave_cadence",
+                              "uni_pref_auto_pair",
+                              "uni_pref_word_count_hud",
+                              "uni_pref_workweek_only",
+                              "uni_pref_time_format",
+                              "uni_pref_autoscroll_time",
+                              "uni_pref_dim_past",
+                              "uni_pref_sound_fx",
+                              "uni_pref_toast_alerts",
+                              "uni_pref_reminder_lead",
+                            ].forEach((k) => localStorage.removeItem(k));
+                            triggerInAppNotification("Preferences Reset", "Interface settings restored to defaults.", "info");
                           }}
-                        />
-                      </label>
+                          className="px-3.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-rose-500/15 border border-white/12 hover:border-rose-400/30 text-zinc-300 hover:text-rose-200 font-medium transition cursor-pointer shrink-0"
+                        >
+                          Reset Defaults
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {settingsTab === "shortcuts" && (
-                  <div className="space-y-4 animate-in fade-in duration-150">
+                  {settingsTab === "shortcuts" && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {/* 1. Workspace Navigation */}
-                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-amber-300">
-                            Workspace Navigation
-                          </span>
+                          <span className="font-semibold text-xs uppercase tracking-wider text-sky-300">Workspace Navigation</span>
                           <span className="text-[10px] text-zinc-500 tabular-nums">10 Views</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
@@ -7496,12 +7631,9 @@ Rules:
                         </div>
                       </div>
 
-                      {/* 2. Global & AI Tools */}
-                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-emerald-300">
-                            Global &amp; AI Tools
-                          </span>
+                          <span className="font-semibold text-xs uppercase tracking-wider text-emerald-300">Global &amp; AI Tools</span>
                           <span className="text-[10px] text-zinc-500 tabular-nums">App-Wide</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
@@ -7514,12 +7646,9 @@ Rules:
                         </div>
                       </div>
 
-                      {/* 3. Course Library & PDF Reader */}
-                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-amber-300">
-                            Course Library &amp; PDF Reader
-                          </span>
+                          <span className="font-semibold text-xs uppercase tracking-wider text-sky-300">Course Library &amp; PDF Reader</span>
                           <span className="text-[10px] text-zinc-500 tabular-nums">Slide Viewer</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
@@ -7531,12 +7660,9 @@ Rules:
                         </div>
                       </div>
 
-                      {/* 4. Modals & macOS Window Safety */}
-                      <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <span className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-sky-300">
-                            Modals &amp; macOS Window
-                          </span>
+                          <span className="font-semibold text-xs uppercase tracking-wider text-zinc-300">Modals &amp; Window</span>
                           <span className="text-[10px] text-zinc-500 tabular-nums">Layered</span>
                         </div>
                         <div className="space-y-1.5 text-xs text-zinc-300">
@@ -7545,217 +7671,118 @@ Rules:
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {settingsTab === "about" && (
-                  <div className="space-y-5 animate-in fade-in duration-150">
-                    {/* App Identity & Architecture Header */}
-                    <div className="lg-tilt-card p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="font-bold text-white text-sm">Uni Planner — Open-Source Academic Workspace</div>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                          MIT Licensed · Local-First
-                        </span>
-                      </div>
-                      <p className="text-zinc-300 leading-relaxed text-xs">
-                        Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
-                      </p>
-                      <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 tabular-nums">
-                        <span>{"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0") + " (Desktop & Web)"}</span>
-                        <span>·</span>
-                        <span>Storage: On-Device IndexedDB + localStorage</span>
-                      </div>
-                    </div>
-
-                    {/* 1. Disclosure / Impressum (§ 25 MedienG / § 5 ECG) */}
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="font-semibold text-white text-xs uppercase tracking-wider tabular-nums text-amber-300">
-                          1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
+                  {settingsTab === "about" && (
+                    <div className="space-y-4">
+                      <div className="p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="font-bold text-white text-sm">Uni Planner — Open-Source Academic Workspace</div>
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                            MIT Licensed · Local-First
+                          </span>
                         </div>
-                        <span className="text-[10px] text-zinc-500 tabular-nums">EU / Austria</span>
-                      </div>
-                      <p className="text-[11px] text-zinc-400 leading-relaxed">
-                        Information pursuant to Austrian Media Act (§ 25 MedienG) and E-Commerce Act (§ 5 ECG) for non-commercial open-source software distribution:
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="space-y-1">
-                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Maintainer / Responsible</div>
-                          <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
-                            Nino (ninonedev)
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Location / Jurisdiction</div>
-                          <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
-                            Linz, Austria
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Contact Channel</div>
-                          <div className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-zinc-200 select-text cursor-default">
-                            Via GitHub Issues / Repository Maintainer
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="text-[10px] tabular-nums uppercase text-zinc-400">Source Repository</div>
-                          <a
-                            href="https://github.com/ninonedev/University-Planner"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-amber-300 hover:text-zinc-100 underline decoration-indigo-400/40 underline-offset-2 truncate transition"
-                          >
-                            https://github.com/ninonedev/University-Planner
-                          </a>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-zinc-400 leading-relaxed">
-                        <strong className="text-zinc-200">Purpose:</strong> Free, non-commercial personal academic organization, timetable visualization, and study note management.
-                      </p>
-                    </div>
-
-                    {/* 2. Privacy Policy & GDPR (DSGVO Art. 13) */}
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
-                      <div className="font-semibold text-xs uppercase tracking-wider tabular-nums text-emerald-300">
-                        2. Local-First Privacy Notice (GDPR / DSGVO Art. 13)
-                      </div>
-                      <ul className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
-                        <li>
-                          <strong className="text-white">100% On-Device Storage:</strong> All lecture notes, attachments, PDF slide decks, .ics timetables, tasks, flashcards, and study logs are stored strictly locally on your device inside browser/WebView <code className="text-amber-300">localStorage</code> and <code className="text-amber-300">IndexedDB</code>.
-                        </li>
-                        <li>
-                          <strong className="text-white">Zero Telemetry or Developer Servers:</strong> Uni Planner operates without developer-hosted cloud databases, tracking pixels, advertising identifiers, or behavioral analytics. Your academic data is never transmitted to the author.
-                        </li>
-                        <li>
-                          <strong className="text-white">Optional Bring-Your-Own-Key (BYOK) AI Features:</strong> If you voluntarily configure an API key (Google Gemini, OpenAI, or Anthropic), prompts and selected study snippets are sent directly from your device to that chosen provider under their respective privacy policy and terms.
-                        </li>
-                        <li>
-                          <strong className="text-white">Right to Export &amp; Erasure:</strong> Because all data resides locally on your hardware, you maintain full control and may export a complete <code className="text-amber-300">.zip</code> archive or permanently wipe all records at any time in <strong>Data &amp; Backups</strong>.
-                        </li>
-                      </ul>
-                    </div>
-
-                    {/* 3. Disclaimer of Warranty & Limitation of Liability */}
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="font-semibold text-xs uppercase tracking-wider tabular-nums text-amber-300">
-                          3. Disclaimer of Warranty &amp; Limitation of Liability
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setSettingsTab("data")}
-                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-semibold text-amber-300 transition cursor-pointer"
-                        >
-                          Open Backups →
-                        </button>
-                      </div>
-                      <div className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed">
-                        <p>
-                          <strong className="text-white">&ldquo;AS-IS&rdquo; Software License (MIT):</strong> THE SOFTWARE IS PROVIDED &ldquo;AS IS&rdquo;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+                        <p className="text-zinc-300 leading-relaxed text-xs">
+                          Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
                         </p>
-                        <p>
-                          <strong className="text-white">Academic &amp; Schedule Notice:</strong> Calendar imports (.ics), room assignments, exam countdowns, grade averages, and AI-generated study summaries are organizational aids only. Always verify official university examination dates, rooms, and grades through your institution&apos;s official portal.
-                        </p>
-                        <p>
-                          <strong className="text-white">Local Data Responsibility:</strong> Clearing OS/WebView site data or uninstalling the application may remove local storage. Users are strongly advised to export periodic <code className="text-amber-300">.zip</code> workspace backups.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 4. Third-Party Open-Source Software Notices */}
-                    <div className="lg-tilt-card p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="font-semibold text-xs uppercase tracking-wider tabular-nums text-sky-300">
-                          4. Third-Party Open-Source Licenses &amp; Attributions
+                        <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 tabular-nums">
+                          <span>{"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0") + " (Desktop & Web)"}</span>
+                          <span>·</span>
+                          <span>Storage: On-Device IndexedDB + localStorage</span>
                         </div>
-                        <span className="text-[10px] text-zinc-400 tabular-nums">Click to inspect text</span>
                       </div>
-                      <p className="text-[11px] text-zinc-400 leading-relaxed">
-                        Uni Planner incorporates the following open-source libraries. Their respective copyright notices and permission terms apply:
-                      </p>
 
-                      <div className="space-y-2">
-                        {[
-                          {
-                            id: "mit-core",
-                            name: "Next.js, React, React DOM, Tailwind CSS, JSZip & KaTeX",
-                            license: "MIT License",
-                            holder: "Vercel, Inc. · Meta Platforms, Inc. · Tailwind Labs · Stuart Knightley · Khan Academy",
-                            text: 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.',
-                          },
-                          {
-                            id: "tauri-apache",
-                            name: "Tauri v2 (@tauri-apps/api, plugin-fs, plugin-notification) & Google Gen AI SDK",
-                            license: "Apache-2.0 / MIT",
-                            holder: "Tauri Programme within The Commons Conservancy · Google LLC",
-                            text: 'Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',
-                          },
-                          {
-                            id: "pdfjs-apache",
-                            name: "Mozilla PDF.js (pdfjs-dist)",
-                            license: "Apache-2.0",
-                            holder: "Mozilla Foundation and contributors",
-                            text: 'Licensed under the Apache License, Version 2.0. PDF rendering and text extraction components are provided by Mozilla PDF.js under Apache License 2.0 without warranties or conditions of any kind.',
-                          },
-                          {
-                            id: "blocknote-mpl",
-                            name: "BlockNote (@blocknote/core, @blocknote/react, @blocknote/mantine)",
-                            license: "MPL-2.0",
-                            holder: "TypeCellOS / BlockNote Contributors",
-                            text: "This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.",
-                          },
-                          {
-                            id: "ical-mpl",
-                            name: "ical.js (iCalendar RFC 5545 Parser)",
-                            license: "MPL-2.0",
-                            holder: "Mozilla Foundation & ical.js Contributors",
-                            text: "Subject to the Mozilla Public License, v. 2.0 (https://mozilla.org/MPL/2.0/). Used locally on-device to parse university .ics timetable feeds.",
-                          },
-                          {
-                            id: "lucide-isc",
-                            name: "Lucide Icons (lucide-react) & Mammoth.js",
-                            license: "ISC / BSD-2-Clause",
-                            holder: "Lucide Contributors · Michael Williamson",
-                            text: 'ISC License: Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES.',
-                          },
-                        ].map((pkg) => {
-                          const isOpen = expandedLicenseId === pkg.id;
-                          return (
-                            <div
-                              key={pkg.id}
-                              className="rounded-xl bg-black/35 border border-white/10 overflow-hidden"
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="font-semibold text-xs uppercase tracking-wider text-sky-300">
+                            1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
+                          </div>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">EU / Austria</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div className="space-y-1">
+                            <div className="text-[10px] uppercase text-zinc-400">Maintainer</div>
+                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">Nino (ninonedev)</div>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="text-[10px] uppercase text-zinc-400">Location</div>
+                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">Linz, Austria</div>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="text-[10px] uppercase text-zinc-400">Contact</div>
+                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">GitHub Issues / Repository Maintainer</div>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="text-[10px] uppercase text-zinc-400">Repository</div>
+                            <a
+                              href="https://github.com/ninonedev/University-Planner"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-sky-300 hover:text-sky-200 underline decoration-sky-400/40 underline-offset-2 truncate transition"
                             >
-                              <button
-                                type="button"
-                                onClick={() => setExpandedLicenseId(isOpen ? null : pkg.id)}
-                                className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition cursor-pointer"
-                              >
-                                <div className="min-w-0">
-                                  <div className="text-xs font-semibold text-white truncate">{pkg.name}</div>
-                                  <div className="text-[10px] text-zinc-400 truncate">{pkg.holder}</div>
-                                </div>
-                                <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] tabular-nums text-sky-300">
-                                  {pkg.license}
-                                </span>
-                              </button>
-                              {isOpen && (
-                                <div className="px-3.5 py-2.5 border-t border-white/10 bg-black/40 text-[10px] tabular-nums text-zinc-300 leading-relaxed">
-                                  {pkg.text}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
+                              github.com/ninonedev/University-Planner
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2">
+                        <div className="font-semibold text-xs uppercase tracking-wider text-emerald-300">
+                          2. Local-First Privacy Notice (GDPR / DSGVO Art. 13)
+                        </div>
+                        <ul className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
+                          <li><strong className="text-white">100% On-Device Storage:</strong> All notes, PDFs, timetables, tasks, flashcards, and logs stay strictly local inside <code className="text-sky-300">localStorage</code> and <code className="text-sky-300">IndexedDB</code>.</li>
+                          <li><strong className="text-white">Zero Telemetry:</strong> No cloud databases, tracking pixels, or analytics servers.</li>
+                          <li><strong className="text-white">Optional BYOK AI:</strong> When you add an API key, prompts go directly from your device to your chosen provider.</li>
+                        </ul>
+                      </div>
+
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="font-semibold text-xs uppercase tracking-wider text-sky-300">
+                            3. Open-Source Licenses &amp; Attributions
+                          </div>
+                          <span className="text-[10px] text-zinc-400">Click to inspect</span>
+                        </div>
+                        <div className="space-y-2">
+                          {[
+                            { id: "mit-core", name: "Next.js, React, Tailwind CSS, JSZip & KaTeX", license: "MIT", text: "Provided under the MIT License without warranty of any kind." },
+                            { id: "tauri-apache", name: "Tauri v2 & Google Gen AI SDK", license: "Apache-2.0 / MIT", text: "Licensed under the Apache License, Version 2.0." },
+                            { id: "pdfjs-apache", name: "Mozilla PDF.js (pdfjs-dist)", license: "Apache-2.0", text: "PDF rendering and text extraction provided by Mozilla PDF.js under Apache 2.0." },
+                            { id: "blocknote-mpl", name: "BlockNote & ical.js", license: "MPL-2.0", text: "Subject to the Mozilla Public License, v. 2.0." },
+                            { id: "lucide-isc", name: "Lucide Icons & Mammoth.js", license: "ISC / BSD-2-Clause", text: "Provided under ISC and BSD-2-Clause licenses." },
+                          ].map((pkg) => {
+                            const isOpen = expandedLicenseId === pkg.id;
+                            return (
+                              <div key={pkg.id} className="rounded-xl bg-black/35 border border-white/10 overflow-hidden">
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedLicenseId(isOpen ? null : pkg.id)}
+                                  className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition cursor-pointer"
+                                >
+                                  <span className="text-xs font-medium text-white truncate">{pkg.name}</span>
+                                  <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] tabular-nums text-sky-300">
+                                    {pkg.license}
+                                  </span>
+                                </button>
+                                {isOpen && (
+                                  <div className="px-3.5 py-2 border-t border-white/10 bg-black/40 text-[10px] text-zinc-300 leading-relaxed">
+                                    {pkg.text}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* PDF Modal */}
 
