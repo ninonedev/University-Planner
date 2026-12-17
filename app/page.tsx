@@ -505,6 +505,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
   const [settingsTab, setSettingsTab] = useState<"profile" | "overview" | "editor" | "schedule" | "notifications" | "ai" | "data" | "shortcuts" | "trash" | "about">("overview");
   const [settingsSearch, setSettingsSearch] = useState("");
+  const [showHeaderTimer, setShowHeaderTimer] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    const saved = localStorage.getItem("uni_pref_header_timer");
+    return saved === null ? true : saved === "true";
+  });
   const [editorAutoPair, setEditorAutoPair] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_pref_auto_pair");
@@ -4327,6 +4332,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                 <TabIcon className={`w-3.5 h-3.5 ${activeTabMeta.color}`} />
                 <span>{activeTabMeta.label}</span>
               </div>
+              <div id="header-timer-slot" className="flex items-center ml-1" />
             </div>
 
             {/* Right Header Buttons */}
@@ -4896,7 +4902,7 @@ Rules:
 
 <PomodoroEngine
           activeTab={activeTab}
-          hideFloatingTimer={!welcomeFinished}
+          hideFloatingTimer={!welcomeFinished || !showHeaderTimer}
           setActiveTab={setActiveTab}
           courses={distinctCoursesOnly}
           studySessions={studySessions}
@@ -6637,7 +6643,7 @@ Rules:
           {
             label: "Workspace",
             items: [
-              { id: "overview" as const, label: "Overview", icon: Compass, keywords: "overview metrics typography font sans serif walkthrough" },
+              { id: "overview" as const, label: "Overview", icon: Compass, keywords: "overview metrics typography font sans serif walkthrough timer header pill" },
               { id: "profile" as const, label: "Study Profile", icon: GraduationCap, keywords: "profile calibration wizard goal semester university" },
               { id: "editor" as const, label: "Editor & Notes", icon: FileText, keywords: "editor markdown autosave brackets word count hud pdf slide resume" },
               { id: "schedule" as const, label: "Schedule & Grid", icon: Calendar, keywords: "schedule timetable grid 24h 12h week 5-day 7-day scroll past" },
@@ -6932,6 +6938,33 @@ Rules:
                             <div className="text-[11px] text-zinc-400 font-normal">Book typography optimized for long study sessions.</div>
                           </button>
                         </div>
+                      </div>
+
+                      {/* Header Focus Timer Toggle */}
+                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Header Focus Timer Pill</div>
+                          <div className="text-[11px] text-zinc-400">
+                            Show the compact focus timer beside the workspace title in the top bar across every view.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={showHeaderTimer}
+                          onClick={() => {
+                            const next = !showHeaderTimer;
+                            setShowHeaderTimer(next);
+                            localStorage.setItem("uni_pref_header_timer", String(next));
+                          }}
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition cursor-pointer ${
+                            showHeaderTimer
+                              ? "bg-sky-500 justify-end shadow-[0_0_12px_rgba(56,189,248,0.4)]"
+                              : "bg-white/10 justify-start"
+                          }`}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-white shadow-md" />
+                        </button>
                       </div>
 
                       {/* Quick Navigation */}
