@@ -134,7 +134,7 @@ export async function POST(req: Request) {
     ) {
       let apiKey = clientApiKey || "";
       let endpoint = "https://api.openai.com/v1/chat/completions";
-      let defaultModel = "gpt-4o-mini";
+      let defaultModel = "gpt-6-luna";
       let providerLabel = "OpenAI";
 
       if (provider === "grok") {

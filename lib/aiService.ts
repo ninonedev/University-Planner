@@ -78,9 +78,9 @@ export interface AISettings {
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
   gemini: "gemini-3.5-flash-lite",
-  openai: "gpt-4o-mini",
+  openai: "gpt-6-luna",
   anthropic: "claude-3-5-haiku-latest",
-  chatgpt: "gpt-4o-mini",
+  chatgpt: "gpt-6-luna",
   claude: "claude-3-5-haiku-latest",
   grok: "grok-2",
   custom: "deepseek-chat"
@@ -274,7 +274,7 @@ async function callDirectProvider(params: {
   if (provider === "openai" || provider === "chatgpt" || provider === "grok" || provider === "custom") {
     let apiKey = rawKey || "";
     let endpoint = "https://api.openai.com/v1/chat/completions";
-    let defaultModel = "gpt-4o-mini";
+    let defaultModel = "gpt-6-luna";
     let label = "OpenAI";
 
     if (provider === "grok") {
