@@ -26,6 +26,7 @@ export default function FloatingMiniTimer({
 }: FloatingMiniTimerProps) {
   const [isMinimized, setIsMinimized] = useState(true);
   const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -36,40 +37,41 @@ export default function FloatingMiniTimer({
   const secs = timerSeconds % 60;
   const timeFormatted = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
 
-  const modeBadgeStyle =
-    timerMode === "focus"
-      ? "text-amber-300 bg-white/[0.08] border-white/20"
-      : "text-emerald-300 bg-emerald-500/20 border-emerald-400/35";
+  const isFocus = timerMode === "focus";
 
-  // Collapsed Pill View: High-contrast Obsidian Liquid Glass Pill (readable over bright white PDF slides)
+  const modeBadgeStyle = isFocus
+    ? "text-sky-300 bg-sky-500/15 border-sky-400/35"
+    : "text-emerald-300 bg-emerald-500/15 border-emerald-400/35";
+
+  const statusDotClass = timerRunning
+    ? isFocus
+      ? "bg-sky-400"
+      : "bg-emerald-400"
+    : "bg-amber-400";
+
+  // Collapsed Pill View: Top-Center Dynamic Island style (never blocks AI chat)
   if (isMinimized) {
     return createPortal(
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-5 right-16 z-[150] flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0e14]/92 backdrop-blur-2xl border border-white/15 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] hover:border-white/20 hover:bg-[#13151e] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95"
+        className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[150] flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-liquid-panel border border-white/15 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] hover:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95 select-none"
         title="Click to expand Focus Timer"
       >
         <span className="relative flex h-2 w-2 shrink-0">
           {timerRunning && (
             <span
-              className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                timerMode === "focus" ? "bg-indigo-400" : "bg-emerald-400"
-              }`}
+              className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${statusDotClass}`}
             />
           )}
-          <span
-            className={`relative inline-flex rounded-full h-2 w-2 ${
-              timerRunning
-                ? timerMode === "focus"
-                  ? "bg-indigo-400"
-                  : "bg-emerald-400"
-                : "bg-amber-400"
-            }`}
-          />
+          <span className={`relative inline-flex rounded-full h-2 w-2 ${statusDotClass}`} />
         </span>
-        <Timer className="w-3.5 h-3.5 text-zinc-300 shrink-0 group-hover:scale-110 transition-transform" />
-        <span className=" text-xs font-bold tabular-nums tracking-tight text-white">
+        <Timer
+          className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110 ${
+            isFocus ? "text-sky-300" : "text-emerald-300"
+          }`}
+        />
+        <span className="text-xs font-bold tabular-nums tracking-tight text-white">
           {timeFormatted}
         </span>
       </button>,
@@ -77,38 +79,46 @@ export default function FloatingMiniTimer({
     );
   }
 
-  // Expanded Floating Bar View: High-contrast Obsidian Liquid Glass Panel
+  // Expanded Floating Bar View: Anchored Top-Center
   return createPortal(
     <aside
       aria-label="Floating Focus Timer"
-      className="apple-liquid-glass fixed bottom-5 right-16 z-[150] flex items-center gap-3.5 px-4 py-2.5 rounded-2xl backdrop-blur-2xl border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-3 duration-200 select-none group"
+      style={{ transformOrigin: "top center" }}
+      className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[150] flex items-center gap-3 px-3.5 py-2 rounded-2xl apple-liquid-panel border border-sky-400/30 shadow-[0_20px_54px_rgba(0,0,0,0.85)] motion-pop-origin select-none overflow-hidden"
     >
-      {/* Play / Pause Toggle Button */}
+      {/* Subtle Top Specular Rim */}
+      <div
+        className={`pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent ${
+          isFocus ? "via-sky-400/70" : "via-emerald-400/70"
+        } to-transparent`}
+      />
+
+      {/* Play / Pause Toggle */}
       <button
         type="button"
         onClick={onToggleRunning}
-        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-md active:scale-95 ${
+        className={`w-8 h-8 rounded-xl flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95 shrink-0 ${
           timerRunning
-            ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 shadow-amber-500/20"
-            : "bg-white hover:bg-zinc-100 text-zinc-950 font-semibold shadow-[0_8px_24px_rgba(255,255,255,0.16)] hover:scale-105"
+            ? "bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30"
+            : "bg-sky-500/20 text-sky-200 border border-sky-400/45 hover:bg-sky-500/30 shadow-[0_0_16px_rgba(56,189,248,0.22)]"
         }`}
         title={timerRunning ? "Pause" : "Resume"}
       >
         {timerRunning ? (
-          <Pause className="w-4 h-4 fill-current" />
+          <Pause className="w-3.5 h-3.5 fill-current" />
         ) : (
-          <Play className="w-4 h-4 fill-current ml-0.5" />
+          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
         )}
       </button>
 
       {/* Time Display & Mode / Course Label */}
       <div
         onClick={onOpenWorkspace}
-        className="flex flex-col cursor-pointer pr-1 hover:opacity-80 transition-opacity"
+        className="flex flex-col cursor-pointer pr-1 hover:opacity-85 transition-opacity"
         title="Open Full Focus Timer Workspace"
       >
         <div className="flex items-center gap-2">
-          <span className="text-xl font-medium tracking-tight text-white tabular-nums leading-none">
+          <span className="text-lg font-semibold tracking-tight text-white tabular-nums leading-none">
             {timeFormatted}
           </span>
           <span
@@ -117,13 +127,13 @@ export default function FloatingMiniTimer({
             {timerMode}
           </span>
         </div>
-        <span className="text-[10px] text-zinc-400 font-medium truncate max-w-[120px] mt-1.5 leading-none">
+        <span className="text-[10px] text-zinc-400 font-medium truncate max-w-[140px] mt-1 leading-none">
           {timerCourse || "General Study"}
         </span>
       </div>
 
-      {/* Secondary Controls: Reset, Open Workspace, Minimize */}
-      <div className="flex items-center gap-1 pl-1.5 border-l border-white/10">
+      {/* Secondary Controls */}
+      <div className="flex items-center gap-1 pl-2 border-l border-white/10">
         <button
           type="button"
           onClick={onReset}
@@ -136,7 +146,7 @@ export default function FloatingMiniTimer({
         <button
           type="button"
           onClick={onOpenWorkspace}
-          className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+          className="p-1.5 text-zinc-400 hover:text-sky-200 hover:bg-sky-500/15 rounded-xl transition-colors cursor-pointer"
           title="Open Focus Workspace"
         >
           <ArrowUpRight className="w-4 h-4" />

@@ -4857,15 +4857,20 @@ Rules:
           !dailyExecutionSnapshot.isComplete &&
           continuityStreak.needsEveningNudge &&
           remainingFocusMinutesToday > 0 && (
-            <div style={{ transformOrigin: "bottom right" }}
-            className="fixed bottom-24 right-6 z-[140] max-w-sm apple-liquid-panel rounded-2xl border border-white/20 p-3.5 shadow-2xl flex items-center gap-3 motion-pop-origin">
-              <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0" />
+            <div
+              style={{ transformOrigin: "bottom right" }}
+              className={`fixed bottom-5 z-[140] max-w-sm apple-liquid-panel rounded-2xl border border-sky-400/25 p-3.5 shadow-[0_20px_54px_rgba(0,0,0,0.88)] flex items-center gap-3 motion-pop-origin overflow-hidden transition-[right] duration-200 ${
+                isRightSidebarOpen ? "right-[23rem]" : "right-6"
+              }`}
+            >
+              <div className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-400/65 to-transparent" />
+              <div className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.8)] animate-pulse shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-white">
                   Evening Continuity Cutoff ({studyProfile?.calibration?.cutoffHour}:00)
                 </div>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Log <span className="text-amber-300 tabular-nums">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
+                <p className="text-[11px] text-zinc-300 mt-0.5 leading-snug">
+                  Log <span className="text-sky-300 font-semibold tabular-nums">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
                 </p>
               </div>
               <button
@@ -4874,14 +4879,14 @@ Rules:
                   setActiveTab("pomodoro");
                   setDismissEveningNudge(true);
                 }}
-                className="px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] border border-white/20 text-[11px] font-semibold text-zinc-100 transition cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-semibold text-sky-100 transition cursor-pointer shrink-0 active:scale-95"
               >
                 Focus
               </button>
               <button
                 type="button"
                 onClick={() => setDismissEveningNudge(true)}
-                className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 transition cursor-pointer shrink-0"
+                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
                 title="Dismiss"
               >
                 <X className="w-3.5 h-3.5" />
