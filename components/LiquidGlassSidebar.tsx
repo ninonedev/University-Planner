@@ -185,7 +185,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl will-change-[width] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl will-change-[width] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -197,9 +197,9 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
-      <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-40 h-10 flex items-center">
+      <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-40 h-10 flex items-center overflow-hidden">
         <div
-          className={`w-[256px] pr-2 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-[256px] shrink-0 pr-2 transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
           }`}
         >
@@ -208,12 +208,14 @@ export default function LiquidGlassSidebar({
         <button
           type="button"
           onClick={() => handleSetCollapsed((prev) => !prev)}
-          className={`absolute top-0.5 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${collapsed ? "inset-x-0 h-8" : "right-0 p-1.5"} ${
-            ""
-          }`}
+          className="absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          <ChevronLeft
+            className={`w-4 h-4 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              collapsed ? "rotate-180" : "rotate-0"
+            }`}
+          />
         </button>
       </div>
 
@@ -223,11 +225,11 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className={`flex items-center w-full h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98] ${collapsed ? "justify-center px-0 gap-0" : "pl-[11px] pr-2.5 gap-2.5"}`}
+            className="flex items-center w-full h-9 pl-[13px] pr-2.5 gap-3 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98]"
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
-              className={`flex items-center justify-between overflow-hidden transition-[width,opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${collapsed ? "w-0 opacity-0 pointer-events-none" : "w-[244px] shrink-0 opacity-100"} ${
+              className={`flex items-center justify-between w-[240px] shrink-0 transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed
                   ? "opacity-0 -translate-x-1.5 pointer-events-none"
                   : "opacity-100 translate-x-0"
@@ -269,7 +271,8 @@ export default function LiquidGlassSidebar({
               <div
                 ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative z-10 flex items-center h-10 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${collapsed ? "justify-center px-0 gap-0" : "px-3 gap-2.5"} ${
+                title={collapsed ? item.label : undefined}
+                className={`group relative z-10 flex items-center h-10 px-3 gap-2.5 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
                   isActive
                     ? "text-white font-semibold"
                     : "text-zinc-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
@@ -277,40 +280,42 @@ export default function LiquidGlassSidebar({
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? "text-white drop-" : "text-zinc-400 group-hover:text-white"
+                    isActive ? "text-white" : "text-zinc-400 group-hover:text-white"
                   }`}
                 />
 
-                <span
-                  className={`truncate tracking-tight text-left overflow-hidden transition-[width,opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] ${collapsed ? "w-0 opacity-0 pointer-events-none" : "w-[210px] shrink-0 opacity-100"} ${
+                <div
+                  className={`flex items-center gap-2 w-[238px] shrink-0 min-w-0 transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
                   }`}
                 >
-                  {item.label}
-                </span>
-
-                {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] tabular-nums rounded-full bg-white/[0.08] text-zinc-100 border border-white/20">
-                    {item.badge}
+                  <span className="truncate tracking-tight text-left flex-1">
+                    {item.label}
                   </span>
-                )}
 
-                {!collapsed && isNotes && setIsNotesDropdownOpen && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsNotesDropdownOpen((prev) => !prev);
-                    }}
-                    className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer ml-auto"
-                    title={isNotesDropdownOpen ? "Collapse folders" : "Expand folders"}
-                  >
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isNotesDropdownOpen ? "rotate-0" : "-rotate-90"
-                      }`}
-                    />
-                  </button>
-                )}
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="px-2 py-0.5 text-[10px] tabular-nums rounded-full bg-white/[0.08] text-zinc-100 border border-white/20 shrink-0">
+                      {item.badge}
+                    </span>
+                  )}
+
+                  {isNotes && setIsNotesDropdownOpen && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsNotesDropdownOpen((prev) => !prev);
+                      }}
+                      className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer shrink-0"
+                      title={isNotesDropdownOpen ? "Collapse folders" : "Expand folders"}
+                    >
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isNotesDropdownOpen ? "rotate-0" : "-rotate-90"
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
@@ -650,12 +655,17 @@ export default function LiquidGlassSidebar({
         {openSettings && (
           <button
             onClick={openSettings}
-            className={`flex items-center w-full gap-2.5 rounded-[11px] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
-            }`}
+            title={collapsed ? "Settings" : undefined}
+            className="flex items-center w-full h-9 px-3 gap-2.5 rounded-[11px] whitespace-nowrap overflow-hidden transition-colors duration-150 text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer text-xs font-medium"
           >
             <Settings className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Settings</span>}
+            <span
+              className={`w-[230px] shrink-0 text-left transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
+              }`}
+            >
+              Settings
+            </span>
           </button>
         )}
 
@@ -663,26 +673,30 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openTrash}
             title={collapsed ? `Trash (${hasMounted ? trashCount : 0})` : undefined}
-            className={`relative flex items-center w-full gap-2.5 rounded-[11px] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer ${
-              collapsed ? "justify-center p-2" : "px-3 py-2 text-xs font-medium"
-            }`}
+            className="relative flex items-center w-full h-9 px-3 gap-2.5 rounded-[11px] whitespace-nowrap overflow-hidden transition-colors duration-150 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer text-xs font-medium"
           >
-            <div className="relative">
+            <div className="relative shrink-0">
               <Trash2 className="w-4 h-4 shrink-0" />
-              {hasMounted && collapsed && trashCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500" />
+              {hasMounted && trashCount > 0 && (
+                <span
+                  className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 transition-opacity duration-150 ${
+                    collapsed ? "opacity-100" : "opacity-0"
+                  }`}
+                />
               )}
             </div>
-            {!collapsed && (
-              <div className="flex items-center justify-between w-full">
-                <span>Trash</span>
-                {hasMounted && trashCount > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] tabular-nums bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold shadow-[0_0_8px_rgba(244,63,94,0.2)]">
-                    {trashCount}
-                  </span>
-                )}
-              </div>
-            )}
+            <div
+              className={`flex items-center justify-between w-[238px] shrink-0 transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
+              }`}
+            >
+              <span>Trash</span>
+              {hasMounted && trashCount > 0 && (
+                <span className="px-2 py-0.5 text-[10px] tabular-nums bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full font-semibold shadow-[0_0_8px_rgba(244,63,94,0.2)]">
+                  {trashCount}
+                </span>
+              )}
+            </div>
           </button>
         )}
 
