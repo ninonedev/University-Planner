@@ -7741,10 +7741,12 @@ Rules:
                           <div className="space-y-1">
                             <div className="text-[10px] uppercase tracking-wider text-zinc-400">Contact Channel</div>
                             <a
-                              href="mailto:contact@example.com"
+                              href="https://github.com/ninonedev/University-Planner/issues"
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="block w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-sky-300 hover:text-sky-200 underline decoration-sky-400/40 underline-offset-2 truncate transition"
                             >
-                              contact@example.com (GitHub Issues also open)
+                              GitHub Issues (Repository Maintainer)
                             </a>
                           </div>
                           <div className="space-y-1">
