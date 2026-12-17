@@ -43,19 +43,26 @@ export default function FloatingMiniTimer({
     ? "text-sky-300 bg-sky-500/15 border-sky-400/35"
     : "text-emerald-300 bg-emerald-500/15 border-emerald-400/35";
 
-  const statusDotClass = timerRunning
-    ? isFocus
+  // Match dot and icon color consistently to the current state
+  const statusDotClass = !timerRunning
+    ? "bg-amber-400"
+    : isFocus
       ? "bg-sky-400"
-      : "bg-emerald-400"
-    : "bg-amber-400";
+      : "bg-emerald-400";
 
-  // Collapsed Pill View: Top-Center Dynamic Island style (never blocks AI chat)
+  const iconColorClass = !timerRunning
+    ? "text-amber-300"
+    : isFocus
+      ? "text-sky-300"
+      : "text-emerald-300";
+
+  // Collapsed Pill View: Bottom-Left corner (clear of header lines and AI chat)
   if (isMinimized) {
     return createPortal(
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[150] flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-liquid-panel border border-white/15 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] hover:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95 select-none"
+        className="fixed bottom-5 left-5 z-[150] flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-liquid-panel border border-white/15 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] hover:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer group active:scale-95 select-none"
         title="Click to expand Focus Timer"
       >
         <span className="relative flex h-2 w-2 shrink-0">
@@ -67,9 +74,7 @@ export default function FloatingMiniTimer({
           <span className={`relative inline-flex rounded-full h-2 w-2 ${statusDotClass}`} />
         </span>
         <Timer
-          className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110 ${
-            isFocus ? "text-sky-300" : "text-emerald-300"
-          }`}
+          className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110 ${iconColorClass}`}
         />
         <span className="text-xs font-bold tabular-nums tracking-tight text-white">
           {timeFormatted}
@@ -79,17 +84,21 @@ export default function FloatingMiniTimer({
     );
   }
 
-  // Expanded Floating Bar View: Anchored Top-Center
+  // Expanded Floating Bar View: Anchored Bottom-Left
   return createPortal(
     <aside
       aria-label="Floating Focus Timer"
-      style={{ transformOrigin: "top center" }}
-      className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[150] flex items-center gap-3 px-3.5 py-2 rounded-2xl apple-liquid-panel border border-sky-400/30 shadow-[0_20px_54px_rgba(0,0,0,0.85)] motion-pop-origin select-none overflow-hidden"
+      style={{ transformOrigin: "bottom left" }}
+      className="fixed bottom-5 left-5 z-[150] flex items-center gap-3 px-3.5 py-2 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_20px_54px_rgba(0,0,0,0.85)] motion-pop-origin select-none overflow-hidden"
     >
       {/* Subtle Top Specular Rim */}
       <div
         className={`pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent ${
-          isFocus ? "via-sky-400/70" : "via-emerald-400/70"
+          !timerRunning
+            ? "via-amber-400/60"
+            : isFocus
+              ? "via-sky-400/70"
+              : "via-emerald-400/70"
         } to-transparent`}
       />
 
