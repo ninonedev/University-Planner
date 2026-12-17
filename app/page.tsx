@@ -6947,34 +6947,38 @@ Rules:
                           <div className="font-semibold text-xs text-white">Reading &amp; Typography Mode</div>
                           <p className="text-[11px] text-zinc-400 mt-0.5">Choose the font pairing used for reading and editing lecture notes.</p>
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="relative grid grid-cols-2 p-1 rounded-2xl bg-black/40 border border-white/10">
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              width: "calc((100% - 8px) / 2)",
+                              transform: `translateX(${fontMode === "serif" ? 100 : 0}%)`,
+                            }}
+                            className="absolute top-1 bottom-1 left-1 rounded-xl apple-liquid-glass-active border border-sky-400/40 shadow-[0_0_18px_rgba(56,189,248,0.14)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                          />
                           <button
                             type="button"
                             onClick={() => { setFontMode("sans"); localStorage.setItem("uni_pref_font_mode", "sans"); }}
-                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                              fontMode === "sans"
-                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
-                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
+                            className={`relative z-10 p-3 rounded-xl text-left transition-colors duration-150 cursor-pointer space-y-1 ${
+                              fontMode === "sans" ? "text-white" : "text-zinc-400 hover:text-white"
                             }`}
                           >
                             <div className="text-xs font-semibold font-sans flex items-center justify-between">
                               <span>Clean Sans-Serif</span>
-                              {fontMode === "sans" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
+                              <span className={`w-2 h-2 rounded-full transition-opacity duration-200 bg-sky-400 ${fontMode === "sans" ? "opacity-100" : "opacity-0"}`} />
                             </div>
                             <div className="text-[11px] text-zinc-400 font-normal">Modern, balanced UI typography for fast note taking.</div>
                           </button>
                           <button
                             type="button"
                             onClick={() => { setFontMode("serif"); localStorage.setItem("uni_pref_font_mode", "serif"); }}
-                            className={`p-3.5 rounded-xl border text-left transition cursor-pointer space-y-1 ${
-                              fontMode === "serif"
-                                ? "apple-liquid-glass-active border-sky-400/40 text-white shadow-sm"
-                                : "bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
+                            className={`relative z-10 p-3 rounded-xl text-left transition-colors duration-150 cursor-pointer space-y-1 ${
+                              fontMode === "serif" ? "text-white" : "text-zinc-400 hover:text-white"
                             }`}
                           >
                             <div className="text-xs font-semibold font-serif flex items-center justify-between">
                               <span>Editorial Serif</span>
-                              {fontMode === "serif" && <span className="w-2 h-2 rounded-full bg-sky-400" />}
+                              <span className={`w-2 h-2 rounded-full transition-opacity duration-200 bg-sky-400 ${fontMode === "serif" ? "opacity-100" : "opacity-0"}`} />
                             </div>
                             <div className="text-[11px] text-zinc-400 font-normal">Book typography optimized for long study sessions.</div>
                           </button>
@@ -6988,25 +6992,39 @@ Rules:
                             <div className="text-xs font-semibold text-white">Auto-Save Frequency</div>
                             <div className="text-[11px] text-zinc-400">How quickly changes persist to your local IndexedDB vault.</div>
                           </div>
-                          <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
-                            {(["instant", "5s", "30s"] as const).map((mode) => (
-                              <button
-                                key={mode}
-                                type="button"
-                                onClick={() => {
-                                  setEditorAutoSaveCadence(mode);
-                                  localStorage.setItem("uni_pref_autosave_cadence", mode);
-                                }}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                                  editorAutoSaveCadence === mode
-                                    ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
-                                    : "text-zinc-400 hover:text-white"
-                                }`}
-                              >
-                                {mode === "5s" ? "5s" : mode === "30s" ? "30s" : "Instant"}
-                              </button>
-                            ))}
-                          </div>
+                          {(() => {
+                            const modes = ["instant", "5s", "30s"] as const;
+                            const activeIdx = Math.max(0, modes.indexOf(editorAutoSaveCadence));
+                            return (
+                              <div className="relative grid grid-cols-3 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0 min-w-[180px]">
+                                <div
+                                  aria-hidden="true"
+                                  style={{
+                                    width: "calc((100% - 8px) / 3)",
+                                    transform: `translateX(${activeIdx * 100}%)`,
+                                  }}
+                                  className="absolute top-1 bottom-1 left-1 rounded-lg bg-sky-500/20 border border-sky-400/35 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                                />
+                                {modes.map((mode) => (
+                                  <button
+                                    key={mode}
+                                    type="button"
+                                    onClick={() => {
+                                      setEditorAutoSaveCadence(mode);
+                                      localStorage.setItem("uni_pref_autosave_cadence", mode);
+                                    }}
+                                    className={`relative z-10 px-2.5 py-1 rounded-lg text-[11px] text-center transition-colors duration-150 cursor-pointer ${
+                                      editorAutoSaveCadence === mode
+                                        ? "text-sky-200 font-semibold"
+                                        : "text-zinc-400 hover:text-white font-medium"
+                                    }`}
+                                  >
+                                    {mode === "5s" ? "5s" : mode === "30s" ? "30s" : "Instant"}
+                                  </button>
+                                ))}
+                              </div>
+                            );
+                          })()}
                         </div>
 
                         {/* Bracket Auto-Pair */}
@@ -7093,17 +7111,23 @@ Rules:
                           <div className="text-xs font-semibold text-white">Default Schedule Span</div>
                           <div className="text-[11px] text-zinc-400">Choose between academic weekdays only or the complete seven-day week.</div>
                         </div>
-                        <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
+                        <div className="relative grid grid-cols-2 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0 min-w-[140px]">
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              width: "calc((100% - 8px) / 2)",
+                              transform: `translateX(${timetableWorkWeekOnly ? 0 : 100}%)`,
+                            }}
+                            className="absolute top-1 bottom-1 left-1 rounded-lg bg-sky-500/20 border border-sky-400/35 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                          />
                           <button
                             type="button"
                             onClick={() => {
                               setTimetableWorkWeekOnly(true);
                               localStorage.setItem("uni_pref_workweek_only", JSON.stringify(true));
                             }}
-                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                              timetableWorkWeekOnly
-                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
-                                : "text-zinc-400 hover:text-white"
+                            className={`relative z-10 px-3 py-1 rounded-lg text-[11px] text-center transition-colors duration-150 cursor-pointer ${
+                              timetableWorkWeekOnly ? "text-sky-200 font-semibold" : "text-zinc-400 hover:text-white font-medium"
                             }`}
                           >
                             5-Day
@@ -7114,10 +7138,8 @@ Rules:
                               setTimetableWorkWeekOnly(false);
                               localStorage.setItem("uni_pref_workweek_only", JSON.stringify(false));
                             }}
-                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                              !timetableWorkWeekOnly
-                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
-                                : "text-zinc-400 hover:text-white"
+                            className={`relative z-10 px-3 py-1 rounded-lg text-[11px] text-center transition-colors duration-150 cursor-pointer ${
+                              !timetableWorkWeekOnly ? "text-sky-200 font-semibold" : "text-zinc-400 hover:text-white font-medium"
                             }`}
                           >
                             7-Day
@@ -7131,17 +7153,23 @@ Rules:
                           <div className="text-xs font-semibold text-white">Time Display Format</div>
                           <div className="text-[11px] text-zinc-400">24-hour European standard or 12-hour AM/PM format.</div>
                         </div>
-                        <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
+                        <div className="relative grid grid-cols-2 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0 min-w-[148px]">
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              width: "calc((100% - 8px) / 2)",
+                              transform: `translateX(${timetableTimeFormat === "24h" ? 0 : 100}%)`,
+                            }}
+                            className="absolute top-1 bottom-1 left-1 rounded-lg bg-sky-500/20 border border-sky-400/35 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                          />
                           <button
                             type="button"
                             onClick={() => {
                               setTimetableTimeFormat("24h");
                               localStorage.setItem("uni_pref_time_format", "24h");
                             }}
-                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                              timetableTimeFormat === "24h"
-                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
-                                : "text-zinc-400 hover:text-white"
+                            className={`relative z-10 px-3 py-1 rounded-lg text-[11px] text-center transition-colors duration-150 cursor-pointer ${
+                              timetableTimeFormat === "24h" ? "text-sky-200 font-semibold" : "text-zinc-400 hover:text-white font-medium"
                             }`}
                           >
                             24-Hour
@@ -7152,10 +7180,8 @@ Rules:
                               setTimetableTimeFormat("12h");
                               localStorage.setItem("uni_pref_time_format", "12h");
                             }}
-                            className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                              timetableTimeFormat === "12h"
-                                ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
-                                : "text-zinc-400 hover:text-white"
+                            className={`relative z-10 px-3 py-1 rounded-lg text-[11px] text-center transition-colors duration-150 cursor-pointer ${
+                              timetableTimeFormat === "12h" ? "text-sky-200 font-semibold" : "text-zinc-400 hover:text-white font-medium"
                             }`}
                           >
                             12-Hour
@@ -7318,25 +7344,39 @@ Rules:
                             <div className="text-xs font-semibold text-white">Upcoming Class Alert Lead</div>
                             <div className="text-[11px] text-zinc-400">Minutes before a lecture or lab starts to trigger an on-screen heads-up.</div>
                           </div>
-                          <div className="flex gap-1 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
-                            {[5, 10, 15, 30].map((mins) => (
-                              <button
-                                key={mins}
-                                type="button"
-                                onClick={() => {
-                                  setClassReminderMinutes(mins);
-                                  localStorage.setItem("uni_pref_reminder_lead", mins.toString());
-                                }}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer tabular-nums ${
-                                  classReminderMinutes === mins
-                                    ? "bg-sky-500/20 text-sky-200 border border-sky-400/35 font-semibold"
-                                    : "text-zinc-400 hover:text-white"
-                                }`}
-                              >
-                                {mins}m
-                              </button>
-                            ))}
-                          </div>
+                          {(() => {
+                            const leads = [5, 10, 15, 30];
+                            const activeIdx = Math.max(0, leads.indexOf(classReminderMinutes));
+                            return (
+                              <div className="relative grid grid-cols-4 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0 min-w-[184px]">
+                                <div
+                                  aria-hidden="true"
+                                  style={{
+                                    width: "calc((100% - 8px) / 4)",
+                                    transform: `translateX(${activeIdx * 100}%)`,
+                                  }}
+                                  className="absolute top-1 bottom-1 left-1 rounded-lg bg-sky-500/20 border border-sky-400/35 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                                />
+                                {leads.map((mins) => (
+                                  <button
+                                    key={mins}
+                                    type="button"
+                                    onClick={() => {
+                                      setClassReminderMinutes(mins);
+                                      localStorage.setItem("uni_pref_reminder_lead", mins.toString());
+                                    }}
+                                    className={`relative z-10 px-2.5 py-1 rounded-lg text-[11px] text-center transition-colors duration-150 cursor-pointer tabular-nums ${
+                                      classReminderMinutes === mins
+                                        ? "text-sky-200 font-semibold"
+                                        : "text-zinc-400 hover:text-white font-medium"
+                                    }`}
+                                  >
+                                    {mins}m
+                                  </button>
+                                ))}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>
@@ -7346,35 +7386,49 @@ Rules:
                     <div className="p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-5">
                       <div className="space-y-2">
                         <div className="text-xs font-semibold text-white">AI Model Provider</div>
-                        <div className="grid grid-cols-5 gap-2">
-                          {(["gemini", "chatgpt", "claude", "grok", "custom"] as const).map((prov) => (
-                            <button
-                              key={prov}
-                              type="button"
-                              onClick={() => {
-                                const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
-                                const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
-                                setSavedApiKeys(updatedKeys);
-                                setSavedTemperatures(updatedTemps);
-                                setAiProvider(prov);
-                                setAiApiKey(updatedKeys[prov] || "");
-                                setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
-                                if (prov === "gemini") setAiModelName("gemini-3.5-flash-lite");
-                                if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
-                                if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
-                                if (prov === "grok") setAiModelName("grok-2");
-                                if (prov === "custom") setAiModelName("deepseek-chat");
-                              }}
-                              className={`py-2 px-2.5 rounded-xl border text-center capitalize transition cursor-pointer text-xs font-medium ${
-                                aiProvider === prov
-                                  ? "border-sky-400/45 bg-sky-500/15 text-sky-200 font-semibold shadow-sm"
-                                  : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white hover:border-white/20"
-                              }`}
-                            >
-                              {prov === "chatgpt" ? "ChatGPT" : prov}
-                            </button>
-                          ))}
-                        </div>
+                        {(() => {
+                          const providers = ["gemini", "chatgpt", "claude", "grok", "custom"] as const;
+                          const activeIdx = Math.max(0, providers.indexOf(aiProvider));
+                          return (
+                            <div className="relative grid grid-cols-5 p-1 rounded-2xl bg-black/45 border border-white/10">
+                              <div
+                                aria-hidden="true"
+                                style={{
+                                  width: "calc((100% - 8px) / 5)",
+                                  transform: `translateX(${activeIdx * 100}%)`,
+                                }}
+                                className="absolute top-1 bottom-1 left-1 rounded-xl bg-sky-500/15 border border-sky-400/45 shadow-[0_0_18px_rgba(56,189,248,0.18)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                              />
+                              {providers.map((prov) => (
+                                <button
+                                  key={prov}
+                                  type="button"
+                                  onClick={() => {
+                                    const updatedKeys = { ...savedApiKeys, [aiProvider]: aiApiKey };
+                                    const updatedTemps = { ...savedTemperatures, [aiProvider]: aiTemperature };
+                                    setSavedApiKeys(updatedKeys);
+                                    setSavedTemperatures(updatedTemps);
+                                    setAiProvider(prov);
+                                    setAiApiKey(updatedKeys[prov] || "");
+                                    setAiTemperature(typeof updatedTemps[prov] === "number" ? updatedTemps[prov] : 0.7);
+                                    if (prov === "gemini") setAiModelName("gemini-3.5-flash-lite");
+                                    if (prov === "chatgpt") setAiModelName("gpt-4o-mini");
+                                    if (prov === "claude") setAiModelName("claude-3-5-haiku-latest");
+                                    if (prov === "grok") setAiModelName("grok-2");
+                                    if (prov === "custom") setAiModelName("deepseek-chat");
+                                  }}
+                                  className={`relative z-10 py-2 px-2.5 rounded-xl text-center capitalize transition-colors duration-150 cursor-pointer text-xs ${
+                                    aiProvider === prov
+                                      ? "text-sky-200 font-semibold"
+                                      : "text-zinc-400 hover:text-white font-medium"
+                                  }`}
+                                >
+                                  {prov === "chatgpt" ? "ChatGPT" : prov}
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       {/* API Key */}
