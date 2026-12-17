@@ -7675,45 +7675,77 @@ Rules:
 
                   {settingsTab === "about" && (
                     <div className="space-y-4">
-                      <div className="p-5 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="font-bold text-white text-sm">Uni Planner — Open-Source Academic Workspace</div>
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                            MIT Licensed · Local-First
-                          </span>
+                      {/* Hero Identity Card */}
+                      <div className="p-5 apple-liquid-glass rounded-2xl border border-white/12 relative overflow-hidden space-y-3">
+                        <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-sky-500/[0.1] blur-3xl" />
+                        <div className="flex flex-wrap items-start justify-between gap-3 relative z-10">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h2 className="font-bold text-white text-base tracking-tight">Uni Planner</h2>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                                {"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0")}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                MIT · Local-First
+                              </span>
+                            </div>
+                            <p className="text-xs text-zinc-300 leading-relaxed max-w-2xl">
+                              Open-source academic workspace engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSettingsTab("data")}
+                            className="px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] border border-white/15 text-[11px] font-semibold text-sky-200 transition cursor-pointer shrink-0"
+                          >
+                            Data &amp; Backups →
+                          </button>
                         </div>
-                        <p className="text-zinc-300 leading-relaxed text-xs">
-                          Built with Tauri v2, Next.js, React, BlockNote, PDF.js, and Tailwind CSS. Engineered for local-first university scheduling, slide annotation, spaced repetition, and exam readiness.
-                        </p>
-                        <div className="pt-1 flex flex-wrap gap-3 text-[11px] text-zinc-400 tabular-nums">
-                          <span>{"v" + (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0") + " (Desktop & Web)"}</span>
-                          <span>·</span>
-                          <span>Storage: On-Device IndexedDB + localStorage</span>
+
+                        <div className="flex flex-wrap gap-1.5 pt-1 relative z-10">
+                          {["Tauri v2", "Next.js", "React", "TypeScript", "Tailwind CSS", "BlockNote", "PDF.js", "ical.js"].map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-[10px] font-medium text-zinc-300"
+                            >
+                              {tech}
+                            </span>
+                          ))}
                         </div>
                       </div>
 
+                      {/* 1. Disclosure / Impressum */}
                       <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
                           <div className="font-semibold text-xs uppercase tracking-wider text-sky-300">
                             1. Disclosure / Impressum (§ 25 MedienG &amp; § 5 ECG)
                           </div>
-                          <span className="text-[10px] text-zinc-500 tabular-nums">EU / Austria</span>
+                          <span className="text-[10px] text-zinc-500 tabular-nums shrink-0">EU / Austria</span>
                         </div>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed">
+                          Mandatory information pursuant to the Austrian Media Act (§ 25 MedienG) and E-Commerce Act (§ 5 ECG) for free, non-commercial open-source software distribution:
+                        </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           <div className="space-y-1">
-                            <div className="text-[10px] uppercase text-zinc-400">Maintainer</div>
-                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">Nino (ninonedev)</div>
+                            <div className="text-[10px] uppercase tracking-wider text-zinc-400">Maintainer / Responsible</div>
+                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">
+                              Nino (ninonedev)
+                            </div>
                           </div>
                           <div className="space-y-1">
-                            <div className="text-[10px] uppercase text-zinc-400">Location</div>
-                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">Linz, Austria</div>
+                            <div className="text-[10px] uppercase tracking-wider text-zinc-400">Location / Jurisdiction</div>
+                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">
+                              Linz, Upper Austria, Austria
+                            </div>
                           </div>
                           <div className="space-y-1">
-                            <div className="text-[10px] uppercase text-zinc-400">Contact</div>
-                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">GitHub Issues / Repository Maintainer</div>
+                            <div className="text-[10px] uppercase tracking-wider text-zinc-400">Contact Channel</div>
+                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">
+                              GitHub Issues / Repository Maintainer
+                            </div>
                           </div>
                           <div className="space-y-1">
-                            <div className="text-[10px] uppercase text-zinc-400">Repository</div>
+                            <div className="text-[10px] uppercase tracking-wider text-zinc-400">Source Repository</div>
                             <a
                               href="https://github.com/ninonedev/University-Planner"
                               target="_blank"
@@ -7724,33 +7756,147 @@ Rules:
                             </a>
                           </div>
                         </div>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed">
+                          <strong className="text-zinc-200">Editorial Purpose (Blattlinie):</strong> Non-commercial personal academic organization, timetable visualization, local study note management, and open-source educational tooling. No advertising, sponsorships, or paid tracking.
+                        </p>
                       </div>
 
-                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2">
-                        <div className="font-semibold text-xs uppercase tracking-wider text-emerald-300">
-                          2. Local-First Privacy Notice (GDPR / DSGVO Art. 13)
+                      {/* 2. Privacy Policy & GDPR */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                          <div className="font-semibold text-xs uppercase tracking-wider text-emerald-300">
+                            2. Privacy Policy &amp; GDPR Notice (DSGVO Art. 13 / 14)
+                          </div>
+                          <span className="text-[10px] text-zinc-500 shrink-0">On-Device Only</span>
                         </div>
-                        <ul className="space-y-1.5 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
-                          <li><strong className="text-white">100% On-Device Storage:</strong> All notes, PDFs, timetables, tasks, flashcards, and logs stay strictly local inside <code className="text-sky-300">localStorage</code> and <code className="text-sky-300">IndexedDB</code>.</li>
-                          <li><strong className="text-white">Zero Telemetry:</strong> No cloud databases, tracking pixels, or analytics servers.</li>
-                          <li><strong className="text-white">Optional BYOK AI:</strong> When you add an API key, prompts go directly from your device to your chosen provider.</li>
+                        <ul className="space-y-2 text-[11px] text-zinc-300 leading-relaxed list-disc pl-4">
+                          <li>
+                            <strong className="text-white">Strictly Local Processing:</strong> All lecture notes, attachments, PDF slide decks, <code className="text-sky-300">.ics</code> timetables, tasks, grades, flashcards, and study logs are stored locally inside your browser/WebView <code className="text-sky-300">localStorage</code> and <code className="text-sky-300">IndexedDB</code>.
+                          </li>
+                          <li>
+                            <strong className="text-white">No Developer Servers or Telemetry:</strong> Uni Planner operates without developer-hosted databases, analytics scripts, tracking pixels, advertising IDs, or crash-reporting beacons. Your academic data is not transmitted to the maintainer.
+                          </li>
+                          <li>
+                            <strong className="text-white">Optional BYOK AI Providers:</strong> If you voluntarily enter an API key (Google Gemini, OpenAI, Anthropic, xAI, or a custom endpoint), your prompts and selected study snippets are sent directly from your device to that provider. Processing is governed by that provider&apos;s own privacy policy and terms of service. API keys are stored locally on your device only.
+                          </li>
+                          <li>
+                            <strong className="text-white">Data Portability &amp; Erasure (Art. 17 &amp; Art. 20 GDPR):</strong> Because no server copy exists, you can exercise your rights directly by exporting a complete <code className="text-sky-300">.zip</code> archive or deleting records in <strong>Trash</strong> and <strong>Data &amp; Backups</strong>.
+                          </li>
+                          <li>
+                            <strong className="text-white">Supervisory Authority (Austria):</strong> For privacy-related inquiries concerning EU data protection law, the competent Austrian authority is the <em>Österreichische Datenschutzbehörde</em> (dsb.gv.at).
+                          </li>
                         </ul>
                       </div>
 
+                      {/* 3. Disclaimer of Warranty & Limitation of Liability */}
                       <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="font-semibold text-xs uppercase tracking-wider text-sky-300">
-                            3. Open-Source Licenses &amp; Attributions
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                          <div className="font-semibold text-xs uppercase tracking-wider text-amber-300">
+                            3. Disclaimer of Warranty &amp; Limitation of Liability
                           </div>
-                          <span className="text-[10px] text-zinc-400">Click to inspect</span>
+                          <span className="text-[10px] text-zinc-500 shrink-0">Risk &amp; Accuracy</span>
+                        </div>
+                        <div className="space-y-2 text-[11px] text-zinc-300 leading-relaxed">
+                          <p>
+                            <strong className="text-white">&ldquo;AS-IS&rdquo; Software Provision:</strong> To the maximum extent permitted by applicable law, the software is provided &ldquo;as is&rdquo;, without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, uptime, compatibility, or non-infringement.
+                          </p>
+                          <p>
+                            <strong className="text-white">Academic, Schedule &amp; Grade Notice:</strong> Parsed <code className="text-sky-300">.ics</code> timetables, room assignments, exam countdowns, GPA/grade calculations, and AI-generated summaries are organizational aids only and may contain parsing errors or hallucinations. Always verify official dates, rooms, deadlines, and grades directly on your university&apos;s official portal.
+                          </p>
+                          <p>
+                            <strong className="text-white">Local Data Loss Responsibility:</strong> Clearing WebView/browser site data, OS updates, hardware failure, or uninstalling the app may permanently remove local storage. You are solely responsible for maintaining regular <code className="text-sky-300">.zip</code> workspace backups.
+                          </p>
+                          <p>
+                            <strong className="text-white">External Links &amp; Third-Party Services:</strong> Links to external websites (such as GitHub, university portals, or AI API endpoints) are provided for convenience. The maintainer has no control over and assumes no liability for third-party content, availability, or legal compliance.
+                          </p>
+                          <p>
+                            <strong className="text-white">Limitation of Liability:</strong> In no event shall the author or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including missed exams, lost notes, grade discrepancies, or corrupted backups) arising out of the use or inability to use this software, except where liability cannot be excluded under mandatory Austrian or EU law (such as intent or gross negligence).
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* 4. MIT License & Acceptable Use */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                          <div className="font-semibold text-xs uppercase tracking-wider text-sky-300">
+                            4. Application License (MIT) &amp; Governing Law
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedLicenseId(expandedLicenseId === "app-mit" ? null : "app-mit")}
+                            className="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-medium text-sky-300 transition cursor-pointer"
+                          >
+                            {expandedLicenseId === "app-mit" ? "Hide Full Text" : "Read Full MIT Text"}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-zinc-300 leading-relaxed">
+                          Copyright &copy; {new Date().getFullYear()} Nino (ninonedev). Distributed under the MIT License. Disputes are subject to applicable Austrian law, excluding conflict-of-law rules, unless mandatory consumer protection laws in your country of residence apply.
+                        </p>
+                        {expandedLicenseId === "app-mit" && (
+                          <div className="p-3 rounded-xl bg-black/45 border border-white/10 text-[10px] font-mono text-zinc-300 leading-relaxed select-text whitespace-pre-wrap">
+{`MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 5. Third-Party Open-Source Software Notices */}
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-3">
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                          <div className="font-semibold text-xs uppercase tracking-wider text-sky-300">
+                            5. Third-Party Open-Source Licenses &amp; Attributions
+                          </div>
+                          <span className="text-[10px] text-zinc-400 shrink-0">Click to inspect</span>
                         </div>
                         <div className="space-y-2">
                           {[
-                            { id: "mit-core", name: "Next.js, React, Tailwind CSS, JSZip & KaTeX", license: "MIT", text: "Provided under the MIT License without warranty of any kind." },
-                            { id: "tauri-apache", name: "Tauri v2 & Google Gen AI SDK", license: "Apache-2.0 / MIT", text: "Licensed under the Apache License, Version 2.0." },
-                            { id: "pdfjs-apache", name: "Mozilla PDF.js (pdfjs-dist)", license: "Apache-2.0", text: "PDF rendering and text extraction provided by Mozilla PDF.js under Apache 2.0." },
-                            { id: "blocknote-mpl", name: "BlockNote & ical.js", license: "MPL-2.0", text: "Subject to the Mozilla Public License, v. 2.0." },
-                            { id: "lucide-isc", name: "Lucide Icons & Mammoth.js", license: "ISC / BSD-2-Clause", text: "Provided under ISC and BSD-2-Clause licenses." },
+                            {
+                              id: "mit-core",
+                              name: "Next.js, React, React DOM, Tailwind CSS, JSZip & KaTeX",
+                              license: "MIT",
+                              holder: "Vercel, Inc. · Meta Platforms, Inc. · Tailwind Labs · Stuart Knightley · Khan Academy",
+                              text: 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, subject to the inclusion of the above copyright notice and permission notice. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.',
+                            },
+                            {
+                              id: "tauri-apache",
+                              name: "Tauri v2 (@tauri-apps/api, plugin-fs, plugin-notification) & Google Gen AI SDK",
+                              license: "Apache-2.0 / MIT",
+                              holder: "Tauri Programme within The Commons Conservancy · Google LLC",
+                              text: 'Licensed under the Apache License, Version 2.0 (the "License"); you may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0. Software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.',
+                            },
+                            {
+                              id: "pdfjs-apache",
+                              name: "Mozilla PDF.js (pdfjs-dist)",
+                              license: "Apache-2.0",
+                              holder: "Mozilla Foundation and contributors",
+                              text: "Licensed under the Apache License, Version 2.0. PDF rendering and text extraction components are provided without warranties or conditions of any kind.",
+                            },
+                            {
+                              id: "blocknote-mpl",
+                              name: "BlockNote (@blocknote/core, @blocknote/react, @blocknote/mantine)",
+                              license: "MPL-2.0",
+                              holder: "TypeCellOS / BlockNote Contributors",
+                              text: "This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0 (https://mozilla.org/MPL/2.0/).",
+                            },
+                            {
+                              id: "ical-mpl",
+                              name: "ical.js (iCalendar RFC 5545 Parser)",
+                              license: "MPL-2.0",
+                              holder: "Mozilla Foundation & ical.js Contributors",
+                              text: "Subject to the Mozilla Public License, v. 2.0 (https://mozilla.org/MPL/2.0/). Used locally on-device to parse university .ics timetable feeds.",
+                            },
+                            {
+                              id: "lucide-isc",
+                              name: "Lucide Icons (lucide-react) & Mammoth.js",
+                              license: "ISC / BSD-2-Clause",
+                              holder: "Lucide Contributors · Michael Williamson",
+                              text: 'Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES.',
+                            },
                           ].map((pkg) => {
                             const isOpen = expandedLicenseId === pkg.id;
                             return (
@@ -7758,15 +7904,18 @@ Rules:
                                 <button
                                   type="button"
                                   onClick={() => setExpandedLicenseId(isOpen ? null : pkg.id)}
-                                  className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition cursor-pointer"
+                                  className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition cursor-pointer"
                                 >
-                                  <span className="text-xs font-medium text-white truncate">{pkg.name}</span>
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-semibold text-white truncate">{pkg.name}</div>
+                                    <div className="text-[10px] text-zinc-400 truncate">{pkg.holder}</div>
+                                  </div>
                                   <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] tabular-nums text-sky-300">
                                     {pkg.license}
                                   </span>
                                 </button>
                                 {isOpen && (
-                                  <div className="px-3.5 py-2 border-t border-white/10 bg-black/40 text-[10px] text-zinc-300 leading-relaxed">
+                                  <div className="px-3.5 py-2.5 border-t border-white/10 bg-black/45 text-[10px] text-zinc-300 leading-relaxed select-text">
                                     {pkg.text}
                                   </div>
                                 )}
