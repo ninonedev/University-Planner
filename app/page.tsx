@@ -7740,9 +7740,12 @@ Rules:
                           </div>
                           <div className="space-y-1">
                             <div className="text-[10px] uppercase tracking-wider text-zinc-400">Contact Channel</div>
-                            <div className="w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-zinc-200 select-text">
-                              GitHub Issues / Repository Maintainer
-                            </div>
+                            <a
+                              href="mailto:contact@example.com"
+                              className="block w-full apple-liquid-pill rounded-xl px-3 py-2 text-xs text-sky-300 hover:text-sky-200 underline decoration-sky-400/40 underline-offset-2 truncate transition"
+                            >
+                              contact@example.com (GitHub Issues also open)
+                            </a>
                           </div>
                           <div className="space-y-1">
                             <div className="text-[10px] uppercase tracking-wider text-zinc-400">Source Repository</div>
