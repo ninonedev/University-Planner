@@ -256,20 +256,10 @@ export default function GradesView({
   return (
     <div className="space-y-5 w-full pb-16 [contain:layout_paint] motion-view-enter">
       {/* Top Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl apple-liquid-panel shadow-xl relative z-20">
-        <div className="flex items-center gap-3.5">
-          <div className="p-2.5 rounded-2xl bg-white/[0.06] border border-white/12 text-zinc-200 shadow-inner shrink-0">
-            <GraduationCap className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              Exam Readiness &amp; Grade Cockpit
-            </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Track revision milestones, countdowns, and academic performance.
-            </p>
-          </div>
-        </div>
+      <div className="pb-3.5 border-b border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-20">
+        <h1 className="text-xl font-bold text-white tracking-tight">
+          Grades &amp; Exam Readiness
+        </h1>
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">

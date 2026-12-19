@@ -251,21 +251,10 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
   return (
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-12 select-none motion-view-enter">
       {/* Top Header & Range Filters */}
-      <div className="apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl relative overflow-hidden shadow-2xl">
-        <div className="absolute -right-16 -top-16 w-56 h-56 bg-sky-500/[0.08] rounded-full blur-3xl pointer-events-none" />
-        <div className="relative space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-white/[0.06] border border-white/12 text-sky-300">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-white">
-              Focus & Productivity Insights
-            </h1>
-          </div>
-          <p className="text-xs text-zinc-400 pl-10">
-            Focus hours, session consistency, and exam readiness.
-          </p>
-        </div>
+      <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-white">
+          Analytics
+        </h1>
 
         {/* Liquid Glass Filter Segmented Pill */}
         <div

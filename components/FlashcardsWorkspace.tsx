@@ -137,18 +137,8 @@ export default function FlashcardsWorkspace({
   return (
     <div className="space-y-6 max-w-5xl mx-auto py-2 select-none motion-view-enter">
       {/* Header Bar */}
-      <div className="p-5 rounded-3xl apple-liquid-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-[11px] bg-white/[0.06] border border-white/12 text-zinc-200">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-white">Flashcards</h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Spaced repetition decks and active recall cards linked to your courses.
-            </p>
-          </div>
-        </div>
+      <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 className="text-xl font-bold tracking-tight text-white">Flashcards</h2>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <button

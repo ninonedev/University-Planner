@@ -624,21 +624,11 @@ export default function TimetableView({
 
   return (
     <div className="flex flex-col h-full w-full space-y-4 motion-view-enter select-none">
-      {/* Top Header Card */}
-      <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
-        <div className="flex items-center gap-3.5">
-          <div className="p-2.5 rounded-2xl bg-white/[0.06] border border-white/12 text-zinc-200 shadow-inner shrink-0">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold text-white tracking-tight">
-              Weekly Timetable
-            </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Live scheduled sessions, room navigation, and study blocks.
-            </p>
-          </div>
-        </div>
+      {/* Top Header Row */}
+      <div className="pb-3.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
+        <h1 className="text-xl font-bold text-white tracking-tight">
+          Weekly Timetable
+        </h1>
 
         {/* Action Controls Dock */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">

@@ -108,23 +108,11 @@ export default function TodosView({
 
   return (
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none motion-view-enter">
-      {/* Liquid Glass Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl apple-liquid-panel relative overflow-hidden shadow-2xl">
-        <div className="absolute -right-16 -top-16 w-52 h-52 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-white/[0.06] border border-white/12 text-zinc-200">
-              <ListTodo className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-white">
-              Daily Action Items
-            </h1>
-          </div>
-          <p className="text-xs text-zinc-400 pl-9">
-            Fast micro-tasks, errands, and quick actions to execute throughout your day.
-          </p>
-        </div>
+      {/* Workspace Header */}
+      <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-white">
+          Tasks
+        </h1>
 
         {completedCount > 0 && (
           <button

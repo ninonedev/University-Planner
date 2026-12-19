@@ -1393,20 +1393,10 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   return (
     <div className={isFullScreen ? "fixed inset-0 z-[100] flex flex-col w-screen h-screen bg-[#0a0b0f] overflow-hidden select-none" : "flex flex-col h-full w-full space-y-4 select-none motion-view-enter"}>
       {!isFullScreen && (
-      <div className="p-4 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-[11px] bg-white/[0.08] text-zinc-300 border border-white/20">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
-              Course Library
-            </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Dedicated workspace for syllabus PDFs, lecture slides, and custom folders.
-            </p>
-          </div>
-        </div>
+      <div className="pb-3.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
+        <h1 className="text-xl font-bold text-white tracking-tight">
+          Course Library
+        </h1>
 
         <div className="flex items-center gap-2.5">
           <button
