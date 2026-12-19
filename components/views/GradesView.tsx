@@ -367,8 +367,8 @@ export default function GradesView({
         </div>
       </div>
 
-      {/* Overview Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Overview Stat Strip */}
+      <div className="rounded-2xl apple-liquid-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.06]">
         {(() => {
           const totalExams = examReadiness.length;
           const allTopics = examReadiness.flatMap((e) => e.topics);
@@ -384,65 +384,48 @@ export default function GradesView({
 
           return (
             <>
-              {/* Card 1: Targets */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Targets</span>
-                  <Flame className="w-4 h-4 text-zinc-400 group-hover:text-sky-300 transition" />
-                </div>
-                <div className="text-3xl font-extrabold text-white tabular-nums tracking-tight my-1">
+              <div className="px-5 py-3.5 flex flex-col justify-between">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Targets</span>
+                <div className="text-2xl font-bold text-white tabular-nums tracking-tight my-0.5">
                   {totalExams}
                 </div>
-                <span className="text-[11px] text-zinc-400">Active registered modules</span>
+                <span className="text-[11px] text-zinc-500">Registered modules</span>
               </div>
 
-              {/* Card 2: Mastery */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Mastery</span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400/75 group-hover:text-emerald-400 transition" />
-                </div>
-                <div className="text-3xl font-extrabold text-emerald-400 tabular-nums tracking-tight my-1">
+              <div className="px-5 py-3.5 flex flex-col justify-between">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Mastery</span>
+                <div className="text-2xl font-bold text-emerald-400 tabular-nums tracking-tight my-0.5">
                   {completedTopics}
-                  <span className="text-lg text-zinc-500 font-normal">/{allTopics.length}</span>
-                  <span className="text-xs text-zinc-400 font-sans ml-2 font-normal">({overallPercent}%)</span>
+                  <span className="text-base text-zinc-500 font-normal">/{allTopics.length}</span>
+                  <span className="text-xs text-zinc-400 font-sans ml-1.5 font-normal">({overallPercent}%)</span>
                 </div>
-                <span className="text-[11px] text-zinc-400">Preparation checklist items</span>
+                <span className="text-[11px] text-zinc-500">Checklist items</span>
               </div>
 
-              {/* Card 3: Confidence */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">Readiness</span>
-                  <TrendingUp className="w-4 h-4 text-zinc-400 group-hover:text-sky-300 transition" />
-                </div>
-                <div className="text-3xl font-extrabold text-white tabular-nums tracking-tight my-1">
+              <div className="px-5 py-3.5 flex flex-col justify-between">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Readiness</span>
+                <div className="text-2xl font-bold text-white tabular-nums tracking-tight my-0.5">
                   {avgConf} <span className="text-xs text-zinc-500 font-sans font-normal">/ 5.0</span>
                 </div>
-                <span className="text-[11px] text-zinc-400">Self-assessed confidence avg</span>
+                <span className="text-[11px] text-zinc-500">Confidence avg</span>
               </div>
 
-              {/* Card 4: Academic Performance */}
-              <div className="lg-tilt-card p-4 rounded-3xl apple-liquid-glass shadow-xl hover:border-white/20 transition group flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 uppercase tabular-nums tracking-wider">
-                    {scale === "eu_ects"
-                      ? "EU ECTS"
-                      : scale === "austrian"
-                      ? "Notenschnitt"
-                      : scale === "gpa4"
-                      ? "GPA"
-                      : "Average"}
-                  </span>
-                  <Award className="w-4 h-4 text-zinc-400 group-hover:text-sky-300 transition" />
-                </div>
-
-                <div className="text-3xl font-extrabold text-sky-300 tabular-nums tracking-tight my-1 flex items-baseline gap-1.5">
+              <div className="px-5 py-3.5 flex flex-col justify-between">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
+                  {scale === "eu_ects"
+                    ? "EU ECTS"
+                    : scale === "austrian"
+                    ? "Notenschnitt"
+                    : scale === "gpa4"
+                    ? "GPA"
+                    : "Average"}
+                </span>
+                <div className="text-2xl font-bold text-sky-300 tabular-nums tracking-tight my-0.5 flex items-baseline gap-1.5">
                   {weightedAvg !== null ? (
                     scale === "eu_ects" ? (
                       <>
                         <span>{verdict?.grade}</span>
-                        <span className="text-xs text-zinc-400 font-sans">({weightedAvg.toFixed(2)})</span>
+                        <span className="text-xs text-zinc-400 font-sans font-normal">({weightedAvg.toFixed(2)})</span>
                       </>
                     ) : scale === "percent" ? (
                       `${weightedAvg.toFixed(1)}%`
@@ -453,7 +436,6 @@ export default function GradesView({
                     "—"
                   )}
                 </div>
-
                 <div className="text-[11px] truncate">
                   {verdict ? (
                     <span className={`${verdict.color} font-medium`}>
@@ -604,7 +586,8 @@ export default function GradesView({
                                 examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
                               );
                             }}
-                            className="bg-transparent text-xs tabular-nums font-bold text-sky-300 placeholder:text-zinc-500 w-[76px] outline-none"
+                            style={{ width: `${Math.min(20, Math.max(7, ((exam.courseCode === "COURSE" ? "" : exam.courseCode).length || 4) + 1))}ch` }}
+                            className="bg-transparent text-xs tabular-nums font-bold text-sky-300 placeholder:text-zinc-500 outline-none"
                           />
                           {availableCourses.length > 0 && (
                             <button
