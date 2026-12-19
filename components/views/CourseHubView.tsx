@@ -178,8 +178,9 @@ export default function CourseHubView({
       .filter((c) => matchesCourse(c.title || c.course, activeCourse))
       .sort((a, b) => (a.dateStr + a.startTime).localeCompare(b.dateStr + b.startTime));
 
-    const nextSession =
-      sessions.find((s) => (s.dateStr || "") >= todayStr) || sessions[0] || null;
+    const upcoming = sessions.find((s) => (s.dateStr || "") >= todayStr) || null;
+    const nextSession = upcoming || sessions[sessions.length - 1] || null;
+    const isNextSessionPast = Boolean(nextSession && !upcoming);
 
     const matchedFolder =
       folders.find((f) => matchesCourse(f.name, activeCourse)) || null;
@@ -226,6 +227,7 @@ export default function CourseHubView({
     return {
       sessions,
       nextSession,
+      isNextSessionPast,
       matchedFolder,
       coursePages,
       courseBooks,
@@ -356,7 +358,7 @@ export default function CourseHubView({
         </div>
 
         {/* Scrollbar-free Platinum Course Pill Dock */}
-        <div className="flex items-center gap-2 overflow-x-auto pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] [-webkit-mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)]">
+        <div className="flex items-center gap-2 overflow-x-auto pr-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-88px),transparent)] [-webkit-mask-image:linear-gradient(to_right,black_calc(100%-88px),transparent)]">
           {courseList.map((courseName) => {
             const isSelected = courseName === activeCourse;
             const cTheme = getThemeForCourse(courseName);
@@ -458,6 +460,9 @@ export default function CourseHubView({
                   </span>
                   <span className="text-xs tabular-nums text-zinc-400">
                     {courseData.nextSession.dateStr}
+                    {courseData.isNextSessionPast && (
+                      <span className="ml-1.5 text-[10px] text-zinc-500 font-medium">(Last)</span>
+                    )}
                   </span>
                 </div>
                 <div className="text-sm font-semibold text-white">
@@ -643,7 +648,7 @@ export default function CourseHubView({
               <button
                 type="button"
                 onClick={() => onNavigateTab("grades")}
-                className="text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="ml-1.5 text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 Grades
               </button>
