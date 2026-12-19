@@ -348,7 +348,7 @@ export default function CourseHubView({
         </div>
 
         {/* Scrollbar-free Platinum Course Pill Dock */}
-        <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-2 overflow-x-auto pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] [-webkit-mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)]">
           {courseList.map((courseName) => {
             const isSelected = courseName === activeCourse;
             const cTheme = getThemeForCourse(courseName);
