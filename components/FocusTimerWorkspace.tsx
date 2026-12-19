@@ -71,7 +71,7 @@ export default function FocusTimerWorkspace({
   const totalSessionsCount = studySessions.length;
 
   return (
-    <div className="max-w-4xl w-full mx-auto py-2 space-y-6 select-none motion-view-enter">
+    <div className="w-full py-2 space-y-6 select-none motion-view-enter">
       {/* Workspace Header */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">

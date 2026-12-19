@@ -107,7 +107,7 @@ export default function TodosView({
   );
 
   return (
-    <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none motion-view-enter">
+    <div className="space-y-6 w-full pb-16 select-none motion-view-enter">
       {/* Workspace Header */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">

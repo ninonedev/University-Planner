@@ -403,7 +403,7 @@ export default function PlannerView({
   );
 
   return (
-    <div className="pt-1 w-full max-w-6xl mx-auto pb-28 select-none animate-in fade-in duration-200">
+    <div className="pt-1 w-full pb-28 select-none animate-in fade-in duration-200">
       {/* Morning Today Briefing Strip */}
       <div
         aria-hidden={briefingDismissed}

@@ -249,7 +249,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
   const totalMinutesNum = currentStats.courseBreakdown.reduce((acc, c) => acc + c.minutes, 0);
 
   return (
-    <div className="space-y-6 w-full max-w-6xl mx-auto pb-12 select-none motion-view-enter">
+    <div className="space-y-6 w-full pb-12 select-none motion-view-enter">
       {/* Top Header & Range Filters */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">

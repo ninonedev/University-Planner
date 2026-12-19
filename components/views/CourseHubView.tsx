@@ -302,7 +302,7 @@ export default function CourseHubView({
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-5 pb-16 animate-in fade-in duration-150 select-none">
+    <div className="w-full space-y-5 pb-16 animate-in fade-in duration-150 select-none">
       {/* Clean Borderless Header + Course Selector Strip */}
       <div className="space-y-3.5 px-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
