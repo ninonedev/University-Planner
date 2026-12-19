@@ -541,7 +541,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
           <ConsistencyMatrix studySessions={studySessions} calibration={calibration} />
         </div>
 
-        <div className="apple-liquid-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
+        <div className="apple-liquid-panel p-6 rounded-2xl flex flex-col space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white">Exam Readiness Index</h3>

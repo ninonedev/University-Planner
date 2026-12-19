@@ -4517,7 +4517,7 @@ Active Content: ${activePage?.markdown || "None"}`;
           <div className={`w-full flex-1 min-h-0 flex flex-col ${
             (activeTab === "notes" || activeTab === "timetable" || activeTab === "coursebooks")
               ? "overflow-hidden max-w-none px-4"
-              : "overflow-y-auto max-w-6xl mx-auto px-2 md:px-4 py-2"
+              : "overflow-y-auto w-full px-3 md:px-5 py-2"
           }`}>
 
             {/* UNIFIED COURSE HUB */}
