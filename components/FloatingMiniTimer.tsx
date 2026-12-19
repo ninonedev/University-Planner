@@ -106,7 +106,7 @@ export default function FloatingMiniTimer({
       {isOpen && (
         <div
           style={{ transformOrigin: "top left" }}
-          className="absolute top-full left-0 mt-2 w-60 rounded-2xl apple-liquid-panel border border-white/15 p-3 shadow-[0_20px_54px_rgba(0,0,0,0.88)] z-[160] motion-pop-origin overflow-hidden"
+          className="absolute top-full left-0 mt-2 w-60 rounded-2xl apple-liquid-panel border border-white/[0.08] p-3 shadow-[0_20px_54px_rgba(0,0,0,0.88)] z-[160] motion-pop-origin overflow-hidden"
         >
           <div
             className={`pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent ${

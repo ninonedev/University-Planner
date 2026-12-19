@@ -720,7 +720,7 @@ export default function TimetableView({
                   />
                   <div
                     style={{ transformOrigin: "top right" }}
-                    className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel border border-white/15 p-3.5 z-[100] shadow-[0_24px_60px_rgba(0,0,0,0.88)] motion-pop-origin"
+                    className="absolute right-0 mt-2 w-96 rounded-2xl apple-liquid-panel border border-white/[0.08] p-3.5 z-[100] shadow-[0_24px_60px_rgba(0,0,0,0.88)] motion-pop-origin"
                   >
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
                       <div>
@@ -779,7 +779,7 @@ export default function TimetableView({
                           {isGapCourseMenuOpen && (
                             <div
                               style={{ transformOrigin: "top center" }}
-                              className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-[110] space-y-1 max-h-56 overflow-y-auto custom-scrollbar motion-pop-origin"
+                              className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-[110] space-y-1 max-h-56 overflow-y-auto custom-scrollbar motion-pop-origin"
                             >
                               <button
                                 type="button"
@@ -967,7 +967,7 @@ export default function TimetableView({
               type="button"
               onClick={() => setIsCalendarMenuOpen(!isCalendarMenuOpen)}
               className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium transition cursor-pointer active:scale-95 ${
-                isCalendarMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                isCalendarMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
               }`}
               title="Calendar sync & export options"
             >
@@ -988,7 +988,7 @@ export default function TimetableView({
                 />
                 <div
                   style={{ transformOrigin: "top right" }}
-                  className="absolute right-0 mt-2 w-68 rounded-2xl apple-liquid-panel border border-white/15 p-2 z-[100] space-y-1 shadow-[0_24px_60px_rgba(0,0,0,0.85)] motion-pop-origin"
+                  className="absolute right-0 mt-2 w-68 rounded-2xl apple-liquid-panel border border-white/[0.08] p-2 z-[100] space-y-1 shadow-[0_24px_60px_rgba(0,0,0,0.85)] motion-pop-origin"
                 >
                   <button
                     type="button"
@@ -1037,11 +1037,11 @@ export default function TimetableView({
 
       {/* Live In-Progress / Up Next Glass Banner */}
       {liveStatus && (
-        <div className="p-3.5 rounded-3xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg relative z-10">
+        <div className="p-3.5 rounded-2xl apple-liquid-panel flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg relative z-10">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="p-2 rounded-2xl border border-white/12 bg-white/[0.06] text-zinc-200 flex items-center justify-center shrink-0">
               {liveStatus.type === "active" ? (
-                <Radio className="w-4 h-4 animate-pulse text-sky-300" />
+                <Radio className="w-4 h-4 text-sky-300" />
               ) : (
                 <Clock className="w-4 h-4 text-zinc-300" />
               )}
@@ -1108,7 +1108,7 @@ export default function TimetableView({
       )}
 
       {/* Main Glass Workspace Frame */}
-      <div className="flex-1 flex flex-col min-h-[620px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10 shadow-2xl">
+      <div className="flex-1 flex flex-col min-h-[620px] apple-liquid-panel rounded-2xl overflow-hidden p-4 relative z-10 shadow-lg">
         <div className="min-w-[980px] flex flex-col flex-1 min-h-0">
           {/* Pinned Day Headers */}
           <div
@@ -1357,7 +1357,7 @@ export default function TimetableView({
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="apple-liquid-panel border border-white/15 rounded-3xl max-w-md text-white w-full p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin select-none"
+                  className="apple-liquid-panel border border-white/[0.08] rounded-2xl max-w-md text-white w-full p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin select-none"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <span className="text-xs font-bold tracking-wider text-zinc-400 uppercase tabular-nums">
@@ -1561,7 +1561,7 @@ export default function TimetableView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="apple-liquid-panel border border-white/15 rounded-3xl w-full max-w-md p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
+              className="apple-liquid-panel border border-white/[0.08] rounded-2xl w-full max-w-md p-6 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <h3 className="text-base font-bold text-white">Add Class Session</h3>
@@ -1615,7 +1615,7 @@ export default function TimetableView({
                     {isSessionTypeMenuOpen && (
                       <div
                         style={{ transformOrigin: "top left" }}
-                        className="absolute left-0 top-full mt-1.5 w-68 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1 motion-pop-origin"
+                        className="absolute left-0 top-full mt-1.5 w-68 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1 motion-pop-origin"
                       >
                         {SESSION_TYPE_OPTIONS.map((opt) => {
                           const selected = newSessionForm.courseType === opt.value;
@@ -1750,7 +1750,7 @@ export default function TimetableView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md apple-liquid-panel border border-white/15 rounded-3xl shadow-[0_24px_64px_rgba(0,0,0,0.88)] p-6 space-y-4 motion-pop-origin"
+              className="w-full max-w-md apple-liquid-panel border border-white/[0.08] rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.88)] p-6 space-y-4 motion-pop-origin"
             >
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
@@ -1807,7 +1807,7 @@ export default function TimetableView({
                   {isExportLocMenuOpen && (
                     <div
                       style={{ transformOrigin: "top center" }}
-                      className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1 motion-pop-origin"
+                      className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1 motion-pop-origin"
                     >
                       {EXPORT_LOCATION_OPTIONS.map((opt) => {
                         const selected = exportLocation === opt.value;

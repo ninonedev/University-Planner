@@ -403,7 +403,7 @@ export default function SpotlightCommandPalette({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{ transformOrigin: "top center" }}
-        className="relative w-full max-w-2xl apple-liquid-panel rounded-3xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)] border border-white/15 flex flex-col max-h-[78vh] motion-pop-origin"
+        className="relative w-full max-w-2xl apple-liquid-panel rounded-2xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)] border border-white/[0.08] flex flex-col max-h-[78vh] motion-pop-origin"
       >
         {/* Specular Top Edge Rim + Faint Cerulean Ambient Bloom */}
         <div className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent z-20" />

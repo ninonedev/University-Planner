@@ -303,7 +303,7 @@ export default function PomodoroEngine({
   return (
     <>
       {chainPrompt && (
-        <div className="fixed bottom-6 right-6 z-[950] max-w-sm apple-liquid-panel rounded-2xl p-4 border border-white/15 shadow-2xl space-y-3 animate-in fade-in duration-150">
+        <div className="fixed bottom-6 right-6 z-[950] max-w-sm apple-liquid-panel rounded-2xl p-4 border border-white/[0.08] shadow-lg space-y-3 animate-in fade-in duration-150">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="text-[10px] tabular-nums uppercase tracking-wider text-emerald-300">
@@ -336,7 +336,7 @@ export default function PomodoroEngine({
               savePomodoroState(true, focusMins * 60, "focus", targetCourse);
               setChainPrompt(null);
             }}
-            className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/[0.12] text-xs font-semibold transition cursor-pointer"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span className="truncate">
@@ -348,7 +348,7 @@ export default function PomodoroEngine({
 
       {reflectionPrompt && (
         <div
-          className={`fixed ${chainPrompt ? "bottom-44" : "bottom-6"} right-6 z-[950] w-80 apple-liquid-panel rounded-2xl p-4 border border-white/15 shadow-2xl space-y-3 animate-in fade-in duration-150`}
+          className={`fixed ${chainPrompt ? "bottom-44" : "bottom-6"} right-6 z-[950] w-80 apple-liquid-panel rounded-2xl p-4 border border-white/[0.08] shadow-lg space-y-3 animate-in fade-in duration-150`}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -425,7 +425,7 @@ export default function PomodoroEngine({
               <button
                 type="submit"
                 disabled={!reflectionText.trim()}
-                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 text-zinc-100 border border-white/20 text-xs font-semibold transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 text-zinc-100 border border-white/[0.10] text-xs font-semibold transition cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Save Reflection Note</span>

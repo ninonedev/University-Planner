@@ -202,7 +202,7 @@ export default function NotesHeaderActions({
               transformOrigin: "top left",
               zIndex: 99999,
             }}
-            className="w-64 apple-liquid-panel motion-pop-origin border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 space-y-1"
+            className="w-64 apple-liquid-panel motion-pop-origin border border-white/[0.08] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 space-y-1"
           >
             <button
               type="button"
@@ -281,7 +281,7 @@ export default function NotesHeaderActions({
                 transformOrigin: "top left",
                 zIndex: 99999,
               }}
-              className="w-60 apple-liquid-panel motion-pop-origin border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 space-y-1"
+              className="w-60 apple-liquid-panel motion-pop-origin border border-white/[0.08] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 space-y-1"
             >
               <button
                 type="button"

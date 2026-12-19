@@ -87,7 +87,7 @@ export default function FocusTimerWorkspace({
       {/* Main Grid: Centered Timer + Companion Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Pomodoro Core Engine */}
-        <div className="lg-tilt-card apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-3xl relative z-20 shadow-2xl">
+        <div className=" apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-2xl relative z-20 shadow-lg">
           <div className="w-full relative">
             <PomodoroTimer
               courses={courses}
@@ -109,7 +109,7 @@ export default function FocusTimerWorkspace({
         {/* Right Column: Focus Insights & Session Log */}
         <div className="lg:col-span-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="lg-tilt-card apple-liquid-glass p-4 rounded-3xl">
+            <div className=" apple-liquid-glass p-4 rounded-2xl">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 tabular-nums block">
                 Today's Blocks
               </span>
@@ -117,7 +117,7 @@ export default function FocusTimerWorkspace({
                 {todaySessions.length}
               </span>
             </div>
-            <div className="lg-tilt-card apple-liquid-glass p-4 rounded-3xl">
+            <div className=" apple-liquid-glass p-4 rounded-2xl">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 tabular-nums block">
                 Total Logged
               </span>
@@ -127,7 +127,7 @@ export default function FocusTimerWorkspace({
             </div>
           </div>
 
-          <div className="lg-tilt-card apple-liquid-glass p-5 rounded-3xl space-y-3.5 shadow-xl">
+          <div className=" apple-liquid-glass p-5 rounded-2xl space-y-3.5">
             <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
               <span className="text-xs font-bold text-white flex items-center gap-2">
                 <History className="w-3.5 h-3.5 text-zinc-300" /> Recent Sessions
@@ -137,7 +137,7 @@ export default function FocusTimerWorkspace({
 
             <div className="max-h-52 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
               {studySessions.length === 0 ? (
-                <div className="lg-tilt-card text-[11px] text-zinc-400 py-6 text-center apple-liquid-glass rounded-2xl">
+                <div className=" text-[11px] text-zinc-400 py-6 text-center apple-liquid-glass rounded-2xl">
                   No sessions recorded yet today. Complete a focus interval to log your activity.
                 </div>
               ) : (
@@ -148,7 +148,7 @@ export default function FocusTimerWorkspace({
                   return (
                     <div
                       key={session.id}
-                      className="lg-tilt-card flex items-center justify-between gap-2 p-2.5 rounded-2xl apple-liquid-glass text-xs hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+                      className=" flex items-center justify-between gap-2 p-2.5 rounded-2xl apple-liquid-glass text-xs hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         {theme ? (

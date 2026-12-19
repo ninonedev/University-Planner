@@ -65,7 +65,7 @@ export default function ProfileCalibrationPanel({
   const pillBtn = (active: boolean) =>
     `px-2.5 py-1.5 rounded-xl text-[11px] tabular-nums transition cursor-pointer border ${
       active
-        ? "apple-liquid-glass-active text-white border-white/20 shadow-sm"
+        ? "apple-liquid-glass-active text-white border-white/[0.10] shadow-sm"
         : "bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400 hover:text-zinc-200 border-white/10"
     }`;
 
@@ -94,7 +94,7 @@ export default function ProfileCalibrationPanel({
 
       {/* Local Identity Card */}
       <div className="apple-liquid-glass p-4 rounded-2xl border border-white/10 flex flex-wrap items-center gap-4">
-        <div className="apple-liquid-glass w-14 h-14 rounded-2xl overflow-hidden bg-white/[0.08] border border-white/15 flex items-center justify-center shrink-0">
+        <div className="apple-liquid-glass w-14 h-14 rounded-2xl overflow-hidden bg-white/[0.08] border border-white/[0.08] flex items-center justify-center shrink-0">
           {avatarDataUrl ? (
             <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
           ) : (
@@ -288,7 +288,7 @@ export default function ProfileCalibrationPanel({
         <button
           type="button"
           onClick={handleSave}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 text-xs font-semibold transition cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/[0.12] text-xs font-semibold transition cursor-pointer"
         >
           <Check className="w-3.5 h-3.5" />
           <span>Save Profile &amp; Targets</span>

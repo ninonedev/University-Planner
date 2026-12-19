@@ -185,7 +185,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-3xl p-3 select-none text-[var(--text-main)] z-30 shadow-2xl will-change-[width] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg will-change-[width] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -294,7 +294,7 @@ export default function LiquidGlassSidebar({
                   </span>
 
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="px-2 py-0.5 text-[10px] tabular-nums rounded-full bg-white/[0.08] text-zinc-100 border border-white/20 shrink-0">
+                    <span className="px-2 py-0.5 text-[10px] tabular-nums rounded-full bg-white/[0.08] text-zinc-100 border border-white/[0.10] shrink-0">
                       {item.badge}
                     </span>
                   )}
@@ -384,7 +384,7 @@ export default function LiquidGlassSidebar({
                               }}
                             >
                               <div className="relative w-7 h-7 shrink-0 flex items-center">
-                                <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
+                                <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/[0.10] rounded-bl-[6px]" />
                                 {folders.length === 0 && !isExpanded && (
                                   <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[#0d0d11]" />
                                 )}
@@ -460,7 +460,7 @@ export default function LiquidGlassSidebar({
                                       }`}
                                     >
                                       <div className="relative w-5 h-6 shrink-0 flex items-center">
-                                        <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
+                                        <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/[0.10] rounded-bl-[4px]" />
                                         {isLastPage && (
                                           <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[#0d0d11]" />
                                         )}
@@ -536,7 +536,7 @@ export default function LiquidGlassSidebar({
                               }}
                             >
                               <div className="relative w-7 h-7 shrink-0 flex items-center">
-                                <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/20 rounded-bl-[6px]" />
+                                <div className="absolute left-[17px] top-0 w-3 h-3.5 border-b-[1.5px] border-l-[1.5px] border-white/[0.10] rounded-bl-[6px]" />
                                 {isLastFolder && !isExpanded && (
                                   <div className="absolute left-[17px] top-3.5 w-[2px] h-3.5 bg-[#0d0d11]" />
                                 )}
@@ -612,7 +612,7 @@ export default function LiquidGlassSidebar({
                                       className="relative flex items-center group/page cursor-pointer"
                                     >
                                       <div className="relative w-5 h-6 shrink-0 flex items-center">
-                                        <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/20 rounded-bl-[4px]" />
+                                        <div className="absolute left-[6px] top-0 w-2.5 h-3 border-b border-l border-white/[0.10] rounded-bl-[4px]" />
                                         {isLastPage && (
                                           <div className="absolute left-[6px] top-3 w-[2px] h-3 bg-[#0d0d11]" />
                                         )}

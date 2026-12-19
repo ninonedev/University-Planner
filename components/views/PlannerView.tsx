@@ -422,7 +422,7 @@ export default function PlannerView({
             style={{
               transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className={`px-4 py-3 rounded-2xl apple-liquid-panel border border-white/20 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden ${
+            className={`px-4 py-3 rounded-2xl apple-liquid-panel border border-white/[0.10] flex flex-wrap items-center justify-between gap-3 relative overflow-hidden ${
               briefingDismissed ? "-translate-y-2" : "translate-y-0"
             }`}
           >
@@ -502,7 +502,7 @@ export default function PlannerView({
       </div>
 
       {/* Top Glass Control Bar */}
-      <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl apple-liquid-panel shadow-2xl relative z-30">
+      <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl apple-liquid-panel shadow-lg relative z-30">
 
         {/* Month & Year Navigation */}
         <div className="relative flex items-center gap-2.5">
@@ -546,7 +546,7 @@ export default function PlannerView({
             </button>
 
             {openPicker === "monthYear" && (
-              <div style={{ transformOrigin: "top left" }} className="absolute left-0 mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50">
+              <div style={{ transformOrigin: "top left" }} className="absolute left-0 mt-2.5 w-72 p-3.5 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
                   <span className="text-[11px] tabular-nums uppercase tracking-wider text-zinc-400">
                     Jump to Period
@@ -642,7 +642,7 @@ export default function PlannerView({
             </button>
 
             {openPicker === "course" && (
-              <div style={{ transformOrigin: "top right" }} className="absolute right-0 mt-2.5 w-56 p-2 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 max-h-64 overflow-y-auto space-y-1">
+              <div style={{ transformOrigin: "top right" }} className="absolute right-0 mt-2.5 w-56 p-2 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 max-h-64 overflow-y-auto space-y-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -712,7 +712,7 @@ export default function PlannerView({
                 {showDoneDrawer && (
                   <div
                     style={{ transformOrigin: "top right" }}
-                    className="absolute right-0 mt-2.5 w-80 sm:w-96 p-3 rounded-3xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 space-y-2.5"
+                    className="absolute right-0 mt-2.5 w-80 sm:w-96 p-3 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 space-y-2.5"
                   >
                     <div className="flex items-center justify-between pb-2 px-1 border-b border-white/10">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
@@ -845,10 +845,10 @@ export default function PlannerView({
       {/* Floating Glass Task Creation Dock */}
       <form
         onSubmit={handleAddTask}
-        className="mb-6 relative z-20 p-3 sm:p-4 rounded-3xl apple-liquid-panel shadow-xl hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+        className="mb-6 relative z-20 p-3 sm:p-4 rounded-2xl apple-liquid-panel hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="lg-tilt-card apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
+          <div className=" apple-liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/[0.02] border border-white/5 focus-within:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
             <Plus className="w-4 h-4 text-sky-400 shrink-0" />
             <input
               type="text"
@@ -883,7 +883,7 @@ export default function PlannerView({
             {newCourseDropdownOpen && (
               <div
                 style={{ transformOrigin: "top left" }}
-                className="absolute left-0 mt-2.5 w-64 p-2 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 max-h-64 overflow-y-auto space-y-1"
+                className="absolute left-0 mt-2.5 w-64 p-2 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 max-h-64 overflow-y-auto space-y-1"
               >
                 <button
                   type="button"
@@ -960,7 +960,7 @@ export default function PlannerView({
             </button>
 
             {openPicker === "taskDate" && (
-              <div style={{ transformOrigin: "top right" }} className="absolute left-0 md:right-0 md:left-auto mt-2.5 w-72 p-3.5 rounded-3xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50">
+              <div style={{ transformOrigin: "top right" }} className="absolute left-0 md:right-0 md:left-auto mt-2.5 w-72 p-3.5 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50">
                 {/* Calendar Header */}
                 <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
                   <button
@@ -1121,7 +1121,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 1: MONTH CALENDAR GRID */}
       {plannerLayout === "month" && (
-        <div className="rounded-3xl apple-liquid-panel shadow-xl overflow-hidden p-4 sm:p-5">
+        <div className="rounded-2xl apple-liquid-panel overflow-hidden p-4 sm:p-5">
           <div className="grid grid-cols-7 gap-2 pb-3 mb-2 border-b border-white/10 text-center">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
               <span key={dayName} className="text-[11px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
@@ -1313,7 +1313,7 @@ export default function PlannerView({
                           onClick={() => toggleTask(task.id)}
                           className={`p-4 rounded-2xl border transition-[transform,border-color,background-color] duration-150 cursor-pointer active:scale-[0.99] group ${
                             draggedPlannerTaskId === task.id
-                              ? "opacity-45 scale-[0.98] border-white/20"
+                              ? "opacity-45 scale-[0.98] border-white/[0.10]"
                               : task.done
                               ? "bg-black/25 border-white/[0.03] opacity-50"
                               : "apple-liquid-glass"
@@ -1416,7 +1416,7 @@ export default function PlannerView({
 
       {/* VIEW MODE 3: STRUCTURED LIST */}
       {plannerLayout === "list" && (
-        <div className="p-6 rounded-3xl apple-liquid-panel shadow-xl space-y-3 relative overflow-visible">
+        <div className="p-6 rounded-2xl apple-liquid-panel space-y-3 relative overflow-visible">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <List className="w-4 h-4 text-sky-400" />
@@ -1518,7 +1518,7 @@ export default function PlannerView({
                         {isPickerOpen && (
                           <div
                             ref={pickerRef}
-                            className="apple-liquid-glass absolute right-0 bottom-full mb-2 w-80 p-3 rounded-2xl border border-white/15 backdrop-blur-2xl shadow-2xl z-50 space-y-2.5 motion-pop-origin"
+                            className="apple-liquid-glass absolute right-0 bottom-full mb-2 w-80 p-3 rounded-2xl border border-white/[0.08] backdrop-blur-2xl shadow-lg z-50 space-y-2.5 motion-pop-origin"
                           >
                             <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                               <span className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -1598,7 +1598,7 @@ export default function PlannerView({
                                         onClick={() => togglePinNote(task.id, page.id)}
                                         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                           isPinned
-                                            ? "bg-white/[0.08] border-white/20 text-zinc-100"
+                                            ? "bg-white/[0.08] border-white/[0.10] text-zinc-100"
                                             : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                         }`}
                                       >
@@ -1637,7 +1637,7 @@ export default function PlannerView({
                                       onClick={() => togglePinBook(task.id, book.id)}
                                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                         isPinned
-                                          ? "bg-white/[0.08] border-white/20 text-zinc-100"
+                                          ? "bg-white/[0.08] border-white/[0.10] text-zinc-100"
                                           : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                       }`}
                                     >

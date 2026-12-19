@@ -230,7 +230,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
         {layoutMode !== "notes-only" && (
           <div
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
-            className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-white/10 apple-liquid-panel shadow-2xl"
+            className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-white/10 apple-liquid-panel shadow-lg"
           >
             <PdfViewer key={noteId || "default"} noteId={noteId} onClose={() => handleModeChange("notes-only")} />
           </div>

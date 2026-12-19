@@ -294,11 +294,11 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
 
   return (
     <div className="fixed inset-0 z-[1050] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-      <div className="apple-liquid-panel rounded-3xl w-full max-w-2xl border border-white/15 shadow-2xl overflow-hidden flex flex-col">
+      <div className="apple-liquid-panel rounded-2xl w-full max-w-2xl border border-white/[0.08] shadow-lg overflow-hidden flex flex-col">
         {/* Top Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.06] border border-white/15 shrink-0">
+            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.08] shrink-0">
               {step.icon}
             </div>
             <div className="min-w-0">
@@ -411,7 +411,7 @@ export default function AppTutorialModal({ isOpen, onClose }: AppTutorialModalPr
               <button
                 type="button"
                 onClick={() => setStepIndex((prev) => Math.min(TUTORIAL_STEPS.length - 1, prev + 1))}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-indigo-500/35 border border-white/20 text-xs font-semibold text-indigo-100 transition cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-indigo-500/35 border border-white/[0.10] text-xs font-semibold text-indigo-100 transition cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="w-3.5 h-3.5" />

@@ -123,7 +123,7 @@ export default function NotesImportDropdown({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-1 w-44 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xl py-1 z-50 text-xs backdrop-blur-md">
+        <div className="absolute right-0 mt-1 w-44 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] py-1 z-50 text-xs backdrop-blur-md">
           <button
             type="button"
             onClick={() => triggerPicker(".md,.txt")}

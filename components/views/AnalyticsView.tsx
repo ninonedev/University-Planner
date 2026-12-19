@@ -56,11 +56,11 @@ interface AnalyticsViewProps {
 }
 
 const COURSE_PALETTE = [
-  { bar: "from-indigo-500 to-cyan-400", text: "text-zinc-300", badge: "bg-white/[0.08] border-white/20" },
+  { bar: "from-indigo-500 to-cyan-400", text: "text-zinc-300", badge: "bg-white/[0.08] border-white/[0.10]" },
   { bar: "from-emerald-500 to-teal-400", text: "text-emerald-400", badge: "bg-emerald-500/10 border-emerald-400/30" },
   { bar: "from-amber-500 to-orange-400", text: "text-amber-400", badge: "bg-amber-500/10 border-amber-400/30" },
   { bar: "from-rose-500 to-pink-500", text: "text-rose-400", badge: "bg-rose-500/10 border-rose-400/30" },
-  { bar: "from-purple-500 to-indigo-500", text: "text-zinc-200", badge: "bg-white/[0.08] border-white/15" },
+  { bar: "from-purple-500 to-indigo-500", text: "text-zinc-200", badge: "bg-white/[0.08] border-white/[0.08]" },
   { bar: "from-sky-500 to-blue-600", text: "text-sky-400", badge: "bg-sky-500/10 border-sky-400/30" },
 ];
 
@@ -303,7 +303,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          className=" apple-liquid-glass relative p-5 rounded-2xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-sky-500/10 rounded-full blur-2xl group-hover:bg-sky-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider tabular-nums text-[10px]">Study Time</span>
@@ -326,7 +326,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          className=" apple-liquid-glass relative p-5 rounded-2xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider tabular-nums text-[10px]">Pomodoro Blocks</span>
@@ -347,7 +347,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          className=" apple-liquid-glass relative p-5 rounded-2xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider tabular-nums text-[10px]">Study Streak</span>
@@ -374,7 +374,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card apple-liquid-glass relative p-5 rounded-3xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
+          className=" apple-liquid-glass relative p-5 rounded-2xl hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 group overflow-hidden">
           <div className="absolute top-0 right-0 w-28 h-28 bg-sky-500/[0.08] rounded-full blur-2xl group-hover:bg-sky-500/15 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
             <span className="uppercase tracking-wider tabular-nums text-[10px]">Average Session</span>
@@ -398,7 +398,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
       {/* Middle Row: 7-Day Rhythm Visualizer & Course Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: 7-Day Rhythm Visualizer */}
-        <div className="apple-liquid-panel lg:col-span-5 p-6 rounded-3xl flex flex-col justify-between shadow-xl">
+        <div className="apple-liquid-panel lg:col-span-5 p-6 rounded-2xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -448,7 +448,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {/* Right Column: Course Distribution Breakdown */}
-        <div className="apple-liquid-panel lg:col-span-7 p-6 rounded-3xl flex flex-col justify-between shadow-xl">
+        <div className="apple-liquid-panel lg:col-span-7 p-6 rounded-2xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -466,7 +466,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
 
           <div className="mt-5 space-y-4">
             {currentStats.courseBreakdown.length === 0 ? (
-              <div className="lg-tilt-card text-center py-10 px-4 rounded-2xl apple-liquid-glass">
+              <div className=" text-center py-10 px-4 rounded-2xl apple-liquid-glass">
                 <Sparkles className="w-6 h-6 text-zinc-300/60 mx-auto mb-2" />
                 <p className="text-xs text-zinc-400">No focus sprints recorded for this duration.</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -531,7 +531,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
           <ConsistencyMatrix studySessions={studySessions} calibration={calibration} />
         </div>
 
-        <div className="apple-liquid-panel p-6 rounded-3xl shadow-xl flex flex-col justify-between space-y-4">
+        <div className="apple-liquid-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white">Exam Readiness Index</h3>
@@ -542,7 +542,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
           </div>
 
           {examReadinessIndex.length === 0 ? (
-            <div className="lg-tilt-card flex-1 flex items-center justify-center text-center py-6 px-3 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
+            <div className=" flex-1 flex items-center justify-center text-center py-6 px-3 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
               No upcoming exams scheduled. Add exams in Exams &amp; Grades to track live readiness.
             </div>
           ) : (
@@ -557,7 +557,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
                 return (
                   <div
                     key={item.id}
-                    className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl space-y-2 border border-white/10"
+                    className=" apple-liquid-glass p-3.5 rounded-2xl space-y-2 border border-white/10"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-white truncate" title={item.title}>
@@ -586,7 +586,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
       </div>
 
       {/* Bottom Section: Recent Logged Sessions */}
-      <div className="apple-liquid-panel p-6 rounded-3xl shadow-xl">
+      <div className="apple-liquid-panel p-6 rounded-2xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -598,7 +598,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
         </div>
 
         {studySessions.length === 0 ? (
-          <div className="lg-tilt-card text-center py-6 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
+          <div className=" text-center py-6 text-xs text-zinc-500 apple-liquid-glass rounded-2xl">
             Sessions completed in Focus Timer automatically record here with timestamp, course, and duration.
           </div>
         ) : (
@@ -606,7 +606,7 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
             {studySessions.slice(0, 8).map((session, i) => (
               <div
                 key={session.id || i}
-                className="lg-tilt-card apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+                className=" apple-liquid-glass p-3.5 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] tabular-nums text-zinc-400">{session.date}</span>

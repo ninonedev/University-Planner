@@ -46,7 +46,7 @@ const BlockNoteEditor = dynamic(() => import("@/components/Editor"), {
 });
 
 export const COLOR_SWATCHES = [
-  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-zinc-300", border: "border-white/20" },
+  { name: "indigo", label: "Indigo", bg: "bg-indigo-500", text: "text-zinc-300", border: "border-white/[0.10]" },
   { name: "violet", label: "Violet", bg: "bg-violet-500", text: "text-violet-400", border: "border-violet-500/50" },
   { name: "rose", label: "Rose", bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500/50" },
   { name: "amber", label: "Amber", bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500/50" },
@@ -494,7 +494,7 @@ export default function NotesView({
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3 select-none">
       {/* Top Header Card */}
-      <header className="lg-tilt-card p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
+      <header className=" p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
           <span className="text-[10px] tabular-nums font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
           <span className="text-xs text-white/20 shrink-0">/</span>
@@ -596,7 +596,7 @@ export default function NotesView({
                       setAiMenuOpen(false);
                     }}
                     className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      folderMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      folderMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Assign Folder"
                   >
@@ -614,7 +614,7 @@ export default function NotesView({
                   {folderMenuOpen && (
                     <div
                       style={{ transformOrigin: "top left" }}
-                      className="absolute left-0 top-full mt-2 w-68 p-2 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 motion-pop-origin space-y-1"
+                      className="absolute left-0 top-full mt-2 w-68 p-2 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 motion-pop-origin space-y-1"
                     >
                       <div className="px-2 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                         Move to Folder
@@ -687,7 +687,7 @@ export default function NotesView({
                       setAiMenuOpen(false);
                     }}
                     className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      colorMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      colorMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Change Note Color"
                   >
@@ -701,7 +701,7 @@ export default function NotesView({
                       <div className="fixed inset-0 z-40" onClick={() => setColorMenuOpen(false)} />
                       <div
                         style={{ transformOrigin: "top left" }}
-                        className="absolute left-0 top-full mt-2 w-60 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2.5 z-50 motion-pop-origin"
+                        className="absolute left-0 top-full mt-2 w-60 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2.5 z-50 motion-pop-origin"
                       >
                         <div className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold px-1.5 mb-2">
                           Accent Color
@@ -745,7 +745,7 @@ export default function NotesView({
                       setAiMenuOpen(false);
                     }}
                     className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      courseMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      courseMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                     title="Link Course / Task"
                   >
@@ -767,7 +767,7 @@ export default function NotesView({
                   {courseMenuOpen && (
                     <div
                       style={{ transformOrigin: "top left" }}
-                      className="absolute left-0 top-full mt-2 w-72 p-2 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 motion-pop-origin space-y-1"
+                      className="absolute left-0 top-full mt-2 w-72 p-2 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50 motion-pop-origin space-y-1"
                     >
                       <div className="px-2 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                         Link to Course / Task
@@ -841,7 +841,7 @@ export default function NotesView({
                       setAiMenuOpen(false);
                     }}
                     className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      templateMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      templateMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                   >
                     <FileText className={`w-3.5 h-3.5 shrink-0 transition-colors ${templateMenuOpen ? "text-sky-300" : "text-zinc-300"}`} />
@@ -854,7 +854,7 @@ export default function NotesView({
                       <div className="fixed inset-0 z-40" onClick={() => setTemplateMenuOpen(false)} />
                       <div
                         style={{ transformOrigin: "top left" }}
-                        className="absolute left-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
+                        className="absolute left-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
                       >
                         {TEMPLATES.map((tmpl) => {
                           const Icon = tmpl.icon;
@@ -899,7 +899,7 @@ export default function NotesView({
                       setTemplateMenuOpen(false);
                     }}
                     className={`h-7 inline-flex items-center gap-1.5 px-2.5 rounded-xl apple-liquid-pill text-xs transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                      aiMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                      aiMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
                     }`}
                   >
                     <BookOpen className={`w-3.5 h-3.5 shrink-0 transition-colors ${aiMenuOpen ? "text-sky-300" : "text-zinc-300"}`} />
@@ -910,7 +910,7 @@ export default function NotesView({
                   {aiMenuOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setAiMenuOpen(false)} />
-                      <div style={{ transformOrigin: "top left" }} className="absolute left-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin">
+                      <div style={{ transformOrigin: "top left" }} className="absolute left-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin">
                         <button
                           type="button"
                           onClick={() => {
@@ -1022,7 +1022,7 @@ export default function NotesView({
 
         {/* Collapsible Utility Sidebar (Outline & Attachments) */}
         {rightPanelOpen && (
-          <aside className="w-72 shrink-0 flex flex-col border border-white/10 rounded-2xl apple-liquid-panel p-3 overflow-hidden shadow-xl motion-pop-origin">
+          <aside className="w-72 shrink-0 flex flex-col border border-white/10 rounded-2xl apple-liquid-panel p-3 overflow-hidden motion-pop-origin">
             {/* Tabs */}
             <div className="pb-3 border-b border-white/10">
               <div
@@ -1093,7 +1093,7 @@ export default function NotesView({
                   <span className="text-[10px] tabular-nums tracking-wider text-zinc-400 uppercase px-1 font-bold">Linked Academic Material</span>
 
                   {linkedTask ? (
-                    <div className="lg-tilt-card apple-liquid-glass p-3 rounded-2xl border border-white/12 bg-white/[0.06] space-y-1">
+                    <div className=" apple-liquid-glass p-3 rounded-2xl border border-white/12 bg-white/[0.06] space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{linkedTask.course || "Linked Task"}</span>
@@ -1115,7 +1115,7 @@ export default function NotesView({
                       {linkedBooks.map((book) => (
                         <div
                           key={book.id}
-                          className="lg-tilt-card apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-white/20 transition flex items-center justify-between gap-2 group"
+                          className=" apple-liquid-glass p-2.5 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-white/20 transition flex items-center justify-between gap-2 group"
                         >
                           <button
                             type="button"
@@ -1179,7 +1179,7 @@ export default function NotesView({
                     className={`p-4 rounded-2xl border border-dashed text-center text-xs transition cursor-pointer ${
                       isResourcePdfDragging
                         ? "border-sky-400/50 bg-sky-500/15 text-sky-200 font-semibold"
-                        : "border-white/15 hover:border-white/20 hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                        : "border-white/[0.08] hover:border-white/20 hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
                     <input
@@ -1369,7 +1369,7 @@ export default function NotesView({
       {/* Version History Modal */}
       {showHistoryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="apple-liquid-panel rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh]">
+          <div className="apple-liquid-panel rounded-2xl shadow-lg w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh]">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4 text-zinc-300" />
@@ -1393,7 +1393,7 @@ export default function NotesView({
                 vaultSnapshots.slice().reverse().map((snap, idx) => (
                   <div
                     key={idx}
-                    className="lg-tilt-card flex items-center justify-between p-3 rounded-2xl border border-white/5 apple-liquid-glass transition"
+                    className=" flex items-center justify-between p-3 rounded-2xl border border-white/5 apple-liquid-glass transition"
                   >
                     <div>
                       <div className="text-xs font-semibold text-white">
@@ -1413,7 +1413,7 @@ export default function NotesView({
                     <button
                       type="button"
                       onClick={() => restoreSnapshot(snap)}
-                      className="px-3 py-1 text-xs font-semibold rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/25 transition cursor-pointer active:scale-95 shadow-sm"
+                      className="px-3 py-1 text-xs font-semibold rounded-xl apple-liquid-glass-active hover:bg-white/[0.15] text-white border border-white/[0.12] transition cursor-pointer active:scale-95 shadow-sm"
                     >
                       Restore
                     </button>

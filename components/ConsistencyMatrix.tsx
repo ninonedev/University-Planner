@@ -16,8 +16,8 @@ interface ConsistencyMatrixProps {
 
 const TIER_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: "bg-white/[0.03] border-white/[0.06]",
-  1: "bg-white/[0.08] border-white/20",
-  2: "bg-indigo-500/45 border-white/20",
+  1: "bg-white/[0.08] border-white/[0.10]",
+  2: "bg-indigo-500/45 border-white/[0.10]",
   3: "bg-emerald-500/45 border-emerald-400/40",
   4: "bg-emerald-400/75 border-emerald-300/60 shadow-[0_0_8px_rgba(52,211,153,0.3)]",
 };
@@ -47,7 +47,7 @@ export default function ConsistencyMatrix({
   );
 
   return (
-    <div className="apple-liquid-panel p-6 rounded-3xl shadow-xl space-y-4">
+    <div className="apple-liquid-panel p-6 rounded-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-white flex items-center gap-2">

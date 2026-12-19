@@ -127,7 +127,7 @@ export default function TodosView({
       {/* Floating Glass Input Dock */}
       <form
         onSubmit={handleAddQuickTodo}
-        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 shadow-xl"
+        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
       >
         <div className="flex items-center gap-2">
           <div className="pl-3 text-zinc-500 group-focus-within:text-sky-400 transition-colors">
@@ -315,7 +315,7 @@ export default function TodosView({
                         <div
                           ref={pickerRef}
                           style={{ transformOrigin: "top right" }}
-                          className="absolute right-0 top-full mt-2 w-72 p-3.5 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 motion-pop-origin space-y-2.5"
+                          className="absolute right-0 top-full mt-2 w-72 p-3.5 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 motion-pop-origin space-y-2.5"
                         >
                           <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                             <span className="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -360,7 +360,7 @@ export default function TodosView({
                                     onClick={() => onTogglePinNote?.(todo.id, page.id)}
                                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left text-xs transition cursor-pointer border ${
                                       isPinned
-                                        ? "bg-white/[0.08] border-white/20 text-zinc-100"
+                                        ? "bg-white/[0.08] border-white/[0.10] text-zinc-100"
                                         : "bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-zinc-300 hover:text-white"
                                     }`}
                                   >

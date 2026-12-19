@@ -407,7 +407,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     <div
       onClickCapture={onFocusPane}
       className={`flex flex-col h-full w-full min-h-0 bg-[var(--bg-card)] border rounded-xl overflow-hidden shadow-xs transition-colors duration-150 ${
-        isActive ? "border-white/20 ring-1 ring-white/20 shadow-xl" : "border-white/10 opacity-95"
+        isActive ? "border-white/[0.10] ring-1 ring-white/20" : "border-white/10 opacity-95"
       }`}
     >
       {/* Pane Toolbar */}
@@ -438,7 +438,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
           {dropdownOpen && (
             <div
               style={{ transformOrigin: "top left" }}
-              className="absolute top-full left-0 mt-2 w-72 p-1.5 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50"
+              className="absolute top-full left-0 mt-2 w-72 p-1.5 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-50"
             >
               <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-white/10 mb-1">
                 Course Documents & Sheets
@@ -806,9 +806,9 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
                 }}
                 className={`group flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg cursor-pointer border transition max-w-[170px] select-none ${
                   isPrimary
-                    ? "apple-liquid-glass-active text-white font-semibold shadow-md border-white/20"
+                    ? "apple-liquid-glass-active text-white font-semibold shadow-md border-white/[0.10]"
                     : isSecondary
-                    ? "bg-white/[0.08] border-white/20 text-amber-300 font-medium shadow-sm"
+                    ? "bg-white/[0.08] border-white/[0.10] text-amber-300 font-medium shadow-sm"
                     : "bg-white/[0.03] hover:bg-white/[0.08] border-white/5 text-zinc-400 hover:text-white"
                 }`}
                 title={tab.bookName || "Untitled"}
@@ -846,7 +846,7 @@ export default function PdfViewer({ onClose, noteId }: { onClose?: () => void; n
             onClick={toggleSplitView}
             className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition ${
               secondaryTabId
-                ? "apple-liquid-glass-active text-white shadow-md border-white/20"
+                ? "apple-liquid-glass-active text-white shadow-md border-white/[0.10]"
                 : "apple-liquid-pill text-zinc-400 hover:text-white border-white/10"
             }`}
             title="Toggle Dual Document Split (View 2 PDFs simultaneously)"

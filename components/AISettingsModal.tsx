@@ -92,7 +92,7 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
       <div 
-        className="w-full max-w-md apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_64px_rgba(0,0,0,0.85)] p-6 space-y-5 text-white"
+        className="w-full max-w-md apple-liquid-panel bg-[#0d1017]/95 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.85)] p-6 space-y-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-color)]/60 pb-3">

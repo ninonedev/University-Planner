@@ -98,7 +98,7 @@ export default function UpdateBadge() {
         title={"Uni Planner v" + update.version + " is available (current: v" + currentVersion + ")"}
         className="apple-liquid-glass px-3 py-1.5 rounded-2xl text-xs font-medium text-emerald-300 border border-emerald-400/30 hover:border-emerald-300/60 hover:scale-[1.02] active:scale-[0.98] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex items-center gap-2 shadow-lg"
       >
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-emerald-400" />
         <span className=" tabular-nums">Update v{update.version}</span>
       </button>
 
@@ -108,7 +108,7 @@ export default function UpdateBadge() {
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl apple-liquid-panel p-6 shadow-2xl border border-white/15 text-white space-y-4"
+            className="w-full max-w-md rounded-2xl apple-liquid-panel p-6 shadow-lg border border-white/[0.08] text-white space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

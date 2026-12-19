@@ -142,7 +142,7 @@ export default function PomodoroTimer({
           onClick={() => setShowSettings(!showSettings)}
           className={`p-2 rounded-xl border transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer ${
             showSettings
-              ? "apple-liquid-glass-active text-white border-white/20 shadow-md"
+              ? "apple-liquid-glass-active text-white border-white/[0.10] shadow-md"
               : "apple-liquid-glass text-zinc-400 hover:text-white"
           }`}
           title="Timer Preferences"
@@ -153,7 +153,7 @@ export default function PomodoroTimer({
 
       {/* Settings Drawer */}
       {showSettings && (
-        <div className="w-full max-w-sm p-4 rounded-3xl apple-liquid-panel border border-white/15 motion-pop-origin space-y-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
+        <div className="w-full max-w-sm p-4 rounded-2xl apple-liquid-panel border border-white/[0.08] motion-pop-origin space-y-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
             <span className="text-xs font-bold text-white tracking-tight">
               Timer Intervals
@@ -232,8 +232,8 @@ export default function PomodoroTimer({
             className={`w-2 h-2 rounded-full ${
               timerRunning
                 ? timerMode === "focus"
-                  ? "bg-sky-400 animate-pulse shadow-[0_0_8px_rgba(56,189,248,0.8)]"
-                  : "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+                  ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"
+                  : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
                 : "bg-zinc-600"
             }`}
           />
@@ -248,7 +248,7 @@ export default function PomodoroTimer({
           onClick={onToggleRunning}
           className={`w-14 h-14 rounded-full flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-lg active:scale-95 ${
             timerRunning
-              ? "bg-amber-500/20 text-white border border-white/25 hover:bg-amber-500/30 shadow-amber-500/20"
+              ? "bg-amber-500/20 text-white border border-white/[0.12] hover:bg-amber-500/30 shadow-amber-500/20"
               : "bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] hover:scale-105"
           }`}
           title={timerRunning ? "Pause" : "Start"}
@@ -279,7 +279,7 @@ export default function PomodoroTimer({
           aria-haspopup="listbox"
           className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-[0.99] ${
             courseMenuOpen
-              ? "apple-liquid-glass-active text-white border-white/20"
+              ? "apple-liquid-glass-active text-white border-white/[0.10]"
               : "apple-liquid-glass text-zinc-200 hover:text-white"
           }`}
           title="Tag study session to a course"
@@ -312,7 +312,7 @@ export default function PomodoroTimer({
           <div
             role="listbox"
             style={{ transformOrigin: "top center" }}
-            className="apple-liquid-panel motion-pop-origin absolute left-0 right-0 top-full mt-2 p-1.5 rounded-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 max-h-56 overflow-y-auto custom-scrollbar space-y-1"
+            className="apple-liquid-panel motion-pop-origin absolute left-0 right-0 top-full mt-2 p-1.5 rounded-2xl border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 max-h-56 overflow-y-auto custom-scrollbar space-y-1"
           >
             {courseOptions.map((courseName) => {
               const isSelected = courseName === timerCourse;

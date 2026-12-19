@@ -269,7 +269,7 @@ export default function GradesView({
               type="button"
               onClick={() => setScaleMenuOpen((prev) => !prev)}
               className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
-                scaleMenuOpen ? "border-white/25 text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
+                scaleMenuOpen ? "border-white/[0.12] text-white bg-white/[0.08]" : "text-zinc-300 hover:text-white"
               }`}
               title="Select Grading Scale"
             >
@@ -287,7 +287,7 @@ export default function GradesView({
                 <div className="fixed inset-0 z-40" onClick={() => setScaleMenuOpen(false)} />
                 <div
                   style={{ transformOrigin: "top right" }}
-                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
+                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
                 >
                   {SCALE_OPTIONS.map((opt) => {
                     const selected = scale === opt.id;
@@ -528,7 +528,7 @@ export default function GradesView({
       {/* Exam Cards Grid/List */}
       <div className="space-y-4">
         {filteredExams.length === 0 ? (
-          <div className="apple-liquid-glass text-center py-12 rounded-3xl border border-white/10">
+          <div className="apple-liquid-glass text-center py-12 rounded-2xl border border-white/10">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <div className="text-sm font-medium text-zinc-400">No exams match your current view</div>
             <p className="text-xs text-zinc-500 mt-1">Click &ldquo;Add Target&rdquo; or sync from your schedule</p>
@@ -557,7 +557,7 @@ export default function GradesView({
                 : daysRemaining > 3
                 ? { text: `${daysRemaining} days left`, color: "text-sky-300 bg-sky-500/10 border-sky-400/25" }
                 : daysRemaining > 0
-                ? { text: `${daysRemaining} days left!`, color: "text-rose-300 bg-rose-500/10 border-rose-400/30 animate-pulse" }
+                ? { text: `${daysRemaining} days left!`, color: "text-rose-300 bg-rose-500/10 border-rose-400/30" }
                 : daysRemaining === 0
                 ? { text: "Today!", color: "text-rose-300 bg-rose-500/20 border-rose-400/40 font-bold" }
                 : { text: "Completed", color: "text-zinc-400 bg-white/[0.04] border-white/10" };
@@ -565,7 +565,7 @@ export default function GradesView({
             return (
               <div
                 key={exam.id}
-                className="rounded-3xl apple-liquid-panel p-5 space-y-4 shadow-xl transition hover:border-white/20"
+                className="rounded-2xl apple-liquid-panel p-5 space-y-4 transition hover:border-white/20"
               >
                 {/* Header Row */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
@@ -617,7 +617,7 @@ export default function GradesView({
                             <div className="fixed inset-0 z-40" onClick={() => setOpenCodePickerId(null)} />
                             <div
                               style={{ transformOrigin: "top left" }}
-                              className="absolute left-0 top-full mt-2 w-80 rounded-2xl apple-liquid-panel border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 z-50 space-y-1 motion-pop-origin max-h-72 overflow-y-auto custom-scrollbar"
+                              className="absolute left-0 top-full mt-2 w-80 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.88)] p-2 z-50 space-y-1 motion-pop-origin max-h-72 overflow-y-auto custom-scrollbar"
                             >
                               <div className="px-2 py-1 text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
                                 Existing Subjects
@@ -955,7 +955,7 @@ export default function GradesView({
                             className={`w-4 h-4 rounded-md border flex items-center justify-center transition ${
                               topic.completed
                                 ? "bg-emerald-500 border-emerald-500 text-black shadow-sm shadow-emerald-500/30"
-                                : "border-white/25 group-hover:border-white/45"
+                                : "border-white/[0.12] group-hover:border-white/45"
                             }`}
                           >
                             {topic.completed && <Check className="w-3 h-3 stroke-[3]" />}

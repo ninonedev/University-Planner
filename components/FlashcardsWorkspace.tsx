@@ -168,7 +168,7 @@ export default function FlashcardsWorkspace({
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
+          className=" p-4 rounded-2xl apple-liquid-glass"
         >
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Decks
@@ -183,7 +183,7 @@ export default function FlashcardsWorkspace({
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
+          className=" p-4 rounded-2xl apple-liquid-glass"
         >
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Total Flashcards
@@ -198,7 +198,7 @@ export default function FlashcardsWorkspace({
             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
           }}
-          className="lg-tilt-card p-4 rounded-2xl apple-liquid-glass"
+          className=" p-4 rounded-2xl apple-liquid-glass"
         >
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Due Today
@@ -214,7 +214,7 @@ export default function FlashcardsWorkspace({
         <form
           onSubmit={handleCreateDeck}
           style={{ transformOrigin: "top right" }}
-          className={`relative z-20 p-5 rounded-2xl apple-liquid-panel space-y-3.5 motion-pop-origin shadow-xl ${deckFormShake ? "motion-shake border-rose-400/40" : ""}`}
+          className={`relative z-20 p-5 rounded-2xl apple-liquid-panel space-y-3.5 motion-pop-origin ${deckFormShake ? "motion-shake border-rose-400/40" : ""}`}
         >
           <h3 className="text-xs font-semibold text-white">Create New Deck</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -234,7 +234,7 @@ export default function FlashcardsWorkspace({
                 aria-haspopup="listbox"
                 className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer active:scale-[0.99] ${
                   courseMenuOpen
-                    ? "apple-liquid-glass-active text-white border-white/20"
+                    ? "apple-liquid-glass-active text-white border-white/[0.10]"
                     : "apple-liquid-glass text-zinc-200 hover:text-white"
                 }`}
               >
@@ -260,7 +260,7 @@ export default function FlashcardsWorkspace({
                 <div
                   role="listbox"
                   style={{ transformOrigin: "top center" }}
-                  className="apple-liquid-panel motion-pop-origin absolute left-0 right-0 top-full mt-2 p-1.5 rounded-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 max-h-56 overflow-y-auto custom-scrollbar space-y-1"
+                  className="apple-liquid-panel motion-pop-origin absolute left-0 right-0 top-full mt-2 p-1.5 rounded-2xl border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 max-h-56 overflow-y-auto custom-scrollbar space-y-1"
                 >
                   {(courses.length > 0 ? courses : ["General"]).map((courseName) => {
                     const isSelected = courseName === selectedCourse;
@@ -320,7 +320,7 @@ export default function FlashcardsWorkspace({
 
       {/* Decks Grid */}
       {decks.length === 0 ? (
-        <div className="p-12 text-center rounded-3xl apple-liquid-panel space-y-3">
+        <div className="p-12 text-center rounded-2xl apple-liquid-panel space-y-3">
           <BookOpen className="w-8 h-8 text-zinc-500 mx-auto" />
           <h3 className="text-sm font-semibold text-white">No Flashcard Decks Yet</h3>
           <p className="text-xs text-zinc-400 max-w-sm mx-auto">
@@ -346,7 +346,7 @@ export default function FlashcardsWorkspace({
                   e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
                   e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
                 }}
-                className="lg-tilt-card p-5 rounded-2xl apple-liquid-glass hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between space-y-4 cursor-default"
+                className=" p-5 rounded-2xl apple-liquid-glass hover:border-white/20 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col justify-between space-y-4 cursor-default"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -378,7 +378,7 @@ export default function FlashcardsWorkspace({
                     )}
                   </div>
 
-                  <h4 className="text-sm font-semibold text-white leading-snug drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  <h4 className="text-sm font-semibold text-white leading-snug">
                     {deck.title}
                   </h4>
                   <div className="flex flex-wrap items-center gap-2 mt-1.5">
@@ -428,7 +428,7 @@ export default function FlashcardsWorkspace({
       {/* Manage Cards Modal */}
       {activeDeck && (
         <div onClick={() => setManagingDeckId(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
-          <div onClick={(e) => e.stopPropagation()} className="apple-liquid-panel rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.88)] overflow-hidden motion-pop-origin border border-white/15 select-none">
+          <div onClick={(e) => e.stopPropagation()} className="apple-liquid-panel rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.88)] overflow-hidden motion-pop-origin border border-white/[0.08] select-none">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div>
@@ -452,7 +452,7 @@ export default function FlashcardsWorkspace({
               {/* Add Card Form */}
               <form
                 onSubmit={handleAddCard}
-                className="lg-tilt-card p-3.5 rounded-2xl apple-liquid-glass space-y-3"
+                className=" p-3.5 rounded-2xl apple-liquid-glass space-y-3"
               >
                 <span className="text-xs font-semibold text-white block">
                   Add New Card
@@ -501,7 +501,7 @@ export default function FlashcardsWorkspace({
                     {activeDeck.cards.map((card, idx) => (
                       <div
                         key={card.id || idx}
-                        className="lg-tilt-card p-3.5 rounded-2xl apple-liquid-glass flex items-start justify-between gap-3 text-xs"
+                        className=" p-3.5 rounded-2xl apple-liquid-glass flex items-start justify-between gap-3 text-xs"
                       >
                         <div className="space-y-1 flex-1 min-w-0 select-text">
                           <p className="font-medium text-white leading-snug">

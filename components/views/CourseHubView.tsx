@@ -273,7 +273,7 @@ export default function CourseHubView({
     return (
       <div className="w-full max-w-4xl mx-auto py-12 animate-in fade-in duration-150 select-none">
         <div className="apple-liquid-panel rounded-2xl p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-zinc-300">
+          <div className="w-12 h-12 rounded-2xl apple-liquid-glass mx-auto flex items-center justify-center text-zinc-300">
             <Compass className="w-6 h-6" />
           </div>
           <h2 className="text-lg font-bold text-white tracking-tight">No Courses Yet</h2>
@@ -530,7 +530,7 @@ export default function CourseHubView({
                     key={book.id}
                     type="button"
                     onClick={() => onOpenBook(book.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="p-1.5 rounded-lg bg-white/[0.04] text-zinc-300 shrink-0">
@@ -592,7 +592,7 @@ export default function CourseHubView({
                     key={pg.id}
                     type="button"
                     onClick={() => onJumpToPage(pg.id)}
-                    className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
+                    className="w-full p-3 rounded-2xl apple-liquid-glass flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-white truncate">
@@ -687,7 +687,7 @@ export default function CourseHubView({
                   <div
                     key={task.id}
                     onClick={() => onToggleTask(task.id)}
-                    className="p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-2 text-xs cursor-pointer"
+                    className="p-2.5 rounded-2xl apple-liquid-glass flex items-center justify-between gap-2 text-xs cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <Circle className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
@@ -720,7 +720,7 @@ export default function CourseHubView({
             )}
 
             {courseData.courseDecks.length > 0 && (
-              <div className="flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass lg-tilt-card text-xs">
+              <div className="flex items-center justify-between p-2.5 rounded-2xl apple-liquid-glass text-xs">
                 <span className="flex items-center gap-2 text-white font-medium">
                   <Layers className="w-3.5 h-3.5 text-zinc-300" />
                   {courseData.courseDecks.length} Flashcard Deck(s)

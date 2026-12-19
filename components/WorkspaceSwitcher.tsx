@@ -62,7 +62,7 @@ export default function WorkspaceSwitcher() {
       {/* Switcher Pill Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer group ${isOpen ? "apple-liquid-glass-active text-white border-white/20" : "apple-liquid-glass text-zinc-200 hover:text-white"}`}
+        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer group ${isOpen ? "apple-liquid-glass-active text-white border-white/[0.10]" : "apple-liquid-glass text-zinc-200 hover:text-white"}`}
       >
         <div className="flex items-center gap-2 truncate">
           <div className="w-5 h-5 rounded-md bg-white/[0.06] border border-white/12 flex items-center justify-center shrink-0 text-zinc-300"><GraduationCap className="w-3 h-3" /></div>
@@ -73,7 +73,7 @@ export default function WorkspaceSwitcher() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div style={{ transformOrigin: "top center" }} className="absolute left-0 right-0 top-full mt-2 z-50 apple-liquid-panel motion-pop-origin border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.92)] p-1.5 space-y-1">
+        <div style={{ transformOrigin: "top center" }} className="absolute left-0 right-0 top-full mt-2 z-50 apple-liquid-panel motion-pop-origin border border-white/[0.08] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.92)] p-1.5 space-y-1">
           <div className="px-2 py-1 text-[10px] tabular-nums uppercase tracking-wider text-[var(--text-muted)]">
             Semesters & Workspaces
           </div>

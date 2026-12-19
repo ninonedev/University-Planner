@@ -316,11 +316,11 @@ export default function OnboardingProfileModal({
         }
       `}</style>
 
-      <div className="apple-liquid-panel rounded-3xl w-full max-w-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col">
+      <div className="apple-liquid-panel rounded-2xl w-full max-w-xl border border-white/10 shadow-lg overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-zinc-300 border border-white/20 shrink-0">
+            <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-zinc-300 border border-white/[0.10] shrink-0">
               {step === 0 ? <User className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
             </div>
             <div className="min-w-0">
@@ -331,7 +331,7 @@ export default function OnboardingProfileModal({
                     : currentQuestion?.category || "Telemetry Calibration"}
                 </h2>
                 {step >= 1 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums bg-white/[0.08] text-amber-300 border border-white/20 shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums bg-white/[0.08] text-amber-300 border border-white/[0.10] shrink-0">
                     {String(step).padStart(2, "0")} / {maxStep}
                   </span>
                 )}
@@ -377,7 +377,7 @@ export default function OnboardingProfileModal({
             {step === 0 && (
               <div className="space-y-5">
                 <div className="flex items-center gap-4 apple-liquid-glass p-4 rounded-2xl border border-white/10">
-                  <div className="apple-liquid-glass relative w-16 h-16 rounded-2xl overflow-hidden bg-white/[0.08] border border-white/15 flex items-center justify-center shrink-0">
+                  <div className="apple-liquid-glass relative w-16 h-16 rounded-2xl overflow-hidden bg-white/[0.08] border border-white/[0.08] flex items-center justify-center shrink-0">
                     {avatarDataUrl ? (
             <SafeAvatarImage src={avatarDataUrl} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
@@ -513,7 +513,7 @@ export default function OnboardingProfileModal({
                           opt.sub ? "text-left" : "text-center tabular-nums"
                         } ${
                           isSelected
-                            ? "apple-liquid-glass-active text-white border-white/20 scale-[1.01]"
+                            ? "apple-liquid-glass-active text-white border-white/[0.10] scale-[1.01]"
                             : "bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 border-white/10 hover:border-white/20"
                         }`}
                       >
@@ -569,7 +569,7 @@ export default function OnboardingProfileModal({
                 type="button"
                 disabled={step === 0 && !name.trim()}
                 onClick={() => goToStep(step + 1)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 text-zinc-100 border border-white/20 text-xs font-semibold transition cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 text-zinc-100 border border-white/[0.10] text-xs font-semibold transition cursor-pointer"
               >
                 <span>{step === 0 ? "Start Calibration" : "Next"}</span>
                 <ChevronRight className="w-3.5 h-3.5" />

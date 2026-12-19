@@ -213,7 +213,7 @@ function PdfPageCanvas({
         width: `${estimatedWidth}px`,
         height: `${estimatedHeight}px`,
       }}
-      className="apple-liquid-glass pdf-page-container flex justify-center mb-5 shadow-xl rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10"
+      className="apple-liquid-glass pdf-page-container flex justify-center mb-5 rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10"
     >
       {isVisible ? (
         <canvas ref={canvasRef} className="block" />
@@ -298,9 +298,9 @@ function VirtualThumbnailItem({
       onClick={() => onSelect(pageNum)}
       className={`w-full p-1.5 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 flex flex-col items-center gap-1 cursor-pointer border ${
         isActive
-          ? "apple-liquid-glass-active border-white/20 shadow-lg"
+          ? "apple-liquid-glass-active border-white/[0.10] shadow-lg"
           : isMatch
-          ? "bg-amber-500/15 border-white/25 hover:bg-amber-500/20"
+          ? "bg-amber-500/15 border-white/[0.12] hover:bg-amber-500/20"
           : "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.05]"
       }`}
     >
@@ -1435,7 +1435,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
       </div>
       )}
 
-      <div className={isFullScreen ? "fixed inset-0 z-50 flex w-screen h-screen overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 h-[calc(100vh-170px)] min-h-[560px] max-h-[920px] apple-liquid-panel rounded-3xl overflow-hidden p-4 relative z-10"}>
+      <div className={isFullScreen ? "fixed inset-0 z-50 flex w-screen h-screen overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 h-[calc(100vh-170px)] min-h-[560px] max-h-[920px] apple-liquid-panel rounded-2xl overflow-hidden p-4 relative z-10"}>
         <div className={isFullScreen || isLibrarySidebarCollapsed ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />
@@ -1640,7 +1640,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       onClick={() => setIsLibrarySidebarCollapsed((prev) => !prev)}
                       className={`p-1.5 rounded-xl border transition cursor-pointer shrink-0 ${
                         isLibrarySidebarCollapsed
-                          ? "apple-liquid-glass-active text-white border-white/20"
+                          ? "apple-liquid-glass-active text-white border-white/[0.10]"
                           : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                       }`}
                       title={isLibrarySidebarCollapsed ? "Show Course Library Sidebar" : "Collapse Course Library Sidebar"}
@@ -1664,7 +1664,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         }
                       }}
                       onBlur={() => handleSaveBookRename(renameTitleValue)}
-                      className="apple-liquid-pill border border-white/20 rounded-xl px-2.5 py-1 text-xs font-bold text-white outline-none ring-1 ring-white/20 min-w-[200px] max-w-[360px]"
+                      className="apple-liquid-pill border border-white/[0.10] rounded-xl px-2.5 py-1 text-xs font-bold text-white outline-none ring-1 ring-white/20 min-w-[200px] max-w-[360px]"
                     />
                   ) : (
                     <button
@@ -1703,7 +1703,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     onClick={() => setShowThumbnails((prev) => !prev)}
                     className={`p-1.5 rounded-xl border transition cursor-pointer ${
                       showThumbnails
-                        ? "apple-liquid-glass-active text-white border-white/20"
+                        ? "apple-liquid-glass-active text-white border-white/[0.10]"
                         : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                     }`}
                     title="Toggle Slide Thumbnails"
@@ -1726,7 +1726,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     }}
                     className={`p-1.5 rounded-xl border transition cursor-pointer ${
                       isPdfSearchOpen
-                        ? "apple-liquid-glass-active text-white border-white/25"
+                        ? "apple-liquid-glass-active text-white border-white/[0.12]"
                         : "bg-black/40 border-white/10 text-zinc-400 hover:text-white"
                     }`}
                     title={formatShortcut("Search inside PDF (⌘F)", isWindows)}
@@ -2142,7 +2142,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                             e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
                             e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
                           }}
-                          className="group lg-tilt-card flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer space-y-3 active:scale-[0.99]"
+                          className="group flex flex-col justify-between p-4 apple-liquid-glass rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer space-y-3 active:scale-[0.99]"
                         >
                           <div className="flex items-start gap-3">
                             <div
@@ -2237,7 +2237,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
           <div className="fixed inset-0 z-[999] bg-black/75 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-100">
             <div
               onClick={(e) => e.stopPropagation()}
-              className="apple-liquid-panel border border-white/15 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-[0_24px_64px_rgba(0,0,0,0.88)] text-white motion-pop-origin select-none"
+              className="apple-liquid-panel border border-white/[0.08] rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-[0_24px_64px_rgba(0,0,0,0.88)] text-white motion-pop-origin select-none"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <h3 className="text-sm font-bold text-white">
@@ -2274,7 +2274,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         onClick={() => setFolderEmojiInput(tag)}
                         className={`px-2.5 py-1 text-xs tabular-nums font-medium rounded-xl border transition capitalize cursor-pointer ${
                           folderEmojiInput === tag
-                            ? "bg-white/[0.08] text-white border-white/20"
+                            ? "bg-white/[0.08] text-white border-white/[0.10]"
                             : "bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white"
                         }`}
                       >
