@@ -135,10 +135,22 @@ export default function FlashcardsWorkspace({
   const animatedTotalCards = useAnimatedNumber(totalCards, 280);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto py-2 select-none motion-view-enter">
+    <div className="space-y-6 w-full py-2 select-none motion-view-enter">
       {/* Header Bar */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight text-white">Flashcards</h2>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl apple-liquid-pill-sky inline-flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="12" x="2" y="7" rx="2"/><path d="M6 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/></svg>
+          </div>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
+              Flashcards
+            </h2>
+            <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+              Active recall decks, due cards, and spaced repetition
+            </p>
+          </div>
+        </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <button
@@ -328,7 +340,7 @@ export default function FlashcardsWorkspace({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {decks.map((deck) => {
             const cardCount = deck.cards?.length || 0;
             const nowMs = Date.now();
