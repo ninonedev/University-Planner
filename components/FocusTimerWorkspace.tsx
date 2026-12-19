@@ -74,7 +74,19 @@ export default function FocusTimerWorkspace({
     <div className="max-w-4xl w-full mx-auto py-2 space-y-6 select-none motion-view-enter">
       {/* Workspace Header */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-white tracking-tight">Focus Timer</h2>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl apple-liquid-pill-emerald inline-flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+          </div>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
+              Focus Timer
+            </h2>
+            <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+              Deep work sessions, Pomodoro cycles, and study logs
+            </p>
+          </div>
+        </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl apple-liquid-pill text-zinc-200 text-xs font-semibold tabular-nums">

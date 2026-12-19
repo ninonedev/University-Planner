@@ -626,9 +626,19 @@ export default function TimetableView({
     <div className="flex flex-col h-full w-full space-y-4 motion-view-enter select-none">
       {/* Top Header Row */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
-        <h1 className="text-xl font-bold text-white tracking-tight">
-          Weekly Timetable
-        </h1>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl apple-liquid-pill-sky inline-flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
+              Weekly Timetable
+            </h1>
+            <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+              Schedule, smart study gaps, and calendar sync
+            </p>
+          </div>
+        </div>
 
         {/* Action Controls Dock */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">

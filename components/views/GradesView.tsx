@@ -257,9 +257,19 @@ export default function GradesView({
     <div className="space-y-5 w-full pb-16 [contain:layout_paint] motion-view-enter">
       {/* Top Header Bar */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-20">
-        <h1 className="text-xl font-bold text-white tracking-tight">
-          Grades &amp; Exam Readiness
-        </h1>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl apple-liquid-pill-sky inline-flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
+              Grades &amp; Exam Readiness
+            </h1>
+            <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+              Track weighted GPA, ECTS credits, and exam prep checklists
+            </p>
+          </div>
+        </div>
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">

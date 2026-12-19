@@ -110,9 +110,19 @@ export default function TodosView({
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16 select-none motion-view-enter">
       {/* Workspace Header */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-white">
-          Tasks
-        </h1>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl apple-liquid-pill-emerald inline-flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
+              Tasks
+            </h1>
+            <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+              Quick action items, linked notes, and planner errands
+            </p>
+          </div>
+        </div>
 
         {completedCount > 0 && (
           <button

@@ -252,9 +252,19 @@ export default function AnalyticsView({ analyticsData, studySessions = [],
     <div className="space-y-6 w-full max-w-6xl mx-auto pb-12 select-none motion-view-enter">
       {/* Top Header & Range Filters */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-white">
-          Analytics
-        </h1>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl apple-liquid-pill-emerald inline-flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
+              Analytics
+            </h1>
+            <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+              Focused study hours, streaks, and course balance
+            </p>
+          </div>
+        </div>
 
         {/* Liquid Glass Filter Segmented Pill */}
         <div
