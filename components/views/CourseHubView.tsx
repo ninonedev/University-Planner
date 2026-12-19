@@ -272,7 +272,7 @@ export default function CourseHubView({
   if (courseList.length === 0) {
     return (
       <div className="w-full max-w-4xl mx-auto py-12 animate-in fade-in duration-150 select-none">
-        <div className="apple-liquid-panel rounded-3xl p-10 text-center space-y-4">
+        <div className="apple-liquid-panel rounded-2xl p-8 text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl apple-liquid-glass lg-tilt-card mx-auto flex items-center justify-center text-zinc-300">
             <Compass className="w-6 h-6" />
           </div>
@@ -375,32 +375,32 @@ export default function CourseHubView({
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+      <div className="rounded-2xl apple-liquid-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.06]">
+        <div className="px-5 py-3.5 flex flex-col justify-between">
+          <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
             Slides & Books
           </span>
-          <div className="text-2xl font-bold tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-white tracking-tight my-0.5">
             {courseData.courseBooks.length}
           </div>
           <span className="text-[11px] text-zinc-500">PDFs in subject shelf</span>
         </div>
 
-        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+        <div className="px-5 py-3.5 flex flex-col justify-between">
+          <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
             Lecture Notes
           </span>
-          <div className="text-2xl font-bold tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-white tracking-tight my-0.5">
             {courseData.coursePages.length}
           </div>
           <span className="text-[11px] text-zinc-500">Linked notebook pages</span>
         </div>
 
-        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+        <div className="px-5 py-3.5 flex flex-col justify-between">
+          <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
             Focused Study
           </span>
-          <div className="text-2xl font-bold tabular-nums text-emerald-300 my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-emerald-400 tracking-tight my-0.5">
             {(courseData.totalMinutes / 60).toFixed(1)}h
           </div>
           <span className="text-[11px] text-zinc-500 tabular-nums">
@@ -408,11 +408,11 @@ export default function CourseHubView({
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card flex flex-col justify-between">
-          <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 font-semibold">
+        <div className="px-5 py-3.5 flex flex-col justify-between">
+          <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
             Exam Readiness
           </span>
-          <div className="text-2xl font-bold tabular-nums text-white my-1.5">
+          <div className="text-2xl font-bold tabular-nums text-white tracking-tight my-0.5">
             {examProgress ? `${examProgress.pct}%` : "—"}
           </div>
           <span className="text-[11px] text-zinc-500 truncate">
@@ -426,9 +426,9 @@ export default function CourseHubView({
       {/* 2x2 Unified Course Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Quadrant 1: Upcoming Lecture & Schedule */}
-        <div className="p-5 rounded-3xl apple-liquid-panel space-y-4 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl apple-liquid-panel space-y-3 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-zinc-300" />
                 <h2 className="text-sm font-semibold text-white">Upcoming Lecture</h2>
@@ -443,7 +443,7 @@ export default function CourseHubView({
             </div>
 
             {courseData.nextSession ? (
-              <div className="p-4 rounded-2xl apple-liquid-glass lg-tilt-card space-y-3">
+              <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.05] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] tabular-nums font-medium text-sky-300">
                     {courseData.nextSession.courseType || "SESSION"}
@@ -502,8 +502,8 @@ export default function CourseHubView({
         </div>
 
         {/* Quadrant 2: Course Books & Slides */}
-        <div className="p-5 rounded-3xl apple-liquid-panel space-y-3 flex flex-col">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="p-4 rounded-2xl apple-liquid-panel space-y-2.5 flex flex-col">
+          <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-zinc-300" />
               <h2 className="text-sm font-semibold text-white">Books & Slides</h2>
@@ -533,7 +533,7 @@ export default function CourseHubView({
                     className="w-full p-3 rounded-2xl apple-liquid-glass lg-tilt-card flex items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 rounded-xl bg-white/[0.06] border border-white/10 text-zinc-300 shrink-0">
+                      <div className="p-1.5 rounded-lg bg-white/[0.04] text-zinc-300 shrink-0">
                         <FileText className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
@@ -557,8 +557,8 @@ export default function CourseHubView({
         </div>
 
         {/* Quadrant 3: Lecture Notes */}
-        <div className="p-5 rounded-3xl apple-liquid-panel space-y-3 flex flex-col">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="p-4 rounded-2xl apple-liquid-panel space-y-2.5 flex flex-col">
+          <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
             <div className="flex items-center gap-2">
               <FolderOpen className="w-4 h-4 text-zinc-300" />
               <h2 className="text-sm font-semibold text-white">Lecture Notes</h2>
@@ -614,8 +614,8 @@ export default function CourseHubView({
         </div>
 
         {/* Quadrant 4: Exam Mastery, Deadlines & Flashcards */}
-        <div className="p-5 rounded-3xl apple-liquid-panel space-y-3 flex flex-col">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="p-4 rounded-2xl apple-liquid-panel space-y-2.5 flex flex-col">
+          <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
             <div className="flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-zinc-300" />
               <h2 className="text-sm font-semibold text-white">Exam Readiness & Deadlines</h2>
@@ -644,13 +644,13 @@ export default function CourseHubView({
 
           <div className="space-y-3 max-h-56 overflow-y-auto pr-1 custom-scrollbar flex-1">
             {examProgress && (
-              <div className="p-3 rounded-2xl apple-liquid-glass lg-tilt-card space-y-2">
+              <div className="py-1 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-white flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5 text-zinc-300" />
+                  <span className="font-medium text-zinc-200 flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5 text-zinc-400" />
                     Topic Checklist ({examProgress.done}/{examProgress.total})
                   </span>
-                  <span className=" tabular-nums font-bold text-white">{examProgress.pct}%</span>
+                  <span className="tabular-nums font-semibold text-white">{examProgress.pct}%</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                   <div
