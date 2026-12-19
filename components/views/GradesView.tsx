@@ -573,22 +573,26 @@ export default function GradesView({
                     <div className="flex items-center gap-2 flex-wrap">
                       <div className="relative">
                         <div className="h-7 apple-liquid-pill inline-flex items-center gap-1 rounded-xl px-2.5 border border-white/12 focus-within:border-sky-400/45 transition">
-                          <input
-                            type="text"
-                            value={exam.courseCode === "COURSE" ? "" : exam.courseCode}
-                            placeholder="CODE"
-                            onFocus={() => {
-                              if (availableCourses.length > 0) setOpenCodePickerId(exam.id);
-                            }}
-                            onChange={(e) => {
-                              const val = e.target.value.toUpperCase();
-                              setExamReadiness(
-                                examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
-                              );
-                            }}
-                            style={{ width: `${Math.min(20, Math.max(7, ((exam.courseCode === "COURSE" ? "" : exam.courseCode).length || 4) + 1))}ch` }}
-                            className="bg-transparent text-xs tabular-nums font-bold text-sky-300 placeholder:text-zinc-500 outline-none"
-                          />
+                          <div className="inline-grid items-center">
+                            <span className="col-start-1 row-start-1 invisible whitespace-pre text-xs tabular-nums font-bold px-0.5 pointer-events-none">
+                              {(exam.courseCode === "COURSE" ? "" : exam.courseCode) || "CODE"}
+                            </span>
+                            <input
+                              type="text"
+                              value={exam.courseCode === "COURSE" ? "" : exam.courseCode}
+                              placeholder="CODE"
+                              onFocus={() => {
+                                if (availableCourses.length > 0) setOpenCodePickerId(exam.id);
+                              }}
+                              onChange={(e) => {
+                                const val = e.target.value.toUpperCase();
+                                setExamReadiness(
+                                  examReadiness.map((x) => (x.id === exam.id ? { ...x, courseCode: val } : x))
+                                );
+                              }}
+                              className="col-start-1 row-start-1 w-full min-w-0 bg-transparent text-xs tabular-nums font-bold text-sky-300 placeholder:text-zinc-500 outline-none"
+                            />
+                          </div>
                           {availableCourses.length > 0 && (
                             <button
                               type="button"
