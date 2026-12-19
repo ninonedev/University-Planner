@@ -249,7 +249,7 @@ export default function PomodoroTimer({
           className={`w-14 h-14 rounded-full flex items-center justify-center transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer shadow-lg active:scale-95 ${
             timerRunning
               ? "bg-amber-500/20 text-white border border-white/[0.12] hover:bg-amber-500/30 shadow-amber-500/20"
-              : "bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] hover:scale-105"
+              : "bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sky-100 hover:text-white font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] hover:scale-105"
           }`}
           title={timerRunning ? "Pause" : "Start"}
         >

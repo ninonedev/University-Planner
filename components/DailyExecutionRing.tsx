@@ -108,7 +108,7 @@ export default function DailyExecutionRing({
         title={`Daily Target: ${clamped}% · Focus ${snapshot.focusMinutes}/${snapshot.focusTarget}m · Output ${snapshot.outputCount}/${snapshot.outputTarget}`}
         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer shrink-0 active:scale-95 ${
           snapshot.isComplete
-            ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
+            ? "bg-white/[0.06] border-white/[0.08] text-zinc-200 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
             : "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-zinc-200"
         }`}
       >

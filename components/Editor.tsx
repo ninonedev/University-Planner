@@ -181,7 +181,7 @@ function compileDocumentSafely(content: string): string {
   }
 
   finalHtml = finalHtml.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
-      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/30 hover:text-white transition cursor-pointer select-none mx-1\">Slide " + p + "</button>";
+      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] tabular-nums font-semibold bg-white/[0.06] text-zinc-200 border border-white/[0.08] hover:bg-white/[0.10] hover:text-white transition cursor-pointer select-none mx-1\">Slide " + p + "</button>";
     });
     return finalHtml;
 }
@@ -734,7 +734,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     const sourceText = markdownContent || initialMarkdown || "";
     const html = compileDocumentSafely(sourceText);
     return html.replace(/\[Slide\s*(\d+)\]/gi, (match, p) => {
-      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/30 hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">Slide " + p + "</button>";
+      return "<button type=\"button\" data-slide-jump=\"" + p + "\" class=\"inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs tabular-nums font-semibold bg-white/[0.06] text-zinc-200 border border-white/[0.08] hover:bg-white/[0.10] hover:text-white transition cursor-pointer select-none mx-1 shadow-xs\">Slide " + p + "</button>";
     });
   }, [mode, markdownContent, initialMarkdown]);
 

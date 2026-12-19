@@ -1111,7 +1111,7 @@ export default function PlannerView({
           <button
             type="submit"
             disabled={!newTitle.trim()}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.10] text-zinc-200 border border-white/[0.08] text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Event</span>

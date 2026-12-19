@@ -143,7 +143,7 @@ export default function TodosView({
           <button
             type="submit"
             disabled={!newTodoInput.trim()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <span>Add Task</span>
           </button>
@@ -209,7 +209,7 @@ export default function TodosView({
 
         <div className="flex items-center gap-3 text-xs tabular-nums text-zinc-400">
           <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
-          <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
+          <div className="w-32 bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
             <div
               className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-[width] duration-300"
               style={{ width: `${progressPercent}%` }}

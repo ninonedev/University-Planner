@@ -517,7 +517,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
             <button
               type="button"
               onClick={handlePinSlide}
-              className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 hover:text-white rounded-md transition cursor-pointer"
+              className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-zinc-200 hover:text-white rounded-md transition cursor-pointer"
               title="Insert Slide Pin into Editor"
             >
               {copiedRef ? <Check className="w-3 h-3 text-emerald-500" /> : <Bookmark className="w-3 h-3" />}

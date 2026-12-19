@@ -1726,7 +1726,7 @@ export default function TimetableView({
                   </button>
                   <button
                     type="submit"
-                    className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
+                    className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sky-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
                   >
                     Save Session
                   </button>
