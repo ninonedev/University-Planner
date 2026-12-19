@@ -1453,17 +1453,17 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleSelectFolder("all")}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-[11px] text-xs font-medium transition cursor-pointer ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   selectedFolderId === "all"
-                    ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-                    : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
+                    ? "apple-liquid-glass-active text-white font-semibold"
+                    : "text-zinc-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-zinc-300" />
                   <span>All Documents</span>
                 </div>
-                <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
+                <span className="text-[11px] tabular-nums text-zinc-500">
                   {books.filter((b) => !b.trashed).length}
                 </span>
               </button>
@@ -1494,20 +1494,20 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                         type="button"
                         key={folder.id}
                         onClick={() => handleSelectFolder(folder.id)}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-[11px] text-xs font-medium transition cursor-pointer group ${
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer group ${
                           isSelected
-                            ? "apple-liquid-glass-active border-sky-400/35 text-white font-semibold shadow-lg"
-                            : "text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-2xl"
+                            ? "apple-liquid-glass-active border-sky-400/35 text-white font-semibold"
+                            : "text-zinc-300 hover:text-white hover:bg-white/[0.05]"
                         }`}
                       >
                         <div className="flex items-start gap-2.5 min-w-0 pr-1">
                           <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0 mt-1 shadow-sm"
+                            className="w-2 h-2 rounded-full shrink-0 mt-1.5"
                             style={{ backgroundColor: theme.dotHex }}
                           />
                           <span className="text-left leading-snug break-words whitespace-normal font-medium">{folder.name}</span>
                         </div>
-                        <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-lg bg-black/40 text-zinc-300 border border-white/5">
+                        <span className="text-[11px] tabular-nums text-zinc-500">
                           {count}
                         </span>
                       </button>

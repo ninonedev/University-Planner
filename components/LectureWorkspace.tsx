@@ -159,7 +159,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       {/* Top Segmented Workspace Mode Switcher */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center">
-          <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-xl apple-liquid-pill text-sky-300 shadow-sm tracking-wide">
+          <span className="text-xs font-medium text-zinc-400 tracking-wide pl-1">
             {layoutMode === "notes-only" && "Notes View"}
             {layoutMode === "split" && "Split View"}
             {layoutMode === "book-only" && "Textbook Fullscreen"}
@@ -168,7 +168,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
 
         <div
           ref={layoutModeDockRef as React.RefObject<HTMLDivElement>}
-          className="apple-liquid-glass relative flex items-center p-1 rounded-2xl border border-white/10 backdrop-blur-xl shadow-inner"
+          className="apple-liquid-glass relative flex items-center p-1 rounded-2xl"
         >
           {layoutModePillRect.ready && (
             <div
