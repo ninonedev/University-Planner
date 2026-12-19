@@ -1269,22 +1269,22 @@ export default function PlannerView({
                     );
                   }
                 }}
-                className={`p-5 rounded-3xl apple-liquid-panel shadow-xl flex flex-col transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
+                className={`p-4 rounded-2xl apple-liquid-panel flex flex-col transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                   isColDropTarget ? "ring-2 ring-sky-400/50 bg-sky-500/[0.06] scale-[1.005]" : ""
                 }`}
               >
-                <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-white/[0.07]">
                   <h3 className={`text-xs tabular-nums uppercase font-bold tracking-wider ${colColor}`}>
                     {colPriority} Priority
                   </h3>
-                  <span className="text-xs tabular-nums text-zinc-400 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
+                  <span className="text-xs tabular-nums text-zinc-500">
                     {colTasks.length}
                   </span>
                 </div>
 
                 <div className="space-y-3 flex-1 overflow-y-auto">
                   {colTasks.length === 0 ? (
-                    <div className="text-center py-12 text-xs text-zinc-500">
+                    <div className="text-center py-10 text-xs text-zinc-500">
                       No {colPriority} tasks scheduled
                     </div>
                   ) : (
