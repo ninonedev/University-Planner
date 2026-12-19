@@ -586,7 +586,7 @@ export default function GradesView({
                 className="rounded-3xl apple-liquid-panel p-5 space-y-4 shadow-xl transition hover:border-white/20"
               >
                 {/* Header Row */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
                   <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <div className="relative">
@@ -784,7 +784,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: point } : x))
                             );
                           }}
-                          className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer"
+                          className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer pr-1.5 min-w-[2.25rem]"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
                           <option value="A" className="bg-zinc-950 text-white">A</option>
@@ -803,7 +803,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer"
+                          className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer pr-1.5 min-w-[2.5rem]"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
                           <option value="1.0" className="bg-zinc-950 text-white">1 (Sehr gut)</option>
@@ -847,7 +847,7 @@ export default function GradesView({
                           <Star
                             className={`w-3.5 h-3.5 ${
                               starVal <= exam.confidence
-                                ? "text-sky-400 fill-sky-400 drop-shadow-[0_0_6px_rgba(56,189,248,0.45)]"
+                                ? "text-sky-400 fill-sky-400"
                                 : "text-zinc-700"
                             }`}
                           />
@@ -929,7 +929,7 @@ export default function GradesView({
                           <span className="text-white font-semibold">{pct}%</span>
                         </div>
                       </div>
-                      <div className="w-full bg-black/50 h-2 rounded-full overflow-hidden border border-white/10 p-[1px]">
+                      <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
                         <div
                           className="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 h-full rounded-full transition-[width] duration-200"
                           style={{ width: `${pct}%` }}
@@ -941,11 +941,11 @@ export default function GradesView({
 
                 {/* Topics Checklist */}
                 <div className="space-y-2 pt-1">
-                  <div className="space-y-1.5 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+                  <div className="divide-y divide-white/[0.05] max-h-60 overflow-y-auto custom-scrollbar pr-1">
                     {exam.topics.map((topic) => (
                       <div
                         key={topic.id}
-                        className="flex items-center justify-between p-2.5 rounded-2xl bg-white/[0.025] border border-white/[0.06] hover:border-white/15 transition group"
+                        className="flex items-center justify-between px-2 py-2 hover:bg-white/[0.03] rounded-lg transition-colors duration-150 group"
                       >
                         <button
                           type="button"
