@@ -146,7 +146,6 @@ export default function TodosView({
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <span>Add Task</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </form>
@@ -155,7 +154,7 @@ export default function TodosView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl apple-liquid-panel">
         <div
           ref={filterDockRef as React.RefObject<HTMLDivElement>}
-          className="apple-liquid-glass relative flex items-center p-1 rounded-2xl border border-white/10 self-start sm:self-auto shadow-inner"
+          className="apple-liquid-glass relative flex items-center p-1 rounded-xl self-start sm:self-auto"
         >
           {filterPillRect.ready && (
             <div
@@ -212,7 +211,7 @@ export default function TodosView({
           <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
           <div className="w-32 bg-white/[0.05] h-2 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
-              className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-sm"
+              className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-[width] duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -222,8 +221,7 @@ export default function TodosView({
       {/* Task List Items */}
       <div className="space-y-2.5">
         {filteredQuickTodos.length === 0 ? (
-          <div className="lg-tilt-card text-center py-16 px-4 rounded-3xl apple-liquid-glass">
-            <Sparkles className="w-6 h-6 text-sky-400/60 mx-auto mb-2" />
+          <div className="text-center py-16 px-4 rounded-2xl bg-white/[0.015] border border-white/[0.05]">
             <p className="text-sm font-medium text-zinc-300">
               {todoFilter === "completed"
                 ? "No completed tasks yet."
@@ -246,10 +244,10 @@ export default function TodosView({
             return (
               <div
                 key={todo.id}
-                className={`relative flex flex-col p-3.5 sm:p-4 rounded-2xl border transition-colors duration-150 gap-2.5 ${
+                className={`relative flex flex-col px-4 py-3 rounded-xl border transition-colors duration-150 gap-2 ${
                   todo.done
-                    ? "bg-white/[0.015] border-white/5 opacity-55 hover:opacity-85"
-                    : "apple-liquid-glass hover:border-white/20"
+                    ? "bg-transparent border-white/[0.04] opacity-55 hover:opacity-85"
+                    : "bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.04] hover:border-white/[0.11]"
                 }`}
               >
                 {/* Main Task Row */}

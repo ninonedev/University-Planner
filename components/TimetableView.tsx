@@ -1132,18 +1132,18 @@ export default function TimetableView({
                 <div
                   key={dStr}
                   style={isWeekendCol ? { animationDelay: `${(i - 5) * 85}ms` } : undefined}
-                  className={`text-center py-2.5 rounded-2xl transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
+                  className={`text-center py-2 border-b transition-colors duration-150 ${
                     isWeekendCol ? "motion-weekend-enter" : ""
                   } ${
                     isToday
-                      ? "apple-liquid-glass-active text-white font-semibold shadow-lg"
-                      : "apple-liquid-glass text-zinc-300"
+                      ? "border-sky-400/70 bg-sky-500/[0.06] rounded-t-xl text-white font-semibold"
+                      : "border-white/[0.07] text-zinc-300"
                   }`}
                 >
-                  <div className="text-xs font-bold tracking-wide">{DAY_NAMES[i]}</div>
+                  <div className="text-xs font-semibold tracking-wide">{DAY_NAMES[i]}</div>
                   <div
                     className={`text-[10px] tabular-nums mt-0.5 ${
-                      isToday ? "text-sky-300 font-semibold" : "text-zinc-400"
+                      isToday ? "text-sky-300 font-semibold" : "text-zinc-500"
                     }`}
                   >
                     {String(dayDate.getDate()).padStart(2, "0")}/
