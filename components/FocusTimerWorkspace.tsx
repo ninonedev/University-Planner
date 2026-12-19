@@ -97,9 +97,9 @@ export default function FocusTimerWorkspace({
       </div>
 
       {/* Main Grid: Centered Timer + Companion Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left Column: Pomodoro Core Engine */}
-        <div className=" apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-2xl relative z-20 shadow-lg">
+        <div className="apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-2xl relative z-20 shadow-lg h-full">
           <div className="w-full relative">
             <PomodoroTimer
               courses={courses}
@@ -120,8 +120,8 @@ export default function FocusTimerWorkspace({
 
         {/* Right Column: Focus Insights & Session Log */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className=" apple-liquid-glass p-4 rounded-2xl">
+          <div className="apple-liquid-panel rounded-2xl grid grid-cols-2 divide-x divide-white/[0.06] overflow-hidden">
+            <div className="px-5 py-4">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 tabular-nums block">
                 Today's Blocks
               </span>
@@ -129,7 +129,7 @@ export default function FocusTimerWorkspace({
                 {todaySessions.length}
               </span>
             </div>
-            <div className=" apple-liquid-glass p-4 rounded-2xl">
+            <div className="px-5 py-4">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 tabular-nums block">
                 Total Logged
               </span>

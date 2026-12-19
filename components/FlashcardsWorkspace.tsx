@@ -172,52 +172,34 @@ export default function FlashcardsWorkspace({
         </div>
       </div>
 
-      {/* Quick Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-          }}
-          className=" p-4 rounded-2xl apple-liquid-glass"
-        >
+      {/* Unified KPI Strip */}
+      <div className="apple-liquid-panel rounded-2xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06] overflow-hidden">
+        <div className="px-5 py-4">
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Decks
           </span>
-          <span className="text-2xl font-bold tabular-nums text-white mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold tabular-nums text-white mt-1 block tracking-tight">
             {animatedDecksCount}
           </span>
+          <span className="text-[11px] text-zinc-500 mt-0.5 block">Active collections</span>
         </div>
-        <div
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-          }}
-          className=" p-4 rounded-2xl apple-liquid-glass"
-        >
+        <div className="px-5 py-4">
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Total Flashcards
           </span>
-          <span className="text-2xl font-bold tabular-nums text-white mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold tabular-nums text-white mt-1 block tracking-tight">
             {animatedTotalCards}
           </span>
+          <span className="text-[11px] text-zinc-500 mt-0.5 block">Across all decks</span>
         </div>
-        <div
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--spot-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-            e.currentTarget.style.setProperty("--spot-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-          }}
-          className=" p-4 rounded-2xl apple-liquid-glass"
-        >
+        <div className="px-5 py-4">
           <span className="text-[10px] tabular-nums uppercase tracking-wider text-zinc-400 block font-semibold">
             Due Today
           </span>
-          <span className="text-2xl font-bold tabular-nums text-amber-300 mt-1.5 block tracking-tight">
+          <span className="text-2xl font-bold tabular-nums text-amber-300 mt-1 block tracking-tight">
             {decks.reduce((acc, d) => acc + (d.cards || []).filter((c) => !c.nextReviewDate || new Date(c.nextReviewDate).getTime() <= Date.now()).length, 0)}
           </span>
+          <span className="text-[11px] text-zinc-500 mt-0.5 block">Ready for review</span>
         </div>
       </div>
 

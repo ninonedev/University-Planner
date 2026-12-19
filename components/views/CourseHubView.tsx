@@ -303,17 +303,20 @@ export default function CourseHubView({
 
   return (
     <div className="w-full space-y-5 pb-16 animate-in fade-in duration-150 select-none">
-      {/* Clean Borderless Header + Course Selector Strip */}
-      <div className="space-y-3.5 px-1">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg apple-liquid-pill inline-flex items-center justify-center shrink-0">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: theme.dotHex }} />
-              </div>
-              <h1 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent">
+      {/* Unified Workspace Header + Course Selector Strip */}
+      <div className="space-y-3.5">
+        <div className="pb-3.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="w-8 h-8 rounded-xl apple-liquid-pill inline-flex items-center justify-center shrink-0">
+              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: theme.dotHex }} />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent leading-tight">
                 {activeCourse}
               </h1>
+              <p className="text-[11px] text-zinc-500 leading-tight mt-0.5">
+                Course overview, linked notes, slides, and exam prep
+              </p>
             </div>
             {courseData.matchedExam?.courseCode && (
               <span className="px-2 py-0.5 rounded-lg apple-liquid-pill text-[10px] tabular-nums text-zinc-300">
