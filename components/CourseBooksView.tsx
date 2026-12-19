@@ -2315,7 +2315,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveCustomFolder}
-                  className="px-4 py-1.5 bg-white/[0.06] hover:bg-white/[0.10] text-sky-100 hover:text-white border border-white/[0.08] text-xs font-semibold rounded-xl shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
+                  className="apple-liquid-pill px-4 py-1.5 bg-white/[0.06] hover:bg-white/[0.10] text-sky-100 hover:text-white -white/[0.08] text-xs font-semibold rounded-xl shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
                 >
                   {editingFolderId ? "Save Changes" : "Create Folder"}
                 </button>

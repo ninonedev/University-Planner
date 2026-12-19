@@ -35,7 +35,7 @@ export default function DailyExecutionRing({
             type="button"
             onClick={onOpenProfile}
             title={`${profile.name} · Profile & Calibration`}
-            className="w-8 h-8 rounded-xl overflow-hidden bg-white/[0.08] border border-white/[0.08] flex items-center justify-center hover:border-white/30 transition cursor-pointer"
+            className="apple-liquid-pill w-8 h-8 rounded-xl overflow-hidden bg-white/[0.08] -white/[0.08] flex items-center justify-center hover:-white/30 transition cursor-pointer"
           >
             {profile.avatarDataUrl ? (
               <img src={profile.avatarDataUrl} alt={profile.name} className="w-full h-full object-cover" />
@@ -106,10 +106,10 @@ export default function DailyExecutionRing({
         type="button"
         onClick={onOpenAnalytics}
         title={`Daily Target: ${clamped}% · Focus ${snapshot.focusMinutes}/${snapshot.focusTarget}m · Output ${snapshot.outputCount}/${snapshot.outputTarget}`}
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer shrink-0 active:scale-95 ${
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl  transition cursor-pointer shrink-0 active:scale-95 ${
           snapshot.isComplete
-            ? "bg-white/[0.06] border-white/[0.08] text-zinc-200 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
-            : "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-zinc-200"
+            ? "bg-white/[0.06] -white/[0.08] text-zinc-200 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
+            : "bg-white/[0.04] hover:bg-white/[0.08]  text-zinc-200"
         }`}
       >
         <svg className="w-[16px] h-[16px] -rotate-90 shrink-0" viewBox="0 0 18 18">

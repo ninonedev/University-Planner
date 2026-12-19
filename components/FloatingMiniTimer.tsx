@@ -165,7 +165,7 @@ export default function FloatingMiniTimer({
             <button
               type="button"
               onClick={onReset}
-              className="h-8 w-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-zinc-300 hover:text-white transition cursor-pointer active:scale-95 shrink-0"
+              className="apple-liquid-pill h-8 w-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 hover:text-white transition cursor-pointer active:scale-95 shrink-0"
               title="Reset Timer"
             >
               <RotateCw className="w-3.5 h-3.5" />

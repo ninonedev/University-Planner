@@ -697,7 +697,7 @@ export default function TimetableView({
                   setIsGapFinderOpen((prev) => !prev);
                   setIsGapCourseMenuOpen(false);
                 }}
-                className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition cursor-pointer active:scale-95"
+                className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill-emerald text-xs font-semibold cursor-pointer active:scale-95"
                 title="Find open Morning, Midday, and Evening study gaps across the next 14 days"
               >
                 <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
@@ -954,7 +954,7 @@ export default function TimetableView({
               setIsSessionTypeMenuOpen(false);
               setIsAddModalOpen(true);
             }}
-            className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition cursor-pointer active:scale-95"
+            className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl apple-liquid-pill-sky text-xs font-semibold cursor-pointer active:scale-95"
             title="Add custom class or study block"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5] text-sky-300" />
@@ -1726,7 +1726,7 @@ export default function TimetableView({
                   </button>
                   <button
                     type="submit"
-                    className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sky-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
+                    className="apple-liquid-pill h-8 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] -white/[0.08] text-sky-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
                   >
                     Save Session
                   </button>

@@ -425,7 +425,7 @@ export default function PomodoroEngine({
               <button
                 type="submit"
                 disabled={!reflectionText.trim()}
-                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 text-zinc-100 border border-white/[0.10] text-xs font-semibold transition cursor-pointer"
+                className="apple-liquid-pill w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 text-zinc-100 -white/[0.10] text-xs font-semibold transition cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Save Reflection Note</span>

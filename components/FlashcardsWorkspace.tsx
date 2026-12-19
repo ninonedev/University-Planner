@@ -310,7 +310,7 @@ export default function FlashcardsWorkspace({
             <button
               type="submit"
               disabled={!newDeckTitle.trim()}
-              className="px-4 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] text-sky-100 hover:text-white border border-white/[0.08] text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 active:scale-95"
+              className="apple-liquid-pill px-4 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] text-sky-100 hover:text-white -white/[0.08] text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 active:scale-95"
             >
               Save Deck
             </button>
@@ -478,7 +478,7 @@ export default function FlashcardsWorkspace({
                   <button
                     type="submit"
                     disabled={!cardQuestion.trim() || !cardAnswer.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] text-sky-100 hover:text-white border border-white/[0.08] disabled:opacity-40 text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
+                    className="apple-liquid-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] text-sky-100 hover:text-white -white/[0.08] disabled:opacity-40 text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add to Deck</span>
