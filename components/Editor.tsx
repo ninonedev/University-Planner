@@ -896,7 +896,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
                 }
               }
             }}
-            className="w-full min-h-[500px]"
+            className="w-full min-h-[500px] pb-72"
           >
             <BlockNoteView editor={editor} theme={editorTheme} />
           </div>
