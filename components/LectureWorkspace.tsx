@@ -225,7 +225,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       </div>
 
       {/* Main Workspace Body */}
-      <div ref={containerRef} className="flex flex-1 min-h-0 w-full overflow-hidden select-text gap-1">
+      <div ref={containerRef} className={`flex flex-1 min-h-0 w-full select-text gap-1 ${layoutMode === "notes-only" ? "overflow-visible" : "overflow-hidden"}`}>
         {/* Textbook Side */}
         {layoutMode !== "notes-only" && (
           <div
@@ -257,10 +257,10 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           style={{
             display: layoutMode === "book-only" ? "none" : undefined,
           }}
-          className={`flex-1 h-full min-h-0 min-w-[280px] overflow-y-auto ${
+          className={`flex-1 h-full min-h-0 min-w-[280px] ${
             layoutMode === "split"
-              ? "rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)]"
-              : "border-none bg-transparent"
+              ? "overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)]"
+              : "overflow-visible border-none bg-transparent"
           }`}
         >
           <div className="w-full min-h-full flex flex-col">
