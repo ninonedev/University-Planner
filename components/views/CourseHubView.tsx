@@ -488,13 +488,13 @@ export default function CourseHubView({
                     )}
                 </div>
 
-                <div className="pt-1">
+                <div className="pt-1 flex justify-start">
                   <button
                     type="button"
                     onClick={() =>
                       onOpenLectureNote(courseData.nextSession!, theme.name.toLowerCase())
                     }
-                    className="w-full py-2 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-xs font-semibold text-white transition-colors cursor-pointer active:scale-[0.99]"
+                    className="inline-flex items-center px-4 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-xs font-semibold text-white transition-colors cursor-pointer active:scale-95"
                   >
                     Open Session Note
                   </button>
