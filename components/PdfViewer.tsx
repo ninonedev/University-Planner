@@ -554,17 +554,15 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className={`flex-1 min-h-0 min-w-0 p-2 flex bg-stone-100 dark:bg-zinc-950 ${
-          tabState.autoFit ? "overflow-hidden" : "overflow-auto"
-        }`}
-        style={{ scrollbarGutter: "stable" }}
+        className="flex-1 min-h-0 min-w-0 p-2 overflow-auto overscroll-auto bg-stone-100 dark:bg-zinc-950 text-center"
+        style={{ scrollbarGutter: "stable", overscrollBehavior: "auto", WebkitOverflowScrolling: "touch" }}
       >
         {errorMessage ? (
           <div className="flex items-center justify-center h-full text-red-500 text-xs">{errorMessage}</div>
         ) : !tabState.bookId ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
         ) : (
-          <div className="relative shrink-0 m-auto">
+          <div className="relative inline-block align-top text-left">
             <canvas 
               ref={canvasRefA} 
               className="block pointer-events-none bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
