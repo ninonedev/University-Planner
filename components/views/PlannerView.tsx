@@ -167,6 +167,14 @@ export default function PlannerView({
   const donePickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const now = new Date();
+    const todayLocalStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    if (newTaskDate && newTaskDate < todayLocalStr) {
+      setNewTaskDate(todayLocalStr);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!showDoneDrawer) return;
     const handleOutside = (e: MouseEvent) => {
       if (donePickerRef.current && !donePickerRef.current.contains(e.target as Node)) {
@@ -431,7 +439,7 @@ export default function PlannerView({
         className={`grid ${
           briefingDismissed
             ? "grid-rows-[0fr] opacity-0 mb-0 pointer-events-none"
-            : "grid-rows-[1fr] opacity-100 mb-6"
+            : "grid-rows-[1fr] opacity-100 mb-3"
         }`}
       >
         <div className="overflow-hidden">
@@ -439,7 +447,7 @@ export default function PlannerView({
             style={{
               transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className={`px-4 py-3 rounded-2xl apple-liquid-panel border border-white/[0.10] flex flex-wrap items-center justify-between gap-3 relative overflow-hidden ${
+            className={`px-3.5 py-2 rounded-2xl apple-liquid-panel border border-white/[0.10] flex flex-wrap items-center justify-between gap-2.5 relative overflow-hidden ${
               briefingDismissed ? "-translate-y-2" : "translate-y-0"
             }`}
           >
@@ -519,7 +527,7 @@ export default function PlannerView({
       </div>
 
       {/* Top Glass Control Bar */}
-      <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl apple-liquid-panel shadow-lg relative z-30">
+      <div className="mb-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl apple-liquid-panel shadow-lg relative z-30">
 
         {/* Month & Year Navigation */}
         <div className="relative flex items-center gap-2.5">
@@ -1128,7 +1136,7 @@ export default function PlannerView({
           <button
             type="submit"
             disabled={!newTitle.trim()}
-            className="apple-liquid-pill flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.10] text-zinc-200 -white/[0.08] text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="apple-liquid-pill-sky flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl text-sky-200 hover:text-white text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Event</span>
@@ -1251,7 +1259,7 @@ export default function PlannerView({
       {/* VIEW MODE 2: KANBAN BOARD */}
       {plannerLayout === "board" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {(["low", "medium", "high"] as Priority[]).map((colPriority) => {
+          {(["high", "medium", "low"] as Priority[]).map((colPriority) => {
             const colTasks = visibleTasks.filter((t) => !t.done && t.priority === colPriority);
             const colColor =
               colPriority === "high"
