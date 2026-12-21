@@ -92,7 +92,7 @@ function PdfPageCanvas({
     const maxComfortableWidth = 2200;
     const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
     const availableW = Math.max(340, Math.round(targetContainer * 0.96));
-    return Math.round(availableW * (zoom / 100));
+    return Math.round(availableW * (Math.min(zoom, 100) / 100));
   }, [containerWidth, zoom]);
 
   const estimatedHeight = useMemo(
@@ -161,7 +161,7 @@ function PdfPageCanvas({
         const maxComfortableWidth = 2200;
         const targetContainer = containerWidth ? Math.min(containerWidth, maxComfortableWidth) : 1100;
         const availableW = Math.max(340, Math.round(targetContainer * 0.96));
-        const fitScale = (availableW / unscaledViewport.width) * (zoom / 100);
+        const fitScale = (availableW / unscaledViewport.width) * (Math.min(zoom, 100) / 100);
 
         const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.25) : 1;
         const viewport = page.getViewport({ scale: fitScale * dpr });
@@ -213,10 +213,10 @@ function PdfPageCanvas({
         width: `${estimatedWidth}px`,
         height: `${estimatedHeight}px`,
       }}
-      className="apple-liquid-glass pdf-page-container flex justify-center mb-5 rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10"
+      className="pdf-page-container flex justify-center mb-5 rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10 shadow-xl"
     >
       {isVisible ? (
-        <canvas ref={canvasRef} className="block" />
+        <canvas ref={canvasRef} className="block pointer-events-none" />
       ) : (
         <div className="flex items-center justify-center w-full h-full text-zinc-400 text-xs tabular-nums">
           Page {pageNum}
@@ -701,9 +701,9 @@ function ContinuousPdfViewer({
       <div
         ref={containerRef}
         style={{ overflowAnchor: "none" }}
-        className="flex-1 min-w-0 min-h-0 h-full overflow-auto p-4 select-text"
+        className="flex-1 min-w-0 min-h-0 h-full overflow-y-auto overflow-x-hidden p-4 select-text"
       >
-      <div ref={trackRef} className="min-w-full w-fit flex flex-col items-center mx-auto">
+      <div ref={trackRef} className="w-full flex flex-col items-center">
         {doc &&
           Array.from({ length: numPages }, (_, i) => (
             <PdfPageCanvas
@@ -1180,7 +1180,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
 
       if (e.key === "+" || e.key === "=") {
         e.preventDefault();
-        setPdfZoom((prev) => Math.min(220, prev + 15));
+        setPdfZoom((prev) => Math.min(100, prev + 15));
       } else if (e.key === "-" || e.key === "_") {
         e.preventDefault();
         setPdfZoom((prev) => Math.max(70, prev - 15));
