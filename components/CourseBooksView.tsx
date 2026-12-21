@@ -701,9 +701,9 @@ function ContinuousPdfViewer({
       <div
         ref={containerRef}
         style={{ overflowAnchor: "none" }}
-        className="flex-1 min-w-0 h-full overflow-y-auto flex flex-col items-center p-4 select-text"
+        className="flex-1 min-w-0 min-h-0 h-full overflow-auto p-4 select-text"
       >
-      <div ref={trackRef} className="w-full flex flex-col items-center">
+      <div ref={trackRef} className="min-w-full w-fit flex flex-col items-center mx-auto">
         {doc &&
           Array.from({ length: numPages }, (_, i) => (
             <PdfPageCanvas
