@@ -1294,7 +1294,7 @@ export default function PlannerView({
                     );
                   }
                 }}
-                className={`p-4 rounded-2xl apple-liquid-panel flex flex-col transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
+                className={`p-4 rounded-2xl min-h-[360px] apple-liquid-panel flex flex-col transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ${
                   isColDropTarget ? "ring-2 ring-sky-400/50 bg-sky-500/[0.06] scale-[1.005]" : ""
                 }`}
               >
