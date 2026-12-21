@@ -1833,7 +1833,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPdfZoom((prev) => Math.min(250, prev + 15))}
+                      onClick={() => setPdfZoom((prev) => Math.min(100, prev + 15))}
                       className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
                       title="Zoom In (+)"
                     >
@@ -1862,7 +1862,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => setIsFullScreen(!isFullScreen)}
+                    onClick={() => { setIsFullScreen(!isFullScreen); setPdfZoom(100); }}
                     className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
                     title={isFullScreen ? "Exit Fullscreen" : "Fullscreen"}
                   >
