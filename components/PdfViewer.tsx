@@ -213,6 +213,12 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
         }
 
         const viewport = page.getViewport({ scale: targetScale });
+        const nextW = `${Math.floor(viewport.width)}px`;
+        const nextH = `${Math.floor(viewport.height)}px`;
+        if (canvasRefA.current) {
+          canvasRefA.current.style.width = nextW;
+          canvasRefA.current.style.height = nextH;
+        }
         const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         const renderW = Math.floor(viewport.width * dpr);
         const renderH = Math.floor(viewport.height * dpr);
