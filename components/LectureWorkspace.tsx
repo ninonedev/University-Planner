@@ -36,6 +36,9 @@ export default function LectureWorkspace({ children, noteId }: { children: React
         notesContainerRef.current.dispatchEvent(new Event("scroll"));
       }
       window.dispatchEvent(new Event("resize"));
+      if (layoutMode === "book-only") {
+        window.dispatchEvent(new CustomEvent("pdf-auto-fit"));
+      }
     };
     const rafId = requestAnimationFrame(triggerRelayout);
     const timer = setTimeout(triggerRelayout, 60);

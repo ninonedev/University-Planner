@@ -274,6 +274,17 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
     [tabState.bookId, tabState.scale, tabState.autoFit]
   );
 
+  // Auto-fit when switching into Slides (book-only) view
+  useEffect(() => {
+    const handleAutoFit = () => {
+      lastRenderSignatureRef.current = "";
+      renderingPageRef.current = null;
+      onUpdateTab({ autoFit: true, scale: 1.0 });
+    };
+    window.addEventListener("pdf-auto-fit", handleAutoFit);
+    return () => window.removeEventListener("pdf-auto-fit", handleAutoFit);
+  }, [onUpdateTab]);
+
   // Dedicated effect for page turns
   useEffect(() => {
     if (!pdfDoc) return;
