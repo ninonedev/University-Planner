@@ -554,7 +554,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
       {/* Canvas Viewport */}
       <div
         ref={containerRef}
-        className={`flex-1 min-h-0 p-2 flex justify-center items-center bg-stone-100 dark:bg-zinc-950 ${
+        className={`flex-1 min-h-0 min-w-0 p-2 flex bg-stone-100 dark:bg-zinc-950 ${
           tabState.autoFit ? "overflow-hidden" : "overflow-auto"
         }`}
         style={{ scrollbarGutter: "stable" }}
@@ -564,15 +564,15 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
         ) : !tabState.bookId ? (
           <div className="flex items-center justify-center h-full text-stone-400 text-xs">No document selected.</div>
         ) : (
-          <div className="relative shrink-0 flex items-center justify-center">
+          <div className="relative shrink-0 m-auto">
             <canvas 
               ref={canvasRefA} 
-              className="block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
+              className="block pointer-events-none bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
               style={{ zIndex: 2, opacity: 1 }}
             />
             <canvas 
               ref={canvasRefB} 
-              className="absolute inset-0 block bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
+              className="absolute inset-0 block pointer-events-none bg-white border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg overflow-hidden shrink-0 transition-opacity duration-75" 
               style={{ zIndex: 1, opacity: 0 }}
             />
             {loading && (
