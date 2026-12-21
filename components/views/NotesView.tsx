@@ -114,28 +114,28 @@ const TEMPLATES = [
   {
     id: "cornell",
     title: "Cornell Lecture Notes",
-    desc: "Cues, detailed notes, and a concluding review summary block.",
+    desc: "Cues, detailed notes, and a review summary.",
     icon: GraduationCap,
     markdown: `# Lecture Topic\n\n### Essential Questions & Cues\n- What is the main thesis or problem statement?\n- Key theorem / core concept definition?\n\n### Detailed Lecture Notes\n- Point 1: ...\n- Point 2: ...\n  - Sub-detail or observation\n- Critical formula or reference: \`f(x) = ...\`\n\n### Summary\nWrite a 2-3 sentence distillation of this lecture's core takeaway.`,
   },
   {
     id: "lab",
     title: "Lab / Experiment Report",
-    desc: "Objective, hypothesis, apparatus, procedures, and data logs.",
+    desc: "Objective, hypothesis, setup, and results.",
     icon: FlaskConical,
     markdown: `# Experiment Title\n\n### 1. Objective & Hypothesis\n- **Goal**: ...\n- **Hypothesis**: If [variable], then [outcome] because [reasoning].\n\n### 2. Materials & Setup\n- Item 1\n- Item 2\n\n### 3. Procedure & Observations\n1. Step 1: Initial measurement...\n2. Step 2: Reaction trigger...\n\n### 4. Results & Analysis\n- Quantitative Findings: ...\n- Error Margin / Discussion: ...`,
   },
   {
     id: "summary",
     title: "Reading & Chapter Summary",
-    desc: "Synthesize textbook chapters, literature sources, and key vocabulary.",
+    desc: "Chapters, key terms, quotes, and questions.",
     icon: BookOpen,
     markdown: `# Chapter Title / Source\n\n### Core Thesis\nWhat is the author's primary argument?\n\n### Key Concepts & Vocabulary\n- **Term 1**: Definition and context.\n- **Term 2**: Definition and context.\n\n### Notable Passages & Evidence\n> "Insert relevant quote or passage here."\n\n### Reflection & Open Questions\n- Question 1: How does this connect to previous lectures?`,
   },
   {
     id: "exam",
     title: "Exam Cram & Formula Sheet",
-    desc: "High-yield topics, must-know formulas, and common traps.",
+    desc: "High-yield topics, equations, and exam traps.",
     icon: Sparkles,
     markdown: `# Exam Prep: Course Code\n\n### High-Yield Concepts (Must-Know)\n- [ ] Topic 1: ...\n- [ ] Topic 2: ...\n\n### Key Equations & Axioms\n$$\nE = mc^2\n$$\n\n### Common Exam Traps & Pitfalls\n- Avoid mistake: ...\n- Remember unit conversions: ...\n\n### Practice Review Prompts\n1. Can I derive equation X from scratch?\n2. What condition invalidates rule Y?`,
   },
@@ -498,11 +498,8 @@ export default function NotesView({
         <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
           <span className="text-[10px] tabular-nums font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
           <span className="text-xs text-white/20 shrink-0">/</span>
-          <span
-            title={activePage?.title || "Untitled Page"}
-            className="text-xs font-semibold text-white truncate min-w-0"
-          >
-            {activePage?.title || "Untitled Page"}
+          <span className="text-xs font-medium text-zinc-300 truncate min-w-0">
+            {activePage?.course || "Note"}
           </span>
         </div>
 
@@ -535,18 +532,6 @@ export default function NotesView({
             <span className="hidden sm:inline">History</span>
           </button>
 
-          {onDeleteActiveNote && activePage && (
-            <button
-              type="button"
-              onClick={() => onDeleteActiveNote(activePage.id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-medium text-rose-400 hover:text-rose-300 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
-              title="Delete Note"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Delete</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
@@ -561,6 +546,21 @@ export default function NotesView({
             <span className="hidden sm:inline">Outline</span>
             <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${rightPanelOpen ? "rotate-180" : "rotate-0"}`} />
           </button>
+
+          {onDeleteActiveNote && activePage && (
+            <>
+              <span className="w-px h-4 bg-white/10 mx-0.5 shrink-0" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => onDeleteActiveNote(activePage.id)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-medium text-rose-400 hover:text-rose-300 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer"
+                title="Delete Note"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Delete</span>
+              </button>
+            </>
+          )}
         </div>
       </header>
 
@@ -854,7 +854,7 @@ export default function NotesView({
                       <div className="fixed inset-0 z-40" onClick={() => setTemplateMenuOpen(false)} />
                       <div
                         style={{ transformOrigin: "top left" }}
-                        className="absolute left-0 top-full mt-2 w-72 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
+                        className="absolute left-0 top-full mt-2 w-[340px] rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-2 z-50 space-y-1 motion-pop-origin"
                       >
                         {TEMPLATES.map((tmpl) => {
                           const Icon = tmpl.icon;
@@ -1066,12 +1066,20 @@ export default function NotesView({
             </div>
 
             {/* Tab Contents */}
-            <div className="flex-1 overflow-y-auto py-3 space-y-2 custom-scrollbar">
+            <div className="flex-1 flex flex-col overflow-y-auto py-3 space-y-2 custom-scrollbar">
               {activeTab === "outline" ? (
                 outline.length === 0 ? (
-                  <div className="text-center py-10 px-4 text-xs text-zinc-400">
-                    <Bookmark className="w-6 h-6 mx-auto mb-2 opacity-30 text-zinc-300" />
-                    No headers found. Add headings (<code className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-zinc-200 font-semibold">#</code>, <code className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-zinc-200 font-semibold">##</code>) to populate your outline automatically.
+                  <div className="flex-1 flex flex-col items-center justify-center text-center px-4 text-xs text-zinc-400 leading-relaxed">
+                    <Bookmark className="w-6 h-6 mx-auto mb-2.5 opacity-30 text-zinc-300" />
+                    <span>No headers found.</span>
+                    <span className="mt-1">
+                      Add headings{" "}
+                      <span className="whitespace-nowrap">
+                        (<code className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-zinc-200 font-semibold">#</code>,{" "}
+                        <code className="px-1.5 py-0.5 rounded-md apple-liquid-pill text-zinc-200 font-semibold">##</code>)
+                      </span>{" "}
+                      to populate your outline automatically.
+                    </span>
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -1103,7 +1111,7 @@ export default function NotesView({
                   ) : (
                     <div className="text-center py-6 px-2 text-xs text-zinc-400">
                       <Paperclip className="w-6 h-6 mx-auto mb-2 opacity-30 text-zinc-300" />
-                      No linked assignment. Connect this document to a task using the selector above.
+                      No linked assignment. Link this note from a task in Academic Planner.
                     </div>
                   )}
 

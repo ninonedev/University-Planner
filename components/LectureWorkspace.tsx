@@ -162,7 +162,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           <span className="text-xs font-medium text-zinc-400 tracking-wide pl-1">
             {layoutMode === "notes-only" && "Notes View"}
             {layoutMode === "split" && "Split View"}
-            {layoutMode === "book-only" && "Textbook Fullscreen"}
+            {layoutMode === "book-only" && "Slides View"}
           </span>
         </div>
 
