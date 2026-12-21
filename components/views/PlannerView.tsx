@@ -1307,9 +1307,9 @@ export default function PlannerView({
                   </span>
                 </div>
 
-                <div className="space-y-3 flex-1 overflow-y-auto">
+                <div className="space-y-3 flex-1 flex flex-col overflow-y-auto">
                   {colTasks.length === 0 ? (
-                    <div className="text-center py-10 text-xs text-zinc-500">
+                    <div className="text-center text-xs text-zinc-500 flex-1 flex items-center justify-center">
                       No {colPriority} tasks scheduled
                     </div>
                   ) : (
