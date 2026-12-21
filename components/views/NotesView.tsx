@@ -499,7 +499,7 @@ export default function NotesView({
           <span className="text-[10px] tabular-nums font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
           <span className="text-xs text-white/20 shrink-0">/</span>
           <span className="text-xs font-medium text-zinc-300 truncate min-w-0">
-            {activePage?.course || "Note"}
+            {"Note"}
           </span>
         </div>
 
