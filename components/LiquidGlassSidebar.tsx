@@ -201,7 +201,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 overflow-hidden transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg will-change-[width] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg will-change-[width] ${collapsed ? "overflow-hidden" : "overflow-visible"} ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -213,7 +213,7 @@ export default function LiquidGlassSidebar({
       )}
 
       {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
-      <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-40 h-10 flex items-center overflow-hidden">
+      <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-50 min-h-[42px] flex items-center overflow-visible">
         <div
           className={`w-[256px] shrink-0 pr-2 transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
