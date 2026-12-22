@@ -117,10 +117,16 @@ export default function CourseHubView({
       return "";
     }
   });
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
 
   const rememberCourse = (courseName: string, pinNow = false) => {
     const clean = (courseName || "").trim();
     if (!clean) return;
+    const prevIdx = courseList.indexOf(selectedCourse);
+    const nextIdx = courseList.indexOf(clean);
+    if (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx) {
+      setSlideDir(nextIdx > prevIdx ? 1 : -1);
+    }
     setSelectedCourse(clean);
     if (pinNow) setLastUsedCourse(clean);
     try {
@@ -466,6 +472,32 @@ export default function CourseHubView({
         </div>
       </div>
 
+      <style>{`
+        @keyframes chSwooshNext {
+          from { opacity: 0; transform: translate3d(20px, 0, 0); }
+          to   { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes chSwooshPrev {
+          from { opacity: 0; transform: translate3d(-20px, 0, 0); }
+          to   { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .ch-swoosh-next {
+          animation: chSwooshNext 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          will-change: transform, opacity;
+        }
+        .ch-swoosh-prev {
+          animation: chSwooshPrev 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          will-change: transform, opacity;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .ch-swoosh-next, .ch-swoosh-prev { animation: none; }
+        }
+      `}</style>
+
+      <div
+        key={activeCourse}
+        className={`space-y-5 ${slideDir === 1 ? "ch-swoosh-next" : "ch-swoosh-prev"}`}
+      >
       {/* KPI Strip */}
       <div className="rounded-2xl apple-liquid-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.06]">
         <div className="px-5 py-3.5 flex flex-col justify-between">
@@ -840,6 +872,8 @@ export default function CourseHubView({
               )}
           </div>
         </div>
+      </div>
+
       </div>
 
       {isNewSubjectOpen && onCreateSubject && (
