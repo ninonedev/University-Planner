@@ -495,7 +495,7 @@ export default function TimetableView({
     if (!autoScroll || !scrollContainerRef.current) return;
     const now = new Date();
     const currentMins = now.getHours() * 60 + now.getMinutes();
-    const offsetMins = Math.max(0, currentMins - gridStartHour * 60 - 60);
+    const offsetMins = Math.max(0, currentMins - gridStartHour * 60 - 300);
     const targetScrollTop = (offsetMins / 60) * PIXELS_PER_HOUR;
     scrollContainerRef.current.scrollTo({ top: targetScrollTop, behavior: "smooth" });
   }, [autoScroll, gridStartHour]);
