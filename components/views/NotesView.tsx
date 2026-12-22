@@ -491,6 +491,22 @@ export default function NotesView({
 
   const linkedTask = tasks.find((t) => t.id === activePage?.linkedTaskId);
 
+  if (!activePage) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full min-h-0 p-8 text-center select-none animate-in fade-in duration-150">
+        <div className="apple-liquid-panel rounded-2xl p-8 max-w-sm w-full space-y-3">
+          <div className="w-12 h-12 rounded-2xl apple-liquid-glass mx-auto flex items-center justify-center text-zinc-400">
+            <BookOpen className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-semibold text-white">This folder is empty</h3>
+          <p className="text-xs text-zinc-400 leading-relaxed">
+            There are no notes in this folder yet. Create a new note from the sidebar to get started.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-full w-full min-h-0 overflow-hidden space-y-3 select-none">
       {/* Top Header Card */}

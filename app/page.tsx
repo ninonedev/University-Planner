@@ -3402,7 +3402,21 @@ const nextExamTopic = useMemo(() => {
     setPages(filtered);
 
     if (activePageId === id) {
-      setActivePageId(filtered[0].id);
+      const sameFolderPages = pageToDelete.folderId
+        ? filtered.filter((p) => p.folderId === pageToDelete.folderId)
+        : filtered.filter((p) => !p.folderId);
+
+      if (sameFolderPages.length > 0) {
+        const oldFolderPages = pageToDelete.folderId
+          ? pages.filter((p) => p.folderId === pageToDelete.folderId)
+          : pages.filter((p) => !p.folderId);
+        const oldIdx = oldFolderPages.findIndex((p) => p.id === id);
+        const nextIdx = Math.min(Math.max(0, oldIdx), sameFolderPages.length - 1);
+        setActivePageId(sameFolderPages[nextIdx].id);
+      } else {
+        setTargetFolderId(pageToDelete.folderId || null);
+        setActivePageId("");
+      }
     }
 
     triggerInAppNotification("Notebook Trashed", `"${pageToDelete.title}" was moved to trash.`, "info");
@@ -4345,6 +4359,8 @@ Active Content: ${activePage?.markdown || "None"}`;
           const folderPages = pages.filter((p) => p.folderId === folderId);
           if (folderPages.length > 0) {
             setActivePageId(folderPages[0].id);
+          } else {
+            setActivePageId("");
           }
         }}
         setIsNotesDropdownOpen={setIsNotesDropdownOpen}
