@@ -288,6 +288,7 @@ export default function PlannerView({
   };
 
   const [briefingDismissed, setBriefingDismissed] = useState(false);
+  const [briefingExpanded, setBriefingExpanded] = useState(false);
   const [openPicker, setOpenPicker] = useState<"monthYear" | "course" | "taskDate" | null>(null);
   const [taskCalendarMonth, setTaskCalendarMonth] = useState<Date>(() => {
     const parsed = newTaskDate ? new Date(newTaskDate + "T00:00:00") : new Date();
@@ -367,13 +368,37 @@ export default function PlannerView({
     const todayStr = toLocalDateString(now);
     const nowMins = now.getHours() * 60 + now.getMinutes();
 
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const getDaysUntil = (dateStr: string) => {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (!y || !m || !d) return 0;
+      const target = new Date(y, m - 1, d).getTime();
+      return Math.round((target - todayMidnight) / 86400000);
+    };
+
+    const formatShortDate = (dateStr: string, daysUntil: number) => {
+      if (daysUntil === 0) return "Today";
+      if (daysUntil === 1) return "Tomorrow";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (!y || !m || !d) return dateStr;
+      return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+    };
+
     const sortedAll = [...(scheduleClasses || [])].sort((a: any, b: any) =>
       ((a.dateStr || "") + (a.startTime || "")).localeCompare((b.dateStr || "") + (b.startTime || ""))
     );
 
-    let nextClass: any = null;
-    let isToday = false;
-    let minsUntil = 0;
+    const upcomingClasses: Array<{
+      session: any;
+      isToday: boolean;
+      minsUntil: number;
+      daysUntil: number;
+      shortDate: string;
+    }> = [];
 
     for (const c of sortedAll) {
       if (!c.dateStr) continue;
@@ -383,21 +408,53 @@ export default function PlannerView({
         const [eh, em] = (c.endTime || "23:59").split(":").map(Number);
         const endMins = eh * 60 + em;
         if (endMins >= nowMins) {
-          nextClass = c;
-          isToday = true;
-          minsUntil = startMins - nowMins;
-          break;
+          upcomingClasses.push({
+            session: c,
+            isToday: true,
+            minsUntil: startMins - nowMins,
+            daysUntil: 0,
+            shortDate: "Today",
+          });
         }
       } else if (c.dateStr > todayStr) {
-        nextClass = c;
-        isToday = false;
-        break;
+        const daysUntil = getDaysUntil(c.dateStr);
+        upcomingClasses.push({
+          session: c,
+          isToday: false,
+          minsUntil: 0,
+          daysUntil,
+          shortDate: formatShortDate(c.dateStr, daysUntil),
+        });
       }
+      if (upcomingClasses.length >= 3) break;
     }
 
+    const first = upcomingClasses[0] || null;
     const openTasks = tasks.filter((t) => !t.done);
-    const dueTodayCount = openTasks.filter((t) => t.date === todayStr).length;
-    return { nextClass, isToday, minsUntil, dueTodayCount, openTasksCount: openTasks.length };
+    const overdueTasks = openTasks.filter((t) => t.date && t.date < todayStr);
+    const dueTodayTasks = openTasks.filter((t) => t.date === todayStr);
+    const priorityTasks = [...overdueTasks, ...dueTodayTasks];
+    const focusTasks =
+      priorityTasks.length > 0
+        ? priorityTasks.slice(0, 5)
+        : [...openTasks]
+            .sort((a, b) => (a.date || "9999-99-99").localeCompare(b.date || "9999-99-99"))
+            .slice(0, 5);
+
+    return {
+      nextClass: first ? first.session : null,
+      isToday: first ? first.isToday : false,
+      minsUntil: first ? first.minsUntil : 0,
+      daysUntil: first ? first.daysUntil : 0,
+      shortDate: first ? first.shortDate : "",
+      upcomingClasses,
+      overdueCount: overdueTasks.length,
+      dueTodayCount: dueTodayTasks.length,
+      openTasksCount: openTasks.length,
+      focusTasks,
+      hasPriorityTasks: priorityTasks.length > 0,
+      todayStr,
+    };
   }, [scheduleClasses, tasks, toLocalDateString]);
 
   const filteredPages = pages.filter((p) =>
@@ -427,6 +484,17 @@ export default function PlannerView({
             </p>
           </div>
         </div>
+        {briefingDismissed && (
+          <button
+            type="button"
+            onClick={() => setBriefingDismissed(false)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95 shrink-0 self-start sm:self-auto"
+            title="Show Today Briefing"
+          >
+            <Calendar className="w-3.5 h-3.5 text-sky-400" />
+            <span>Today Briefing</span>
+          </button>
+        )}
       </div>
 
       {/* Morning Today Briefing Strip */}
@@ -447,81 +515,294 @@ export default function PlannerView({
             style={{
               transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className={`px-3.5 py-2 rounded-2xl apple-liquid-panel border border-white/[0.10] flex flex-wrap items-center justify-between gap-2.5 relative overflow-hidden ${
+            className={`rounded-2xl apple-liquid-panel border border-white/[0.10] relative overflow-hidden ${
               briefingDismissed ? "-translate-y-2" : "translate-y-0"
             }`}
           >
-          <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-200 font-semibold">
-              <Calendar className="w-3.5 h-3.5 text-sky-400" />
-              Today Briefing
-            </span>
-            {todayBriefing.nextClass ? (
-              <span className="text-zinc-200 flex flex-wrap items-center gap-2">
-                <span>
-                  {todayBriefing.isToday ? "Next:" : "Upcoming:"}{" "}
+            {/* Slim Collapsed Header Row */}
+            <div
+              role="button"
+              tabIndex={briefingDismissed ? -1 : 0}
+              onClick={() => setBriefingExpanded((prev) => !prev)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setBriefingExpanded((prev) => !prev);
+                }
+              }}
+              className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 cursor-pointer hover:bg-white/[0.02] transition-colors"
+            >
+              <div className="flex flex-wrap items-center gap-3 text-xs relative z-10">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-liquid-pill text-zinc-200 font-semibold">
+                  <Calendar className="w-3.5 h-3.5 text-sky-400" />
+                  Today Briefing
+                </span>
+                {todayBriefing.nextClass ? (
+                  <span className="text-zinc-200 flex flex-wrap items-center gap-2">
+                    <span>
+                      {todayBriefing.isToday ? "Next:" : "Upcoming:"}{" "}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenCourseHub?.(
+                            todayBriefing.nextClass.title || todayBriefing.nextClass.course
+                          );
+                        }}
+                        className="font-bold text-white hover:text-sky-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
+                      >
+                        {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
+                      </button>
+                    </span>
+                    <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 inline-flex items-center gap-1.5">
+                      {todayBriefing.isToday && todayBriefing.minsUntil <= 0 && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      )}
+                      {todayBriefing.isToday
+                        ? todayBriefing.minsUntil <= 0
+                          ? "In progress"
+                          : todayBriefing.minsUntil < 60
+                          ? `in ${todayBriefing.minsUntil}m`
+                          : `in ${Math.floor(todayBriefing.minsUntil / 60)}h ${todayBriefing.minsUntil % 60}m`
+                        : `${todayBriefing.shortDate} · ${todayBriefing.nextClass.startTime}${todayBriefing.daysUntil > 1 ? ` (in ${todayBriefing.daysUntil}d)` : ""}`}
+                    </span>
+                    {todayBriefing.nextClass.room && (
+                      <span className="inline-flex items-center gap-1 tabular-nums text-[11px] text-zinc-400">
+                        <MapPin className="w-3 h-3 text-zinc-400" />
+                        {todayBriefing.nextClass.room}
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="text-zinc-300">No upcoming classes in calendar.</span>
+                )}
+                {todayBriefing.overdueCount > 0 ? (
+                  <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-300">
+                    {todayBriefing.overdueCount} overdue
+                  </span>
+                ) : null}
+                {todayBriefing.dueTodayCount > 0 ? (
+                  <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
+                    {todayBriefing.dueTodayCount} due today
+                  </span>
+                ) : todayBriefing.overdueCount === 0 && todayBriefing.openTasksCount > 0 ? (
+                  <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-zinc-300">
+                    {todayBriefing.openTasksCount} open task{todayBriefing.openTasksCount === 1 ? "" : "s"}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex items-center gap-2 relative z-10">
+                {todayBriefing.nextClass && (
                   <button
                     type="button"
-                    onClick={() =>
-                      onOpenCourseHub?.(
-                        todayBriefing.nextClass.title || todayBriefing.nextClass.course
-                      )
-                    }
-                    className="font-bold text-white hover:text-sky-300 underline decoration-white/20 underline-offset-2 cursor-pointer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const course =
+                        todayBriefing.nextClass.title || todayBriefing.nextClass.course || "";
+                      window.dispatchEvent(
+                        new CustomEvent("start-pomodoro-course", { detail: { course } })
+                      );
+                    }}
+                    className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-sky-500/15 border border-white/[0.08] hover:border-sky-400/30 text-zinc-200 hover:text-sky-200 text-xs font-medium transition cursor-pointer active:scale-95"
+                    title="Start focus session for this course"
                   >
-                    {todayBriefing.nextClass.title || todayBriefing.nextClass.course}
+                    <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    Focus
                   </button>
-                </span>
-                <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
-                  {todayBriefing.isToday
-                    ? todayBriefing.minsUntil <= 0
-                      ? "In progress"
-                      : todayBriefing.minsUntil < 60
-                      ? `in ${todayBriefing.minsUntil}m`
-                      : `in ${Math.floor(todayBriefing.minsUntil / 60)}h ${todayBriefing.minsUntil % 60}m`
-                    : `${todayBriefing.nextClass.dateStr} · ${todayBriefing.nextClass.startTime}`}
-                </span>
-                {todayBriefing.nextClass.room && (
-                  <span className="inline-flex items-center gap-1 tabular-nums text-[11px] text-zinc-400">
-                    <MapPin className="w-3 h-3 text-zinc-400" />
-                    {todayBriefing.nextClass.room}
-                  </span>
                 )}
-              </span>
-            ) : (
-              <span className="text-zinc-300">No upcoming classes in calendar.</span>
-            )}
-            {todayBriefing.dueTodayCount > 0 ? (
-              <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                {todayBriefing.dueTodayCount} due today
-              </span>
-            ) : todayBriefing.openTasksCount > 0 ? (
-              <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/10 text-zinc-300">
-                {todayBriefing.openTasksCount} open task{todayBriefing.openTasksCount === 1 ? "" : "s"}
-              </span>
-            ) : null}
-          </div>
+                {todayBriefing.nextClass && onOpenLectureNote && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenLectureNote(todayBriefing.nextClass, "indigo");
+                    }}
+                    className="px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
+                  >
+                    Open Lecture Note
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setBriefingExpanded((prev) => !prev);
+                  }}
+                  className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  title={briefingExpanded ? "Collapse briefing" : "Expand briefing"}
+                >
+                  <svg
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${briefingExpanded ? "rotate-180" : ""}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setBriefingDismissed(true);
+                  }}
+                  tabIndex={briefingDismissed ? -1 : 0}
+                  className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  title="Dismiss briefing"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
 
-          <div className="flex items-center gap-2 relative z-10">
-            {todayBriefing.nextClass && onOpenLectureNote && (
-              <button
-                type="button"
-                onClick={() => onOpenLectureNote(todayBriefing.nextClass, "indigo")}
-                className="px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-100 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95"
-              >
-                Open Lecture Note
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setBriefingDismissed(true)}
-              tabIndex={briefingDismissed ? -1 : 0}
-              className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              title="Dismiss briefing"
+            {/* Expandable Action Panel */}
+            <div
+              style={{
+                transition:
+                  "grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease",
+              }}
+              className={`grid ${
+                briefingExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              }`}
             >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
+              <div className="overflow-hidden">
+                <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/[0.06] grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                  {/* Left: Upcoming Schedule */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                        Upcoming Sessions
+                      </span>
+                      <span className="text-[10px] text-zinc-500 tabular-nums">
+                        {todayBriefing.upcomingClasses.length} shown
+                      </span>
+                    </div>
+                    {todayBriefing.upcomingClasses.length === 0 ? (
+                      <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs text-zinc-400">
+                        No upcoming sessions scheduled.
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {todayBriefing.upcomingClasses.map((item, i) => {
+                          const cName = item.session.title || item.session.course || "Class";
+                          return (
+                            <div
+                              key={`${item.session.dateStr}-${item.session.startTime}-${i}`}
+                              className="px-2.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/[0.06] flex items-center justify-between gap-2 transition-colors"
+                            >
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenCourseHub?.(cName)}
+                                  className="text-xs font-semibold text-zinc-100 hover:text-sky-300 truncate block text-left cursor-pointer"
+                                >
+                                  {cName}
+                                </button>
+                                <div className="text-[11px] text-zinc-400 tabular-nums flex items-center gap-1.5 mt-0.5">
+                                  <span>
+                                    {item.shortDate} · {item.session.startTime}
+                                    {item.session.endTime ? `–${item.session.endTime}` : ""}
+                                  </span>
+                                  {item.session.room && (
+                                    <>
+                                      <span className="text-zinc-600">•</span>
+                                      <span className="truncate">{item.session.room}</span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {onOpenLectureNote && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenLectureNote(item.session, "indigo")}
+                                    className="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] border border-white/[0.08] text-[10px] font-medium text-zinc-200 transition cursor-pointer"
+                                  >
+                                    Note
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right: Actionable Tasks */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                        {todayBriefing.hasPriorityTasks ? "Overdue & Due Today" : "Up Next Tasks"}
+                      </span>
+                      <span className="text-[10px] text-zinc-500 tabular-nums">
+                        {todayBriefing.openTasksCount} open total
+                      </span>
+                    </div>
+                    {todayBriefing.focusTasks.length === 0 ? (
+                      <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs text-zinc-400">
+                        All caught up — no open tasks.
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {todayBriefing.focusTasks.map((t) => {
+                          const isOverdue = !!t.date && t.date < todayBriefing.todayStr;
+                          const isDueToday = t.date === todayBriefing.todayStr;
+                          return (
+                            <div
+                              key={t.id}
+                              className="px-2.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/[0.06] flex items-center justify-between gap-2 transition-colors"
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setTasks((prev) =>
+                                    prev.map((item) =>
+                                      item.id === t.id ? { ...item, done: !item.done } : item
+                                    )
+                                  )
+                                }
+                                className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer group"
+                              >
+                                <span className="w-4 h-4 rounded-md border border-white/20 group-hover:border-sky-400/60 bg-white/[0.03] flex items-center justify-center shrink-0 transition-colors" />
+                                <div className="min-w-0">
+                                  <div className="text-xs font-medium text-zinc-100 truncate">
+                                    {t.title}
+                                  </div>
+                                  <div className="text-[10px] text-zinc-500 flex items-center gap-1.5">
+                                    {t.course && <span className="truncate">{t.course}</span>}
+                                    {t.date && (
+                                      <span
+                                        className={`tabular-nums ${
+                                          isOverdue
+                                            ? "text-rose-400"
+                                            : isDueToday
+                                            ? "text-amber-400"
+                                            : "text-zinc-500"
+                                        }`}
+                                      >
+                                        {isOverdue ? "Overdue · " : isDueToday ? "Today" : t.date}
+                                        {isOverdue ? t.date : ""}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
