@@ -2111,9 +2111,13 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
   const handleCreatePageInFolder = (folderId?: string, courseName?: string) => {
     let resolvedFolderId = folderId;
     let parentFolder = folders.find((f) => f.id === resolvedFolderId);
+    const trimmedCourse = courseName?.trim() || "";
+    const resolvedThemeKey = trimmedCourse
+      ? getThemeForCourse(trimmedCourse, undefined, undefined, parentFolder?.color).name.toLowerCase()
+      : parentFolder?.color || "indigo";
 
-    if (!parentFolder && courseName && courseName.trim()) {
-      const normalized = courseName.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!parentFolder && trimmedCourse) {
+      const normalized = trimmedCourse.toLowerCase().replace(/\s+/g, " ");
       parentFolder = folders.find(
         (f) => f.name.trim().toLowerCase().replace(/\s+/g, " ") === normalized
       );
@@ -2122,8 +2126,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       } else {
         const newFolder = {
           id: "folder-" + Date.now(),
-          name: courseName.trim(),
-          color: "indigo",
+          name: trimmedCourse,
+          color: resolvedThemeKey,
           collapsed: false,
           workspaceId: activeWorkspace?.id || "ws_default",
         };
@@ -2133,20 +2137,30 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       }
     }
 
+    const todayStr = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+    const newTitle = trimmedCourse ? `${trimmedCourse} — Notes (${todayStr})` : "Untitled Page";
+    const initialMarkdown = trimmedCourse
+      ? `# ${trimmedCourse}\n\n> Date: ${todayStr}\n\n## Key Concepts\n- \n\n## Notes\n\n\n## Questions & Follow-ups\n- \n`
+      : "";
+
     const newPage: PageDoc = {
       id: "page-" + Date.now(),
-      title: "Untitled Page",
+      title: newTitle,
       jsonContent: "",
-      markdown: "",
+      markdown: initialMarkdown,
       folderId: resolvedFolderId,
-      color: parentFolder ? parentFolder.color : "indigo",
+      color: parentFolder?.color || resolvedThemeKey,
       workspaceId: activeWorkspace?.id || "ws_default"
     };
 
     setPages((prev) => [...prev, newPage]);
     setActivePageId(newPage.id);
     setActiveTab("notes");
-    saveNoteFile(newPage.id, newPage.title, "", "", {
+    saveNoteFile(newPage.id, newPage.title, initialMarkdown, "", {
       folderId: newPage.folderId,
       color: newPage.color,
       linkedTaskId: newPage.linkedTaskId,
