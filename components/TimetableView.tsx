@@ -1168,8 +1168,7 @@ export default function TimetableView({
           {/* Time scale & Columns */}
           <div
             ref={scrollContainerRef}
-            className="overflow-y-auto pr-1 custom-scrollbar flex-1"
-            style={{ height: "calc(100vh - 270px)", maxHeight: "calc(100vh - 270px)" }}
+            className="overflow-y-auto pr-1 custom-scrollbar flex-1 min-h-0"
           >
             <div
               ref={bodyTrackRef}
@@ -1178,7 +1177,7 @@ export default function TimetableView({
                 gridTemplateColumns: showWeekends
                   ? "64px repeat(7, minmax(0, 1fr))"
                   : "64px repeat(5, minmax(0, 1fr))",
-                height: `${(gridEndHour - gridStartHour) * PIXELS_PER_HOUR}px`,
+                height: `max(100%, ${(gridEndHour - gridStartHour) * PIXELS_PER_HOUR}px)`,
               }}
             >
               {/* Left Hour Ruler */}
