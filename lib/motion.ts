@@ -86,12 +86,27 @@ export function useGlidingIndicator<T extends string>(
     const container = containerRef.current;
     const activeEl = itemRefs.current[activeKey];
     if (!container || !activeEl) return;
-    setRect({
-      top: activeEl.offsetTop,
-      left: activeEl.offsetLeft,
-      width: activeEl.offsetWidth,
-      height: activeEl.offsetHeight,
-      ready: true,
+    const nextTop = activeEl.offsetTop;
+    const nextLeft = activeEl.offsetLeft;
+    const nextWidth = activeEl.offsetWidth;
+    const nextHeight = activeEl.offsetHeight;
+    setRect((prev) => {
+      if (
+        prev.ready &&
+        prev.top === nextTop &&
+        prev.left === nextLeft &&
+        prev.width === nextWidth &&
+        prev.height === nextHeight
+      ) {
+        return prev;
+      }
+      return {
+        top: nextTop,
+        left: nextLeft,
+        width: nextWidth,
+        height: nextHeight,
+        ready: true,
+      };
     });
   }, [activeKey]);
 
@@ -101,9 +116,19 @@ export function useGlidingIndicator<T extends string>(
     measure();
     const container = containerRef.current;
     if (!container || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => measure());
+    let timer: number | null = null;
+    const ro = new ResizeObserver(() => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = null;
+        measure();
+      }, 60);
+    });
     ro.observe(container);
-    return () => ro.disconnect();
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      ro.disconnect();
+    };
   }, [measure, depsKey]);
 
   const setItemRef = useCallback(

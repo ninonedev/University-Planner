@@ -175,9 +175,11 @@ export default function LiquidGlassSidebar({
 
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => measureActivePill());
-    return () => cancelAnimationFrame(raf);
     const t = window.setTimeout(measureActivePill, 235);
-    return () => window.clearTimeout(t);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
   }, [collapsed, measureActivePill]);
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
@@ -203,7 +205,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg overflow-hidden will-change-[width] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg overflow-hidden will-change-[width] [contain:layout_style] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
