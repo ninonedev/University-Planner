@@ -109,6 +109,32 @@ export default function CourseHubView({
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
+  const lastCourseKey = `uni_planner_last_course_${workspaceId || "default"}`;
+  const [lastUsedCourse, setLastUsedCourse] = useState<string>(() => {
+    try {
+      return localStorage.getItem(lastCourseKey) || "";
+    } catch {
+      return "";
+    }
+  });
+
+  const rememberCourse = (courseName: string, pinNow = false) => {
+    const clean = (courseName || "").trim();
+    if (!clean) return;
+    setSelectedCourse(clean);
+    if (pinNow) setLastUsedCourse(clean);
+    try {
+      localStorage.setItem(lastCourseKey, clean);
+    } catch {}
+  };
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(lastCourseKey) || "";
+      setLastUsedCourse(saved);
+      if (saved) setSelectedCourse(saved);
+    } catch {}
+  }, [lastCourseKey]);
   const [showCompletedTasks, setShowCompletedTasks] = useState(false);
   const [courseColors, setCourseColors] = useState<Record<string, string>>(() => getSavedCourseColors());
 
@@ -152,8 +178,18 @@ export default function CourseHubView({
     });
     examReadiness.forEach((e) => addCourse(e.title || e.courseCode));
 
-    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
-  }, [scheduleClasses, folders, examReadiness]);
+    const sorted = Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+    if (lastUsedCourse) {
+      const matchIdx = sorted.findIndex(
+        (c) => normalizeMatch(c) === normalizeMatch(lastUsedCourse)
+      );
+      if (matchIdx > 0) {
+        const [pinned] = sorted.splice(matchIdx, 1);
+        sorted.unshift(pinned);
+      }
+    }
+    return sorted;
+  }, [scheduleClasses, folders, examReadiness, lastUsedCourse]);
 
   useEffect(() => {
     if (!initialCourse) {
@@ -166,7 +202,7 @@ export default function CourseHubView({
       );
       if (exact) {
         appliedInitialCourseRef.current = initialCourse;
-        setSelectedCourse(exact);
+        rememberCourse(exact);
       }
     }
   }, [initialCourse, courseList]);
@@ -412,7 +448,7 @@ export default function CourseHubView({
               <button
                 key={courseName}
                 type="button"
-                onClick={() => setSelectedCourse(courseName)}
+                onClick={() => rememberCourse(courseName)}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 shrink-0 cursor-pointer active:scale-[0.98] ${
                   isSelected
                     ? "apple-liquid-glass-active text-white font-semibold border-sky-400/35"
@@ -831,6 +867,7 @@ export default function CourseHubView({
                 const clean = newSubjectName.trim();
                 if (!clean) return;
                 onCreateSubject(clean, newSubjectColor);
+                rememberCourse(clean, true);
                 setNewSubjectName("");
                 setNewSubjectColor("sky");
                 setIsNewSubjectOpen(false);
