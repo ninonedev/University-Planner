@@ -1909,7 +1909,11 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     if (!folderToDelete) return;
 
     const childPages = pages.filter((p) => p.folderId === folderId);
-    setTrashedFolders((prev) => [folderToDelete, ...prev]);
+    setTrashedFolders((prev) => {
+      const next = [folderToDelete, ...prev];
+      saveAppMetadata({ folders: folders.filter((f) => f.id !== folderId), trashedFolders: next, trashedPages, trashedExams, layout: plannerLayout });
+      return next;
+    });
     setTrashedPages((prev) => {
       const existingIds = new Set(prev.map((p) => p.id));
       return [...childPages.filter((p) => !existingIds.has(p.id)), ...prev];
