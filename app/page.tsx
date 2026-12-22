@@ -546,6 +546,14 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     }
     return "24h";
   });
+  const [autoBriefingOnOpen, setAutoBriefingOnOpen] = useState(true);
+  useEffect(() => {
+    try {
+      setAutoBriefingOnOpen(localStorage.getItem("uni-planner-auto-briefing") !== "false");
+    } catch {
+      setAutoBriefingOnOpen(true);
+    }
+  }, []);
   const [timetableAutoScroll, setTimetableAutoScroll] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_pref_autoscroll_time");
@@ -6786,7 +6794,7 @@ Rules:
               { id: "overview" as const, label: "Overview", icon: Compass, keywords: "overview metrics walkthrough backup status" },
               { id: "profile" as const, label: "Study Profile", icon: GraduationCap, keywords: "profile calibration wizard goal semester university" },
               { id: "editor" as const, label: "Editor & Notes", icon: FileText, keywords: "editor markdown autosave brackets word count hud pdf slide resume typography font sans serif" },
-              { id: "schedule" as const, label: "Schedule & Grid", icon: Calendar, keywords: "schedule timetable grid 24h 12h week 5-day 7-day scroll past timer header pill" },
+              { id: "schedule" as const, label: "Schedule & Grid", icon: Calendar, keywords: "schedule timetable grid 24h 12h week 5-day 7-day scroll past timer header pill briefing today auto" },
               { id: "notifications" as const, label: "Audio & Alerts", icon: Bell, keywords: "audio sound chime toast banner notification reminder class" },
             ],
           },
@@ -7366,6 +7374,31 @@ Rules:
                           }`}
                         >
                           <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${timetableAutoScroll ? "translate-x-4" : "translate-x-0"}`} />
+                        </button>
+                      </div>
+
+                      {/* Auto Briefing on Open */}
+                      <div className="flex items-center justify-between gap-4 py-4">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Auto Briefing on Open</div>
+                          <div className="text-[11px] text-zinc-400">Automatically displays the Today Briefing strip each time the app opens.</div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={autoBriefingOnOpen}
+                          onClick={() => {
+                            const next = !autoBriefingOnOpen;
+                            setAutoBriefingOnOpen(next);
+                            try {
+                              localStorage.setItem("uni-planner-auto-briefing", String(next));
+                            } catch {}
+                          }}
+                          className={`w-10 h-6 shrink-0 flex items-center rounded-full p-1 transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer ${
+                            autoBriefingOnOpen ? "bg-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.4)]" : "bg-white/10"
+                          }`}
+                        >
+                          <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${autoBriefingOnOpen ? "translate-x-4" : "translate-x-0"}`} />
                         </button>
                       </div>
 
