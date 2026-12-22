@@ -4415,7 +4415,7 @@ Active Content: ${activePage?.markdown || "None"}`;
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex overflow-hidden relative p-2 pl-1">
+      <main className="flex-1 flex overflow-hidden relative p-2 pl-1 [contain:layout_style]">
         <section className="flex-1 flex flex-col liquid-glass-panel rounded-2xl overflow-hidden p-4 pb-2 relative transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150">
           
           {/* Top Bar Header - Always stable & fixed on top across all tabs */}
