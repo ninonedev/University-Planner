@@ -507,7 +507,7 @@ export default function LiquidGlassSidebar({
                                   );
                                 })}
                               </div>
-                            </div>
+                            )}
                           </div>
                         );
                       })()}
@@ -671,6 +671,8 @@ export default function LiquidGlassSidebar({
                       })}
                     </div>
                   )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
