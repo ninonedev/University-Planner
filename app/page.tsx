@@ -7403,7 +7403,7 @@ Rules:
                       </div>
 
                       {/* Dim Past Classes */}
-                      <div className="flex items-center justify-between gap-4 pt-4">
+                      <div className="flex items-center justify-between gap-4 py-4">
                         <div className="space-y-0.5">
                           <div className="text-xs font-semibold text-white">Dim Past Classes</div>
                           <div className="text-[11px] text-zinc-400">Reduces opacity of completed lectures earlier in the day for immediate focus.</div>
@@ -7424,10 +7424,8 @@ Rules:
                           <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${timetableDimPastClasses ? "translate-x-4" : "translate-x-0"}`} />
                         </button>
                       </div>
-                    </div>
-
-                      {/* Header Focus Timer Toggle */}
-                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10 flex items-center justify-between gap-4">
+                    
+                      <div className="flex items-center justify-between gap-4 pt-4">
                         <div className="space-y-0.5">
                           <div className="text-xs font-semibold text-white">Header Focus Timer Pill</div>
                           <div className="text-[11px] text-zinc-400">
@@ -7451,8 +7449,10 @@ Rules:
                           <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${showHeaderTimer ? "translate-x-4" : "translate-x-0"}`} />
                         </button>
                       </div>
+                      </div>
                     </div>
-                  )}
+
+                      )}
 
                   {settingsTab === "notifications" && (
                     <div className="space-y-4">
