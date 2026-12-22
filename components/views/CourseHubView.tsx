@@ -20,7 +20,7 @@ import {
   CalendarPlus,
 } from "lucide-react";
 import { getAllBooksFromDB, StoredBook } from "@/lib/pdfStorage";
-import { getThemeForCourse } from "@/lib/courseColors";
+import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
 import type { ParsedClassSession } from "@/lib/icsParser";
 import type { ExamReadinessCourse } from "@/app/page";
 import type { FlashcardDeck, StudySessionLog } from "@/lib/storage";
@@ -96,6 +96,20 @@ export default function CourseHubView({
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
   const [showCompletedTasks, setShowCompletedTasks] = useState(false);
+  const [courseColors, setCourseColors] = useState<Record<string, string>>(() => getSavedCourseColors());
+
+  useEffect(() => {
+    const handleColorChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ colors?: Record<string, string> }>;
+      if (customEvent.detail?.colors) {
+        setCourseColors(customEvent.detail.colors);
+      } else {
+        setCourseColors(getSavedCourseColors());
+      }
+    };
+    window.addEventListener("uni_planner_color_change", handleColorChange);
+    return () => window.removeEventListener("uni_planner_color_change", handleColorChange);
+  }, []);
   const appliedInitialCourseRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -253,11 +267,10 @@ export default function CourseHubView({
     () =>
       getThemeForCourse(
         activeCourse,
-        undefined,
-        courseData.matchedExam?.courseCode,
-        courseData.matchedFolder?.color
+        courseColors,
+        courseData.matchedExam?.courseCode
       ),
-    [activeCourse, courseData.matchedExam, courseData.matchedFolder]
+    [activeCourse, courseColors, courseData.matchedExam]
   );
 
   const examProgress = useMemo(() => {
@@ -361,7 +374,7 @@ export default function CourseHubView({
         <div className="flex items-center gap-2 overflow-x-auto pr-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-88px),transparent)] [-webkit-mask-image:linear-gradient(to_right,black_calc(100%-88px),transparent)]">
           {courseList.map((courseName) => {
             const isSelected = courseName === activeCourse;
-            const cTheme = getThemeForCourse(courseName);
+            const cTheme = getThemeForCourse(courseName, courseColors);
             return (
               <button
                 key={courseName}

@@ -1,5 +1,6 @@
 "use client";
 
+import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
 import React, { useState } from "react";
 import { useIsWindows, formatShortcut } from "../lib/platform";
 import { useGlidingIndicator } from "../lib/motion";
@@ -149,6 +150,19 @@ export default function LiquidGlassSidebar({
   }, []);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
   const [draggedNoteId, setDraggedNoteId] = useState<string | null>(null);
+  const [sidebarCourseColors, setSidebarCourseColors] = React.useState<Record<string, string>>(() => getSavedCourseColors());
+  React.useEffect(() => {
+    const handleColorChange = (e: Event) => {
+      const customEvent = e as CustomEvent<{ colors?: Record<string, string> }>;
+      if (customEvent.detail?.colors) {
+        setSidebarCourseColors(customEvent.detail.colors);
+      } else {
+        setSidebarCourseColors(getSavedCourseColors());
+      }
+    };
+    window.addEventListener("uni_planner_color_change", handleColorChange);
+    return () => window.removeEventListener("uni_planner_color_change", handleColorChange);
+  }, []);
   const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
   const {
     containerRef: navRef,
@@ -492,7 +506,12 @@ export default function LiquidGlassSidebar({
                         const folderPages = pages.filter((p) => p.folderId === folder.id);
                         const isExpanded = !!expandedFolders[folder.id];
                         const isLastFolder = index === folders.length - 1;
+                        const resolvedColorKey = getThemeForCourse(
+                          folder.name,
+                          sidebarCourseColors
+                        ).name.toLowerCase();
                         const colorConf =
+                          FOLDER_COLOR_MAP[resolvedColorKey] ||
                           FOLDER_COLOR_MAP[folder.color?.toLowerCase() || ""] || {
                             bg: "bg-indigo-400",
                             glow: "",

@@ -1,6 +1,6 @@
 "use client";
 
-import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
+import { getSavedCourseColors, getThemeForCourse, saveCourseColor } from "@/lib/courseColors";
 
 import DailyExecutionRing from "@/components/DailyExecutionRing";
 import { useIsWindows, formatShortcut } from "../lib/platform";
@@ -1821,6 +1821,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         collapsed: false
       };
       setFolders((prev) => [...prev, newFolder]);
+      if (folderColorInput) {
+        saveCourseColor(newFolder.name, folderColorInput);
+      }
       triggerInAppNotification("Folder Created", `Created "${newFolder.name}"`, "info");
     } else if (folderModalMode === "rename" && targetFolderId) {
       setFolders((prev) =>
@@ -1830,6 +1833,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
             : f
         )
       );
+      if (folderColorInput) {
+        saveCourseColor(folderNameInput.trim(), folderColorInput);
+      }
       triggerInAppNotification("Folder Updated", `Updated folder settings.`, "info");
     }
 
@@ -1837,6 +1843,28 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setFolderNameInput("");
     setTargetFolderId(null);
   };
+
+  // Keep Notes folder colors synced when a course color changes anywhere (e.g. Timetable)
+  useEffect(() => {
+    const syncFolderColors = (e?: Event) => {
+      const customEvent = e as CustomEvent<{ colors?: Record<string, string> }> | undefined;
+      const colors = customEvent?.detail?.colors || getSavedCourseColors();
+      setFolders((prev) => {
+        let changed = false;
+        const next = prev.map((f) => {
+          const themeKey = getThemeForCourse(f.name, colors).name.toLowerCase();
+          if ((f.color || "").toLowerCase() !== themeKey) {
+            changed = true;
+            return { ...f, color: themeKey };
+          }
+          return f;
+        });
+        return changed ? next : prev;
+      });
+    };
+    window.addEventListener("uni_planner_color_change", syncFolderColors);
+    return () => window.removeEventListener("uni_planner_color_change", syncFolderColors);
+  }, []);
 
   const handleToggleFolderCollapse = (folderId: string) => {
     setFolders((prev) =>
