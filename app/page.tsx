@@ -583,6 +583,25 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return 10;
   });
   const [activeTab, setActiveTab] = useState<"coursehub" | "planner" | "notes" | "grades" | "analytics" | "todos" | "timetable" | "coursebooks" | "pomodoro" | "flashcards">("planner");
+  const hasBootedTabRef = useRef(false);
+  const [wsTabReady, setWsTabReady] = useState(true);
+  useEffect(() => {
+    if (!hasBootedTabRef.current) {
+      hasBootedTabRef.current = true;
+      return;
+    }
+    setWsTabReady(false);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setWsTabReady(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [activeTab]);
   const [hubSelectedCourse, setHubSelectedCourse] = useState<string | null>(null);
   const handleGenerateStudyPlan = (examId: string) => {
     const exam = examReadiness.find((e) => e.id === examId);
@@ -4606,34 +4625,24 @@ Active Content: ${activePage?.markdown || "None"}`;
 
           
 
-          <style>{`
-            @keyframes wsTabEnter {
-              from {
-                opacity: 0;
-                transform: translate3d(0, 10px, 0) scale(0.994);
-              }
-              to {
-                opacity: 1;
-                transform: translate3d(0, 0, 0) scale(1);
-              }
-            }
-            .ws-tab-enter {
-              animation: wsTabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-              will-change: transform, opacity;
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .ws-tab-enter { animation: none; }
-            }
-          `}</style>
-
           {/* Centered Main Workspace Body */}
           <div
             key={activeTab}
-            className={`ws-tab-enter w-full flex-1 min-h-0 flex flex-col ${
+            className={`w-full flex-1 min-h-0 flex flex-col ${
               (activeTab === "notes" || activeTab === "timetable" || activeTab === "coursebooks")
                 ? "overflow-hidden max-w-none px-4"
                 : "overflow-y-auto w-full px-3 md:px-5 py-2"
             }`}
+            style={{
+              opacity: wsTabReady ? 1 : 0,
+              transform: wsTabReady
+                ? "translate3d(0, 0, 0) scale(1)"
+                : "translate3d(0, 10px, 0) scale(0.994)",
+              transition: wsTabReady
+                ? "opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+                : "none",
+              willChange: "transform, opacity",
+            }}
           >
 
             {/* UNIFIED COURSE HUB */}
