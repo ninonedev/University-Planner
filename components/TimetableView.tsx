@@ -130,6 +130,34 @@ export default function TimetableView({
   const [isGapFinderOpen, setIsGapFinderOpen] = useState(false);
   const [isGapCourseMenuOpen, setIsGapCourseMenuOpen] = useState(false);
   const [isSessionTypeMenuOpen, setIsSessionTypeMenuOpen] = useState(false);
+  const [isSessionDatePickerOpen, setIsSessionDatePickerOpen] = useState(false);
+  const [sessionCalendarMonth, setSessionCalendarMonth] = useState<Date>(() => new Date());
+  const [isStartTimeMenuOpen, setIsStartTimeMenuOpen] = useState(false);
+  const [isEndTimeMenuOpen, setIsEndTimeMenuOpen] = useState(false);
+
+  const TIME_SLOTS_15M = useMemo(() => {
+    const slots: string[] = [];
+    for (let h = 6; h <= 23; h++) {
+      for (let m = 0; m < 60; m += 15) {
+        slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+      }
+    }
+    return slots;
+  }, []);
+
+  const addMinutesToTime = (timeStr: string, minsToAdd: number): string => {
+    const [hStr, mStr] = (timeStr || "09:00").split(":");
+    const total = Math.min(23 * 60 + 45, Math.max(0, (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr, 10) || 0) + minsToAdd));
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  };
+
+  const MODAL_MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const closeAllAddModalMenus = () => {
+    setIsSessionTypeMenuOpen(false);
+    setIsSessionDatePickerOpen(false);
+    setIsStartTimeMenuOpen(false);
+    setIsEndTimeMenuOpen(false);
+  };
   const [isExportLocMenuOpen, setIsExportLocMenuOpen] = useState(false);
   const [gapRefreshSeed, setGapRefreshSeed] = useState(0);
   const [gapPeriodFilter, setGapPeriodFilter] = useState<"all" | "morning" | "midday" | "evening">("all");
@@ -1572,7 +1600,7 @@ export default function TimetableView({
           <div
             onClick={() => {
               setIsAddModalOpen(false);
-              setIsSessionTypeMenuOpen(false);
+              closeAllAddModalMenus();
             }}
             className="fixed inset-0 z-[999] bg-black/80 flex items-center justify-center p-4"
           >
@@ -1586,7 +1614,7 @@ export default function TimetableView({
                   type="button"
                   onClick={() => {
                     setIsAddModalOpen(false);
-                    setIsSessionTypeMenuOpen(false);
+                    closeAllAddModalMenus();
                   }}
                   className="text-zinc-400 hover:text-white p-1.5 rounded-xl hover:bg-white/[0.08] transition cursor-pointer"
                 >
@@ -1616,7 +1644,7 @@ export default function TimetableView({
                     </label>
                     <button
                       type="button"
-                      onClick={() => setIsSessionTypeMenuOpen((prev) => !prev)}
+                      onClick={() => { setIsSessionDatePickerOpen(false); setIsStartTimeMenuOpen(false); setIsEndTimeMenuOpen(false); setIsSessionTypeMenuOpen((prev) => !prev); }}
                       className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <span className="truncate">
@@ -1662,44 +1690,285 @@ export default function TimetableView({
                     )}
                   </div>
 
-                  <div>
+                  <div className="relative">
                     <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
                       Date
                     </label>
-                    <input
-                      type="date"
-                      required
-                      value={newSessionForm.dateStr}
-                      onChange={(e) => setNewSessionForm({ ...newSessionForm, dateStr: e.target.value })}
-                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white outline-none cursor-pointer"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parsed = newSessionForm.dateStr ? new Date(newSessionForm.dateStr + "T00:00:00") : new Date();
+                        if (!Number.isNaN(parsed.getTime())) {
+                          setSessionCalendarMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+                        }
+                        setIsSessionTypeMenuOpen(false);
+                        setIsStartTimeMenuOpen(false);
+                        setIsEndTimeMenuOpen(false);
+                        setIsSessionDatePickerOpen((prev) => !prev);
+                      }}
+                      className={`w-full h-9 rounded-2xl px-3 text-xs tabular-nums flex items-center justify-between gap-2 border transition cursor-pointer ${
+                        isSessionDatePickerOpen
+                          ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                          : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {newSessionForm.dateStr
+                          ? newSessionForm.dateStr.split("-").reverse().join("/")
+                          : "Select date"}
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                          isSessionDatePickerOpen ? "rotate-180 text-sky-300" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isSessionDatePickerOpen && (
+                      <div
+                        style={{ transformOrigin: "top right" }}
+                        className="absolute right-0 top-full mt-2 w-72 p-3.5 rounded-2xl apple-liquid-panel motion-pop-origin border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50"
+                      >
+                        <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSessionCalendarMonth(
+                                (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                              )
+                            }
+                            className="p-1.5 rounded-xl bg-white/[0.04] hover:bg-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-xs font-semibold text-white tracking-wide">
+                            {MODAL_MONTH_NAMES[sessionCalendarMonth.getMonth()]}{" "}
+                            <span className="tabular-nums text-zinc-400">
+                              {sessionCalendarMonth.getFullYear()}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSessionCalendarMonth(
+                                (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                              )
+                            }
+                            className="p-1.5 rounded-xl bg-white/[0.04] hover:bg-white/10 text-zinc-300 hover:text-white transition cursor-pointer"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 mb-2.5">
+                          {[
+                            { label: "Today", offset: 0 },
+                            { label: "Tomorrow", offset: 1 },
+                          ].map((chip) => (
+                            <button
+                              key={chip.label}
+                              type="button"
+                              onClick={() => {
+                                const d = new Date();
+                                d.setDate(d.getDate() + chip.offset);
+                                setNewSessionForm({ ...newSessionForm, dateStr: formatDateStr(d) });
+                                setIsSessionDatePickerOpen(false);
+                              }}
+                              className="flex-1 py-1 rounded-xl apple-liquid-pill hover:border-sky-400/35 text-[11px] font-medium text-zinc-300 hover:text-sky-200 transition cursor-pointer"
+                            >
+                              {chip.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-7 gap-1 text-center mb-1">
+                          {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+                            <div key={d} className="text-[10px] font-semibold text-zinc-500 py-0.5">
+                              {d}
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-7 gap-1">
+                          {(() => {
+                            const year = sessionCalendarMonth.getFullYear();
+                            const month = sessionCalendarMonth.getMonth();
+                            const firstDay = new Date(year, month, 1);
+                            const startOffset = (firstDay.getDay() + 6) % 7;
+                            const daysInMonth = new Date(year, month + 1, 0).getDate();
+                            const cells: Array<{ date: Date; inMonth: boolean }> = [];
+                            for (let i = startOffset - 1; i >= 0; i--) {
+                              cells.push({ date: new Date(year, month, -i), inMonth: false });
+                            }
+                            for (let d = 1; d <= daysInMonth; d++) {
+                              cells.push({ date: new Date(year, month, d), inMonth: true });
+                            }
+                            while (cells.length % 7 !== 0) {
+                              const nextIdx = cells.length - startOffset - daysInMonth + 1;
+                              cells.push({ date: new Date(year, month + 1, nextIdx), inMonth: false });
+                            }
+                            return cells.map(({ date, inMonth }) => {
+                              const ds = formatDateStr(date);
+                              const isSelected = ds === newSessionForm.dateStr;
+                              const isTodayCell = ds === formatDateStr(new Date());
+                              return (
+                                <button
+                                  key={ds}
+                                  type="button"
+                                  onClick={() => {
+                                    setNewSessionForm({ ...newSessionForm, dateStr: ds });
+                                    setIsSessionDatePickerOpen(false);
+                                  }}
+                                  className={`h-7 rounded-lg text-[11px] tabular-nums transition cursor-pointer ${
+                                    isSelected
+                                      ? "bg-sky-500/30 text-sky-200 border border-sky-400/50 font-semibold"
+                                      : isTodayCell
+                                      ? "bg-white/[0.08] text-white font-semibold"
+                                      : inMonth
+                                      ? "text-zinc-200 hover:bg-white/[0.08]"
+                                      : "text-zinc-600 hover:bg-white/[0.05]"
+                                  }`}
+                                >
+                                  {date.getDate()}
+                                </button>
+                              );
+                            });
+                          })()}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
-                      Start Time
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={newSessionForm.startTime}
-                      onChange={(e) => setNewSessionForm({ ...newSessionForm, startTime: e.target.value })}
-                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white outline-none cursor-pointer"
-                    />
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="relative">
+                      <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
+                        Start Time
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSessionTypeMenuOpen(false);
+                          setIsSessionDatePickerOpen(false);
+                          setIsEndTimeMenuOpen(false);
+                          setIsStartTimeMenuOpen((prev) => !prev);
+                        }}
+                        className={`w-full h-9 rounded-2xl px-3 text-xs tabular-nums flex items-center justify-between gap-2 border transition cursor-pointer ${
+                          isStartTimeMenuOpen
+                            ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                            : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
+                        }`}
+                      >
+                        <span>{formatTimeString(newSessionForm.startTime || "09:00", timeFormat)}</span>
+                        <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                      </button>
+                      {isStartTimeMenuOpen && (
+                        <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto custom-scrollbar rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-50 space-y-0.5 motion-pop-origin">
+                          {TIME_SLOTS_15M.map((slot) => {
+                            const selected = newSessionForm.startTime === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => {
+                                  const nextEnd =
+                                    slot >= (newSessionForm.endTime || "00:00")
+                                      ? addMinutesToTime(slot, 90)
+                                      : newSessionForm.endTime;
+                                  setNewSessionForm({
+                                    ...newSessionForm,
+                                    startTime: slot,
+                                    endTime: nextEnd,
+                                  });
+                                  setIsStartTimeMenuOpen(false);
+                                }}
+                                className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs tabular-nums transition cursor-pointer ${
+                                  selected
+                                    ? "bg-sky-500/25 text-sky-200 font-semibold"
+                                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+                                }`}
+                              >
+                                {formatTimeString(slot, timeFormat)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="relative">
+                      <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
+                        End Time
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSessionTypeMenuOpen(false);
+                          setIsSessionDatePickerOpen(false);
+                          setIsStartTimeMenuOpen(false);
+                          setIsEndTimeMenuOpen((prev) => !prev);
+                        }}
+                        className={`w-full h-9 rounded-2xl px-3 text-xs tabular-nums flex items-center justify-between gap-2 border transition cursor-pointer ${
+                          isEndTimeMenuOpen
+                            ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                            : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
+                        }`}
+                      >
+                        <span>{formatTimeString(newSessionForm.endTime || "10:30", timeFormat)}</span>
+                        <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                      </button>
+                      {isEndTimeMenuOpen && (
+                        <div className="absolute right-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto custom-scrollbar rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-50 space-y-0.5 motion-pop-origin">
+                          {TIME_SLOTS_15M.filter((slot) => slot > (newSessionForm.startTime || "00:00")).map((slot) => {
+                            const selected = newSessionForm.endTime === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => {
+                                  setNewSessionForm({ ...newSessionForm, endTime: slot });
+                                  setIsEndTimeMenuOpen(false);
+                                }}
+                                className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs tabular-nums transition cursor-pointer ${
+                                  selected
+                                    ? "bg-sky-500/25 text-sky-200 font-semibold"
+                                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+                                }`}
+                              >
+                                {formatTimeString(slot, timeFormat)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
-                      End Time
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={newSessionForm.endTime}
-                      onChange={(e) => setNewSessionForm({ ...newSessionForm, endTime: e.target.value })}
-                      className="w-full h-9 apple-liquid-pill rounded-2xl px-3 text-xs text-white outline-none cursor-pointer"
-                    />
+
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mr-1">
+                      Duration
+                    </span>
+                    {[
+                      { label: "+45m", mins: 45 },
+                      { label: "+1h", mins: 60 },
+                      { label: "+1.5h", mins: 90 },
+                      { label: "+2h", mins: 120 },
+                    ].map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() =>
+                          setNewSessionForm({
+                            ...newSessionForm,
+                            endTime: addMinutesToTime(newSessionForm.startTime || "09:00", chip.mins),
+                          })
+                        }
+                        className="px-2 py-0.5 rounded-lg apple-liquid-pill hover:border-sky-400/40 text-[10px] tabular-nums text-zinc-300 hover:text-sky-200 transition cursor-pointer"
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
