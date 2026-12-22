@@ -204,9 +204,15 @@ export default function LiquidGlassSidebar({
   ];
 
   return (
+    <div className="relative w-16 my-2 ml-2 shrink-0 z-30">
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_paint_style] transition-[clip-path] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        collapsed ? "w-16" : "w-80"
+      style={{
+        clipPath: collapsed
+          ? "inset(0 256px 0 0 round 16px)"
+          : "inset(0 0 0 0 round 16px)",
+      }}
+      className={`absolute left-0 top-0 bottom-0 w-80 flex flex-col apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_paint_style] transition-[clip-path,box-shadow] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[clip-path] ${
+        collapsed ? "shadow-none pointer-events-auto" : "shadow-[16px_0_48px_-12px_rgba(0,0,0,0.75)]"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
       {isMacDesktop && (
@@ -219,7 +225,7 @@ export default function LiquidGlassSidebar({
       {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
       <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-50 min-h-[42px] flex items-center overflow-visible">
         <div
-          className={`w-[256px] shrink-0 pr-2 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-[256px] shrink-0 pr-2 transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
           }`}
         >
@@ -228,11 +234,11 @@ export default function LiquidGlassSidebar({
         <button
           type="button"
           onClick={() => handleSetCollapsed((prev) => !prev)}
-          className="absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95"
+          className={`absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,background-color,color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${collapsed ? "-translate-x-[256px]" : "translate-x-0"}`}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronLeft
-            className={`w-4 h-4 transition-transform duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-4 h-4 transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               collapsed ? "rotate-180" : "rotate-0"
             }`}
           />
@@ -245,11 +251,11 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className="flex items-center w-full h-9 pl-[13px] pr-2.5 gap-3 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98]"
+            className={`flex items-center h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-[width,padding,background-color,border-color,color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer hover:border-white/25 active:scale-[0.98] ${collapsed ? "w-10 px-0 justify-center gap-0" : "w-full pl-[13px] pr-2.5 gap-3"}`}
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
-              className={`flex items-center justify-between w-[240px] shrink-0 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between shrink-0 ${collapsed ? "w-0 overflow-hidden opacity-0 pointer-events-none" : "w-[240px] opacity-100"} transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed
                   ? "opacity-0 -translate-x-1.5 pointer-events-none"
                   : "opacity-100 translate-x-0"
@@ -305,7 +311,7 @@ export default function LiquidGlassSidebar({
                 />
 
                 <div
-                  className={`flex items-center gap-2 w-[238px] shrink-0 min-w-0 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`flex items-center gap-2 w-[238px] shrink-0 min-w-0 transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
                   }`}
                 >
@@ -693,7 +699,7 @@ export default function LiquidGlassSidebar({
           >
             <Settings className="w-4 h-4 shrink-0" />
             <span
-              className={`w-[230px] shrink-0 text-left transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`w-[230px] shrink-0 text-left transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
               }`}
             >
@@ -719,7 +725,7 @@ export default function LiquidGlassSidebar({
               )}
             </div>
             <div
-              className={`flex items-center justify-between w-[238px] shrink-0 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between w-[238px] shrink-0 transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
               }`}
             >
@@ -736,6 +742,7 @@ export default function LiquidGlassSidebar({
         
       </div>
     </aside>
+    </div>
   );
 }
 
