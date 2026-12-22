@@ -135,20 +135,50 @@ export default function TimetableView({
   const [isStartTimeMenuOpen, setIsStartTimeMenuOpen] = useState(false);
   const [isEndTimeMenuOpen, setIsEndTimeMenuOpen] = useState(false);
 
-  const TIME_SLOTS_15M = useMemo(() => {
-    const slots: string[] = [];
-    for (let h = 6; h <= 23; h++) {
-      for (let m = 0; m < 60; m += 15) {
-        slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+  const parseHM = (val: string): { h: number; m: number } => {
+    const [hStr, mStr] = (val || "09:00").split(":");
+    const h = Math.min(23, Math.max(0, parseInt(hStr, 10) || 0));
+    const m = Math.min(59, Math.max(0, parseInt(mStr, 10) || 0));
+    return { h, m };
+  };
+  const formatHM = (h: number, m: number) =>
+    `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const [startTimeDraft, setStartTimeDraft] = useState<string | null>(null);
+  const [endTimeDraft, setEndTimeDraft] = useState<string | null>(null);
+
+  const parseTypedTime = (raw: string, fallback: string, fmt: "24h" | "12h"): string => {
+    const cleaned = raw.trim().toUpperCase();
+    if (!cleaned) return fallback;
+    const isPM = cleaned.includes("PM") || (cleaned.endsWith("P") && !cleaned.includes("AM"));
+    const isAM = cleaned.includes("AM") || (cleaned.endsWith("A") && !cleaned.includes("PM"));
+    const digitsOnly = cleaned.replace(/[^0-9:]/g, "");
+    let h = 0;
+    let m = 0;
+    if (digitsOnly.includes(":")) {
+      const [hPart, mPart] = digitsOnly.split(":");
+      h = parseInt(hPart || "0", 10);
+      m = parseInt((mPart || "0").slice(0, 2), 10);
+    } else if (digitsOnly.length >= 3) {
+      h = parseInt(digitsOnly.slice(0, digitsOnly.length - 2), 10);
+      m = parseInt(digitsOnly.slice(-2), 10);
+    } else if (digitsOnly.length > 0) {
+      h = parseInt(digitsOnly, 10);
+      m = 0;
+    } else {
+      return fallback;
+    }
+    if (isNaN(h) || isNaN(m)) return fallback;
+    if (fmt === "12h") {
+      const fallbackH = parseHM(fallback).h;
+      if (isPM && h < 12) h += 12;
+      else if (isAM && h === 12) h = 0;
+      else if (!isAM && !isPM && h >= 1 && h <= 12 && fallbackH >= 12) {
+        h = h === 12 ? 12 : h + 12;
       }
     }
-    return slots;
-  }, []);
-
-  const addMinutesToTime = (timeStr: string, minsToAdd: number): string => {
-    const [hStr, mStr] = (timeStr || "09:00").split(":");
-    const total = Math.min(23 * 60 + 45, Math.max(0, (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr, 10) || 0) + minsToAdd));
-    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    h = Math.min(23, Math.max(0, h));
+    m = Math.min(59, Math.max(0, m));
+    return formatHM(h, m);
   };
 
   const MODAL_MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -1840,136 +1870,199 @@ export default function TimetableView({
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="relative">
-                      <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
-                        Start Time
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
+                <div className="grid grid-cols-2 gap-3">
+                  {(
+                    [
+                      {
+                        key: "start" as const,
+                        label: "Start Time",
+                        value: newSessionForm.startTime || "09:00",
+                        isOpen: isStartTimeMenuOpen,
+                        toggle: () => {
                           setIsSessionTypeMenuOpen(false);
                           setIsSessionDatePickerOpen(false);
                           setIsEndTimeMenuOpen(false);
                           setIsStartTimeMenuOpen((prev) => !prev);
-                        }}
-                        className={`w-full h-9 rounded-2xl px-3 text-xs tabular-nums flex items-center justify-between gap-2 border transition cursor-pointer ${
-                          isStartTimeMenuOpen
-                            ? "apple-liquid-glass-active border-sky-400/40 text-white"
-                            : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
-                        }`}
-                      >
-                        <span>{formatTimeString(newSessionForm.startTime || "09:00", timeFormat)}</span>
-                        <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                      </button>
-                      {isStartTimeMenuOpen && (
-                        <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto custom-scrollbar rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-50 space-y-0.5 motion-pop-origin">
-                          {TIME_SLOTS_15M.map((slot) => {
-                            const selected = newSessionForm.startTime === slot;
-                            return (
-                              <button
-                                key={slot}
-                                type="button"
-                                onClick={() => {
-                                  const nextEnd =
-                                    slot >= (newSessionForm.endTime || "00:00")
-                                      ? addMinutesToTime(slot, 90)
-                                      : newSessionForm.endTime;
-                                  setNewSessionForm({
-                                    ...newSessionForm,
-                                    startTime: slot,
-                                    endTime: nextEnd,
-                                  });
-                                  setIsStartTimeMenuOpen(false);
-                                }}
-                                className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs tabular-nums transition cursor-pointer ${
-                                  selected
-                                    ? "bg-sky-500/25 text-sky-200 font-semibold"
-                                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
-                                }`}
-                              >
-                                {formatTimeString(slot, timeFormat)}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="relative">
-                      <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
-                        End Time
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
+                        },
+                        close: () => setIsStartTimeMenuOpen(false),
+                        draft: startTimeDraft,
+                        setDraft: setStartTimeDraft,
+                        onChange: (next: string) =>
+                          setNewSessionForm((prev) => ({ ...prev, startTime: next })),
+                        align: "left-0",
+                      },
+                      {
+                        key: "end" as const,
+                        label: "End Time",
+                        value: newSessionForm.endTime || "10:30",
+                        isOpen: isEndTimeMenuOpen,
+                        toggle: () => {
                           setIsSessionTypeMenuOpen(false);
                           setIsSessionDatePickerOpen(false);
                           setIsStartTimeMenuOpen(false);
                           setIsEndTimeMenuOpen((prev) => !prev);
-                        }}
-                        className={`w-full h-9 rounded-2xl px-3 text-xs tabular-nums flex items-center justify-between gap-2 border transition cursor-pointer ${
-                          isEndTimeMenuOpen
-                            ? "apple-liquid-glass-active border-sky-400/40 text-white"
-                            : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
-                        }`}
-                      >
-                        <span>{formatTimeString(newSessionForm.endTime || "10:30", timeFormat)}</span>
-                        <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                      </button>
-                      {isEndTimeMenuOpen && (
-                        <div className="absolute right-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto custom-scrollbar rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-50 space-y-0.5 motion-pop-origin">
-                          {TIME_SLOTS_15M.filter((slot) => slot > (newSessionForm.startTime || "00:00")).map((slot) => {
-                            const selected = newSessionForm.endTime === slot;
-                            return (
-                              <button
-                                key={slot}
-                                type="button"
-                                onClick={() => {
-                                  setNewSessionForm({ ...newSessionForm, endTime: slot });
-                                  setIsEndTimeMenuOpen(false);
-                                }}
-                                className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs tabular-nums transition cursor-pointer ${
-                                  selected
-                                    ? "bg-sky-500/25 text-sky-200 font-semibold"
-                                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
-                                }`}
-                              >
-                                {formatTimeString(slot, timeFormat)}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                        },
+                        close: () => setIsEndTimeMenuOpen(false),
+                        draft: endTimeDraft,
+                        setDraft: setEndTimeDraft,
+                        onChange: (next: string) =>
+                          setNewSessionForm((prev) => ({ ...prev, endTime: next })),
+                        align: "right-0",
+                      },
+                    ]
+                  ).map((field) => {
+                    const { h, m } = parseHM(field.value);
+                    const isPM = h >= 12;
+                    const hours24 = Array.from({ length: 24 }, (_, i) => i);
+                    const hours12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+                    const minutes = Array.from({ length: 60 }, (_, i) => i);
 
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mr-1">
-                      Duration
-                    </span>
-                    {[
-                      { label: "+45m", mins: 45 },
-                      { label: "+1h", mins: 60 },
-                      { label: "+1.5h", mins: 90 },
-                      { label: "+2h", mins: 120 },
-                    ].map((chip) => (
-                      <button
-                        key={chip.label}
-                        type="button"
-                        onClick={() =>
-                          setNewSessionForm({
-                            ...newSessionForm,
-                            endTime: addMinutesToTime(newSessionForm.startTime || "09:00", chip.mins),
-                          })
-                        }
-                        className="px-2 py-0.5 rounded-lg apple-liquid-pill hover:border-sky-400/40 text-[10px] tabular-nums text-zinc-300 hover:text-sky-200 transition cursor-pointer"
-                      >
-                        {chip.label}
-                      </button>
-                    ))}
-                  </div>
+                    return (
+                      <div key={field.key} className="relative">
+                        <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
+                          {field.label}
+                        </label>
+                        <div
+                          className={`w-full h-9 rounded-2xl pl-3 pr-1.5 text-xs tabular-nums flex items-center justify-between gap-1.5 border transition ${
+                            field.isOpen
+                              ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                              : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
+                          }`}
+                        >
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            placeholder={timeFormat === "12h" ? "09:00 AM" : "09:00"}
+                            value={field.draft !== null ? field.draft : formatTimeString(field.value, timeFormat)}
+                            onFocus={(e) => {
+                              field.setDraft(formatTimeString(field.value, timeFormat));
+                              e.target.select();
+                            }}
+                            onChange={(e) => field.setDraft(e.target.value)}
+                            onBlur={() => {
+                              if (field.draft !== null) {
+                                field.onChange(parseTypedTime(field.draft, field.value, timeFormat));
+                                field.setDraft(null);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                if (field.draft !== null) {
+                                  field.onChange(parseTypedTime(field.draft, field.value, timeFormat));
+                                  field.setDraft(null);
+                                }
+                                (e.target as HTMLInputElement).blur();
+                              } else if (e.key === "Escape") {
+                                field.setDraft(null);
+                                field.close();
+                              }
+                            }}
+                            className="w-full bg-transparent text-xs tabular-nums text-white placeholder-zinc-500 outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={field.toggle}
+                            title="Open time picker"
+                            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
+                          >
+                            <Clock className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {field.isOpen && (
+                          <div
+                            className={`absolute ${field.align} top-full mt-1.5 w-48 rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-2 z-50 space-y-2 motion-pop-origin`}
+                          >
+                            {timeFormat === "12h" && (
+                              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white/[0.04]">
+                                {["AM", "PM"].map((period) => {
+                                  const active = (period === "PM") === isPM;
+                                  return (
+                                    <button
+                                      key={period}
+                                      type="button"
+                                      onClick={() => {
+                                        const nextH =
+                                          period === "PM"
+                                            ? h < 12 ? h + 12 : h
+                                            : h >= 12 ? h - 12 : h;
+                                        field.onChange(formatHM(nextH, m));
+                                      }}
+                                      className={`py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                                        active
+                                          ? "bg-sky-500/25 text-sky-200"
+                                          : "text-zinc-400 hover:text-white"
+                                      }`}
+                                    >
+                                      {period}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-1.5">
+                              <div className="max-h-44 overflow-y-auto custom-scrollbar space-y-0.5 pr-0.5">
+                                <div className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500 text-center pb-1">
+                                  Hr
+                                </div>
+                                {(timeFormat === "12h" ? hours12 : hours24).map((hr) => {
+                                  const target24 =
+                                    timeFormat === "12h"
+                                      ? isPM
+                                        ? hr === 12 ? 12 : hr + 12
+                                        : hr === 12 ? 0 : hr
+                                      : hr;
+                                  const active = h === target24;
+                                  return (
+                                    <button
+                                      key={hr}
+                                      type="button"
+                                      onClick={() => field.onChange(formatHM(target24, m))}
+                                      className={`w-full py-1 rounded-lg text-xs tabular-nums transition cursor-pointer ${
+                                        active
+                                          ? "bg-sky-500/25 text-sky-200 font-semibold"
+                                          : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+                                      }`}
+                                    >
+                                      {String(hr).padStart(2, "0")}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              <div className="max-h-44 overflow-y-auto custom-scrollbar space-y-0.5 pr-0.5">
+                                <div className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500 text-center pb-1">
+                                  Min
+                                </div>
+                                {minutes.map((min) => {
+                                  const active = m === min;
+                                  return (
+                                    <button
+                                      key={min}
+                                      type="button"
+                                      onClick={() => {
+                                        field.onChange(formatHM(h, min));
+                                        field.close();
+                                      }}
+                                      className={`w-full py-1 rounded-lg text-xs tabular-nums transition cursor-pointer ${
+                                        active
+                                          ? "bg-sky-500/25 text-sky-200 font-semibold"
+                                          : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+                                      }`}
+                                    >
+                                      {String(min).padStart(2, "0")}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
