@@ -4606,12 +4606,35 @@ Active Content: ${activePage?.markdown || "None"}`;
 
           
 
+          <style>{`
+            @keyframes wsTabEnter {
+              from {
+                opacity: 0;
+                transform: translate3d(0, 10px, 0) scale(0.994);
+              }
+              to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+              }
+            }
+            .ws-tab-enter {
+              animation: wsTabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+              will-change: transform, opacity;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .ws-tab-enter { animation: none; }
+            }
+          `}</style>
+
           {/* Centered Main Workspace Body */}
-          <div className={`w-full flex-1 min-h-0 flex flex-col ${
-            (activeTab === "notes" || activeTab === "timetable" || activeTab === "coursebooks")
-              ? "overflow-hidden max-w-none px-4"
-              : "overflow-y-auto w-full px-3 md:px-5 py-2"
-          }`}>
+          <div
+            key={activeTab}
+            className={`ws-tab-enter w-full flex-1 min-h-0 flex flex-col ${
+              (activeTab === "notes" || activeTab === "timetable" || activeTab === "coursebooks")
+                ? "overflow-hidden max-w-none px-4"
+                : "overflow-y-auto w-full px-3 md:px-5 py-2"
+            }`}
+          >
 
             {/* UNIFIED COURSE HUB */}
             {activeTab === "coursehub" && (
