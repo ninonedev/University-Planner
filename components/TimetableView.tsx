@@ -39,6 +39,7 @@ import {
 interface TimetableViewProps {
   workspaceId?: string;
   classes: ParsedClassSession[];
+  folders?: Array<{ id: string; name: string; color?: string }>;
   onOpenSyncModal: () => void;
   onOpenLectureNote?: (session: ParsedClassSession, colorThemeName: string) => void;
   onOpenBooks?: (subjectName: string) => void;
@@ -110,6 +111,7 @@ export default function TimetableView({
 
   workspaceId,
   classes,
+  folders = [],
   onOpenSyncModal,
   onOpenLectureNote,
   onOpenBooks,
@@ -130,6 +132,21 @@ export default function TimetableView({
   const [isGapFinderOpen, setIsGapFinderOpen] = useState(false);
   const [isGapCourseMenuOpen, setIsGapCourseMenuOpen] = useState(false);
   const [isSessionTypeMenuOpen, setIsSessionTypeMenuOpen] = useState(false);
+  const [isSubjectMenuOpen, setIsSubjectMenuOpen] = useState(false);
+  const [useCustomCourseTitle, setUseCustomCourseTitle] = useState(false);
+
+  const availableSubjects = useMemo(() => {
+    const map = new Map<string, string>();
+    const add = (raw?: string) => {
+      const clean = (raw || "").trim();
+      if (!clean || clean.toUpperCase() === "GENERAL" || clean.toUpperCase() === "ALL") return;
+      const key = clean.toLowerCase();
+      if (!map.has(key)) map.set(key, clean);
+    };
+    (folders || []).forEach((f) => add(f.name));
+    classes.forEach((c) => add(c.title || c.course));
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+  }, [folders, classes]);
   const [isSessionDatePickerOpen, setIsSessionDatePickerOpen] = useState(false);
   const [sessionCalendarMonth, setSessionCalendarMonth] = useState<Date>(() => new Date());
   const [isStartTimeMenuOpen, setIsStartTimeMenuOpen] = useState(false);
@@ -183,6 +200,7 @@ export default function TimetableView({
 
   const MODAL_MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const closeAllAddModalMenus = () => {
+    setIsSubjectMenuOpen(false);
     setIsSessionTypeMenuOpen(false);
     setIsSessionDatePickerOpen(false);
     setIsStartTimeMenuOpen(false);
@@ -1653,18 +1671,90 @@ export default function TimetableView({
               </div>
 
               <form onSubmit={handleSaveNewSession} className="space-y-3.5 text-xs">
-                <div>
-                  <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
-                    Course Title
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Software Architecture"
-                    value={newSessionForm.course}
-                    onChange={(e) => setNewSessionForm({ ...newSessionForm, course: e.target.value })}
-                    className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30 transition"
-                  />
+                <div className="space-y-2">
+                  <div className="relative">
+                    <label className="block text-zinc-400 mb-1 font-semibold uppercase tabular-nums text-[10px] tracking-wider">
+                      Subject
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSessionTypeMenuOpen(false);
+                        setIsSessionDatePickerOpen(false);
+                        setIsStartTimeMenuOpen(false);
+                        setIsEndTimeMenuOpen(false);
+                        setIsSubjectMenuOpen((prev) => !prev);
+                      }}
+                      className={`w-full h-9 rounded-2xl px-3 text-xs flex items-center justify-between gap-2 border transition cursor-pointer ${
+                        isSubjectMenuOpen
+                          ? "apple-liquid-glass-active border-sky-400/40 text-white"
+                          : "apple-liquid-pill border-white/10 text-white hover:bg-white/[0.07]"
+                      }`}
+                    >
+                      <span className={`truncate ${!newSessionForm.course && !useCustomCourseTitle ? "text-zinc-500" : "text-white"}`}>
+                        {useCustomCourseTitle
+                          ? "Custom / Other"
+                          : newSessionForm.course || "Select a subject..."}
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                          isSubjectMenuOpen ? "rotate-180 text-sky-300" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isSubjectMenuOpen && (
+                      <div
+                        style={{ transformOrigin: "top left" }}
+                        className="absolute left-0 top-full mt-1.5 w-full max-h-52 overflow-y-auto custom-scrollbar rounded-2xl apple-liquid-panel border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-1.5 z-50 space-y-0.5 motion-pop-origin"
+                      >
+                        {availableSubjects.map((subj) => {
+                          const selected = !useCustomCourseTitle && newSessionForm.course === subj;
+                          return (
+                            <button
+                              key={subj}
+                              type="button"
+                              onClick={() => {
+                                setUseCustomCourseTitle(false);
+                                setNewSessionForm((prev) => ({ ...prev, course: subj }));
+                                setIsSubjectMenuOpen(false);
+                              }}
+                              className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer truncate ${
+                                selected
+                                  ? "bg-sky-500/25 text-sky-200 font-semibold"
+                                  : "text-zinc-200 hover:bg-white/[0.08] hover:text-white"
+                              }`}
+                            >
+                              {subj}
+                            </button>
+                          );
+                        })}
+                        <div className="my-1 border-t border-white/10" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUseCustomCourseTitle(true);
+                            setNewSessionForm((prev) => ({ ...prev, course: "" }));
+                            setIsSubjectMenuOpen(false);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-xl text-xs text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+                        >
+                          + Custom / Other title...
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {(useCustomCourseTitle || availableSubjects.length === 0) && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Guest Lecture / Seminar"
+                      value={newSessionForm.course}
+                      onChange={(e) => setNewSessionForm({ ...newSessionForm, course: e.target.value })}
+                      className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30 transition"
+                    />
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

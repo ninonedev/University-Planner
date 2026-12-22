@@ -4632,6 +4632,19 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onCreateNoteInFolder={handleCreatePageInFolder}
                 onOpenLectureNote={handleOpenLectureNote}
                 onNavigateTab={setActiveTab}
+                onCreateSubject={(name: string, color: string) => {
+                  const clean = name.trim();
+                  if (!clean) return;
+                  const newFolder: NoteFolder = {
+                    id: "f-" + Date.now(),
+                    name: clean,
+                    color: color || "sky",
+                    collapsed: false,
+                  };
+                  setFolders((prev) => [...prev, newFolder]);
+                  if (color) saveCourseColor(clean, color);
+                  triggerInAppNotification("Subject Created", `Created "${clean}"`, "info");
+                }}
               />
             )}
 
@@ -4719,6 +4732,7 @@ handleJumpToPage={handleJumpToPage}
             onOpenCourseHub={handleOpenCourseHub}
             onCourseColorChange={handleCourseColorSync}
             classes={scheduleClasses}
+            folders={folders}
             workWeekOnly={timetableWorkWeekOnly}
             timeFormat={timetableTimeFormat}
             autoScroll={timetableAutoScroll}

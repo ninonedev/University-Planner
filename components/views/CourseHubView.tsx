@@ -30,6 +30,7 @@ interface CourseHubViewProps {
   initialCourse?: string | null;
   scheduleClasses: ParsedClassSession[];
   folders: Array<{ id: string; name: string; color?: string }>;
+  onCreateSubject?: (name: string, color: string) => void;
   pages: Array<{
     id: string;
     title: string;
@@ -79,6 +80,7 @@ export default function CourseHubView({
   initialCourse,
   scheduleClasses,
   folders,
+  onCreateSubject,
   pages,
   tasks,
   examReadiness,
@@ -92,6 +94,18 @@ export default function CourseHubView({
   onNavigateTab,
   onGenerateStudyPlan,
 }: CourseHubViewProps) {
+  const [isNewSubjectOpen, setIsNewSubjectOpen] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState("");
+  const [newSubjectColor, setNewSubjectColor] = useState("sky");
+  const SUBJECT_COLORS = [
+    { key: "sky", hex: "#38bdf8" },
+    { key: "emerald", hex: "#34d399" },
+    { key: "violet", hex: "#a78bfa" },
+    { key: "amber", hex: "#fbbf24" },
+    { key: "rose", hex: "#fb7185" },
+    { key: "indigo", hex: "#818cf8" },
+    { key: "cyan", hex: "#22d3ee" },
+  ];
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<string>(initialCourse || "");
@@ -296,6 +310,15 @@ export default function CourseHubView({
             Import a university <span className="tabular-nums text-zinc-200">.ics</span> schedule in Timetable or create a subject folder in Notes to populate Course Hub.
           </p>
           <div className="flex items-center justify-center gap-2.5 pt-2">
+            {onCreateSubject && (
+              <button
+                type="button"
+                onClick={() => setIsNewSubjectOpen(true)}
+                className="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
+              >
+                + New Subject
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onNavigateTab("timetable")}
@@ -346,6 +369,16 @@ export default function CourseHubView({
           </div>
 
           <div className="flex items-center gap-2">
+            {onCreateSubject && (
+              <button
+                type="button"
+                onClick={() => setIsNewSubjectOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
+                title="Create a new subject"
+              >
+                <span>+ New Subject</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() =>
@@ -772,6 +805,92 @@ export default function CourseHubView({
           </div>
         </div>
       </div>
+
+      {isNewSubjectOpen && onCreateSubject && (
+        <div
+          onClick={() => setIsNewSubjectOpen(false)}
+          className="fixed inset-0 z-[999] bg-black/75 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="apple-liquid-panel border border-white/[0.08] rounded-2xl w-full max-w-sm p-5 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
+          >
+            <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+              <h3 className="text-sm font-bold text-white">New Subject</h3>
+              <button
+                type="button"
+                onClick={() => setIsNewSubjectOpen(false)}
+                className="text-zinc-400 hover:text-white px-2 py-0.5 rounded-lg hover:bg-white/[0.08] text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const clean = newSubjectName.trim();
+                if (!clean) return;
+                onCreateSubject(clean, newSubjectColor);
+                setNewSubjectName("");
+                setNewSubjectColor("sky");
+                setIsNewSubjectOpen(false);
+              }}
+              className="space-y-3.5"
+            >
+              <div>
+                <label className="block text-zinc-400 mb-1 font-semibold uppercase text-[10px] tracking-wider">
+                  Subject Name
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  required
+                  placeholder="e.g. Analytical Chemistry"
+                  value={newSubjectName}
+                  onChange={(e) => setNewSubjectName(e.target.value)}
+                  className="w-full apple-liquid-pill rounded-2xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-sky-400/40 transition"
+                />
+              </div>
+              <div>
+                <label className="block text-zinc-400 mb-1.5 font-semibold uppercase text-[10px] tracking-wider">
+                  Color
+                </label>
+                <div className="flex items-center gap-2">
+                  {SUBJECT_COLORS.map((c) => (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => setNewSubjectColor(c.key)}
+                      className={`w-6 h-6 rounded-full transition cursor-pointer ${
+                        newSubjectColor === c.key
+                          ? "ring-2 ring-white ring-offset-2 ring-offset-zinc-950 scale-110"
+                          : "opacity-70 hover:opacity-100"
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                      title={c.key}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setIsNewSubjectOpen(false)}
+                  className="h-8 px-3.5 rounded-xl apple-liquid-pill text-zinc-400 hover:text-white text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="h-8 px-4 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 text-xs font-semibold cursor-pointer"
+                >
+                  Create Subject
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
