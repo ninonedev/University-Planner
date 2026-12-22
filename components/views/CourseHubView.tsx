@@ -482,11 +482,11 @@ export default function CourseHubView({
           to   { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         .ch-swoosh-next {
-          animation: chSwooshNext 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: chSwooshNext 231ms cubic-bezier(0.22, 1, 0.36, 1) both;
           will-change: transform, opacity;
         }
         .ch-swoosh-prev {
-          animation: chSwooshPrev 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: chSwooshPrev 231ms cubic-bezier(0.22, 1, 0.36, 1) both;
           will-change: transform, opacity;
         }
         @media (prefers-reduced-motion: reduce) {
