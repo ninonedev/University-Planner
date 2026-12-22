@@ -176,6 +176,8 @@ export default function LiquidGlassSidebar({
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => measureActivePill());
     return () => cancelAnimationFrame(raf);
+    const t = window.setTimeout(measureActivePill, 235);
+    return () => window.clearTimeout(t);
   }, [collapsed, measureActivePill]);
 
   const toggleFolderExpand = (folderId: string, e: React.MouseEvent) => {
@@ -201,7 +203,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg will-change-[width] ${collapsed ? "overflow-hidden" : "overflow-visible"} ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 shadow-lg overflow-hidden will-change-[width] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -224,7 +226,7 @@ export default function LiquidGlassSidebar({
         <button
           type="button"
           onClick={() => handleSetCollapsed((prev) => !prev)}
-          className="absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95"
+          className="absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronLeft
@@ -335,8 +337,14 @@ export default function LiquidGlassSidebar({
               </div>
 
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
-              {!collapsed && isNotes && isNotesDropdownOpen && (
-                <div className="pt-1 pb-2 pl-1 animate-in fade-in duration-200">
+              {(isNotes && isNotesDropdownOpen) && (
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    collapsed ? "grid-rows-[0fr] opacity-0 pointer-events-none" : "grid-rows-[1fr] opacity-100"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pt-1 pb-2 pl-1">
                   <div className="mb-2">
                     <NotesHeaderActions
                       availableSubjects={folders.map((f) => f.name)}
@@ -499,7 +507,7 @@ export default function LiquidGlassSidebar({
                                   );
                                 })}
                               </div>
-                            )}
+                            </div>
                           </div>
                         );
                       })()}
