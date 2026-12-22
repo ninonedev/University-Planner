@@ -205,7 +205,7 @@ export default function LiquidGlassSidebar({
 
   return (
     <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 transition-[width] duration-[120ms] ease-[cubic-bezier(0.22,1,0.36,1)] apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_paint_style] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_paint_style] transition-[clip-path] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -219,7 +219,7 @@ export default function LiquidGlassSidebar({
       {/* Header: Fixed-track Workspace Switcher + Collapse/Expand Toggle */}
       <div className="pb-2.5 border-b border-white/10 shrink-0 relative z-50 min-h-[42px] flex items-center overflow-visible">
         <div
-          className={`w-[256px] shrink-0 pr-2 transition-[opacity,transform] duration-[120ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-[256px] shrink-0 pr-2 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             collapsed ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
           }`}
         >
@@ -232,7 +232,7 @@ export default function LiquidGlassSidebar({
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronLeft
-            className={`w-4 h-4 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-4 h-4 transition-transform duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               collapsed ? "rotate-180" : "rotate-0"
             }`}
           />
@@ -249,7 +249,7 @@ export default function LiquidGlassSidebar({
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
-              className={`flex items-center justify-between w-[240px] shrink-0 transition-[opacity,transform] duration-[120ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between w-[240px] shrink-0 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed
                   ? "opacity-0 -translate-x-1.5 pointer-events-none"
                   : "opacity-100 translate-x-0"
@@ -305,7 +305,7 @@ export default function LiquidGlassSidebar({
                 />
 
                 <div
-                  className={`flex items-center gap-2 w-[238px] shrink-0 min-w-0 transition-[opacity,transform] duration-[120ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`flex items-center gap-2 w-[238px] shrink-0 min-w-0 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
                   }`}
                 >
@@ -341,7 +341,7 @@ export default function LiquidGlassSidebar({
               {/* TREE BRANCH FOLDERS + NESTED NOTES */}
               {(isNotes && isNotesDropdownOpen) && (
                 <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`grid transition-opacity duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     collapsed ? "grid-rows-[0fr] opacity-0 pointer-events-none" : "grid-rows-[1fr] opacity-100"
                   }`}
                 >
@@ -693,7 +693,7 @@ export default function LiquidGlassSidebar({
           >
             <Settings className="w-4 h-4 shrink-0" />
             <span
-              className={`w-[230px] shrink-0 text-left transition-[opacity,transform] duration-[120ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`w-[230px] shrink-0 text-left transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
               }`}
             >
@@ -712,14 +712,14 @@ export default function LiquidGlassSidebar({
               <Trash2 className="w-4 h-4 shrink-0" />
               {hasMounted && trashCount > 0 && (
                 <span
-                  className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 transition-opacity duration-150 ${
+                  className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 transition-opacity duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     collapsed ? "opacity-100" : "opacity-0"
                   }`}
                 />
               )}
             </div>
             <div
-              className={`flex items-center justify-between w-[238px] shrink-0 transition-[opacity,transform] duration-[120ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`flex items-center justify-between w-[238px] shrink-0 transition-[opacity,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 collapsed ? "opacity-0 -translate-x-1.5 pointer-events-none" : "opacity-100 translate-x-0"
               }`}
             >
