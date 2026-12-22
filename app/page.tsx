@@ -4685,6 +4685,12 @@ Active Content: ${activePage?.markdown || "None"}`;
                   if (color) saveCourseColor(clean, color);
                   triggerInAppNotification("Subject Created", `Created "${clean}"`, "info");
                 }}
+                onDeleteSubject={(courseName: string) => {
+                  const target = courseName.trim().toLowerCase();
+                  if (!target) return;
+                  setFolders((prev) => prev.filter((f) => f.name.trim().toLowerCase() !== target));
+                  triggerInAppNotification("Subject Deleted", `Removed "${courseName}" from Course Hub`, "info");
+                }}
               />
             )}
 

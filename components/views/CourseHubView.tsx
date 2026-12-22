@@ -16,6 +16,7 @@ import {
   Flame,
   Play,
   Plus,
+  Trash2,
   FolderOpen,
   CalendarPlus,
 } from "lucide-react";
@@ -31,6 +32,7 @@ interface CourseHubViewProps {
   scheduleClasses: ParsedClassSession[];
   folders: Array<{ id: string; name: string; color?: string }>;
   onCreateSubject?: (name: string, color: string) => void;
+  onDeleteSubject?: (courseName: string) => void;
   pages: Array<{
     id: string;
     title: string;
@@ -81,6 +83,7 @@ export default function CourseHubView({
   scheduleClasses,
   folders,
   onCreateSubject,
+  onDeleteSubject,
   pages,
   tasks,
   examReadiness,
@@ -95,6 +98,7 @@ export default function CourseHubView({
   onGenerateStudyPlan,
 }: CourseHubViewProps) {
   const [isNewSubjectOpen, setIsNewSubjectOpen] = useState(false);
+  const [coursePendingDelete, setCoursePendingDelete] = useState<string | null>(null);
   const [newSubjectName, setNewSubjectName] = useState("");
   const [newSubjectColor, setNewSubjectColor] = useState("sky");
   const SUBJECT_COLORS = [
@@ -419,6 +423,17 @@ export default function CourseHubView({
                 title="Create a new subject"
               >
                 <span>+ New Subject</span>
+              </button>
+            )}
+            {onDeleteSubject && selectedCourse && (
+              <button
+                type="button"
+                onClick={() => setCoursePendingDelete(selectedCourse)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/25 text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
+                title="Delete selected course"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
               </button>
             )}
             <button
@@ -875,6 +890,47 @@ export default function CourseHubView({
       </div>
 
       </div>
+
+      {coursePendingDelete && onDeleteSubject && (
+        <div
+          onClick={() => setCoursePendingDelete(null)}
+          className="fixed inset-0 z-[999] bg-black/75 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="apple-liquid-panel border border-white/[0.08] rounded-2xl w-full max-w-sm p-5 shadow-[0_24px_64px_rgba(0,0,0,0.88)] space-y-4 motion-pop-origin"
+          >
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-bold text-white tracking-tight">Delete Course?</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Remove <span className="text-white font-medium">{coursePendingDelete}</span> from your subjects? Notes and PDFs linked to this name won&apos;t be erased.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setCoursePendingDelete(null)}
+                className="px-3.5 py-1.5 rounded-xl apple-liquid-pill text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = coursePendingDelete;
+                  setCoursePendingDelete(null);
+                  onDeleteSubject(target);
+                  const next = courseList.find((c) => c !== target) || "";
+                  setSelectedCourse(next);
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:text-white transition cursor-pointer active:scale-95"
+              >
+                Delete Course
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isNewSubjectOpen && onCreateSubject && (
         <div
