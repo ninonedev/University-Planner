@@ -486,7 +486,15 @@ export default function TimetableView({
       maxHour = Math.min(23, Math.ceil(latestEnd / 60) + 1);
     }
 
-    return { gridStartHour: minHour, gridEndHour: Math.max(minHour + 6, maxHour) };
+    const MIN_HOURS = 8;
+    if (maxHour - minHour < MIN_HOURS) {
+      minHour = Math.max(6, maxHour - MIN_HOURS);
+    }
+    if (maxHour - minHour < MIN_HOURS) {
+      maxHour = Math.min(23, minHour + MIN_HOURS);
+    }
+
+    return { gridStartHour: minHour, gridEndHour: maxHour };
   }, [classesInCurrentWeek]);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
