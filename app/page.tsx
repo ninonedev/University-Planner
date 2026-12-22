@@ -1574,7 +1574,9 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
         setQuickTodos([]);
       }
 
-      const diskPages = await loadNoteFiles<PageDoc[]>(activeWorkspace?.id || "ws_default");
+      const rawDiskPages = await loadNoteFiles<PageDoc[]>(activeWorkspace?.id || "ws_default");
+      const trashedIdSet = new Set<string>((meta.trashedPages || []).map((p: PageDoc) => p?.id).filter(Boolean));
+      const diskPages = rawDiskPages ? rawDiskPages.filter((p) => p?.id && !trashedIdSet.has(p.id)) : null;
       if (meta.trashedExams) setTrashedExams(meta.trashedExams);
       if (meta.trashedFolders) setTrashedFolders(meta.trashedFolders);
       if (meta.trashedPages) {
@@ -3240,7 +3242,7 @@ const nextExamTopic = useMemo(() => {
     return days;
   }, [selectedDate]);
 
-  const activePage = pages.find((p) => p.id === activePageId) || pages[0];
+  const activePage = activePageId ? pages.find((p) => p.id === activePageId) : undefined;
   const unreadAlertsCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
   const incompleteTodosCount = useMemo(() => quickTodos.filter((t) => !t.done).length, [quickTodos]);
 
@@ -3400,6 +3402,7 @@ const nextExamTopic = useMemo(() => {
     setTrashedPages((prev) => [pageToDelete, ...prev.filter((p) => p.id !== pageToDelete.id)]);
     const filtered = pages.filter((p) => p.id !== id);
     setPages(filtered);
+    deleteNoteFile(id).catch((err) => console.error("Failed to delete note file:", err));
 
     if (activePageId === id) {
       const sameFolderPages = pageToDelete.folderId
@@ -3433,6 +3436,12 @@ const nextExamTopic = useMemo(() => {
 
     setTrashedPages((prev) => prev.filter((p) => p.id !== page.id));
     setPages((prev) => [...prev, page]);
+    saveNoteFile(page.id, page.title, page.markdown || "", page.jsonContent || "", {
+      folderId: page.folderId,
+      color: page.color,
+      linkedTaskId: page.linkedTaskId,
+      workspaceId: page.workspaceId || activeWorkspace?.id || "ws_default",
+    }).catch((err) => console.error("Failed to restore note file:", err));
     setActivePageId(page.id);
     setActiveTab("notes");
     triggerInAppNotification("Restored", `Restored "${page.title}"`, "info");
