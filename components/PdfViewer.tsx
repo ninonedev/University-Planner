@@ -164,6 +164,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
 
   const lastRenderSignatureRef = useRef<string>("");
   const renderingPageRef = useRef<number | null>(null);
+  const currentRenderScaleRef = useRef<number>(tabState.scale || 1.0);
 
   const renderPage = useCallback(
     async (doc: any, pageNumber: number) => {
@@ -212,6 +213,7 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
           if (isNaN(targetScale) || targetScale <= 0.05) targetScale = 1.0;
         }
 
+        currentRenderScaleRef.current = targetScale;
         const viewport = page.getViewport({ scale: targetScale });
         const nextW = `${Math.floor(viewport.width)}px`;
         const nextH = `${Math.floor(viewport.height)}px`;
@@ -551,14 +553,14 @@ function SinglePdfPane({ tabState, storedBooks, onUpdateTab, onSelectBook, isAct
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => onUpdateTab({ autoFit: false, scale: Math.max(0.5, (tabState.scale || 1.0) - 0.15) })}
+              onClick={() => { const base = tabState.autoFit ? currentRenderScaleRef.current : (tabState.scale || 1.0); onUpdateTab({ autoFit: false, scale: Math.max(0.5, Number((base - 0.15).toFixed(2))) }); }}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
               title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => onUpdateTab({ autoFit: false, scale: Math.min(3.0, (tabState.scale || 1.0) + 0.15) })}
+              onClick={() => { const base = tabState.autoFit ? currentRenderScaleRef.current : (tabState.scale || 1.0); onUpdateTab({ autoFit: false, scale: Math.min(3.0, Number((base + 0.15).toFixed(2))) }); }}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
               title="Zoom In"
             >
