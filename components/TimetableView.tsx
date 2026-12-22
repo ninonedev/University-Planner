@@ -1142,12 +1142,12 @@ export default function TimetableView({
                 <div
                   key={dStr}
                   style={isWeekendCol ? { animationDelay: `${(i - 5) * 85}ms` } : undefined}
-                  className={`text-center py-2 border-b transition-colors duration-150 ${
+                  className={`text-center py-2 rounded-xl border transition-colors duration-150 ${
                     isWeekendCol ? "motion-weekend-enter" : ""
                   } ${
                     isToday
-                      ? "border-sky-400/70 bg-sky-500/[0.06] rounded-t-xl text-white font-semibold"
-                      : "border-white/[0.07] text-zinc-300"
+                      ? "border-sky-400/45 bg-sky-500/[0.08] text-white font-semibold"
+                      : "border-transparent text-zinc-300"
                   }`}
                 >
                   <div className="text-xs font-semibold tracking-wide">{DAY_NAMES[i]}</div>
