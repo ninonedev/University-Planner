@@ -1901,7 +1901,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     );
   };
 
-  const handleDeleteFolder = (folderId: string, e?: React.SyntheticEvent) => {
+  const handleDeleteFolder = (folderId: string, e?: React.SyntheticEvent, forceKind?: "folder" | "course") => {
     if (e && typeof e.stopPropagation === "function") {
       e.stopPropagation();
     }
@@ -1910,7 +1910,8 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
 
     const childPages = pages.filter((p) => p.folderId === folderId);
     setTrashedFolders((prev) => {
-      const next = [folderToDelete, ...prev];
+      const itemToTrash: NoteFolder = forceKind ? { ...folderToDelete, kind: forceKind } : folderToDelete;
+      const next = [itemToTrash, ...prev];
       saveAppMetadata({ folders: folders.filter((f) => f.id !== folderId), trashedFolders: next, trashedPages, trashedExams, layout: plannerLayout });
       return next;
     });
@@ -4684,6 +4685,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                     name: clean,
                     color: color || "sky",
                     collapsed: false,
+                    kind: "course",
                   };
                   setFolders((prev) => [...prev, newFolder]);
                   if (color) saveCourseColor(clean, color);
@@ -4694,7 +4696,7 @@ Active Content: ${activePage?.markdown || "None"}`;
                   if (!target) return;
                   const match = folders.find((f) => f.name.trim().toLowerCase() === target);
                   if (match) {
-                    handleDeleteFolder(match.id);
+                    handleDeleteFolder(match.id, undefined, "course");
                     triggerInAppNotification("Moved to Trash", `Moved "${courseName}" to Trash`, "info");
                   } else {
                     triggerInAppNotification("Timetable Course", `"${courseName}" is synced from your timetable and has no custom subject folder to trash.`, "info");
@@ -5723,7 +5725,64 @@ Rules:
                     </div>
                   )}
 
-                  {trashedFolders.length > 0 && (
+                  {trashedFolders.filter((f) => f.kind === "course").length > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
+                          <GraduationCap className="w-3.5 h-3.5 text-violet-400" />
+                          <span>Courses</span>
+                        </div>
+                        <span className="text-[10px] bg-white/[0.06] text-zinc-300 border border-white/10 px-1.5 py-0.5 rounded-full tabular-nums">
+                          {trashedFolders.filter((f) => f.kind === "course").length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {trashedFolders.filter((f) => f.kind === "course").map((folder) => {
+                          const noteCount = trashedPages.filter((p) => p.folderId === folder.id).length;
+                          const swatch = getSwatch(folder.color);
+
+                          return (
+                            <div
+                              key={folder.id}
+                              className="flex items-center justify-between p-2.5 apple-liquid-glass border border-white/10 hover:border-white/20 rounded-2xl text-xs transition"
+                            >
+                              <div className="flex items-center gap-2.5 truncate pr-2">
+                                <div className="p-1.5 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center gap-1 shrink-0">
+                                  <span className={`w-2 h-2 rounded-full ${swatch.bg} shrink-0`} />
+                                  <GraduationCap className="w-3.5 h-3.5 text-zinc-200 shrink-0" />
+                                </div>
+                                <span className="truncate text-white font-medium">{folder.name}</span>
+                                <span className="text-[10px] text-zinc-400 tabular-nums shrink-0">
+                                  ({noteCount} {noteCount === 1 ? "note" : "notes"})
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRestoreFolder(folder)}
+                                  className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 rounded-xl transition flex items-center gap-1.5 cursor-pointer text-xs font-medium active:scale-95"
+                                  title="Restore Course"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Restore</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handlePermanentDeleteFolder(folder.id)}
+                                  className="p-1.5 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 rounded-xl transition cursor-pointer"
+                                  title="Delete Permanently"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {trashedFolders.filter((f) => f.kind !== "course").length > 0 && (
                     <div className="space-y-2 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
                       <div className="flex items-center justify-between px-1">
                         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
@@ -5731,11 +5790,11 @@ Rules:
                           <span>Folders</span>
                         </div>
                         <span className="text-[10px] bg-white/[0.06] text-zinc-300 border border-white/10 px-1.5 py-0.5 rounded-full tabular-nums">
-                          {trashedFolders.length}
+                          {trashedFolders.filter((f) => f.kind !== "course").length}
                         </span>
                       </div>
                       <div className="space-y-1.5">
-                        {trashedFolders.map((folder) => {
+                        {trashedFolders.filter((f) => f.kind !== "course").map((folder) => {
                           const noteCount = trashedPages.filter((p) => p.folderId === folder.id).length;
                           const swatch = getSwatch(folder.color);
 

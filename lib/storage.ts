@@ -9,6 +9,7 @@ export interface NoteFolder {
   color?: string;
   parentId?: string;
   collapsed?: boolean;
+  kind?: "folder" | "course";
 }
 
 export interface Flashcard {
