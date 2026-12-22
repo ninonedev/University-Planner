@@ -4698,6 +4698,9 @@ Active Content: ${activePage?.markdown || "None"}`;
                   const matchingSessions = scheduleClasses.filter(
                     (c) => ((c.title || c.course || "").trim().toLowerCase() === target)
                   );
+                  const matchingExams = examReadiness.filter(
+                    (e) => ((e.title || e.courseCode || "").trim().toLowerCase() === target)
+                  );
 
                   if (matchFolder) {
                     handleDeleteFolder(matchFolder.id, undefined, "course");
@@ -4721,7 +4724,25 @@ Active Content: ${activePage?.markdown || "None"}`;
                     });
                   }
 
-                  if (matchFolder || matchingSessions.length > 0) {
+                  if (matchingExams.length > 0) {
+                    const matchedExamIds = new Set(matchingExams.map((e) => e.id));
+                    const nextExams = examReadiness.filter((e) => !matchedExamIds.has(e.id));
+                    setExamReadiness(nextExams);
+                    saveWorkspaceExamReadiness(nextExams, activeWorkspace?.id);
+                    setTrashedExams((prev) => {
+                      const nextTrash = [...matchingExams, ...prev];
+                      saveAppMetadata({
+                        folders: matchFolder ? folders.filter((f) => f.id !== matchFolder.id) : folders,
+                        trashedFolders,
+                        trashedPages,
+                        trashedExams: nextTrash,
+                        layout: plannerLayout,
+                      });
+                      return nextTrash;
+                    });
+                  }
+
+                  if (matchFolder || matchingSessions.length > 0 || matchingExams.length > 0) {
                     triggerInAppNotification("Moved to Trash", `Moved "${courseName}" to Trash`, "info");
                   }
                 }}
