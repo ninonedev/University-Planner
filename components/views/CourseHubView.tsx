@@ -51,7 +51,7 @@ interface CourseHubViewProps {
   onToggleTask: (taskId: string) => void;
   onJumpToPage: (pageId: string) => void;
   onOpenBook: (bookId: string) => void;
-  onCreateNoteInFolder: (folderId?: string) => void;
+  onCreateNoteInFolder: (folderId?: string, courseName?: string) => void;
   onOpenLectureNote: (session: ParsedClassSession, colorThemeName: string) => void;
   onNavigateTab: (tab: any) => void;
   onGenerateStudyPlan?: (examId: string) => void;
@@ -348,7 +348,7 @@ export default function CourseHubView({
             </button>
             <button
               type="button"
-              onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}
+              onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id, activeCourse)}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -591,7 +591,7 @@ export default function CourseHubView({
                 <p className="text-xs text-zinc-500">No notes in this course folder yet.</p>
                 <button
                   type="button"
-                  onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id)}
+                  onClick={() => onCreateNoteInFolder(courseData.matchedFolder?.id, activeCourse)}
                   className="px-3 py-1.5 rounded-xl apple-liquid-pill text-xs font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer"
                 >
                   Create First Note

@@ -2108,14 +2108,37 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     setActiveTab("notes");
   };
 
-  const handleCreatePageInFolder = (folderId?: string) => {
-    const parentFolder = folders.find((f) => f.id === folderId);
+  const handleCreatePageInFolder = (folderId?: string, courseName?: string) => {
+    let resolvedFolderId = folderId;
+    let parentFolder = folders.find((f) => f.id === resolvedFolderId);
+
+    if (!parentFolder && courseName && courseName.trim()) {
+      const normalized = courseName.trim().toLowerCase().replace(/\s+/g, " ");
+      parentFolder = folders.find(
+        (f) => f.name.trim().toLowerCase().replace(/\s+/g, " ") === normalized
+      );
+      if (parentFolder) {
+        resolvedFolderId = parentFolder.id;
+      } else {
+        const newFolder = {
+          id: "folder-" + Date.now(),
+          name: courseName.trim(),
+          color: "indigo",
+          collapsed: false,
+          workspaceId: activeWorkspace?.id || "ws_default",
+        };
+        setFolders((prev) => [...prev, newFolder]);
+        parentFolder = newFolder;
+        resolvedFolderId = newFolder.id;
+      }
+    }
+
     const newPage: PageDoc = {
       id: "page-" + Date.now(),
       title: "Untitled Page",
       jsonContent: "",
       markdown: "",
-      folderId: folderId,
+      folderId: resolvedFolderId,
       color: parentFolder ? parentFolder.color : "indigo",
       workspaceId: activeWorkspace?.id || "ws_default"
     };
