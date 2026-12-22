@@ -31,11 +31,17 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
     baseUrl: ""
   });
   const [saved, setSaved] = useState(false);
+  const [autoBriefing, setAutoBriefing] = useState(true);
 
   useEffect(() => {
     if (isOpen) {
       setConfig(loadAISettings());
       setSaved(false);
+      try {
+        setAutoBriefing(localStorage.getItem("uni-planner-auto-briefing") !== "false");
+      } catch {
+        setAutoBriefing(true);
+      }
     }
   }, [isOpen]);
 
@@ -65,6 +71,9 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
 
   const handleSave = () => {
     saveAISettings(config);
+    try {
+      localStorage.setItem("uni-planner-auto-briefing", String(autoBriefing));
+    } catch {}
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
@@ -175,6 +184,35 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
               onChange={(e) => setConfig({ ...config, model: e.target.value })}
               className="w-full px-3 py-2 apple-liquid-pill rounded-2xl text-white placeholder-[var(--text-muted)]/40 focus:outline-none focus:border-indigo-500/70 tabular-nums text-[11px]"
             />
+          </div>
+        </div>
+
+        {/* Preferences */}
+        <div className="pt-2 border-t border-[var(--border-color)]/60">
+          <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-2xl apple-liquid-pill">
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-white">Auto Briefing on Open</div>
+              <div className="text-[11px] text-[var(--text-muted)]">
+                Show Today Briefing whenever the app opens
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoBriefing}
+              onClick={() => setAutoBriefing((prev) => !prev)}
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+                autoBriefing
+                  ? "bg-sky-500/80 border-sky-400/50"
+                  : "bg-white/10 border-white/15"
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform duration-150 ${
+                  autoBriefing ? "translate-x-4" : "translate-x-0.5"
+                }`}
+              />
+            </button>
           </div>
         </div>
 

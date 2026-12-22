@@ -287,7 +287,27 @@ export default function PlannerView({
     }
   };
 
-  const [briefingDismissed, setBriefingDismissed] = useState(false);
+  const [briefingDismissed, setBriefingDismissed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      const autoOpen = localStorage.getItem("uni-planner-auto-briefing") !== "false";
+      if (!autoOpen) return true;
+      return sessionStorage.getItem("uni-planner-briefing-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const updateBriefingDismissed = (dismissed: boolean) => {
+    setBriefingDismissed(dismissed);
+    try {
+      if (dismissed) {
+        sessionStorage.setItem("uni-planner-briefing-dismissed", "1");
+      } else {
+        sessionStorage.removeItem("uni-planner-briefing-dismissed");
+      }
+    } catch {}
+  };
   const [briefingExpanded, setBriefingExpanded] = useState(false);
   const [openPicker, setOpenPicker] = useState<"monthYear" | "course" | "taskDate" | null>(null);
   const [taskCalendarMonth, setTaskCalendarMonth] = useState<Date>(() => {
@@ -487,7 +507,7 @@ export default function PlannerView({
         {briefingDismissed && (
           <button
             type="button"
-            onClick={() => setBriefingDismissed(false)}
+            onClick={() => updateBriefingDismissed(false)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl apple-liquid-pill hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-semibold transition cursor-pointer active:scale-95 shrink-0 self-start sm:self-auto"
             title="Show Today Briefing"
           >
@@ -650,7 +670,7 @@ export default function PlannerView({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setBriefingDismissed(true);
+                    updateBriefingDismissed(true);
                   }}
                   tabIndex={briefingDismissed ? -1 : 0}
                   className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
