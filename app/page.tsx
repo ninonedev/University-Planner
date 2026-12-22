@@ -4688,8 +4688,13 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onDeleteSubject={(courseName: string) => {
                   const target = courseName.trim().toLowerCase();
                   if (!target) return;
-                  setFolders((prev) => prev.filter((f) => f.name.trim().toLowerCase() !== target));
-                  triggerInAppNotification("Subject Deleted", `Removed "${courseName}" from Course Hub`, "info");
+                  const match = folders.find((f) => f.name.trim().toLowerCase() === target);
+                  if (match) {
+                    handleDeleteFolder(match.id);
+                    triggerInAppNotification("Moved to Trash", `Moved "${courseName}" to Trash`, "info");
+                  } else {
+                    triggerInAppNotification("Timetable Course", `"${courseName}" is synced from your timetable and has no custom subject folder to trash.`, "info");
+                  }
                 }}
               />
             )}
