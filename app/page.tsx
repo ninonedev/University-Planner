@@ -4694,12 +4694,31 @@ Active Content: ${activePage?.markdown || "None"}`;
                 onDeleteSubject={(courseName: string) => {
                   const target = courseName.trim().toLowerCase();
                   if (!target) return;
-                  const match = folders.find((f) => f.name.trim().toLowerCase() === target);
-                  if (match) {
-                    handleDeleteFolder(match.id, undefined, "course");
+                  const matchFolder = folders.find((f) => f.name.trim().toLowerCase() === target);
+                  const matchingSessions = scheduleClasses.filter(
+                    (c) => ((c.title || c.course || "").trim().toLowerCase() === target)
+                  );
+
+                  if (matchFolder) {
+                    handleDeleteFolder(matchFolder.id, undefined, "course");
+                  }
+
+                  if (matchingSessions.length > 0) {
+                    const matchedSet = new Set(matchingSessions);
+                    setTrashedSessions((prev) => {
+                      const nextTrash = [...matchingSessions, ...prev];
+                      safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+                      return nextTrash;
+                    });
+                    setScheduleClasses((prev) => {
+                      const nextClasses = prev.filter((c) => !matchedSet.has(c));
+                      safeSetLocalStorage(getClassesStorageKey(activeWorkspace.id), JSON.stringify(nextClasses));
+                      return nextClasses;
+                    });
+                  }
+
+                  if (matchFolder || matchingSessions.length > 0) {
                     triggerInAppNotification("Moved to Trash", `Moved "${courseName}" to Trash`, "info");
-                  } else {
-                    triggerInAppNotification("Timetable Course", `"${courseName}" is synced from your timetable and has no custom subject folder to trash.`, "info");
                   }
                 }}
               />
