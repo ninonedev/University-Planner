@@ -4705,8 +4705,12 @@ Active Content: ${activePage?.markdown || "None"}`;
 
                   if (matchingSessions.length > 0) {
                     const matchedSet = new Set(matchingSessions);
+                    const taggedSessions = matchingSessions.map((s) => ({
+                      ...s,
+                      trashedAsCourse: courseName,
+                    }));
                     setTrashedSessions((prev) => {
-                      const nextTrash = [...matchingSessions, ...prev];
+                      const nextTrash = [...taggedSessions, ...prev];
                       safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
                       return nextTrash;
                     });
@@ -5744,7 +5748,22 @@ Rules:
                     </div>
                   )}
 
-                  {trashedFolders.filter((f) => f.kind === "course").length > 0 && (
+                  {(() => {
+                    const trashedCourseFolders = trashedFolders.filter((f) => f.kind === "course");
+                    const trashedCourseSessionGroups = Array.from(
+                      trashedSessions
+                        .filter((s: any) => s?.trashedAsCourse)
+                        .reduce((acc: Map<string, any[]>, s: any) => {
+                          const key = String(s.trashedAsCourse).trim();
+                          if (!acc.has(key)) acc.set(key, []);
+                          acc.get(key)!.push(s);
+                          return acc;
+                        }, new Map<string, any[]>())
+                        .entries()
+                    );
+                    const totalCourseItems = trashedCourseFolders.length + trashedCourseSessionGroups.length;
+                    if (totalCourseItems === 0) return null;
+                    return (
                     <div className="space-y-2 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
                       <div className="flex items-center justify-between px-1">
                         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
@@ -5752,11 +5771,66 @@ Rules:
                           <span>Courses</span>
                         </div>
                         <span className="text-[10px] bg-white/[0.06] text-zinc-300 border border-white/10 px-1.5 py-0.5 rounded-full tabular-nums">
-                          {trashedFolders.filter((f) => f.kind === "course").length}
+                          {totalCourseItems}
                         </span>
                       </div>
                       <div className="space-y-1.5">
-                        {trashedFolders.filter((f) => f.kind === "course").map((folder) => {
+                        {trashedCourseSessionGroups.map(([courseName, sessions]) => (
+                          <div
+                            key={"course-sessions-" + courseName}
+                            className="flex items-center justify-between p-2.5 apple-liquid-glass border border-white/10 hover:border-white/20 rounded-2xl text-xs transition"
+                          >
+                            <div className="flex items-center gap-2.5 truncate pr-2">
+                              <div className="p-1.5 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center shrink-0">
+                                <GraduationCap className="w-3.5 h-3.5 text-violet-300 shrink-0" />
+                              </div>
+                              <span className="truncate text-white font-medium">{courseName}</span>
+                              <span className="text-[10px] text-zinc-400 tabular-nums shrink-0">
+                                ({sessions.length} {sessions.length === 1 ? "session" : "sessions"})
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const cleaned = sessions.map(({ trashedAsCourse, ...rest }: any) => rest);
+                                  const sessionIds = new Set(sessions);
+                                  setTrashedSessions((prev) => {
+                                    const nextTrash = prev.filter((s) => !sessionIds.has(s));
+                                    safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+                                    return nextTrash;
+                                  });
+                                  setScheduleClasses((prev) => {
+                                    const nextClasses = [...prev, ...cleaned];
+                                    safeSetLocalStorage(getClassesStorageKey(activeWorkspace.id), JSON.stringify(nextClasses));
+                                    return nextClasses;
+                                  });
+                                }}
+                                className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 rounded-xl transition flex items-center gap-1.5 cursor-pointer text-xs font-medium active:scale-95"
+                                title="Restore Course"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const sessionIds = new Set(sessions);
+                                  setTrashedSessions((prev) => {
+                                    const nextTrash = prev.filter((s) => !sessionIds.has(s));
+                                    safeSetLocalStorage("uni_planner_trashed_sessions", JSON.stringify(nextTrash));
+                                    return nextTrash;
+                                  });
+                                }}
+                                className="p-1.5 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 rounded-xl transition cursor-pointer"
+                                title="Delete Permanently"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                        {trashedCourseFolders.map((folder) => {
                           const noteCount = trashedPages.filter((p) => p.folderId === folder.id).length;
                           const swatch = getSwatch(folder.color);
 
@@ -5799,7 +5873,8 @@ Rules:
                         })}
                       </div>
                     </div>
-                  )}
+                    );
+                  })()}
 
                   {trashedFolders.filter((f) => f.kind !== "course").length > 0 && (
                     <div className="space-y-2 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
@@ -5858,7 +5933,7 @@ Rules:
                     </div>
                   )}
 
-                  {trashedSessions.length > 0 && (
+                  {trashedSessions.filter((s: any) => !s?.trashedAsCourse).length > 0 && (
                     <div className="space-y-2 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
                       <div className="flex items-center justify-between px-1">
                         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
@@ -5866,11 +5941,11 @@ Rules:
                           <span>Timetable Sessions</span>
                         </div>
                         <span className="text-[10px] bg-white/[0.06] text-zinc-300 border border-white/10 px-1.5 py-0.5 rounded-full tabular-nums">
-                          {trashedSessions.length}
+                          {trashedSessions.filter((s: any) => !s?.trashedAsCourse).length}
                         </span>
                       </div>
                       <div className="space-y-1.5">
-                        {trashedSessions.map((session, sIdx) => {
+                        {trashedSessions.filter((s: any) => !s?.trashedAsCourse).map((session, sIdx) => {
                           const sTitle = session.title || session.course || "Untitled Session";
                           return (
                             <div
