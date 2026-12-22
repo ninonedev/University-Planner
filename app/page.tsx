@@ -2140,9 +2140,12 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     let resolvedFolderId = folderId;
     let parentFolder = folders.find((f) => f.id === resolvedFolderId);
     const trimmedCourse = courseName?.trim() || "";
+    const savedColors = getSavedCourseColors();
     const resolvedThemeKey = trimmedCourse
-      ? getThemeForCourse(trimmedCourse, undefined, undefined, parentFolder?.color).name.toLowerCase()
-      : parentFolder?.color || "indigo";
+      ? getThemeForCourse(trimmedCourse, savedColors).name.toLowerCase()
+      : parentFolder?.name
+        ? getThemeForCourse(parentFolder.name, savedColors).name.toLowerCase()
+        : parentFolder?.color || "indigo";
 
     if (!parentFolder && trimmedCourse) {
       const normalized = trimmedCourse.toLowerCase().replace(/\s+/g, " ");
@@ -2181,7 +2184,7 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
       jsonContent: "",
       markdown: initialMarkdown,
       folderId: resolvedFolderId,
-      color: parentFolder?.color || resolvedThemeKey,
+      color: resolvedThemeKey,
       workspaceId: activeWorkspace?.id || "ws_default"
     };
 
