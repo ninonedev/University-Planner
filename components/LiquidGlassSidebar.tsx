@@ -204,15 +204,9 @@ export default function LiquidGlassSidebar({
   ];
 
   return (
-    <div className="relative w-16 my-2 ml-2 shrink-0 z-30">
     <aside
-      style={{
-        clipPath: collapsed
-          ? "inset(0 256px 0 0 round 16px)"
-          : "inset(0 0 0 0 round 16px)",
-      }}
-      className={`absolute left-0 top-0 bottom-0 w-80 flex flex-col apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_paint_style] transition-[clip-path,box-shadow] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[clip-path] ${
-        collapsed ? "shadow-none pointer-events-auto" : "shadow-[16px_0_48px_-12px_rgba(0,0,0,0.75)]"
+      className={`relative my-2 ml-2 flex flex-col shrink-0 apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_style] transition-[width] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
       {isMacDesktop && (
@@ -234,7 +228,7 @@ export default function LiquidGlassSidebar({
         <button
           type="button"
           onClick={() => handleSetCollapsed((prev) => !prev)}
-          className={`absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,background-color,color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${collapsed ? "-translate-x-[256px]" : "translate-x-0"}`}
+          className={`absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer active:scale-95`}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronLeft
@@ -251,7 +245,7 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className={`flex items-center h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-[width,padding,background-color,border-color,color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer hover:border-white/25 active:scale-[0.98] ${collapsed ? "w-10 px-0 justify-center gap-0" : "w-full pl-[13px] pr-2.5 gap-3"}`}
+            className={`flex items-center h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98] w-full pl-[13px] pr-2.5 gap-3`}
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
@@ -742,7 +736,6 @@ export default function LiquidGlassSidebar({
         
       </div>
     </aside>
-    </div>
   );
 }
 
