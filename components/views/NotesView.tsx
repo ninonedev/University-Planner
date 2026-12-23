@@ -512,10 +512,12 @@ export default function NotesView({
       {/* Top Header Card */}
       <header className=" p-3 rounded-2xl apple-liquid-glass flex flex-wrap justify-between items-center gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-          <span className="text-[10px] tabular-nums font-bold text-zinc-400 tracking-wider shrink-0">DOCUMENTS</span>
+          <span className="text-[10px] tabular-nums font-bold text-zinc-400 tracking-wider uppercase shrink-0">
+            {activeNoteSubjectName || "Notes"}
+          </span>
           <span className="text-xs text-white/20 shrink-0">/</span>
           <span className="text-xs font-medium text-zinc-300 truncate min-w-0">
-            {"Note"}
+            {activePage?.title?.trim() || "Untitled Note"}
           </span>
         </div>
 
