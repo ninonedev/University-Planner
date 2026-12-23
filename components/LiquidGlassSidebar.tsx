@@ -204,11 +204,18 @@ export default function LiquidGlassSidebar({
   ];
 
   return (
-    <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 apple-liquid-panel rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_style] transition-[width] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        collapsed ? "w-16" : "w-80"
-      } ${isMacDesktop ? "pt-9" : ""}`}
-    >
+    <div className="relative w-16 my-2 ml-2 shrink-0 z-50">
+      <aside
+        style={{
+          clipPath: collapsed
+            ? "inset(0 256px 0 0 round 16px)"
+            : "inset(0 0 0 0 round 16px)",
+          backgroundColor: "#0c0d12",
+        }}
+        className={`absolute left-0 top-0 bottom-0 w-80 flex flex-col apple-liquid-panel bg-[#0c0d12] rounded-2xl p-3 select-none text-[var(--text-main)] z-50 overflow-hidden transition-[clip-path,box-shadow] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[clip-path] ${
+          collapsed ? "shadow-none" : "shadow-[16px_0_48px_-12px_rgba(0,0,0,0.8)]"
+        } ${isMacDesktop ? "pt-9" : ""}`}
+      >
       {isMacDesktop && (
         <div
           data-tauri-drag-region
@@ -736,6 +743,7 @@ export default function LiquidGlassSidebar({
         
       </div>
     </aside>
+    </div>
   );
 }
 
