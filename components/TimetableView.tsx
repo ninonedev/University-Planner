@@ -632,7 +632,8 @@ export default function TimetableView({
     for (let offset = 1; offset <= 14; offset++) {
       const targetDate = new Date(now);
       targetDate.setDate(now.getDate() + offset);
-      const targetDay = targetDate.getDay();
+      const targetDayIndex = targetDate.getDay();
+      const targetDay = targetDayIndex || 7;
       const targetDateStr = formatDateStr(targetDate);
 
       const onDay = classes
@@ -641,7 +642,7 @@ export default function TimetableView({
 
       if (onDay.length > 0) {
         const next = onDay[0];
-        const dayLabel = offset === 1 ? "Tomorrow" : dayNames[targetDay];
+        const dayLabel = offset === 1 ? "Tomorrow" : dayNames[targetDayIndex];
         return {
           type: "upcoming" as const,
           session: next,
@@ -650,13 +651,42 @@ export default function TimetableView({
       }
     }
 
-    const fallback = [...classes].sort(
-      (a, b) => a.dayOfWeek * 1440 + a.startMinutes - (b.dayOfWeek * 1440 + b.startMinutes)
-    )[0];
+    // Beyond 14 days: find the actual next future dated class instead of a past one
+    const nextFuture = classes
+      .filter((c) => c.dateStr && c.dateStr > todayFormatted)
+      .sort((a, b) => {
+        if (a.dateStr !== b.dateStr) return a.dateStr! < b.dateStr! ? -1 : 1;
+        return a.startMinutes - b.startMinutes;
+      })[0];
+
+    if (nextFuture && nextFuture.dateStr) {
+      const [y, m, d] = nextFuture.dateStr.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      const dateLabel = dt.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      });
+      return {
+        type: "upcoming" as const,
+        session: nextFuture,
+        timeLabel: `${dateLabel} at ${nextFuture.startTime}`,
+      };
+    }
+
+    // No future dated classes found: fall back only to recurring classes (no dateStr)
+    const recurringFallback = classes
+      .filter((c) => !c.dateStr)
+      .sort(
+        (a, b) => a.dayOfWeek * 1440 + a.startMinutes - (b.dayOfWeek * 1440 + b.startMinutes)
+      )[0];
+
+    if (!recurringFallback) return null;
+
     return {
       type: "upcoming" as const,
-      session: fallback,
-      timeLabel: `${dayNames[fallback.dayOfWeek]} at ${fallback.startTime}`,
+      session: recurringFallback,
+      timeLabel: `${dayNames[recurringFallback.dayOfWeek % 7]} at ${recurringFallback.startTime}`,
     };
   }, [classes, currentTime]);
 
