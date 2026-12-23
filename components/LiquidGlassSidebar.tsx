@@ -302,7 +302,7 @@ export default function LiquidGlassSidebar({
                 ref={setNavItemRef(item.id)}
                 onClick={() => setActiveTab(item.id)}
                 title={collapsed ? item.label : undefined}
-                className={`group relative z-10 flex items-center h-10 px-3 gap-2.5 rounded-[11px] text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
+                className={`group relative z-10 flex items-center h-10 gap-2.5 rounded-[11px] ${collapsed ? "px-[11px]" : "px-3"} text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer active:scale-[0.985] ${
                   isActive
                     ? "text-white font-semibold"
                     : "text-zinc-300 hover:text-white hover:bg-white/[0.05] border border-transparent"
