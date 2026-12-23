@@ -205,7 +205,7 @@ export default function LiquidGlassSidebar({
 
   return (
       <aside
-      className={`relative my-2 ml-2 flex flex-col shrink-0 apple-liquid-panel bg-[#0c0d12] rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_style] ${
+      className={`relative my-2 ml-2 flex flex-col shrink-0 apple-liquid-panel bg-[#0c0d12] rounded-2xl p-3 select-none text-[var(--text-main)] z-30 overflow-hidden [contain:layout_style] transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         collapsed ? "w-16" : "w-80"
       } ${isMacDesktop ? "pt-9" : ""}`}
     >
@@ -227,7 +227,16 @@ export default function LiquidGlassSidebar({
         </div>
         <button
           type="button"
-          onClick={() => handleSetCollapsed((prev) => !prev)}
+          onClick={() => {
+            const root = document.documentElement;
+            root.setAttribute("data-sidebar-animating", "true");
+            const w = window as unknown as { __sidebarAnimTimer?: number };
+            if (w.__sidebarAnimTimer) window.clearTimeout(w.__sidebarAnimTimer);
+            w.__sidebarAnimTimer = window.setTimeout(() => {
+              root.removeAttribute("data-sidebar-animating");
+            }, 260);
+            handleSetCollapsed((prev) => !prev);
+          }}
           className={`absolute right-0 top-0.5 w-10 h-8 flex items-center justify-center rounded-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-[transform,background-color,color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95`}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
@@ -245,7 +254,7 @@ export default function LiquidGlassSidebar({
           <button
             onClick={openSearch}
             title={collapsed ? "Quick Search (⌘K)" : undefined}
-            className={`flex items-center h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98] ${collapsed ? "w-10 px-0 justify-center gap-0" : "w-full pl-[13px] pr-2.5 gap-3"}`}
+            className={`flex items-center h-9 rounded-[11px] text-xs text-zinc-300 hover:text-white apple-liquid-pill whitespace-nowrap overflow-hidden transition-colors duration-150 cursor-pointer hover:border-white/25 active:scale-[0.98] w-full`}
           >
             <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
             <div
@@ -274,7 +283,7 @@ export default function LiquidGlassSidebar({
             aria-hidden="true"
             style={{
               transform: `translate3d(0, ${activePillRect.top}px, 0)`,
-              width: collapsed ? "40px" : "100%",
+              width: "100%",
               height: `${activePillRect.height}px`,
               transition:
                 "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1)",

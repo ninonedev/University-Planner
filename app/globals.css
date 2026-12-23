@@ -544,3 +544,15 @@ body {
 .modal-surface-enter {
   animation: lg-modal-surface 200ms var(--ease-spring) both;
 }
+
+/* sidebar-anim-relief */
+html[data-sidebar-animating="true"] main,
+html[data-sidebar-animating="true"] main * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+}
+html[data-sidebar-animating="true"] main * {
+  box-shadow: none !important;
+}
+/* /sidebar-anim-relief */
