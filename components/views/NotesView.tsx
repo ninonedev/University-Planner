@@ -585,8 +585,8 @@ export default function NotesView({
       {/* Main Workspace Frame */}
       <div className="flex-1 flex min-h-0 w-full gap-3 overflow-hidden">
         {/* Document Column */}
-        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pr-1 custom-scrollbar">
-          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-20 px-2 sm:px-4 flex-1">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="w-full max-w-[98%] 2xl:max-w-[1850px] mx-auto flex flex-col gap-3 pb-2 px-2 sm:px-4 flex-1 min-h-0">
             {/* Title Block */}
             <div className="flex items-center gap-3 pt-2">
               <span className={`w-3.5 h-3.5 rounded-full ${getSwatch(currentColor).bg} shrink-0 ring-4 ring-white/10 shadow-sm transition-colors duration-150`} />
@@ -1019,7 +1019,7 @@ export default function NotesView({
             </div>
 
             {/* Document Editor Canvas */}
-            <div className="w-full rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)] p-2 sm:p-4 min-h-[650px] flex flex-col flex-1">
+            <div className="w-full rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)] p-2 sm:p-4 min-h-0 overflow-hidden flex flex-col flex-1">
               {loaded && activePage && (
                 <LectureWorkspace key={activePage.id} noteId={activePage.id}>
                   <div className="w-full h-full p-2 sm:p-4">

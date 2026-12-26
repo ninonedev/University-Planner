@@ -160,7 +160,7 @@ export default function LectureWorkspace({ children, noteId }: { children: React
   return (
     <div className="flex flex-col w-full h-full min-h-0 px-0 gap-2 select-none">
       {/* Top Segmented Workspace Mode Switcher */}
-      <div className="flex items-center justify-between px-1">
+      <div className="shrink-0 flex items-center justify-between px-1">
         <div className="flex items-center">
           <span className="text-xs font-medium text-zinc-400 tracking-wide pl-1">
             {layoutMode === "notes-only" && "Notes View"}
@@ -228,12 +228,12 @@ export default function LectureWorkspace({ children, noteId }: { children: React
       </div>
 
       {/* Main Workspace Body */}
-      <div ref={containerRef} className={`flex flex-1 min-h-0 w-full select-text gap-1 ${layoutMode === "notes-only" ? "overflow-visible" : "overflow-hidden"}`}>
+      <div ref={containerRef} className="flex flex-1 min-h-0 w-full select-text gap-1 overflow-hidden">
         {/* Textbook Side */}
         {layoutMode !== "notes-only" && (
           <div
             style={{ width: layoutMode === "book-only" ? "100%" : `${leftWidthPercent}%` }}
-            className="h-full flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-white/10 apple-liquid-panel shadow-lg"
+            className="h-full min-h-0 flex flex-col min-w-[240px] overflow-hidden rounded-xl border border-white/10 apple-liquid-panel shadow-lg"
           >
             <PdfViewer key={noteId || "default"} noteId={noteId} onClose={() => handleModeChange("notes-only")} />
           </div>
@@ -260,10 +260,10 @@ export default function LectureWorkspace({ children, noteId }: { children: React
           style={{
             display: layoutMode === "book-only" ? "none" : undefined,
           }}
-          className={`flex-1 h-full min-h-0 min-w-[280px] ${
+          className={`flex-1 h-full min-h-0 min-w-[280px] overflow-y-auto overscroll-y-none custom-scrollbar ${
             layoutMode === "split"
-              ? "overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)]"
-              : "overflow-visible border-none bg-transparent"
+              ? "rounded-2xl border border-white/[0.08] bg-[#0b0c10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_44px_-12px_rgba(0,0,0,0.85)]"
+              : "border-none bg-transparent"
           }`}
         >
           <div className="w-full min-h-full flex flex-col">
