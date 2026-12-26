@@ -1403,7 +1403,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   };
 
   return (
-    <div className={isFullScreen ? "fixed inset-0 z-[100] flex flex-col w-screen h-screen bg-[#0a0b0f] overflow-hidden select-none" : "flex flex-col h-full w-full space-y-4 select-none motion-view-enter"}>
+    <div className={isFullScreen ? "library-fs-root fixed inset-0 z-[9999] flex flex-col w-full h-full bg-[#0a0b0f] overflow-hidden select-none" : "flex flex-col h-full w-full space-y-4 select-none motion-view-enter"}>
       {!isFullScreen && (
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20">
         <div className="flex items-center gap-3">

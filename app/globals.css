@@ -558,23 +558,45 @@ html[data-sidebar-animating="true"] main * {
 /* /sidebar-anim-relief */
 
 /* library-fullscreen-escape */
-html[data-library-fullscreen="true"] main {
-  overflow: visible !important;
-  transform: none !important;
-  filter: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  contain: none !important;
-  z-index: 100 !important;
+html[data-library-fullscreen="true"] body > div > aside,
+html[data-library-fullscreen="true"] #__next > div > aside,
+html[data-library-fullscreen="true"] div.flex.h-screen > aside,
+html[data-library-fullscreen="true"] main > aside {
+  display: none !important;
 }
-html[data-library-fullscreen="true"] main > section,
-html[data-library-fullscreen="true"] main > section > div,
-html[data-library-fullscreen="true"] main > section > div > div {
+html[data-library-fullscreen="true"] main,
+html[data-library-fullscreen="true"] main > section {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #0a0b0f !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
   overflow: visible !important;
   transform: none !important;
+  will-change: auto !important;
   filter: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   contain: none !important;
+  perspective: none !important;
+}
+html[data-library-fullscreen="true"] main > section > * {
+  transform: none !important;
+  will-change: auto !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: none !important;
+  perspective: none !important;
+  overflow: visible !important;
+}
+html[data-library-fullscreen="true"] main > section > div {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
 }
 /* /library-fullscreen-escape */
