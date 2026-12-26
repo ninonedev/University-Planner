@@ -618,3 +618,23 @@ html[data-library-fullscreen="true"][data-library-fs-fit="true"] .pdf-page-conta
   object-fit: contain !important;
 }
 /* /library-fs-fit-css */
+
+/* library-fs-antiflash */
+html[data-library-fullscreen="true"],
+html[data-library-fullscreen="true"] body {
+  background: #0a0b0f !important;
+}
+html[data-library-fullscreen="true"] main,
+html[data-library-fullscreen="true"] main > section,
+html[data-library-fullscreen="true"] .library-fs-root,
+html[data-library-fullscreen="true"] .pdf-page-container {
+  transition: none !important;
+  animation: none !important;
+}
+html[data-library-fullscreen="true"] .pdf-page-container {
+  background-color: #0a0b0f !important;
+}
+html[data-library-fullscreen="true"] .pdf-page-container canvas {
+  background-color: transparent;
+}
+/* /library-fs-antiflash */

@@ -173,14 +173,26 @@ function PdfPageCanvas({
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) return;
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        canvas.style.width = `${displayWidth}px`;
-        canvas.style.height = `${displayHeight}px`;
+        // Render offscreen first so the visible canvas never flashes blank/white on resize or fullscreen
+        const offscreen = document.createElement("canvas");
+        offscreen.width = viewport.width;
+        offscreen.height = viewport.height;
+        const offCtx = offscreen.getContext("2d", { alpha: false });
+        if (!offCtx || cancelled) return;
 
-        const task = page.render({ canvasContext: context, viewport });
+        const task = page.render({ canvasContext: offCtx, viewport });
         renderTaskRef.current = task;
         await task.promise;
+        if (cancelled) return;
+
+        // Swap the finished frame into the visible canvas synchronously
+        if (canvas.width !== viewport.width || canvas.height !== viewport.height) {
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+        }
+        canvas.style.width = `${displayWidth}px`;
+        canvas.style.height = `${displayHeight}px`;
+        context.drawImage(offscreen, 0, 0);
         try { page.cleanup?.(); } catch {}
       } catch (err: any) {
         if (err?.name !== "RenderingCancelledException") {
@@ -213,7 +225,7 @@ function PdfPageCanvas({
         width: `${estimatedWidth}px`,
         height: `${estimatedHeight}px`,
       }}
-      className="pdf-page-container flex justify-center mb-5 rounded-2xl overflow-hidden bg-white shrink-0 relative border border-white/10 shadow-xl"
+      className="pdf-page-container flex justify-center mb-5 rounded-2xl overflow-hidden bg-[#0a0b0f] shrink-0 relative border border-white/10 shadow-xl"
     >
       {isVisible ? (
         <canvas ref={canvasRef} className="block pointer-events-none" />
@@ -781,7 +793,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
   /* library-fullscreen-attr */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (isFullScreen) {
       root.setAttribute("data-library-fullscreen", "true");
@@ -794,7 +806,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   }, [isFullScreen]);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
   /* library-fs-fit-attr */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (isFullScreen && pdfZoom <= 100) {
       root.setAttribute("data-library-fs-fit", "true");
@@ -1884,7 +1896,19 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => { setIsFullScreen(!isFullScreen); setPdfZoom(100); }}
+                    onClick={() => {
+                      const next = !isFullScreen;
+                      const root = document.documentElement;
+                      if (next) {
+                        root.setAttribute("data-library-fullscreen", "true");
+                        root.setAttribute("data-library-fs-fit", "true");
+                      } else {
+                        root.removeAttribute("data-library-fullscreen");
+                        root.removeAttribute("data-library-fs-fit");
+                      }
+                      setIsFullScreen(next);
+                      setPdfZoom(100);
+                    }}
                     className="p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
                     title={isFullScreen ? "Exit Fullscreen" : "Fullscreen"}
                   >
