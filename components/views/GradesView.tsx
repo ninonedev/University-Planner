@@ -275,7 +275,7 @@ export default function GradesView({
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* Grading Scale Popover (Templates-style Liquid Glass) */}
           <div className="relative">
-            <div className="ml-1 pl-2.5 border-l border-white/[0.07] flex items-center"><button
+            <button
               type="button"
               onClick={() => setScaleMenuOpen((prev) => !prev)}
               className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
@@ -910,7 +910,7 @@ export default function GradesView({
                           title="Remove item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </button></div>
+                        </button>
                       </div>
                     ))}
                   </div>
