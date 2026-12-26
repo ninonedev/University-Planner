@@ -47,7 +47,7 @@ export default function ConsistencyMatrix({
   );
 
   return (
-    <div className="apple-liquid-panel p-5 rounded-2xl space-y-4">
+    <div className="apple-liquid-panel p-4 rounded-2xl space-y-2.5 shrink-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
@@ -72,9 +72,9 @@ export default function ConsistencyMatrix({
       </div>
 
       <div className="flex justify-center overflow-x-auto p-1.5">
-        <div className="grid grid-cols-12 gap-2 w-full max-w-[460px]">
+        <div className="grid grid-cols-12 gap-1.5 w-full max-w-[360px]">
           {weeks.map((week, wIdx) => (
-            <div key={wIdx} className="grid grid-rows-7 gap-2">
+            <div key={wIdx} className="grid grid-rows-7 gap-1.5">
               {week.map((cell) => (
                 <button
                   key={cell.date}

@@ -257,9 +257,9 @@ export default function AnalyticsView({
   const last7Total = last7Days.reduce((a, b) => a + b.minutes, 0);
 
   return (
-    <div className="w-full pb-12 lg:pb-2 lg:h-[calc(100dvh-84px)] lg:flex lg:flex-col lg:overflow-hidden space-y-5 select-none motion-view-enter">
+    <div className="w-full pb-10 lg:pb-0 lg:h-full lg:max-h-full lg:flex lg:flex-col lg:overflow-hidden gap-4 select-none motion-view-enter">
       {/* Header Bar */}
-      <div className="shrink-0 pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="shrink-0 pb-3 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl apple-liquid-pill-sky inline-flex items-center justify-center shrink-0">
             <svg
@@ -316,11 +316,11 @@ export default function AnalyticsView({
       </div>
 
       {/* Main 2-Column Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start lg:items-stretch lg:flex-1 lg:min-h-0 lg:overflow-hidden">
         {/* Left Main Column */}
         <div className="min-w-0 flex flex-col gap-4 lg:flex-1 lg:min-h-0 lg:overflow-hidden">
           {/* Upper Charts Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div className="shrink-0 grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* 7-Day Study Rhythm */}
             <div className="apple-liquid-panel rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between">
@@ -333,7 +333,7 @@ export default function AnalyticsView({
                 </span>
               </div>
 
-              <div className="h-36 grid grid-cols-7 gap-2 items-end pt-2">
+              <div className="h-28 grid grid-cols-7 gap-2 items-end pt-1">
                 {last7Days.map((day) => {
                   const pct =
                     day.minutes > 0 ? Math.max(8, Math.round((day.minutes / maxDayMinutes) * 100)) : 4;
@@ -384,12 +384,12 @@ export default function AnalyticsView({
               </div>
 
               {sortedBreakdown.length === 0 ? (
-                <div className="h-36 flex flex-col items-center justify-center text-center gap-1.5">
+                <div className="h-28 flex flex-col items-center justify-center text-center gap-1.5">
                   <Sparkles className="w-5 h-5 text-zinc-500" />
                   <p className="text-xs text-zinc-400">No focus sessions in this range.</p>
                 </div>
               ) : (
-                <div className="space-y-3 max-h-36 overflow-y-auto custom-scrollbar pr-1">
+                <div className="space-y-2.5 max-h-28 overflow-y-auto custom-scrollbar pr-1">
                   {sortedBreakdown.map((item) => {
                     const isGeneral =
                       !item.course || item.course.trim().toLowerCase() === "general study";
@@ -448,7 +448,7 @@ export default function AnalyticsView({
           <ConsistencyMatrix studySessions={studySessions} calibration={calibration} />
 
           {/* Recent Focus Blocks (compact vertical list) */}
-          <div className="apple-liquid-panel rounded-2xl overflow-hidden">
+          <div className="apple-liquid-panel rounded-2xl overflow-hidden flex flex-col lg:min-h-0">
             <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
               <span className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
                 <History className="w-3.5 h-3.5 text-zinc-400" />
@@ -464,7 +464,7 @@ export default function AnalyticsView({
                 Completed Focus Timer blocks automatically appear here.
               </div>
             ) : (
-              <div className="divide-y divide-white/[0.05] max-h-[176px] overflow-y-auto custom-scrollbar">
+              <div className="divide-y divide-white/[0.05] max-h-[200px] lg:max-h-full lg:min-h-0 overflow-y-auto custom-scrollbar">
                 {studySessions.map((session, i) => {
                   const isGeneral =
                     !session.course || session.course.trim().toLowerCase() === "general study";
@@ -513,7 +513,7 @@ export default function AnalyticsView({
         </div>
 
         {/* Right Pinned Overview & Exam Readiness Rail */}
-        <aside className="min-w-0 space-y-4 lg:flex lg:flex-col lg:h-full lg:min-h-0">
+        <aside className="min-w-0 flex flex-col gap-4 lg:h-full lg:min-h-0 lg:overflow-hidden">
           {/* Compact 2x2 Overview Card */}
           <div className="shrink-0 apple-liquid-panel rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -570,7 +570,7 @@ export default function AnalyticsView({
           </div>
 
           {/* Exam Readiness Index (hugs content, scrolls when tall) */}
-          <div className="apple-liquid-panel rounded-2xl overflow-hidden flex flex-col lg:max-h-full lg:min-h-0">
+          <div className="apple-liquid-panel rounded-2xl overflow-hidden flex flex-col lg:min-h-0">
             <div className="shrink-0 px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
               <div>
                 <h3 className="text-xs font-semibold text-zinc-200">Exam Readiness</h3>
@@ -583,7 +583,7 @@ export default function AnalyticsView({
               </span>
             </div>
 
-            <div className="p-3 space-y-2.5 max-h-[396px] overflow-y-auto custom-scrollbar">
+            <div className="p-3 space-y-2.5 max-h-[396px] lg:max-h-full lg:min-h-0 overflow-y-auto custom-scrollbar">
               {examReadinessIndex.length === 0 ? (
                 <div className="py-6 px-3 text-center text-[11px] text-zinc-500">
                   No upcoming exams scheduled. Add exams in Grades to track readiness.
