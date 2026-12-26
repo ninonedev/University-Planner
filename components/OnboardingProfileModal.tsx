@@ -365,9 +365,12 @@ export default function OnboardingProfileModal({
         }
       `}</style>
 
-      <div className="apple-liquid-panel rounded-3xl w-full max-w-3xl max-h-[90vh] border border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col">
+      <div
+        style={{ width: "min(680px, calc(100vw - 32px))", maxWidth: "680px" }}
+        className="apple-liquid-panel rounded-3xl max-h-[88vh] min-h-[380px] border border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col"
+      >
         {/* Header */}
-        <div className="px-7 sm:px-8 pt-7 pb-5 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+        <div style={{ padding: "22px 28px 18px 28px" }} className="px-7 sm:px-8 pt-7 pb-5 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-zinc-300 border border-white/[0.10] shrink-0">
               {step === 0 ? <User className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
