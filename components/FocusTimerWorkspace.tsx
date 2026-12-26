@@ -286,14 +286,22 @@ export default function FocusTimerWorkspace({
             {/* Left: Circular Ring & Controls */}
             <div className="flex flex-col items-center gap-4">
               {/* Mode Toggle */}
-              <div className="apple-liquid-glass flex items-center p-1 rounded-xl">
+              <div className="apple-liquid-glass relative grid grid-cols-2 p-1 rounded-xl w-[224px]">
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] transition-transform duration-200 ease-out ${
+                    timerMode === "break" ? "translate-x-full" : "translate-x-0"
+                  }`}
+                >
+                  <div className="apple-liquid-pill w-full h-full rounded-lg" />
+                </div>
                 <button
                   type="button"
                   onClick={() => onModeChange("focus")}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                  className={`relative z-10 px-3 py-1.5 rounded-lg text-[11px] transition-colors duration-150 cursor-pointer tabular-nums ${
                     timerMode === "focus"
-                      ? "apple-liquid-pill-sky text-sky-200"
-                      : "text-zinc-400 hover:text-white border border-transparent"
+                      ? "text-white font-semibold"
+                      : "font-medium text-zinc-400 hover:text-white"
                   }`}
                 >
                   Focus ({focusMins}m)
@@ -301,10 +309,10 @@ export default function FocusTimerWorkspace({
                 <button
                   type="button"
                   onClick={() => onModeChange("break")}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                  className={`relative z-10 px-3 py-1.5 rounded-lg text-[11px] transition-colors duration-150 cursor-pointer tabular-nums ${
                     timerMode === "break"
-                      ? "bg-emerald-400/20 text-emerald-100 border border-emerald-400/30"
-                      : "text-zinc-400 hover:text-white border border-transparent"
+                      ? "text-white font-semibold"
+                      : "font-medium text-zinc-400 hover:text-white"
                   }`}
                 >
                   Break ({breakMins}m)
