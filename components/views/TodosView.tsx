@@ -144,9 +144,9 @@ export default function TodosView({
   ];
 
   return (
-    <div className="space-y-5 w-full pb-12 select-none motion-view-enter">
+    <div className="space-y-5 w-full pb-12 lg:pb-2 lg:h-[calc(100dvh-84px)] lg:flex lg:flex-col lg:overflow-hidden select-none motion-view-enter">
       {/* Workspace Header */}
-      <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="shrink-0 pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl apple-liquid-pill-sky inline-flex items-center justify-center shrink-0">
             <svg className="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -280,7 +280,7 @@ export default function TodosView({
       </div>
 
       {/* Task List Items */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] flex flex-col overflow-visible">
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar flex flex-col">
         <div className={visibleTodos.length > 0 ? "divide-y divide-white/[0.05]" : "flex-1 flex items-center justify-center"}>
         {visibleTodos.length === 0 ? (
           <div className="text-center py-16 px-4">
