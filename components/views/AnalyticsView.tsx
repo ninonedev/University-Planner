@@ -318,7 +318,7 @@ export default function AnalyticsView({
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
         {/* Left Main Column */}
-        <div className="min-w-0 space-y-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1.5 lg:pb-4">
+        <div className="min-w-0 flex flex-col gap-4 lg:flex-1 lg:min-h-0 lg:overflow-hidden">
           {/* Upper Charts Row */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* 7-Day Study Rhythm */}
@@ -455,7 +455,7 @@ export default function AnalyticsView({
                 Recent Focus Blocks
               </span>
               <span className="text-[11px] text-zinc-500 tabular-nums">
-                {Math.min(8, studySessions.length)} of {studySessions.length}
+                {studySessions.length} logged
               </span>
             </div>
 
@@ -464,8 +464,8 @@ export default function AnalyticsView({
                 Completed Focus Timer blocks automatically appear here.
               </div>
             ) : (
-              <div className="divide-y divide-white/[0.05] max-h-60 overflow-y-auto custom-scrollbar">
-                {studySessions.slice(0, 8).map((session, i) => {
+              <div className="divide-y divide-white/[0.05] max-h-[176px] overflow-y-auto custom-scrollbar">
+                {studySessions.map((session, i) => {
                   const isGeneral =
                     !session.course || session.course.trim().toLowerCase() === "general study";
                   const theme = !isGeneral
@@ -583,7 +583,7 @@ export default function AnalyticsView({
               </span>
             </div>
 
-            <div className="p-3 space-y-2.5 max-h-80 lg:max-h-[calc(100dvh-340px)] overflow-y-auto custom-scrollbar">
+            <div className="p-3 space-y-2.5 max-h-[396px] overflow-y-auto custom-scrollbar">
               {examReadinessIndex.length === 0 ? (
                 <div className="py-6 px-3 text-center text-[11px] text-zinc-500">
                   No upcoming exams scheduled. Add exams in Grades to track readiness.
