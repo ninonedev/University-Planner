@@ -713,9 +713,9 @@ export default function GradesView({
                         </select>
                       ) : scale === "austrian" ? (
                         <select
-                          value={exam.grade ?? ""}
+                          value={exam.grade !== undefined && exam.grade !== null ? String(Math.round(exam.grade)) : ""}
                           onChange={(e) => {
-                            const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
+                            const val = e.target.value === "" ? undefined : parseInt(e.target.value, 10);
                             setExamReadiness(
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
@@ -723,11 +723,11 @@ export default function GradesView({
                           className="bg-transparent tabular-nums font-bold text-sky-300 outline-none cursor-pointer pr-1.5 min-w-[2.5rem]"
                         >
                           <option value="" className="bg-zinc-950 text-zinc-400">—</option>
-                          <option value="1.0" className="bg-zinc-950 text-white">1 (Sehr gut)</option>
-                          <option value="2.0" className="bg-zinc-950 text-white">2 (Gut)</option>
-                          <option value="3.0" className="bg-zinc-950 text-white">3 (Befriedigend)</option>
-                          <option value="4.0" className="bg-zinc-950 text-white">4 (Genügend)</option>
-                          <option value="5.0" className="bg-zinc-950 text-white">5 (Nicht genügend)</option>
+                          <option value="1" className="bg-zinc-950 text-white">1 (Sehr gut)</option>
+                          <option value="2" className="bg-zinc-950 text-white">2 (Gut)</option>
+                          <option value="3" className="bg-zinc-950 text-white">3 (Befriedigend)</option>
+                          <option value="4" className="bg-zinc-950 text-white">4 (Genügend)</option>
+                          <option value="5" className="bg-zinc-950 text-white">5 (Nicht genügend)</option>
                         </select>
                       ) : (
                         <input
@@ -1026,7 +1026,7 @@ export default function GradesView({
                         {scale === "eu_ects"
                           ? "EU ECTS"
                           : scale === "austrian"
-                          ? "Notenschnitt"
+                          ? "Grade Avg"
                           : scale === "gpa4"
                           ? "GPA"
                           : "Average"}
