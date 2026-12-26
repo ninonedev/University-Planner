@@ -376,92 +376,11 @@ export default function GradesView({
           </button>
         </div>
       </div>
-
-      {/* Overview Stat Strip */}
-      <div className="rounded-2xl apple-liquid-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.06]">
-        {(() => {
-          const totalExams = examReadiness.length;
-          const allTopics = examReadiness.flatMap((e) => e.topics);
-          const completedTopics = allTopics.filter((t) => t.completed).length;
-          const overallPercent =
-            allTopics.length > 0 ? Math.round((completedTopics / allTopics.length) * 100) : 0;
-          const avgConf =
-            totalExams > 0
-              ? (examReadiness.reduce((sum, e) => sum + e.confidence, 0) / totalExams).toFixed(1)
-              : "0";
-
-          const verdict = weightedAvg !== null ? getScaleVerdict(weightedAvg) : null;
-
-          return (
-            <>
-              <div className="px-5 py-3.5 flex flex-col justify-between">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Targets</span>
-                <div className="text-2xl font-bold text-white tabular-nums tracking-tight my-0.5">
-                  {totalExams}
-                </div>
-                <span className="text-[11px] text-zinc-500">Registered modules</span>
-              </div>
-
-              <div className="px-5 py-3.5 flex flex-col justify-between">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Mastery</span>
-                <div className="text-2xl font-bold text-emerald-400 tabular-nums tracking-tight my-0.5">
-                  {completedTopics}
-                  <span className="text-base text-zinc-500 font-normal">/{allTopics.length}</span>
-                  <span className="text-xs text-zinc-400 font-sans ml-1.5 font-normal">({overallPercent}%)</span>
-                </div>
-                <span className="text-[11px] text-zinc-500">Checklist items</span>
-              </div>
-
-              <div className="px-5 py-3.5 flex flex-col justify-between">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Readiness</span>
-                <div className="text-2xl font-bold text-white tabular-nums tracking-tight my-0.5">
-                  {avgConf} <span className="text-xs text-zinc-500 font-sans font-normal">/ 5.0</span>
-                </div>
-                <span className="text-[11px] text-zinc-500">Confidence avg</span>
-              </div>
-
-              <div className="px-5 py-3.5 flex flex-col justify-between">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
-                  {scale === "eu_ects"
-                    ? "EU ECTS"
-                    : scale === "austrian"
-                    ? "Notenschnitt"
-                    : scale === "gpa4"
-                    ? "GPA"
-                    : "Average"}
-                </span>
-                <div className="text-2xl font-bold text-sky-300 tabular-nums tracking-tight my-0.5 flex items-baseline gap-1.5">
-                  {weightedAvg !== null ? (
-                    scale === "eu_ects" ? (
-                      <>
-                        <span>{verdict?.grade}</span>
-                        <span className="text-xs text-zinc-400 font-sans font-normal">({weightedAvg.toFixed(2)})</span>
-                      </>
-                    ) : scale === "percent" ? (
-                      `${weightedAvg.toFixed(1)}%`
-                    ) : (
-                      weightedAvg.toFixed(2)
-                    )
-                  ) : (
-                    "—"
-                  )}
-                </div>
-                <div className="text-[11px] truncate">
-                  {verdict ? (
-                    <span className={`${verdict.color} font-medium`}>
-                      {verdict.label} • {totalEcts} ECTS
-                    </span>
-                  ) : (
-                    <span className="text-zinc-500">{totalEcts > 0 ? `${totalEcts} ECTS` : "Add ECTS & grades"}</span>
-                  )}
-                </div>
-              </div>
-            </>
-          );
-        })()}
-      </div>
-
-      {/* Filter & Search Bar */}
+      {/* 2-Column Workspace Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+        {/* Left Main Column */}
+        <div className="min-w-0 space-y-4">
+          {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-2xl apple-liquid-panel">
         <div className="flex items-center gap-2 w-full sm:w-auto flex-1 max-w-sm">
           <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
@@ -1034,6 +953,157 @@ export default function GradesView({
             );
           })
         )}
+      </div>
+        </div>
+
+        {/* Right Overview Rail */}
+        <aside className="space-y-4 lg:sticky lg:top-6">
+          {(() => {
+            const totalExams = examReadiness.length;
+            const allTopics = examReadiness.flatMap((e) => e.topics);
+            const completedTopics = allTopics.filter((t) => t.completed).length;
+            const overallPercent =
+              allTopics.length > 0 ? Math.round((completedTopics / allTopics.length) * 100) : 0;
+            const avgConf =
+              totalExams > 0
+                ? (examReadiness.reduce((sum, e) => sum + e.confidence, 0) / totalExams).toFixed(1)
+                : "0";
+            const verdict = weightedAvg !== null ? getScaleVerdict(weightedAvg) : null;
+
+            const upcoming = [...examReadiness]
+              .filter((e) => e.examDate)
+              .map((e) => {
+                const target = new Date(e.examDate + "T00:00:00");
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const diffDays = Math.ceil((target.getTime() - today.getTime()) / 86400000);
+                return { exam: e, diffDays };
+              })
+              .sort((a, b) => a.diffDays - b.diffDays)
+              .slice(0, 5);
+
+            return (
+              <>
+                {/* Overview Card */}
+                <div className="p-4 rounded-2xl apple-liquid-panel space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Overview
+                    </span>
+                    <span className="text-xs font-bold text-white tabular-nums">
+                      {overallPercent}%
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-[width] duration-300"
+                      style={{ width: `${overallPercent}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.06]">
+                      <span className="text-[11px] text-zinc-500">Targets</span>
+                      <div className="text-xl font-bold text-white tabular-nums mt-0.5">
+                        {totalExams}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.06]">
+                      <span className="text-[11px] text-zinc-500">Mastery</span>
+                      <div className="text-xl font-bold text-emerald-400 tabular-nums mt-0.5">
+                        {completedTopics}
+                        <span className="text-xs text-zinc-500 font-normal">/{allTopics.length}</span>
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.06]">
+                      <span className="text-[11px] text-zinc-500">Readiness</span>
+                      <div className="text-xl font-bold text-white tabular-nums mt-0.5">
+                        {avgConf}
+                        <span className="text-xs text-zinc-500 font-normal"> / 5</span>
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.06] min-w-0">
+                      <span className="text-[11px] text-zinc-500 truncate block">
+                        {scale === "eu_ects"
+                          ? "EU ECTS"
+                          : scale === "austrian"
+                          ? "Notenschnitt"
+                          : scale === "gpa4"
+                          ? "GPA"
+                          : "Average"}
+                      </span>
+                      <div className="text-xl font-bold text-sky-300 tabular-nums mt-0.5 truncate">
+                        {weightedAvg !== null
+                          ? scale === "eu_ects"
+                            ? verdict?.grade ?? "—"
+                            : scale === "percent"
+                            ? `${weightedAvg.toFixed(1)}%`
+                            : weightedAvg.toFixed(2)
+                          : "—"}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-[11px] text-zinc-500 pt-0.5 truncate">
+                    {verdict ? (
+                      <span className={`${verdict.color} font-medium`}>
+                        {verdict.label} • {totalEcts} ECTS
+                      </span>
+                    ) : (
+                      <span>{totalEcts > 0 ? `${totalEcts} ECTS registered` : "Add ECTS & grades to weight average"}</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Upcoming Exams Card */}
+                <div className="p-4 rounded-2xl apple-liquid-panel space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Upcoming
+                    </span>
+                    <span className="text-[10px] text-zinc-500 tabular-nums">
+                      {upcoming.length} scheduled
+                    </span>
+                  </div>
+                  {upcoming.length === 0 ? (
+                    <p className="text-xs text-zinc-500 py-2">
+                      No exam dates added yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {upcoming.map(({ exam, diffDays }) => (
+                        <div
+                          key={exam.id}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.02] border border-white/[0.05]"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-medium text-zinc-200 truncate">
+                              {exam.title || "Untitled Exam"}
+                            </div>
+                            <div className="text-[10px] text-zinc-500 truncate">
+                              {exam.courseCode || "COURSE"}
+                            </div>
+                          </div>
+                          <span
+                            className={`text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-lg border shrink-0 ${
+                              diffDays < 0
+                                ? "bg-white/[0.04] border-white/10 text-zinc-500"
+                                : diffDays <= 7
+                                ? "bg-rose-500/10 border-rose-500/25 text-rose-300"
+                                : diffDays <= 21
+                                ? "bg-sky-500/10 border-sky-400/25 text-sky-300"
+                                : "bg-white/[0.04] border-white/10 text-zinc-300"
+                            }`}
+                          >
+                            {diffDays < 0 ? "Past" : diffDays === 0 ? "Today" : `${diffDays}d`}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            );
+          })()}
+        </aside>
       </div>
     </div>
   );
