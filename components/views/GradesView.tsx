@@ -522,9 +522,9 @@ export default function GradesView({
       </div>
 
       {/* Exam Cards Grid/List */}
-      <div className="space-y-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1.5 lg:pb-1">
+      <div className="space-y-4 lg:flex lg:flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-y-none custom-scrollbar lg:pr-1.5 lg:pb-0">
         {filteredExams.length === 0 ? (
-          <div className="apple-liquid-glass text-center py-12 rounded-2xl border border-white/10">
+          <div className="apple-liquid-glass text-center py-12 rounded-2xl border border-white/10 flex-1 flex flex-col items-center justify-center">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <div className="text-sm font-medium text-zinc-400">No exams match your current view</div>
             <p className="text-xs text-zinc-500 mt-1">Click &ldquo;Add Target&rdquo; or sync from your schedule</p>
@@ -1206,7 +1206,7 @@ export default function GradesView({
                       No exam dates added yet.
                     </p>
                   ) : (
-                    <div className="p-2.5 space-y-1.5 overflow-y-auto overscroll-contain custom-scrollbar min-h-0">
+                    <div className="p-2.5 space-y-1.5 overflow-y-auto overscroll-y-none custom-scrollbar min-h-0">
                       {upcoming.map(({ exam, diffDays }) => (
                         <div
                           key={exam.id}
