@@ -164,19 +164,36 @@ export default function GradesView({
   };
 
   const computeWeightedAverage = () => {
-    const graded = examReadiness.filter(
-      (e) => typeof e.grade === "number" && !isNaN(e.grade) && isGradeValidForScale(e.grade) && (e.ects || 0) > 0
-    );
-    if (graded.length === 0) return { avg: null, totalEcts: 0, count: 0 };
+    const getScoreForScale = (e: ExamReadinessCourse) => {
+      if (scale === "percent") return e.percentage;
+      return e.grade;
+    };
 
-    const totalWeighted = graded.reduce((sum, e) => sum + (e.grade! * (e.ects || 0)), 0);
+    const graded = examReadiness.filter((e) => {
+      if (e.passStatus) return false;
+      const val = getScoreForScale(e);
+      return typeof val === "number" && !isNaN(val) && isGradeValidForScale(val) && (e.ects || 0) > 0;
+    });
+
+    const totalWeighted = graded.reduce((sum, e) => sum + (getScoreForScale(e)! * (e.ects || 0)), 0);
     const totalEcts = graded.reduce((sum, e) => sum + (e.ects || 0), 0);
     const avg = totalEcts > 0 ? totalWeighted / totalEcts : null;
 
-    return { avg, totalEcts, count: graded.length };
+    const withPercent = examReadiness.filter(
+      (e) => typeof e.percentage === "number" && !isNaN(e.percentage) && e.percentage >= 0 && e.percentage <= 100 && (e.ects || 0) > 0
+    );
+    const pctEcts = withPercent.reduce((sum, e) => sum + (e.ects || 0), 0);
+    const avgPercent = pctEcts > 0
+      ? withPercent.reduce((sum, e) => sum + (e.percentage! * (e.ects || 0)), 0) / pctEcts
+      : null;
+
+    const passedCount = examReadiness.filter((e) => e.passStatus === "passed").length;
+    const failedCount = examReadiness.filter((e) => e.passStatus === "failed").length;
+
+    return { avg, totalEcts, count: graded.length, avgPercent, passedCount, failedCount };
   };
 
-  const { avg: weightedAvg, totalEcts } = computeWeightedAverage();
+  const { avg: weightedAvg, totalEcts, avgPercent, passedCount, failedCount } = computeWeightedAverage();
 
   const getScaleVerdict = (val: number) => {
     if (scale === "eu_ects") {
@@ -736,17 +753,75 @@ export default function GradesView({
                           min="0"
                           max={scale === "gpa4" ? "4.0" : "100"}
                           placeholder={scale === "gpa4" ? "4.0" : "90"}
-                          value={exam.grade ?? ""}
+                          value={scale === "percent" ? (exam.percentage ?? "") : (exam.grade ?? "")}
                           onChange={(e) => {
                             const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
                             setExamReadiness(
-                              examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
+                              examReadiness.map((x) =>
+                                x.id === exam.id
+                                  ? scale === "percent"
+                                    ? { ...x, percentage: val }
+                                    : { ...x, grade: val }
+                                  : x
+                              )
                             );
                           }}
                           className={`bg-transparent ${scale === "gpa4" ? "w-7" : "w-9"} tabular-nums text-sky-300 outline-none text-center font-semibold`}
                         />
                       )}
                     </div>
+
+                    {/* Simultaneous Percentage (%) Pill */}
+                    {scale !== "percent" && (
+                      <div className="h-7 apple-liquid-pill inline-flex items-center gap-1 rounded-xl px-2.5 text-xs">
+                        <input
+                          type="number"
+                          step="1"
+                          min="0"
+                          max="100"
+                          placeholder="—"
+                          value={exam.percentage ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
+                            setExamReadiness(
+                              examReadiness.map((x) => (x.id === exam.id ? { ...x, percentage: val } : x))
+                            );
+                          }}
+                          className="bg-transparent w-7 tabular-nums text-sky-300 outline-none text-center font-semibold"
+                        />
+                        <span className="text-[10px] text-zinc-500">%</span>
+                      </div>
+                    )}
+
+                    {/* Pass / Not Passed Toggle Pill */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next =
+                          !exam.passStatus
+                            ? "passed"
+                            : exam.passStatus === "passed"
+                            ? "failed"
+                            : undefined;
+                        setExamReadiness(
+                          examReadiness.map((x) => (x.id === exam.id ? { ...x, passStatus: next } : x))
+                        );
+                      }}
+                      title="Click to cycle: Unmarked → Passed → Not Passed (excluded from grade avg)"
+                      className={`h-7 inline-flex items-center px-2.5 rounded-xl border text-[11px] font-medium transition cursor-pointer active:scale-95 ${
+                        exam.passStatus === "passed"
+                          ? "bg-emerald-500/15 border-emerald-400/35 text-emerald-300"
+                          : exam.passStatus === "failed"
+                          ? "bg-rose-500/15 border-rose-400/35 text-rose-300"
+                          : "apple-liquid-pill text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      {exam.passStatus === "passed"
+                        ? "Passed"
+                        : exam.passStatus === "failed"
+                        ? "Not Passed"
+                        : "P/F"}
+                    </button>
 
                     {/* Star Confidence Rating */}
                     <div className="h-7 apple-liquid-pill inline-flex items-center gap-0.5 rounded-xl px-2">
@@ -1044,9 +1119,19 @@ export default function GradesView({
                   </div>
                   <div className="text-[11px] text-zinc-500 pt-0.5 truncate">
                     {verdict ? (
-                      <span className={`${verdict.color} font-medium`}>
-                        {verdict.label} • {totalEcts} ECTS
-                      </span>
+                      <div className="space-y-0.5">
+                        <span className={`${verdict.color} font-medium block`}>
+                          {verdict.label} • {totalEcts} ECTS
+                          {scale !== "percent" && avgPercent !== null ? ` • ${avgPercent.toFixed(1)}%` : ""}
+                        </span>
+                        {(passedCount > 0 || failedCount > 0) && (
+                          <span className="text-[10px] text-zinc-500 block">
+                            {passedCount > 0 ? `${passedCount} Passed` : ""}
+                            {passedCount > 0 && failedCount > 0 ? " • " : ""}
+                            {failedCount > 0 ? `${failedCount} Not Passed` : ""}
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <span>{totalEcts > 0 ? `${totalEcts} ECTS registered` : "Add ECTS & grades to weight average"}</span>
                     )}

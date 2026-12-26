@@ -281,6 +281,8 @@ export interface ExamReadinessCourse {
   topics: ExamTopicItem[];
   ects?: number;
   grade?: number; // Austrian: 1-5, US: 0.0-4.0, Percent: 0-100
+  percentage?: number; // Raw 0-100% exam score (shown alongside grade)
+  passStatus?: "passed" | "failed"; // Explicit Pass/Fail status (excluded from weighted average)
 }
 
 interface CourseGrade {
