@@ -1108,8 +1108,7 @@ export default function GradesView({
                 const diffDays = Math.ceil((target.getTime() - today.getTime()) / 86400000);
                 return { exam: e, diffDays };
               })
-              .sort((a, b) => a.diffDays - b.diffDays)
-              .slice(0, 5);
+              .sort((a, b) => a.diffDays - b.diffDays);
 
             return (
               <>
@@ -1193,8 +1192,8 @@ export default function GradesView({
                 </div>
 
                 {/* Upcoming Exams Card */}
-                <div className="p-4 rounded-2xl apple-liquid-panel space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="rounded-2xl apple-liquid-panel overflow-hidden flex flex-col lg:min-h-0 max-h-[calc(100dvh-450px)]">
+                  <div className="shrink-0 px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                       Upcoming
                     </span>
@@ -1203,11 +1202,11 @@ export default function GradesView({
                     </span>
                   </div>
                   {upcoming.length === 0 ? (
-                    <p className="text-xs text-zinc-500 py-2">
+                    <p className="text-xs text-zinc-500 px-4 py-4">
                       No exam dates added yet.
                     </p>
                   ) : (
-                    <div className="space-y-1.5">
+                    <div className="p-3 pb-4 space-y-1.5 overflow-y-auto custom-scrollbar min-h-0">
                       {upcoming.map(({ exam, diffDays }) => (
                         <div
                           key={exam.id}
