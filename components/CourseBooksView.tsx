@@ -780,6 +780,18 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
+  /* library-fullscreen-attr */
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isFullScreen) {
+      root.setAttribute("data-library-fullscreen", "true");
+    } else {
+      root.removeAttribute("data-library-fullscreen");
+    }
+    return () => {
+      root.removeAttribute("data-library-fullscreen");
+    };
+  }, [isFullScreen]);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
   const [currentPage, setCurrentPage] = useState<number>(() => {
     if (typeof window !== "undefined") {
@@ -1445,7 +1457,7 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
       </div>
       )}
 
-      <div className={isFullScreen ? "fixed inset-0 z-50 flex w-screen h-screen overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 min-h-[520px] h-[calc(100vh-148px)] apple-liquid-panel rounded-2xl overflow-hidden p-4 relative z-10"}>
+      <div className={isFullScreen ? "flex-1 min-h-0 flex w-full h-full overflow-hidden p-0 bg-black" : "flex-1 flex gap-4 min-h-[520px] h-[calc(100vh-148px)] apple-liquid-panel rounded-2xl overflow-hidden p-4 relative z-10"}>
         <div className={isFullScreen || isLibrarySidebarCollapsed ? "hidden" : "w-80 border-r border-white/10 pr-4 flex flex-col space-y-4 shrink-0"}>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />

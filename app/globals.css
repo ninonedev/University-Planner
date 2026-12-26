@@ -556,3 +556,25 @@ html[data-sidebar-animating="true"] main * {
   box-shadow: none !important;
 }
 /* /sidebar-anim-relief */
+
+/* library-fullscreen-escape */
+html[data-library-fullscreen="true"] main {
+  overflow: visible !important;
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: none !important;
+  z-index: 100 !important;
+}
+html[data-library-fullscreen="true"] main > section,
+html[data-library-fullscreen="true"] main > section > div,
+html[data-library-fullscreen="true"] main > section > div > div {
+  overflow: visible !important;
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: none !important;
+}
+/* /library-fullscreen-escape */
