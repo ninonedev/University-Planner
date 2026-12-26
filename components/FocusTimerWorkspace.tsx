@@ -371,7 +371,7 @@ export default function FocusTimerWorkspace({
                   className={`h-10 px-6 rounded-xl inline-flex items-center gap-2 text-xs font-semibold transition-all duration-150 cursor-pointer active:scale-95 ${
                     timerMode === "focus"
                       ? "apple-liquid-pill-sky text-sky-200 hover:text-sky-100"
-                      : "apple-liquid-pill text-emerald-200 border-emerald-400/30 bg-emerald-400/15 hover:bg-emerald-400/25"
+                      : "apple-liquid-pill text-emerald-200 hover:text-emerald-100 !border-emerald-400/45 !bg-emerald-500/15 hover:!bg-emerald-500/25 !shadow-[inset_0_1px_0_rgba(167,243,208,0.28),0_0_18px_-4px_rgba(52,211,153,0.42)] hover:!shadow-[inset_0_1px_0_rgba(167,243,208,0.38),0_0_22px_-2px_rgba(52,211,153,0.55)]"
                   }`}
                 >
                   {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -663,7 +663,7 @@ export default function FocusTimerWorkspace({
           </div>
 
           {/* Scrollable Recent Sessions Card */}
-          <div className="apple-liquid-panel rounded-2xl overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
+          <div className="apple-liquid-panel rounded-2xl overflow-hidden flex flex-col lg:max-h-full lg:min-h-0">
             <div className="shrink-0 px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
               <span className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
                 <History className="w-3.5 h-3.5 text-zinc-400" />
@@ -674,7 +674,7 @@ export default function FocusTimerWorkspace({
               </span>
             </div>
 
-            <div className="max-h-72 lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto custom-scrollbar divide-y divide-white/[0.05]">
+            <div className="max-h-72 lg:max-h-[calc(100dvh-290px)] overflow-y-auto custom-scrollbar divide-y divide-white/[0.05]">
               {studySessions.length === 0 ? (
                 <div className="text-[11px] text-zinc-500 py-10 px-4 text-center">
                   No sessions recorded yet. Complete a focus block to log it here.
