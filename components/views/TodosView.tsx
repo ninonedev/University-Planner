@@ -171,8 +171,8 @@ export default function TodosView({
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
-        <div className="space-y-4 min-w-0">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
+        <div className="space-y-4 min-w-0 lg:flex lg:flex-col lg:h-full lg:min-h-0">
       {/* Floating Glass Input Dock */}
       <form
         onSubmit={handleAddQuickTodo}
@@ -201,7 +201,7 @@ export default function TodosView({
       </form>
 
       {/* Controls: Filter Pills & Progress Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-0.5 pt-1">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-0.5 pt-1">
         <div
           ref={filterDockRef as React.RefObject<HTMLDivElement>}
           className="apple-liquid-glass relative flex items-center p-1 rounded-xl self-start sm:self-auto"
@@ -280,8 +280,8 @@ export default function TodosView({
       </div>
 
       {/* Task List Items */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar flex flex-col">
-        <div className={visibleTodos.length > 0 ? "divide-y divide-white/[0.05]" : "flex-1 flex items-center justify-center"}>
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] lg:min-h-0 lg:flex-1 overflow-hidden flex flex-col">
+        <div className={visibleTodos.length > 0 ? "flex-1 min-h-0 overflow-y-auto custom-scrollbar divide-y divide-white/[0.05] pr-1.5 py-1" : "flex-1 flex items-center justify-center"}>
         {visibleTodos.length === 0 ? (
           <div className="text-center py-16 px-4">
             <p className="text-sm font-medium text-zinc-300">
