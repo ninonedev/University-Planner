@@ -743,7 +743,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent ${scale === "gpa4" ? "w-7" : "w-9"} tabular-nums text-sky-300 outline-none text-center font-semibold"
+                          className={`bg-transparent ${scale === "gpa4" ? "w-7" : "w-9"} tabular-nums text-sky-300 outline-none text-center font-semibold`}
                         />
                       )}
                     </div>
