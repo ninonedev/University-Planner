@@ -558,7 +558,7 @@ export default function OnboardingProfileModal({
                           selectAnswer(
                             currentQuestion.key,
                             opt.value as CalibrationAnswers[typeof currentQuestion.key],
-                            step < maxStep
+                            false
                           )
                         }
                         className={`option-stagger group relative px-3.5 py-3 rounded-2xl text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer border active:scale-[0.97] ${
