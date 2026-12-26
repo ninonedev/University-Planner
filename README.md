@@ -180,26 +180,6 @@ Because Uni Planner is an independent open-source app distributed without a paid
 npm install
 npm run tauri dev
 ```
-
-### Build Production Bundles
-```bash
-# macOS (.app bundle)
-npx tauri build --bundles app
-
-# Windows (.exe NSIS & .msi installers)
-npx tauri build --bundles nsis,msi
-```
-
-### Update Local macOS App In-Place
-```bash
-npm run update
-```
-
-### Publish a New Release
-```bash
-npm run release -- <version>
-```
-
 ---
 
 ## 🤝 Contributing & License
