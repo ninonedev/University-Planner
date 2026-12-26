@@ -4269,7 +4269,7 @@ Active Content: ${activePage?.markdown || "None"}`;
     switch (activeTab) {
       case "coursehub": return { label: "Course Hub", icon: Compass, color: "text-zinc-300" };
       case "planner": return { label: "Planner", icon: Calendar, color: "text-zinc-300" };
-      case "notes": return { label: "Notes", icon: FileText, color: "text-zinc-300" };
+      case "notes": return { label: "Notes", icon: BookOpen, color: "text-zinc-300" };
       case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-zinc-300" };
       case "analytics": return { label: "Analytics", icon: BarChart2, color: "text-zinc-300" };
       case "todos": return { label: "Tasks", icon: CheckSquare, color: "text-zinc-300" };

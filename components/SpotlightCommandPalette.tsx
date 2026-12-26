@@ -546,35 +546,6 @@ export default function SpotlightCommandPalette({
             })
           )}
         </div>
-
-        {/* Keyboard Hints Footer */}
-        <div className="relative z-10 px-4 py-2 border-t border-white/[0.07] bg-black/25 flex items-center justify-between text-[11px] text-zinc-500">
-          <div className="flex items-center gap-3.5">
-            <span className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded-md font-mono text-[10px] text-zinc-400">
-                ↑↓
-              </kbd>
-              <span>Navigate</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded-md font-mono text-[10px] text-zinc-400">
-                ↵
-              </kbd>
-              <span>Open</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white/[0.05] border border-white/10 rounded-md font-mono text-[10px] text-zinc-400">
-                ESC
-              </kbd>
-              <span>Close</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-zinc-400 font-medium">
-            <Command className="w-3 h-3 text-sky-300/80" />
-            <span>Quick Search</span>
-          </div>
-        </div>
       </div>
     </div>
   );
