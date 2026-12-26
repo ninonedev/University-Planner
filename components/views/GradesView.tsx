@@ -321,7 +321,7 @@ export default function GradesView({
   const activeScaleMeta = SCALE_OPTIONS.find((s) => s.id === scale) || SCALE_OPTIONS[0];
 
   return (
-    <div className="space-y-5 w-full pb-16 lg:pb-2 lg:h-[calc(100dvh-84px)] lg:flex lg:flex-col lg:overflow-hidden [contain:layout_paint] motion-view-enter">
+    <div className="space-y-5 w-full pb-6 lg:pb-0 lg:h-[calc(100dvh-84px)] lg:flex lg:flex-col lg:overflow-hidden [contain:layout_paint] motion-view-enter">
       {/* Top Header Bar */}
       <div className="shrink-0 pb-3.5 border-b border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-20">
         <div className="flex items-center gap-3">
@@ -522,7 +522,7 @@ export default function GradesView({
       </div>
 
       {/* Exam Cards Grid/List */}
-      <div className="space-y-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1.5 lg:pb-6">
+      <div className="space-y-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1.5 lg:pb-1">
         {filteredExams.length === 0 ? (
           <div className="apple-liquid-glass text-center py-12 rounded-2xl border border-white/10">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
@@ -1086,7 +1086,7 @@ export default function GradesView({
         </div>
 
         {/* Right Overview Rail */}
-        <aside className="space-y-4 lg:sticky lg:top-6">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-108px)] lg:min-h-0">
           {(() => {
             const totalExams = examReadiness.length;
             const allTopics = examReadiness.flatMap((e) => e.topics);
@@ -1113,7 +1113,7 @@ export default function GradesView({
             return (
               <>
                 {/* Overview Card */}
-                <div className="p-4 rounded-2xl apple-liquid-panel space-y-3">
+                <div className="shrink-0 p-4 rounded-2xl apple-liquid-panel space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                       Overview
@@ -1192,7 +1192,7 @@ export default function GradesView({
                 </div>
 
                 {/* Upcoming Exams Card */}
-                <div className="rounded-2xl apple-liquid-panel overflow-hidden flex flex-col lg:min-h-0 max-h-[calc(100dvh-450px)]">
+                <div className="rounded-2xl apple-liquid-panel overflow-hidden flex flex-col min-h-0">
                   <div className="shrink-0 px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                       Upcoming
