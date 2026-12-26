@@ -171,7 +171,7 @@ export default function TodosView({
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
+      <div className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start lg:items-stretch lg:min-h-0 ${visibleTodos.length > 0 ? "lg:flex-1" : ""}`}>
         <div className="space-y-4 min-w-0 lg:flex lg:flex-col lg:h-full lg:min-h-0">
       {/* Floating Glass Input Dock */}
       <form
@@ -280,8 +280,8 @@ export default function TodosView({
       </div>
 
       {/* Task List Items */}
-      <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar lg:pr-2 lg:pb-4">
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] flex flex-col">
+      <div className="lg:min-h-0 lg:flex-1 lg:flex lg:flex-col lg:overflow-y-auto overscroll-y-none custom-scrollbar lg:pr-2 lg:pb-0">
+      <div className={`rounded-2xl border border-white/[0.07] bg-white/[0.015] flex flex-col ${visibleTodos.length === 0 ? "flex-1" : "min-h-[360px]"}`}>
         <div className={visibleTodos.length > 0 ? "divide-y divide-white/[0.05]" : "flex-1 flex items-center justify-center"}>
         {visibleTodos.length === 0 ? (
           <div className="text-center py-16 px-4">
