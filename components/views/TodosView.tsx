@@ -280,8 +280,9 @@ export default function TodosView({
       </div>
 
       {/* Task List Items */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] lg:min-h-0 lg:flex-1 overflow-hidden flex flex-col">
-        <div className={visibleTodos.length > 0 ? "flex-1 min-h-0 overflow-y-auto custom-scrollbar divide-y divide-white/[0.05] pr-1.5 py-1" : "flex-1 flex items-center justify-center"}>
+      <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar lg:pr-2 lg:pb-4">
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] flex flex-col">
+        <div className={visibleTodos.length > 0 ? "divide-y divide-white/[0.05]" : "flex-1 flex items-center justify-center"}>
         {visibleTodos.length === 0 ? (
           <div className="text-center py-16 px-4">
             <p className="text-sm font-medium text-zinc-300">
@@ -524,6 +525,7 @@ export default function TodosView({
           })
         )}
         </div>
+      </div>
       </div>
         </div>
 
