@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Camera,
   Check,
@@ -194,6 +195,52 @@ const CALIBRATION_QUESTIONS: QuestionSpec[] = [
       { value: false, label: "Manual", sub: "Choose topic manually" },
     ],
   },
+  {
+    key: "timeFormat",
+    category: "Display & Notes",
+    prompt: "Preferred clock & time format",
+    hint: "Used across timetables, focus logs, notifications, and note timestamps.",
+    columns: "grid-cols-2",
+    options: [
+      { value: "24h", label: "24-hour (00:00 – 23:59)", sub: "e.g. 14:30, 19:00" },
+      { value: "12h", label: "12-hour (AM / PM)", sub: "e.g. 2:30 PM, 7:00 PM" },
+    ],
+  },
+  {
+    key: "dateFormat",
+    category: "Display & Notes",
+    prompt: "Preferred date format",
+    hint: "Controls how lecture dates, deadlines, and exam countdowns are displayed.",
+    columns: "grid-cols-3",
+    options: [
+      { value: "dd.mm.yyyy", label: "DD.MM.YYYY", sub: "26.12.2026" },
+      { value: "mm/dd/yyyy", label: "MM/DD/YYYY", sub: "12/26/2026" },
+      { value: "yyyy-mm-dd", label: "YYYY-MM-DD", sub: "2026-12-26" },
+    ],
+  },
+  {
+    key: "defaultNoteLayout",
+    category: "Display & Notes",
+    prompt: "Default Lecture Notes workspace layout",
+    hint: "Choose how a lecture page opens by default when switching to Notes.",
+    columns: "grid-cols-3",
+    options: [
+      { value: "notes-only", label: "Notes Only", sub: "Full-width editor" },
+      { value: "split", label: "Split View", sub: "Slides + Notes side by side" },
+      { value: "book-only", label: "Slides Only", sub: "Full-width PDF viewer" },
+    ],
+  },
+  {
+    key: "weekStart",
+    category: "Display & Notes",
+    prompt: "First day of the week",
+    hint: "Aligns your weekly timetable, calendar grid, and study cadence tracking.",
+    columns: "grid-cols-2",
+    options: [
+      { value: "monday", label: "Monday", sub: "Standard EU / ISO week" },
+      { value: "sunday", label: "Sunday", sub: "Traditional calendar week" },
+    ],
+  },
 ];
 
 export default function OnboardingProfileModal({
@@ -204,7 +251,7 @@ export default function OnboardingProfileModal({
   onRestoreBackup,
 }: OnboardingProfileModalProps) {
   const minStep = mode === "recalibrate" ? 1 : 0;
-  const maxStep = CALIBRATION_QUESTIONS.length; // 12 (step 0 = profile, steps 1..12 = Q1..Q12)
+  const maxStep = CALIBRATION_QUESTIONS.length; // {String(maxStep).padStart(2, "0")} (step 0 = profile, steps 1..12 = Q1..Q12)
 
   const [step, setStep] = useState<number>(minStep);
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
@@ -290,8 +337,10 @@ export default function OnboardingProfileModal({
       ? (step / maxStep) * 100
       : ((step + 1) / (maxStep + 1)) * 100;
 
-  return (
-    <div className="fixed inset-0 z-[1000] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150">
       <style>{`
         @keyframes stepSlideForward {
           from { opacity: 0; transform: translateX(18px) scale(0.99); }
@@ -316,9 +365,9 @@ export default function OnboardingProfileModal({
         }
       `}</style>
 
-      <div className="apple-liquid-panel rounded-2xl w-full max-w-xl border border-white/10 shadow-lg overflow-hidden flex flex-col">
+      <div className="apple-liquid-panel rounded-3xl w-full max-w-3xl max-h-[90vh] border border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div className="px-7 sm:px-8 pt-7 pb-5 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="apple-liquid-glass p-2.5 rounded-2xl bg-white/[0.08] text-zinc-300 border border-white/[0.10] shrink-0">
               {step === 0 ? <User className="w-4 h-4" /> : <Sliders className="w-4 h-4" />}
@@ -587,7 +636,8 @@ export default function OnboardingProfileModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -11,6 +11,10 @@ export interface CalibrationAnswers {
   reserveCadenceDays: number; // 3 | 4 | 5
   cutoffHour: number; // 0 | 17 | 19 | 21 (0 = Off)
   sessionChaining: boolean;
+  timeFormat: "24h" | "12h";
+  dateFormat: "dd.mm.yyyy" | "mm/dd/yyyy" | "yyyy-mm-dd";
+  defaultNoteLayout: "notes-only" | "split" | "book-only";
+  weekStart: "monday" | "sunday";
 }
 
 export interface StudyProfile {
@@ -91,6 +95,10 @@ export const DEFAULT_CALIBRATION: CalibrationAnswers = {
   reserveCadenceDays: 4,
   cutoffHour: 19,
   sessionChaining: true,
+  timeFormat: "24h",
+  dateFormat: "dd.mm.yyyy",
+  defaultNoteLayout: "split",
+  weekStart: "monday",
 };
 
 export function toLocalDateKey(d: Date): string {
