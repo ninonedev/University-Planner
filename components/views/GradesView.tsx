@@ -1086,7 +1086,7 @@ export default function GradesView({
         </div>
 
         {/* Right Overview Rail */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-108px)] lg:min-h-0">
+        <aside className="flex flex-col gap-4 lg:max-h-full lg:min-h-0">
           {(() => {
             const totalExams = examReadiness.length;
             const allTopics = examReadiness.flatMap((e) => e.topics);
@@ -1206,7 +1206,7 @@ export default function GradesView({
                       No exam dates added yet.
                     </p>
                   ) : (
-                    <div className="p-3 pb-4 space-y-1.5 overflow-y-auto custom-scrollbar min-h-0">
+                    <div className="p-2.5 space-y-1.5 overflow-y-auto overscroll-contain custom-scrollbar min-h-0">
                       {upcoming.map(({ exam, diffDays }) => (
                         <div
                           key={exam.id}
