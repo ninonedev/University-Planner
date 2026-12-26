@@ -97,7 +97,7 @@ export default function FocusTimerWorkspace({
       </div>
 
       {/* Main Grid: Centered Timer + Companion Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch items-start">
         {/* Left Column: Pomodoro Core Engine */}
         <div className="apple-liquid-glass lg:col-span-7 flex flex-col items-center justify-center p-8 rounded-2xl relative z-20 shadow-lg h-full">
           <div className="w-full relative">
@@ -139,7 +139,7 @@ export default function FocusTimerWorkspace({
             </div>
           </div>
 
-          <div className=" apple-liquid-glass p-5 rounded-2xl space-y-3.5">
+          <div className="apple-liquid-glass p-5 rounded-2xl space-y-3.5">
             <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
               <span className="text-xs font-bold text-white flex items-center gap-2">
                 <History className="w-3.5 h-3.5 text-zinc-300" /> Recent Sessions
@@ -147,7 +147,7 @@ export default function FocusTimerWorkspace({
               <span className="text-[10px] text-zinc-400 tabular-nums">{studySessions.length} logged</span>
             </div>
 
-            <div className="max-h-52 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+            <div className="max-h-64 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
               {studySessions.length === 0 ? (
                 <div className=" text-[11px] text-zinc-400 py-6 text-center apple-liquid-glass rounded-2xl">
                   No sessions recorded yet today. Complete a focus interval to log your activity.
