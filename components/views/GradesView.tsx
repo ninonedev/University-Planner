@@ -680,13 +680,13 @@ export default function GradesView({
                         }}
                         className="bg-transparent hover:bg-white/[0.04] focus:bg-white/[0.06] border border-transparent focus:border-white/15 rounded-lg px-2 py-0.5 text-[15px] font-semibold text-white outline-none w-auto min-w-[120px] max-w-[260px] transition"
                       />
-                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${readinessBadge.color}`}>
-                        {readinessBadge.label}
-                      </span>
                     </div>
 
                     {/* Metadata Line */}
                     <div className="flex items-center gap-2 text-xs text-zinc-400 flex-wrap pt-0.5">
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-lg border shrink-0 ${readinessBadge.color}`}>
+                        {readinessBadge.label}
+                      </span>
                       <span className={`flex items-center gap-1 tabular-nums text-[11px] px-2 py-0.5 rounded-lg border ${urgencyPill.color}`}>
                         <Hourglass className="w-3 h-3" />
                         {urgencyPill.text}
