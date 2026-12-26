@@ -275,7 +275,7 @@ export default function GradesView({
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* Grading Scale Popover (Templates-style Liquid Glass) */}
           <div className="relative">
-            <button
+            <div className="ml-1 pl-2.5 border-l border-white/[0.07] flex items-center"><button
               type="button"
               onClick={() => setScaleMenuOpen((prev) => !prev)}
               className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-xl apple-liquid-pill text-xs font-medium transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 active:scale-95 cursor-pointer ${
@@ -611,15 +611,15 @@ export default function GradesView({
                             examReadiness.map((x) => (x.id === exam.id ? { ...x, title: val } : x))
                           );
                         }}
-                        className="bg-transparent hover:bg-white/[0.04] focus:bg-white/[0.06] border border-transparent focus:border-white/15 rounded-lg px-2 py-1 text-base font-bold text-white outline-none flex-1 min-w-[180px] transition"
+                        className="bg-transparent hover:bg-white/[0.04] focus:bg-white/[0.06] border border-transparent focus:border-white/15 rounded-lg px-2 py-0.5 text-[15px] font-semibold text-white outline-none w-auto min-w-[120px] max-w-[260px] transition"
                       />
-                      <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${readinessBadge.color}`}>
+                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${readinessBadge.color}`}>
                         {readinessBadge.label}
                       </span>
                     </div>
 
                     {/* Metadata Line */}
-                    <div className="flex items-center gap-2.5 text-xs text-zinc-400 flex-wrap">
+                    <div className="flex items-center gap-2 text-xs text-zinc-400 flex-wrap pt-0.5">
                       <span className={`flex items-center gap-1 tabular-nums text-[11px] px-2 py-0.5 rounded-lg border ${urgencyPill.color}`}>
                         <Hourglass className="w-3 h-3" />
                         {urgencyPill.text}
@@ -910,7 +910,7 @@ export default function GradesView({
                           title="Remove item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        </button></div>
                       </div>
                     ))}
                   </div>
