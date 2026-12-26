@@ -382,7 +382,7 @@ export default function GradesView({
                 confidence: 3,
                 ects: 3.0,
                 grade: scale === "eu_ects" ? 4.0 : scale === "austrian" ? 1.0 : scale === "gpa4" ? 4.0 : 90,
-                topics: [{ id: "top-" + Date.now(), name: "First Review Chapter", completed: false }],
+                topics: [],
               };
               setExamReadiness([...examReadiness, newExam]);
             }}
