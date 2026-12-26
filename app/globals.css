@@ -612,23 +612,6 @@ html[data-library-fullscreen="true"] .library-fs-root {
 }
 /* /library-fullscreen-escape */
 
-/* library-fs-fit-css */
-html[data-library-fullscreen="true"][data-library-fs-fit="true"] .pdf-page-container {
-  width: auto !important;
-  height: auto !important;
-  max-width: calc(100vw - 24px) !important;
-  max-height: calc(100vh - 72px) !important;
-  margin-bottom: 16px !important;
-  align-items: center !important;
-}
-html[data-library-fullscreen="true"][data-library-fs-fit="true"] .pdf-page-container canvas {
-  width: auto !important;
-  height: auto !important;
-  max-width: calc(100vw - 24px) !important;
-  max-height: calc(100vh - 72px) !important;
-  object-fit: contain !important;
-}
-/* /library-fs-fit-css */
 
 /* library-fs-antiflash */
 html[data-library-fullscreen="true"],

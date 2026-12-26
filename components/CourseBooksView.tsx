@@ -805,16 +805,6 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
     };
   }, [isFullScreen]);
   const [pdfZoom, setPdfZoom] = useState<number>(100);
-  /* library-fs-fit-attr */
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    if (isFullScreen && pdfZoom <= 100) {
-      root.setAttribute("data-library-fs-fit", "true");
-    } else {
-      root.removeAttribute("data-library-fs-fit");
-    }
-    return () => root.removeAttribute("data-library-fs-fit");
-  }, [isFullScreen, pdfZoom]);
   const [currentPage, setCurrentPage] = useState<number>(() => {
     if (typeof window !== "undefined") {
       const initialId = localStorage.getItem("uni_planner_active_book_id");
@@ -1901,10 +1891,8 @@ export const CourseBooksView: React.FC<CourseBooksViewProps> = ({
                       const root = document.documentElement;
                       if (next) {
                         root.setAttribute("data-library-fullscreen", "true");
-                        root.setAttribute("data-library-fs-fit", "true");
                       } else {
                         root.removeAttribute("data-library-fullscreen");
-                        root.removeAttribute("data-library-fs-fit");
                       }
                       setIsFullScreen(next);
                       setPdfZoom(100);
