@@ -4372,6 +4372,50 @@ Active Content: ${activePage?.markdown || "None"}`;
       dailyExecutionSnapshot.focusMinutes
   );
 
+  useEffect(() => {
+    if (
+      !welcomeFinished ||
+      dailyExecutionSnapshot.isComplete ||
+      !continuityStreak.needsEveningNudge ||
+      remainingFocusMinutesToday <= 0
+    ) {
+      return;
+    }
+    const todayKey = toLocalDateString(new Date());
+    const alertId = `evening-continuity-${todayKey}`;
+    const title = `Evening Continuity Cutoff (${studyProfile?.calibration?.cutoffHour ?? 19}:00)`;
+    const body = `Log ${remainingFocusMinutesToday}m of focus to close today's target${
+      continuityStreak.currentStreak > 0
+        ? ` & protect your ${continuityStreak.currentStreak}d streak`
+        : ""
+    }.`;
+
+    setNotifications((prev) => {
+      const existing = prev.find((n) => n.id === alertId);
+      if (existing) {
+        if (existing.title === title && existing.body === body) return prev;
+        return prev.map((n) => (n.id === alertId ? { ...n, title, body } : n));
+      }
+      const alert: InAppAlert = {
+        id: alertId,
+        title,
+        body,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        read: false,
+        type: "timer",
+      };
+      return [alert, ...prev];
+    });
+  }, [
+    welcomeFinished,
+    dailyExecutionSnapshot.isComplete,
+    continuityStreak.needsEveningNudge,
+    continuityStreak.currentStreak,
+    remainingFocusMinutesToday,
+    studyProfile?.calibration?.cutoffHour,
+    toLocalDateString,
+  ]);
+
   return (
     <div className={`flex h-screen bg-[var(--bg-app)] text-[var(--text-main)] ${fontMode === "serif" ? "font-serif" : "font-sans"} antialiased overflow-hidden`}>
       {/* Floating Liquid Glass Sidebar */}
@@ -5079,47 +5123,6 @@ Rules:
           }}
         />
 
-{welcomeFinished &&
-          !dismissEveningNudge &&
-          !dailyExecutionSnapshot.isComplete &&
-          continuityStreak.needsEveningNudge &&
-          remainingFocusMinutesToday > 0 && (
-            <div
-              style={{ transformOrigin: "bottom right" }}
-              className={`fixed bottom-5 z-[140] max-w-sm apple-liquid-panel rounded-2xl border border-sky-400/25 p-3.5 shadow-[0_20px_54px_rgba(0,0,0,0.88)] flex items-center gap-3 motion-pop-origin overflow-hidden transition-[right] duration-200 ${
-                isRightSidebarOpen ? "right-[23rem]" : "right-6"
-              }`}
-            >
-              <div className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-400/65 to-transparent" />
-              <div className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.8)] animate-pulse shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-white">
-                  Evening Continuity Cutoff ({studyProfile?.calibration?.cutoffHour}:00)
-                </div>
-                <p className="text-[11px] text-zinc-300 mt-0.5 leading-snug">
-                  Log <span className="text-sky-300 font-semibold tabular-nums">{remainingFocusMinutesToday}m</span> of focus to close today&apos;s target{continuityStreak.currentStreak > 0 ? ` & protect your ${continuityStreak.currentStreak}d streak` : ""}.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("pomodoro");
-                  setDismissEveningNudge(true);
-                }}
-                className="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-semibold text-sky-100 transition cursor-pointer shrink-0 active:scale-95"
-              >
-                Focus
-              </button>
-              <button
-                type="button"
-                onClick={() => setDismissEveningNudge(true)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
-                title="Dismiss"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
 
 <PomodoroEngine
           activeTab={activeTab}
