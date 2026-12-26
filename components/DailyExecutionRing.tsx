@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   DailyExecutionSnapshot,
   StudyProfile,
@@ -22,9 +22,18 @@ export default function DailyExecutionRing({
   onOpenProfile,
   collapsed = false,
 }: DailyExecutionRingProps) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const radius = 7;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, snapshot.score));
+  const effectiveScore = mounted ? snapshot.score : 0;
+  const effectiveFocus = mounted ? snapshot.focusMinutes : 0;
+  const effectiveOutput = mounted ? snapshot.outputCount : 0;
+  const effectiveComplete = mounted ? snapshot.isComplete : false;
+  const clamped = Math.max(0, Math.min(100, effectiveScore));
   const dashOffset = circumference - (clamped / 100) * circumference;
 
   if (collapsed) {
@@ -59,7 +68,7 @@ export default function DailyExecutionRing({
               cy="9"
               r={radius}
               fill="none"
-              stroke={snapshot.isComplete ? "#34d399" : "#818cf8"}
+              stroke={effectiveComplete ? "#34d399" : "#818cf8"}
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -105,9 +114,9 @@ export default function DailyExecutionRing({
       <button
         type="button"
         onClick={onOpenAnalytics}
-        title={`Daily Target: ${clamped}% · Focus ${snapshot.focusMinutes}/${snapshot.focusTarget}m · Output ${snapshot.outputCount}/${snapshot.outputTarget}`}
+        title={`Daily Target: ${clamped}% · Focus ${effectiveFocus}/${snapshot.focusTarget}m · Output ${effectiveOutput}/${snapshot.outputTarget}`}
         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl  transition cursor-pointer shrink-0 active:scale-95 ${
-          snapshot.isComplete
+          effectiveComplete
             ? "bg-white/[0.06] -white/[0.08] text-zinc-200 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
             : "bg-white/[0.04] hover:bg-white/[0.08]  text-zinc-200"
         }`}
@@ -126,7 +135,7 @@ export default function DailyExecutionRing({
             cy="9"
             r={radius}
             fill="none"
-            stroke={snapshot.isComplete ? "#34d399" : "#818cf8"}
+            stroke={effectiveComplete ? "#34d399" : "#818cf8"}
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeDasharray={circumference}

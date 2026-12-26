@@ -376,6 +376,5 @@ export function computeExamReadiness(
       };
     })
     .filter((item): item is ExamReadinessItem => item !== null)
-    .sort((a, b) => a.daysRemaining - b.daysRemaining)
-    .slice(0, 5);
+    .sort((a, b) => a.daysRemaining - b.daysRemaining);
 }
