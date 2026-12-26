@@ -8149,6 +8149,17 @@ Rules:
                           <div className="flex items-center justify-between"><span>Navigate Spotlight Results</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">↑ / ↓ + Enter</kbd></div>
                         </div>
                       </div>
+
+                      <div className="p-4 apple-liquid-glass rounded-2xl border border-white/10 space-y-2.5 md:col-span-2">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                          <span className="font-semibold text-xs uppercase tracking-wider text-emerald-300">Tasks / Deadlines</span>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">Quick Actions</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-xs text-zinc-300">
+                          <div className="flex items-center justify-between"><span>Add Task</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Enter</kbd></div>
+                          <div className="flex items-center justify-between"><span>Complete / Reopen Task</span><kbd className="font-mono text-[11px] bg-black/50 border border-white/10 text-zinc-200 px-2 py-0.5 rounded-lg">Click row</kbd></div>
+                        </div>
+                      </div>
                     </div>
                   )}
 
