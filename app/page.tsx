@@ -7441,10 +7441,8 @@ Rules:
                             <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${editorWordCountHUD ? "translate-x-4" : "translate-x-0"}`} />
                           </button>
                         </div>
-                      </div>
 
-                      <div className="p-4 rounded-2xl apple-liquid-glass border border-white/10">
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/[0.08]">
                           <div className="space-y-0.5">
                             <div className="text-xs font-semibold text-white">Remember Last Presentation Page</div>
                             <div className="text-[11px] text-zinc-400">Automatically save and resume your exact slide page whenever you reopen a PDF or presentation.</div>
