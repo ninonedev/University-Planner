@@ -372,7 +372,7 @@ export default function AnalyticsView({
             </div>
 
             {/* Course Time Allocation */}
-            <div className="apple-liquid-panel rounded-2xl p-5 space-y-4">
+            <div className="apple-liquid-panel rounded-2xl p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
                   <BookOpen className="w-3.5 h-3.5 text-sky-400" />
@@ -429,6 +429,16 @@ export default function AnalyticsView({
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {sortedBreakdown.length > 0 && (
+                <div className="mt-auto pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-zinc-500">Total focused</span>
+                  <span className="text-zinc-200 font-semibold">
+                    {currentStats.totalHours}h{" "}
+                    <span className="text-zinc-500 font-normal">({totalMinutesNum}m)</span>
+                  </span>
                 </div>
               )}
             </div>
@@ -525,7 +535,7 @@ export default function AnalyticsView({
                 </span>
               </div>
               <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.05]">
-                <span className="text-[10px] text-zinc-500 block">Blocks</span>
+                <span className="text-[10px] text-zinc-500 block">25m Sprints</span>
                 <span className="text-xl font-bold text-white tabular-nums leading-tight mt-0.5 block">
                   {animatedBlocks}
                 </span>
@@ -552,7 +562,9 @@ export default function AnalyticsView({
 
             {continuity.needsEveningNudge && (
               <p className="text-[11px] text-amber-200/80 pt-0.5">
-                Log 1 focus block before midnight to keep your streak alive.
+                {continuity.currentStreak > 0
+                  ? "Log 1 focus block before midnight to keep your streak alive."
+                  : "Log a focus block today to start a new streak."}
               </p>
             )}
           </div>
@@ -610,10 +622,9 @@ export default function AnalyticsView({
                       </div>
                       <div className="flex items-center justify-between text-[10px] tabular-nums text-zinc-400">
                         <span>
-                          {item.readinessPct}% ready ·{" "}
                           {item.totalTopics > 0
-                            ? `${item.completedTopics}/${item.totalTopics} topics`
-                            : "No topics added"}
+                            ? `${item.readinessPct}% ready · ${item.completedTopics}/${item.totalTopics} topics`
+                            : "Focus only · No topics added"}
                         </span>
                         <span>
                           {item.daysRemaining === 0 ? "Today" : `${item.daysRemaining}d left`}

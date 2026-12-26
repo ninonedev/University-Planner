@@ -71,23 +71,25 @@ export default function ConsistencyMatrix({
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-1.5 w-full">
-        {weeks.map((week, wIdx) => (
-          <div key={wIdx} className="grid grid-rows-7 gap-1.5">
-            {week.map((cell) => (
-              <button
-                key={cell.date}
-                type="button"
-                onMouseEnter={() => setHovered(cell)}
-                onMouseLeave={() => setHovered(null)}
-                onFocus={() => setHovered(cell)}
-                onBlur={() => setHovered(null)}
-                aria-label={`${cell.date}: ${cell.minutes} minutes`}
-                className={`w-full h-4 sm:h-5 rounded-[5px] border transition-transform duration-150 hover:scale-110 cursor-pointer ${TIER_CLASSES[cell.tier]}`}
-              />
-            ))}
-          </div>
-        ))}
+      <div className="flex justify-center overflow-x-auto p-1.5">
+        <div className="grid grid-cols-12 gap-2 w-full max-w-[460px]">
+          {weeks.map((week, wIdx) => (
+            <div key={wIdx} className="grid grid-rows-7 gap-2">
+              {week.map((cell) => (
+                <button
+                  key={cell.date}
+                  type="button"
+                  onMouseEnter={() => setHovered(cell)}
+                  onMouseLeave={() => setHovered(null)}
+                  onFocus={() => setHovered(cell)}
+                  onBlur={() => setHovered(null)}
+                  aria-label={`${cell.date}: ${cell.minutes} minutes`}
+                  className={`w-full aspect-square rounded-[5px] border transition-transform duration-150 hover:scale-115 cursor-pointer ${TIER_CLASSES[cell.tier]}`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center justify-between text-[10px] tabular-nums text-zinc-500 pt-0.5">
