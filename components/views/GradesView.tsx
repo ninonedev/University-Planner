@@ -150,6 +150,56 @@ export default function GradesView({
     } catch (e) {}
   }, []);
 
+  const [dateFormat, setDateFormat] = useState<"eu" | "us">("eu");
+
+  useEffect(() => {
+    try {
+      const df = localStorage.getItem("uni_planner_date_format");
+      if (df === "us" || df === "eu") setDateFormat(df);
+    } catch (e) {}
+
+    const onDateFormatChange = (e: Event) => {
+      const custom = e as CustomEvent<"eu" | "us">;
+      if (custom.detail === "eu" || custom.detail === "us") {
+        setDateFormat(custom.detail);
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "uni_planner_date_format" && (e.newValue === "eu" || e.newValue === "us")) {
+        setDateFormat(e.newValue);
+      }
+    };
+    window.addEventListener("uni_planner_date_format_change", onDateFormatChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("uni_planner_date_format_change", onDateFormatChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  // One-time cleanup of leftover dummy "First Review Chapter" topics
+  useEffect(() => {
+    const hasDummy = examReadiness.some((ex) =>
+      ex.topics.some((t) => t.name === "First Review Chapter" && !t.completed)
+    );
+    if (hasDummy) {
+      setExamReadiness(
+        examReadiness.map((ex) => ({
+          ...ex,
+          topics: ex.topics.filter((t) => !(t.name === "First Review Chapter" && !t.completed)),
+        }))
+      );
+    }
+  }, [examReadiness.length]);
+
+  const formatDisplayDate = (iso: string) => {
+    if (!iso) return dateFormat === "eu" ? "DD / MM / YYYY" : "MM / DD / YYYY";
+    const parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    const [y, m, d] = parts;
+    return dateFormat === "eu" ? `${d} / ${m} / ${y}` : `${m} / ${d} / ${y}`;
+  };
+
   const changeScale = (newScale: GradingScale) => {
     setScale(newScale);
     try {
@@ -644,17 +694,21 @@ export default function GradesView({
 
                       <span className="text-white/20">•</span>
 
-                      <input
-                        type="date"
-                        value={exam.examDate}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setExamReadiness(
-                            examReadiness.map((x) => (x.id === exam.id ? { ...x, examDate: val } : x))
-                          );
-                        }}
-                        className="apple-liquid-pill rounded-lg px-2.5 py-0.5 text-xs text-zinc-300 hover:text-white outline-none cursor-pointer"
-                      />
+                      <div className="relative apple-liquid-pill rounded-lg px-2.5 py-0.5 text-xs text-zinc-300 hover:text-white tabular-nums inline-flex items-center cursor-pointer transition">
+                        <span>{formatDisplayDate(exam.examDate)}</span>
+                        <input
+                          type="date"
+                          value={exam.examDate}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setExamReadiness(
+                              examReadiness.map((x) => (x.id === exam.id ? { ...x, examDate: val } : x))
+                            );
+                          }}
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                          aria-label="Exam date"
+                        />
+                      </div>
 
                       {/* Linked Note Folder Badge if attached */}
                       {exam.linkedFolderId && (

@@ -31,8 +31,13 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
     baseUrl: ""
   });
   const [saved, setSaved] = useState(false);
+  const [dateFormat, setDateFormat] = useState<"eu" | "us">("eu");
 
   useEffect(() => {
+    try {
+      const df = localStorage.getItem("uni_planner_date_format");
+      if (df === "us" || df === "eu") setDateFormat(df);
+    } catch (e) {}
     if (isOpen) {
       setConfig(loadAISettings());
       setSaved(false);
@@ -65,6 +70,10 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
 
   const handleSave = () => {
     saveAISettings(config);
+    try {
+      localStorage.setItem("uni_planner_date_format", dateFormat);
+      window.dispatchEvent(new CustomEvent("uni_planner_date_format_change", { detail: dateFormat }));
+    } catch (e) {}
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
@@ -177,6 +186,33 @@ export default function AISettingsModal({ isOpen, onClose }: Props) {
             />
           </div>
         </div>
+        {/* Date Format Setting */}
+        <div className="pt-2 border-t border-[var(--border-color)]/40 text-xs">
+          <div className="font-medium text-[var(--text-muted)] mb-1.5">Date Format</div>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: "eu", label: "European", sample: "DD/MM/YYYY" },
+                { id: "us", label: "American", sample: "MM/DD/YYYY" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setDateFormat(opt.id)}
+                className={`px-3 py-2 rounded-2xl border text-left transition cursor-pointer ${
+                  dateFormat === opt.id
+                    ? "bg-white/[0.10] border-sky-400/50 text-white"
+                    : "apple-liquid-pill text-zinc-400 hover:text-white"
+                }`}
+              >
+                <div className="font-semibold text-[11px]">{opt.label}</div>
+                <div className="text-[10px] text-zinc-400 tabular-nums">{opt.sample}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Action Button */}
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-color)]/60">
           <button
