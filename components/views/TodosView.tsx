@@ -280,7 +280,7 @@ export default function TodosView({
       </div>
 
       {/* Task List Items */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] flex flex-col justify-between overflow-visible">
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] flex flex-col overflow-visible">
         <div className={visibleTodos.length > 0 ? "divide-y divide-white/[0.05]" : "flex-1 flex items-center justify-center"}>
         {visibleTodos.length === 0 ? (
           <div className="text-center py-16 px-4">
@@ -526,12 +526,6 @@ export default function TodosView({
           })
         )}
         </div>
-        <div className="px-4 py-2.5 border-t border-white/[0.05] flex items-center justify-between text-[11px] text-zinc-500">
-          <span className="tabular-nums">
-            {incompleteTodosCount} active · {completedCount} completed
-          </span>
-          <span>Press Enter to add</span>
-        </div>
       </div>
         </div>
 
@@ -641,22 +635,6 @@ export default function TodosView({
                   + {label}
                 </button>
               ))}
-            </div>
-          </div>
-
-          {/* Shortcuts */}
-          <div className="px-4 py-3 rounded-2xl bg-white/[0.015] border border-white/[0.05] space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-zinc-500">
-              <span>Add task</span>
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300">
-                Enter
-              </kbd>
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-zinc-500">
-              <span>Complete / reopen</span>
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300">
-                Click row
-              </kbd>
             </div>
           </div>
         </aside>
