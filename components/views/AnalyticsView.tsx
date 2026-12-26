@@ -616,7 +616,7 @@ export default function AnalyticsView({
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-[width] duration-500"
+                          className="h-full rounded-full bg-sky-400/75 transition-[width] duration-300"
                           style={{ width: `${item.readinessPct}%` }}
                         />
                       </div>
