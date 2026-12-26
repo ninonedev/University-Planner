@@ -1,6 +1,7 @@
 "use client";
 
-import { getSavedCourseColors, getThemeForCourse, saveCourseColor } from "@/lib/courseColors";
+import {
+ getSavedCourseColors, getThemeForCourse, saveCourseColor } from "@/lib/courseColors";
 
 import DailyExecutionRing from "@/components/DailyExecutionRing";
 import { useIsWindows, formatShortcut } from "../lib/platform";
@@ -121,6 +122,7 @@ import { Compass,
   Star,
   BookMarked,
   Sliders,
+  Library,
 } from "lucide-react";
 import type { EditorHandle } from "@/components/Editor";
 import { 
@@ -4270,9 +4272,9 @@ Active Content: ${activePage?.markdown || "None"}`;
       case "notes": return { label: "Notes", icon: FileText, color: "text-zinc-300" };
       case "grades": return { label: "Exams & Grades", icon: GraduationCap, color: "text-zinc-300" };
       case "analytics": return { label: "Analytics", icon: BarChart2, color: "text-zinc-300" };
-      case "todos": return { label: "Tasks", icon: ListTodo, color: "text-zinc-300" };
-      case "timetable": return { label: "Timetable", icon: Calendar, color: "text-zinc-300" };
-      case "coursebooks": return { label: "Library", icon: FileText, color: "text-zinc-200" };
+      case "todos": return { label: "Tasks", icon: CheckSquare, color: "text-zinc-300" };
+      case "timetable": return { label: "Timetable", icon: Clock, color: "text-zinc-300" };
+      case "coursebooks": return { label: "Library", icon: Library, color: "text-zinc-300" };
       case "pomodoro": return { label: "Focus Timer", icon: Clock, color: "text-zinc-300" };
       case "flashcards": return { label: "Flashcards", icon: Layers, color: "text-zinc-300" };
       default: return { label: "Planner", icon: Calendar, color: "text-zinc-300" };
