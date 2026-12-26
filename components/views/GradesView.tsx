@@ -752,7 +752,7 @@ export default function GradesView({
                           step={scale === "gpa4" ? "0.1" : "1"}
                           min="0"
                           max={scale === "gpa4" ? "4.0" : "100"}
-                          placeholder={scale === "gpa4" ? "4.0" : "90"}
+                          placeholder="—"
                           value={scale === "percent" ? (exam.percentage ?? "") : (exam.grade ?? "")}
                           onChange={(e) => {
                             const val = e.target.value === "" ? undefined : parseFloat(e.target.value);
@@ -766,7 +766,7 @@ export default function GradesView({
                               )
                             );
                           }}
-                          className={`bg-transparent ${scale === "gpa4" ? "w-7" : "w-9"} tabular-nums text-sky-300 outline-none text-center font-semibold`}
+                          className={`bg-transparent ${scale === "gpa4" ? "w-7" : "w-9"} tabular-nums text-sky-300 placeholder:text-zinc-500 placeholder:font-normal focus:placeholder:opacity-0 outline-none text-center font-semibold`}
                         />
                       )}
                     </div>
@@ -787,7 +787,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, percentage: val } : x))
                             );
                           }}
-                          className="bg-transparent w-7 tabular-nums text-sky-300 outline-none text-center font-semibold"
+                          className="bg-transparent w-7 tabular-nums text-sky-300 placeholder:text-zinc-500 placeholder:font-normal focus:placeholder:opacity-0 outline-none text-center font-semibold"
                         />
                         <span className="text-[10px] text-zinc-500">%</span>
                       </div>
