@@ -412,7 +412,7 @@ export default function OnboardingProfileModal({
         <div className="px-6 pt-3">
           <div className="w-full h-1 rounded-full bg-white/[0.06] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 ease-out"
+              className="h-full bg-gradient-to-r from-sky-500 to-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.5)] transition-[width,transform,border-color,background-color,box-shadow,color,opacity] duration-200 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
