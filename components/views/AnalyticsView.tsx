@@ -447,25 +447,30 @@ export default function AnalyticsView({
           {/* 12-Week Consistency Matrix */}
           <ConsistencyMatrix studySessions={studySessions} calibration={calibration} />
 
-          {/* Recent Focus Blocks (compact vertical list) */}
+          {/* Recent Focus Blocks */}
           <div className="apple-liquid-panel rounded-2xl overflow-hidden flex flex-col lg:min-h-0">
-            <div className="px-5 py-3 border-b border-white/[0.06] flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
-                <History className="w-3.5 h-3.5 text-zinc-400" />
-                Recent Focus Blocks
-              </span>
-              <span className="text-[11px] text-zinc-500 tabular-nums">
+            <div className="shrink-0 px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
+              <div>
+                <h3 className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
+                  <History className="w-3.5 h-3.5 text-zinc-400" />
+                  Recent Focus Blocks
+                </h3>
+                <p className="text-[10px] text-zinc-500 mt-0.5">
+                  Completed sessions logged from Focus Timer
+                </p>
+              </div>
+              <span className="text-[10px] text-zinc-500 tabular-nums">
                 {studySessions.length} logged
               </span>
             </div>
 
-            {studySessions.length === 0 ? (
-              <div className="py-8 px-4 text-center text-xs text-zinc-500">
-                Completed Focus Timer blocks automatically appear here.
-              </div>
-            ) : (
-              <div className="divide-y divide-white/[0.05] max-h-[200px] lg:max-h-full lg:min-h-0 overflow-y-auto custom-scrollbar">
-                {studySessions.map((session, i) => {
+            <div className="p-3 space-y-2.5 max-h-[396px] lg:max-h-full lg:min-h-0 overflow-y-auto custom-scrollbar">
+              {studySessions.length === 0 ? (
+                <div className="py-6 px-3 text-center text-[11px] text-zinc-500">
+                  Completed Focus Timer blocks automatically appear here.
+                </div>
+              ) : (
+                studySessions.map((session, i) => {
                   const isGeneral =
                     !session.course || session.course.trim().toLowerCase() === "general study";
                   const theme = !isGeneral
@@ -474,7 +479,7 @@ export default function AnalyticsView({
                   return (
                     <div
                       key={session.id || i}
-                      className="flex items-center justify-between gap-3 px-5 py-2.5 text-xs hover:bg-white/[0.025] transition-colors"
+                      className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.05] flex items-center justify-between gap-3 text-xs hover:bg-white/[0.04] transition-colors"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
@@ -484,18 +489,18 @@ export default function AnalyticsView({
                           style={theme ? { backgroundColor: theme.dotHex } : undefined}
                         />
                         <span
-                          className="font-medium text-zinc-200 truncate"
+                          className="font-semibold text-zinc-100 truncate"
                           title={session.course}
                         >
                           {session.course || "General Study"}
                         </span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="text-[11px] text-zinc-500 tabular-nums">
+                        <span className="text-[10px] text-zinc-500 tabular-nums">
                           {session.date}
                         </span>
                         <span
-                          className={`tabular-nums font-semibold text-[11px] px-2 py-0.5 rounded-lg border ${
+                          className={`tabular-nums font-semibold text-[10px] px-2 py-0.5 rounded-lg border ${
                             theme
                               ? theme.badgeBg
                               : "bg-sky-400/10 border-sky-400/20 text-sky-300"
@@ -506,9 +511,9 @@ export default function AnalyticsView({
                       </div>
                     </div>
                   );
-                })}
-              </div>
-            )}
+                })
+              )}
+            </div>
           </div>
         </div>
 
