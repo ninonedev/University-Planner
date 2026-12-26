@@ -292,7 +292,7 @@ export default function FocusTimerWorkspace({
                   onClick={() => onModeChange("focus")}
                   className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
                     timerMode === "focus"
-                      ? "bg-sky-400/20 text-sky-100 border border-sky-400/30"
+                      ? "apple-liquid-pill-sky text-sky-200"
                       : "text-zinc-400 hover:text-white border border-transparent"
                   }`}
                 >
@@ -360,10 +360,10 @@ export default function FocusTimerWorkspace({
                 <button
                   type="button"
                   onClick={onToggleRunning}
-                  className={`h-10 px-6 rounded-xl inline-flex items-center gap-2 text-xs font-semibold border transition-all duration-150 cursor-pointer active:scale-95 ${
+                  className={`h-10 px-6 rounded-xl inline-flex items-center gap-2 text-xs font-semibold transition-all duration-150 cursor-pointer active:scale-95 ${
                     timerMode === "focus"
-                      ? "bg-sky-400/20 hover:bg-sky-400/30 border-sky-400/35 text-sky-100"
-                      : "bg-emerald-400/20 hover:bg-emerald-400/30 border-emerald-400/35 text-emerald-100"
+                      ? "apple-liquid-pill-sky text-sky-200 hover:text-sky-100"
+                      : "apple-liquid-pill text-emerald-200 border-emerald-400/30 bg-emerald-400/15 hover:bg-emerald-400/25"
                   }`}
                 >
                   {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -373,7 +373,7 @@ export default function FocusTimerWorkspace({
                   type="button"
                   onClick={onReset}
                   title="Reset timer"
-                  className="h-10 w-10 rounded-xl inline-flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95"
+                  className="h-10 w-10 rounded-xl inline-flex items-center justify-center apple-liquid-pill text-zinc-300 hover:text-white transition-all duration-150 cursor-pointer active:scale-95"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -435,7 +435,7 @@ export default function FocusTimerWorkspace({
               {/* Session Goal */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-zinc-400 block">
-                  Current Intention
+                  Session Goal
                 </label>
                 <input
                   type="text"
@@ -460,10 +460,10 @@ export default function FocusTimerWorkspace({
                         key={preset.label}
                         type="button"
                         onClick={() => onDurationsChange(preset.focus, preset.breakM)}
-                        className={`px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                        className={`px-3 py-2 rounded-xl text-left transition-all duration-150 cursor-pointer ${
                           isActive
-                            ? "bg-sky-400/15 border-sky-400/35 text-sky-100"
-                            : "bg-white/[0.025] border-white/[0.06] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            ? "apple-liquid-pill-sky text-sky-200"
+                            : "apple-liquid-pill text-zinc-300 hover:text-white"
                         }`}
                       >
                         <div className="text-xs font-semibold tabular-nums">{preset.label}</div>
@@ -489,10 +489,10 @@ export default function FocusTimerWorkspace({
                         key={c}
                         type="button"
                         onClick={() => onCourseChange(c)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all duration-150 cursor-pointer ${
                           isSelected
-                            ? "bg-sky-400/15 border-sky-400/35 text-white"
-                            : "bg-white/[0.025] border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                            ? "apple-liquid-pill-sky text-sky-100"
+                            : "apple-liquid-pill text-zinc-400 hover:text-white"
                         }`}
                       >
                         <span
