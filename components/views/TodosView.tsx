@@ -106,8 +106,15 @@ export default function TodosView({
     (p.title || "Untitled Note").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const allLinkedNoteIds = Array.from(
+    new Set(quickTodos.flatMap((t) => t.linkedNoteIds || []))
+  );
+  const allLinkedNotes = allLinkedNoteIds
+    .map((id) => pages.find((p) => p.id === id))
+    .filter(Boolean) as PageDoc[];
+
   return (
-    <div className="space-y-6 w-full pb-16 select-none motion-view-enter">
+    <div className="space-y-5 w-full pb-12 select-none motion-view-enter">
       {/* Workspace Header */}
       <div className="pb-3.5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -134,10 +141,12 @@ export default function TodosView({
         )}
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+        <div className="space-y-4 min-w-0">
       {/* Floating Glass Input Dock */}
       <form
         onSubmit={handleAddQuickTodo}
-        className="relative group p-2 rounded-2xl apple-liquid-panel hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
+        className="relative group p-1.5 rounded-2xl apple-liquid-panel hover:border-white/20 focus-within:border-sky-400/40 transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150"
       >
         <div className="flex items-center gap-2">
           <div className="pl-3 text-zinc-500 group-focus-within:text-sky-400 transition-colors">
@@ -153,7 +162,7 @@ export default function TodosView({
           <button
             type="submit"
             disabled={!newTodoInput.trim()}
-            className="apple-liquid-pill flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] -white/[0.08] text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.28)] transition-[transform,-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
+            className="apple-liquid-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sky-100 hover:text-white text-xs font-semibold shadow-[0_8px_24px_-4px_rgba(56,189,248,0.24)] transition-[transform,border-color,background-color,box-shadow,color,opacity] duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 shrink-0"
           >
             <span>Add Task</span>
           </button>
@@ -161,7 +170,7 @@ export default function TodosView({
       </form>
 
       {/* Controls: Filter Pills & Progress Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl apple-liquid-panel">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-0.5 pt-1">
         <div
           ref={filterDockRef as React.RefObject<HTMLDivElement>}
           className="apple-liquid-glass relative flex items-center p-1 rounded-xl self-start sm:self-auto"
@@ -219,7 +228,7 @@ export default function TodosView({
 
         <div className="flex items-center gap-3 text-xs tabular-nums text-zinc-400">
           <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
-          <div className="w-32 bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
+          <div className="w-24 bg-white/[0.07] h-1.5 rounded-full overflow-hidden">
             <div
               className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-[width] duration-300"
               style={{ width: `${progressPercent}%` }}
@@ -229,7 +238,7 @@ export default function TodosView({
       </div>
 
       {/* Task List Items */}
-      <div className="space-y-2.5">
+      <div className={filteredQuickTodos.length > 0 ? "rounded-2xl border border-white/[0.07] bg-white/[0.015] divide-y divide-white/[0.05] overflow-visible" : ""}>
         {filteredQuickTodos.length === 0 ? (
           <div className="text-center py-16 px-4 rounded-2xl bg-white/[0.015] border border-white/[0.05]">
             <p className="text-sm font-medium text-zinc-300">
@@ -254,10 +263,10 @@ export default function TodosView({
             return (
               <div
                 key={todo.id}
-                className={`relative flex flex-col px-4 py-3 rounded-xl border transition-colors duration-150 gap-2 ${
+                className={`group/row relative flex flex-col px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl transition-colors duration-150 gap-2 ${
                   todo.done
-                    ? "bg-transparent border-white/[0.04] opacity-55 hover:opacity-85"
-                    : "bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.04] hover:border-white/[0.11]"
+                    ? "bg-transparent opacity-55 hover:opacity-85"
+                    : "hover:bg-white/[0.03]"
                 }`}
               >
                 {/* Main Task Row */}
@@ -298,7 +307,11 @@ export default function TodosView({
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <div className={`flex items-center gap-1.5 shrink-0 transition-opacity duration-150 ${
+                    isPickerOpen || linkedNotes.length > 0
+                      ? "opacity-100"
+                      : "opacity-100 sm:opacity-35 sm:group-hover/row:opacity-100 focus-within:opacity-100"
+                  }`}>
                     {/* Pin Note Button */}
                     <div className="relative">
                       <button
@@ -459,6 +472,94 @@ export default function TodosView({
             );
           })
         )}
+      </div>
+        </div>
+
+        {/* Right Overview Rail */}
+        <aside className="space-y-4 lg:sticky lg:top-0">
+          {/* Progress Overview */}
+          <div className="p-4 rounded-2xl apple-liquid-panel space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                Overview
+              </span>
+              <span className="text-lg font-bold tabular-nums text-white leading-none">
+                {animatedProgress}%
+              </span>
+            </div>
+
+            <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
+              <div
+                className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-[width] duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <div className="text-[11px] text-zinc-500">Active</div>
+                <div className="text-xl font-semibold tabular-nums text-zinc-100 mt-0.5">
+                  {incompleteTodosCount}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <div className="text-[11px] text-zinc-500">Completed</div>
+                <div className="text-xl font-semibold tabular-nums text-emerald-300 mt-0.5">
+                  {completedCount}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <div className="text-[11px] text-zinc-500">Total</div>
+                <div className="text-xl font-semibold tabular-nums text-zinc-100 mt-0.5">
+                  {quickTodos.length}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <div className="text-[11px] text-zinc-500">Linked Notes</div>
+                <div className="text-xl font-semibold tabular-nums text-sky-300 mt-0.5">
+                  {allLinkedNotes.length}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Linked Notes Rail */}
+          <div className="p-4 rounded-2xl apple-liquid-panel space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                Linked Notes
+              </span>
+              <span className="text-[11px] tabular-nums text-zinc-500">
+                {allLinkedNotes.length}
+              </span>
+            </div>
+
+            {allLinkedNotes.length === 0 ? (
+              <p className="text-xs text-zinc-500 leading-relaxed">
+                Pin a note to any task to keep quick references right here.
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                {allLinkedNotes.map((note) => (
+                  <button
+                    key={note.id}
+                    type="button"
+                    onClick={() => handleJumpToPage?.(note.id)}
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.05] hover:border-white/[0.12] text-left transition-colors cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <FileText className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                      <span className="text-xs text-zinc-200 group-hover:text-white truncate">
+                        {note.title || "Untitled Note"}
+                      </span>
+                    </div>
+                    <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-zinc-300 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );
