@@ -73,6 +73,22 @@ export default function TodosView({
   const [searchQuery, setSearchQuery] = useState("");
   const [burstTodoId, setBurstTodoId] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const [taskSearch, setTaskSearch] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const formatRelativeDate = (iso?: string) => {
+    if (!iso) return null;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return null;
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfTarget = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diffDays = Math.round((startOfToday - startOfTarget) / 86400000);
+    if (diffDays <= 0) return "Today";
+    if (diffDays === 1) return "Yesterday";
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
 
   const completedCount = quickTodos.filter((t) => t.done).length;
   const progressPercent =
@@ -112,6 +128,20 @@ export default function TodosView({
   const allLinkedNotes = allLinkedNoteIds
     .map((id) => pages.find((p) => p.id === id))
     .filter(Boolean) as PageDoc[];
+
+  const normalizedTaskSearch = taskSearch.trim().toLowerCase();
+  const visibleTodos = normalizedTaskSearch
+    ? filteredQuickTodos.filter((t) =>
+        t.text.toLowerCase().includes(normalizedTaskSearch)
+      )
+    : filteredQuickTodos;
+
+  const quickTemplates = [
+    "Review lecture slides",
+    "Lab prep",
+    "Finish assignment",
+    "Revise key formulas",
+  ];
 
   return (
     <div className="space-y-5 w-full pb-12 select-none motion-view-enter">
@@ -153,6 +183,7 @@ export default function TodosView({
             <Plus className="w-4 h-4" />
           </div>
           <input
+            ref={inputRef}
             type="text"
             placeholder="Add a new action item or quick errand... (press Enter)"
             value={newTodoInput}
@@ -226,34 +257,50 @@ export default function TodosView({
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-xs tabular-nums text-zinc-400">
-          <span className="text-zinc-300 font-semibold tabular-nums">{animatedProgress}%</span>
-          <div className="w-24 bg-white/[0.07] h-1.5 rounded-full overflow-hidden">
-            <div
-              className="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-[width] duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.025] border border-white/[0.06] focus-within:border-white/[0.15] transition-colors w-full sm:w-56">
+          <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+          <input
+            type="text"
+            value={taskSearch}
+            onChange={(e) => setTaskSearch(e.target.value)}
+            placeholder="Filter tasks..."
+            className="w-full bg-transparent text-xs text-zinc-200 placeholder-zinc-500 outline-none"
+          />
+          {taskSearch && (
+            <button
+              type="button"
+              onClick={() => setTaskSearch("")}
+              className="text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              aria-label="Clear filter"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Task List Items */}
-      <div className={filteredQuickTodos.length > 0 ? "rounded-2xl border border-white/[0.07] bg-white/[0.015] divide-y divide-white/[0.05] overflow-visible" : ""}>
-        {filteredQuickTodos.length === 0 ? (
-          <div className="text-center py-16 px-4 rounded-2xl bg-white/[0.015] border border-white/[0.05]">
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] min-h-[360px] flex flex-col justify-between overflow-visible">
+        <div className={visibleTodos.length > 0 ? "divide-y divide-white/[0.05]" : "flex-1 flex items-center justify-center"}>
+        {visibleTodos.length === 0 ? (
+          <div className="text-center py-16 px-4">
             <p className="text-sm font-medium text-zinc-300">
-              {todoFilter === "completed"
-                ? "No completed tasks yet."
-                : "You have no active tasks right now."}
+              {normalizedTaskSearch
+                ? "No tasks match your filter."
+                : todoFilter === "completed"
+                  ? "No completed tasks yet."
+                  : "You have no active tasks right now."}
             </p>
             <p className="text-xs text-zinc-500 mt-1">
-              {todoFilter === "completed"
-                ? "Complete some items from your active list."
-                : "Add items above to stay structured throughout your study sessions."}
+              {normalizedTaskSearch
+                ? "Try clearing the filter text above."
+                : todoFilter === "completed"
+                  ? "Complete some items from your active list."
+                  : "Add items above or pick a Quick Add chip on the right."}
             </p>
           </div>
         ) : (
-          filteredQuickTodos.map((todo) => {
+          visibleTodos.map((todo) => {
             const linkedNotes = (todo.linkedNoteIds || [])
               .map((id) => pages.find((p) => p.id === id))
               .filter(Boolean) as PageDoc[];
@@ -305,6 +352,12 @@ export default function TodosView({
                       {todo.text}
                     </span>
                   </div>
+
+                  {formatRelativeDate(todo.createdAt) && (
+                    <span className="hidden sm:inline text-[11px] tabular-nums text-zinc-500 shrink-0 mr-1">
+                      {formatRelativeDate(todo.createdAt)}
+                    </span>
+                  )}
 
                   {/* Actions */}
                   <div className={`flex items-center gap-1.5 shrink-0 transition-opacity duration-150 ${
@@ -472,6 +525,13 @@ export default function TodosView({
             );
           })
         )}
+        </div>
+        <div className="px-4 py-2.5 border-t border-white/[0.05] flex items-center justify-between text-[11px] text-zinc-500">
+          <span className="tabular-nums">
+            {incompleteTodosCount} active · {completedCount} completed
+          </span>
+          <span>Press Enter to add</span>
+        </div>
       </div>
         </div>
 
@@ -558,6 +618,46 @@ export default function TodosView({
                 ))}
               </div>
             )}
+          </div>
+
+          {/* Quick Add Chips */}
+          <div className="p-4 rounded-2xl apple-liquid-panel space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                Quick Add
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {quickTemplates.map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    setNewTodoInput(label);
+                    inputRef.current?.focus();
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.14] text-[11px] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  + {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Shortcuts */}
+          <div className="px-4 py-3 rounded-2xl bg-white/[0.015] border border-white/[0.05] space-y-2">
+            <div className="flex items-center justify-between text-[11px] text-zinc-500">
+              <span>Add task</span>
+              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300">
+                Enter
+              </kbd>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-zinc-500">
+              <span>Complete / reopen</span>
+              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300">
+                Click row
+              </kbd>
+            </div>
           </div>
         </aside>
       </div>
