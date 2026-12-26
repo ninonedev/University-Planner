@@ -321,9 +321,9 @@ export default function GradesView({
   const activeScaleMeta = SCALE_OPTIONS.find((s) => s.id === scale) || SCALE_OPTIONS[0];
 
   return (
-    <div className="space-y-5 w-full pb-16 [contain:layout_paint] motion-view-enter">
+    <div className="space-y-5 w-full pb-16 lg:pb-2 lg:h-[calc(100dvh-84px)] lg:flex lg:flex-col lg:overflow-hidden [contain:layout_paint] motion-view-enter">
       {/* Top Header Bar */}
-      <div className="pb-3.5 border-b border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-20">
+      <div className="shrink-0 pb-3.5 border-b border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-20">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl apple-liquid-pill-sky inline-flex items-center justify-center shrink-0">
             <svg className="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
@@ -444,11 +444,11 @@ export default function GradesView({
         </div>
       </div>
       {/* 2-Column Workspace Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
         {/* Left Main Column */}
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 flex flex-col lg:h-full lg:min-h-0">
           {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-2xl apple-liquid-panel">
+      <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-2xl apple-liquid-panel">
         <div className="flex items-center gap-2 w-full sm:w-auto flex-1 max-w-sm">
           <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
           <input
@@ -522,7 +522,7 @@ export default function GradesView({
       </div>
 
       {/* Exam Cards Grid/List */}
-      <div className="space-y-4">
+      <div className="space-y-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1.5 lg:pb-6">
         {filteredExams.length === 0 ? (
           <div className="apple-liquid-glass text-center py-12 rounded-2xl border border-white/10">
             <GraduationCap className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
