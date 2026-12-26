@@ -444,7 +444,7 @@ export default function GradesView({
         </div>
       </div>
       {/* 2-Column Workspace Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
+      <div className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start lg:items-stretch lg:min-h-0 ${filteredExams.length > 0 ? "lg:flex-1" : ""}`}>
         {/* Left Main Column */}
         <div className="min-w-0 space-y-4 flex flex-col lg:h-full lg:min-h-0">
           {/* Filter & Search Bar */}
