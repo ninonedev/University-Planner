@@ -432,7 +432,7 @@ export default function FocusTimerWorkspace({
                 </div>
               </div>
 
-              {/* Current Intention */}
+              {/* Session Goal */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-zinc-400 block">
                   Current Intention
@@ -441,7 +441,7 @@ export default function FocusTimerWorkspace({
                   type="text"
                   value={intention}
                   onChange={(e) => handleIntentionChange(e.target.value)}
-                  placeholder="What are you finishing this block?"
+                  placeholder="What are you working on?"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] focus:border-sky-400/40 text-xs text-white placeholder-zinc-500 outline-none transition-colors"
                 />
               </div>
