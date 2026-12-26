@@ -536,6 +536,14 @@ const handleRestoreSession = (sessionToRestore: ParsedClassSession) => {
     return "5s";
   });
 
+  const [dateFormat, setDateFormat] = useState<"eu" | "us">(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("uni_planner_date_format");
+      return saved === "us" ? "us" : "eu";
+    }
+    return "eu";
+  });
+
   const [timetableWorkWeekOnly, setTimetableWorkWeekOnly] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("uni_pref_workweek_only");
@@ -7501,6 +7509,54 @@ Rules:
                             }`}
                           >
                             7-Day
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Date Format */}
+                      <div className="flex items-center justify-between gap-4 py-4">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-white">Date Display Format</div>
+                          <div className="text-[11px] text-zinc-400">European day/month/year or American month/day/year.</div>
+                        </div>
+                        <div className="relative grid grid-cols-2 p-1 rounded-xl bg-black/40 border border-white/10 shrink-0 min-w-[184px]">
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              width: "calc((100% - 8px) / 2)",
+                              transform: `translateX(${dateFormat === "eu" ? 0 : 100}%)`,
+                            }}
+                            className="absolute top-1 bottom-1 left-1 rounded-lg bg-sky-500/20 border border-sky-400/35 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDateFormat("eu");
+                              try {
+                                localStorage.setItem("uni_planner_date_format", "eu");
+                                window.dispatchEvent(new CustomEvent("uni_planner_date_format_change", { detail: "eu" }));
+                              } catch (e) {}
+                            }}
+                            className={`relative z-10 px-2.5 py-1 rounded-lg text-[11px] text-center tabular-nums transition-colors duration-150 cursor-pointer ${
+                              dateFormat === "eu" ? "text-sky-200 font-semibold" : "text-zinc-400 hover:text-white font-medium"
+                            }`}
+                          >
+                            DD/MM/YY
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDateFormat("us");
+                              try {
+                                localStorage.setItem("uni_planner_date_format", "us");
+                                window.dispatchEvent(new CustomEvent("uni_planner_date_format_change", { detail: "us" }));
+                              } catch (e) {}
+                            }}
+                            className={`relative z-10 px-2.5 py-1 rounded-lg text-[11px] text-center tabular-nums transition-colors duration-150 cursor-pointer ${
+                              dateFormat === "us" ? "text-sky-200 font-semibold" : "text-zinc-400 hover:text-white font-medium"
+                            }`}
+                          >
+                            MM/DD/YY
                           </button>
                         </div>
                       </div>
