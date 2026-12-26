@@ -360,11 +360,7 @@ export default function TodosView({
                   )}
 
                   {/* Actions */}
-                  <div className={`flex items-center gap-1.5 shrink-0 transition-opacity duration-150 ${
-                    isPickerOpen || linkedNotes.length > 0
-                      ? "opacity-100"
-                      : "opacity-100 sm:opacity-35 sm:group-hover/row:opacity-100 focus-within:opacity-100"
-                  }`}>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {/* Pin Note Button */}
                     <div className="relative">
                       <button
@@ -474,14 +470,16 @@ export default function TodosView({
                     </button>
 
                     {/* Delete Task */}
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteQuickTodo(todo.id)}
-                      className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer active:scale-95"
-                      title="Delete task"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="ml-1.5 pl-2.5 border-l border-white/[0.07] flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteQuickTodo(todo.id)}
+                        className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer active:scale-95"
+                        title="Delete task"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
