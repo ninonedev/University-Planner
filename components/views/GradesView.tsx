@@ -977,7 +977,7 @@ export default function GradesView({
                       </div>
                       <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
                         <div
-                          className="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 h-full rounded-full transition-[width] duration-200"
+                          className="bg-sky-400/75 h-full rounded-full transition-[width] duration-200"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1125,7 +1125,7 @@ export default function GradesView({
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-[width] duration-300"
+                      className="h-full rounded-full bg-sky-400/75 transition-[width] duration-300"
                       style={{ width: `${overallPercent}%` }}
                     />
                   </div>
