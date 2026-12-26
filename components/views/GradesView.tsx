@@ -675,8 +675,8 @@ export default function GradesView({
                     </div>
 
                     {/* Grade Selector */}
-                    <div className="h-7 apple-liquid-pill inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs">
-                      <span className="text-[10px] text-zinc-500 tabular-nums">GRADE</span>
+                    <div className="h-7 apple-liquid-pill inline-flex items-center gap-1 rounded-xl px-2.5 text-xs">
+                      <span className="text-[10px] text-zinc-500 tabular-nums">{scale === "eu_ects" ? "LETTER" : scale === "austrian" ? "NOTE" : scale === "gpa4" ? "GPA" : "SCORE"}</span>
                       {scale === "eu_ects" ? (
                         <select
                           value={
@@ -743,7 +743,7 @@ export default function GradesView({
                               examReadiness.map((x) => (x.id === exam.id ? { ...x, grade: val } : x))
                             );
                           }}
-                          className="bg-transparent w-10 tabular-nums text-sky-300 outline-none text-right font-semibold"
+                          className="bg-transparent ${scale === "gpa4" ? "w-7" : "w-9"} tabular-nums text-sky-300 outline-none text-center font-semibold"
                         />
                       )}
                     </div>
