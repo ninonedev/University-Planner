@@ -11,6 +11,7 @@ import {
   Zap,
   BarChart3,
   BookOpen,
+  SlidersHorizontal,
 } from "lucide-react";
 import { getSavedCourseColors, getThemeForCourse } from "@/lib/courseColors";
 
@@ -84,6 +85,23 @@ export default function FocusTimerWorkspace({
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetInput, setTargetInput] = useState("50");
   const [intention, setIntention] = useState("");
+  const [showCustom, setShowCustom] = useState(false);
+  const [customFocus, setCustomFocus] = useState(String(focusMins));
+  const [customBreak, setCustomBreak] = useState(String(breakMins));
+
+  useEffect(() => {
+    setCustomFocus(String(focusMins));
+    setCustomBreak(String(breakMins));
+  }, [focusMins, breakMins]);
+
+  const applyCustomDurations = () => {
+    const f = Math.min(180, Math.max(1, parseInt(customFocus, 10) || focusMins));
+    const b = Math.min(60, Math.max(1, parseInt(customBreak, 10) || breakMins));
+    setCustomFocus(String(f));
+    setCustomBreak(String(b));
+    onDurationsChange(f, b);
+    setShowCustom(false);
+  };
 
   useEffect(() => {
     try {
@@ -456,10 +474,70 @@ export default function FocusTimerWorkspace({
 
               {/* Cycle Presets */}
               <div className="space-y-2">
-                <span className="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
-                  <Zap className="w-3 h-3 text-sky-400/80" />
-                  Cycle Presets
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
+                    <Zap className={`w-3 h-3 ${timerMode === "break" ? "text-emerald-400/80" : "text-sky-400/80"}`} />
+                    Cycle Presets
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowCustom((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium transition-colors cursor-pointer ${
+                      showCustom || !PRESETS.some((p) => p.focus === focusMins && p.breakM === breakMins)
+                        ? timerMode === "break"
+                          ? "text-emerald-300 bg-emerald-400/10"
+                          : "text-sky-300 bg-sky-400/10"
+                        : "text-zinc-500 hover:text-zinc-200"
+                    }`}
+                    title="Set custom focus & break minutes"
+                  >
+                    <SlidersHorizontal className="w-2.5 h-2.5" />
+                    Custom
+                  </button>
+                </div>
+
+                {showCustom && (
+                  <div className="apple-liquid-glass rounded-xl p-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+                    <label className="flex items-center gap-1.5 text-zinc-400">
+                      Focus
+                      <input
+                        type="number"
+                        min={1}
+                        max={180}
+                        value={customFocus}
+                        onChange={(e) => setCustomFocus(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && applyCustomDurations()}
+                        className="w-12 px-1.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-white text-center tabular-nums outline-none focus:border-sky-400/40"
+                      />
+                      <span className="text-zinc-500">m</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 text-zinc-400">
+                      Break
+                      <input
+                        type="number"
+                        min={1}
+                        max={60}
+                        value={customBreak}
+                        onChange={(e) => setCustomBreak(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && applyCustomDurations()}
+                        className="w-12 px-1.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-white text-center tabular-nums outline-none focus:border-emerald-400/40"
+                      />
+                      <span className="text-zinc-500">m</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={applyCustomDurations}
+                      className={`ml-auto px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                        timerMode === "break"
+                          ? "apple-liquid-pill text-emerald-200 !border-emerald-400/40 !bg-emerald-500/15 hover:!bg-emerald-500/25"
+                          : "apple-liquid-pill-sky text-sky-200"
+                      }`}
+                    >
+                      Apply
+                    </button>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-3 gap-2">
                   {PRESETS.map((preset) => {
                     const isActive = focusMins === preset.focus && breakMins === preset.breakM;
@@ -470,7 +548,9 @@ export default function FocusTimerWorkspace({
                         onClick={() => onDurationsChange(preset.focus, preset.breakM)}
                         className={`px-3 py-2 rounded-xl text-left transition-all duration-150 cursor-pointer ${
                           isActive
-                            ? "apple-liquid-pill-sky text-sky-200"
+                            ? timerMode === "break"
+                              ? "apple-liquid-pill text-emerald-200 !border-emerald-400/40 !bg-emerald-500/15 !shadow-[inset_0_1px_0_rgba(167,243,208,0.22),0_0_14px_-4px_rgba(52,211,153,0.35)]"
+                              : "apple-liquid-pill-sky text-sky-200"
                             : "apple-liquid-pill text-zinc-300 hover:text-white"
                         }`}
                       >
@@ -487,7 +567,7 @@ export default function FocusTimerWorkspace({
                 <span className="text-[11px] font-medium text-zinc-400 block">
                   Active Course
                 </span>
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar pr-1">
+                <div className="flex flex-wrap gap-1.5">
                   {courseOptions.map((c) => {
                     const isSelected = activeCourseLabel.toLowerCase() === c.toLowerCase();
                     const isGeneral = c.toLowerCase() === "general study";
@@ -507,7 +587,7 @@ export default function FocusTimerWorkspace({
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${theme ? "" : "bg-sky-400/75"}`}
                           style={theme ? { backgroundColor: theme.dotHex } : undefined}
                         />
-                        <span className="truncate max-w-[180px]">{c}</span>
+                        <span>{c}</span>
                       </button>
                     );
                   })}
@@ -607,8 +687,11 @@ export default function FocusTimerWorkspace({
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-sky-400/75 transition-all duration-500"
-                            style={{ width: `${Math.max(4, pct)}%` }}
+                            className={`h-full rounded-full transition-all duration-500 ${theme ? "" : "bg-sky-400/75"}`}
+                            style={{
+                              width: `${Math.max(4, pct)}%`,
+                              ...(theme ? { backgroundColor: theme.dotHex, opacity: 0.85 } : {}),
+                            }}
                           />
                         </div>
                       </div>
